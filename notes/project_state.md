@@ -27,6 +27,8 @@ repository:
   published_commit: 858d6c662dd328c24172bbb976b25dcc209b8dcf
   remote_branch: origin/feat/a-domain-schema-v0.1
   pr_status: PENDING
+  local_commits_pending_push: true
+  notes_status: UPDATED_LOCAL_PENDING_PUSH
 ```
 
 说明：
@@ -36,6 +38,7 @@ repository:
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
 - A1 已在正式仓库独立环境重新测试，并成功发布到远程 feature branch。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
+- `notes/README.md` 已建立文档索引；工程设计 v1.2 为当前基线，v1.1 作为历史版本保留。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -145,6 +148,7 @@ proposal
 - [x] Protect / document `main` workflow
 - [x] Create PR template or equivalent checklist
 - [x] Create `docs/adr/`
+- [x] Add notes document index and current design baseline
 - [x] Create A feature branch
 - [x] Push A feature branch
 - [ ] Create first PR
@@ -366,10 +370,10 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: PR has not been created or reviewed. Non-interactive Git commands still cannot reuse the interactive HTTPS credential.
+- blocker: Local notes/status commits still need an interactive push; PR has not been created or reviewed.
 - owner: A / team reviewers
 - impact: Domain Schema v0.1 is published and reviewable as a remote branch, but is not merged into `main`.
-- next action: Create the Domain Schema v0.1 PR and request team review.
+- next action: Push the pending notes/status commits, then create the Domain Schema v0.1 PR and request team review.
 
 已验证的 repository inspection：
 
@@ -389,7 +393,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Create and review the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
+> **Push pending notes/status commits, then create and review the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
 
 # 14. Update Log
 
@@ -417,3 +421,6 @@ Existing conflicting domain models: none
 - Push to `origin/feat/a-domain-schema-v0.1` failed because the environment had no usable HTTPS GitHub credentials; PR was not created.
 - Interactive HTTPS push later succeeded; remote branch `origin/feat/a-domain-schema-v0.1` was created at `858d6c6`.
 - GitHub write access is VERIFIED and A1 status is now `A1_PUBLISHED / PR_PENDING`.
+- Added `notes/README.md` to define document precedence and prevent v1.1/v1.2 ambiguity.
+- Preserved engineering design v1.1 as history and added v1.2 as the current P0 engineering baseline.
+- Added the team ownership supplement and updated stable/dynamic context to reference the formal notes set.

@@ -603,6 +603,9 @@ README.md              # 开发与 main workflow 说明
 notes/                 # 项目上下文与设计文档
 ```
 
+`notes/` 的文档优先级与用途由 `notes/README.md` 统一索引。当前工程设计基线为
+`小说转剧本Agent_工程设计文档_v1.2.md`；v1.1 只用于历史追溯。
+
 当前尚未建立或验证：
 
 ```text
@@ -673,3 +676,11 @@ python3 -m venv .venv
 - D 应通过 C 的 OpenAPI 生成 TypeScript 类型，不手写第二套 Domain models；
 - v0.1 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
 - 在 A3 前，不得把 Rolebook 跨产物 coverage 声明为已实现。
+
+## 16.5 Notes 文档治理
+
+- `agent.md`、`gptcontext.md`、`project_state.md` 依次作为执行约束、稳定上下文和动态状态；
+- 工程设计文档 v1.2 是当前设计基线，v1.1 是历史版本；
+- `分工及重要事项.md` 是团队分工补充，不得覆盖正式共享契约；
+- 文档若与仓库实现不一致，以 `project_state.md` 中经过验证的事实为准，并安排后续修正；
+- 更新历史设计文件时保留版本，不直接覆盖或伪装为已实现状态。
