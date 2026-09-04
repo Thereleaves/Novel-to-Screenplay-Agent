@@ -12,18 +12,21 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-04
-status: REPOSITORY_VERIFIED / A1_MIGRATED_TESTED / PUSH_PERMISSION_BLOCKED
+status: REPOSITORY_VERIFIED / A1_PUBLISHED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
-  write_access: BLOCKED_NO_CREDENTIALS
-  push_status: FAILED_AUTH
+  write_access: VERIFIED
+  push_status: SUCCESS
   inspected: true
   default_branch: main
   inspected_branch: main
   working_branch: feat/a-domain-schema-v0.1
   inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
+  published_commit: 858d6c662dd328c24172bbb976b25dcc209b8dcf
+  remote_branch: origin/feat/a-domain-schema-v0.1
+  pr_status: PENDING
 ```
 
 说明：
@@ -31,7 +34,7 @@ repository:
 - 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
-- A1 已在正式仓库独立环境重新测试通过；本地 commit 已创建，但 push 因缺少 GitHub 凭据失败。
+- A1 已在正式仓库独立环境重新测试，并成功发布到远程 feature branch。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - 下列 `[ ]` 表示尚未验证完成。
 
@@ -143,7 +146,7 @@ proposal
 - [x] Create PR template or equivalent checklist
 - [x] Create `docs/adr/`
 - [x] Create A feature branch
-- [ ] Push A feature branch
+- [x] Push A feature branch
 - [ ] Create first PR
 - [ ] Complete team Git/PR practice
 - [ ] Practice one merge conflict intentionally
@@ -363,10 +366,10 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: PUSH_PERMISSION_BLOCKED — HTTPS push cannot read GitHub credentials in the current environment.
-- owner: Repository owner / environment credential administrator
-- impact: A1 is committed on the local feature branch but cannot be shared or opened as a PR.
-- next action: Configure repository write credentials, push `feat/a-domain-schema-v0.1`, then create the Domain v0.1 PR.
+- blocker: PR has not been created or reviewed. Non-interactive Git commands still cannot reuse the interactive HTTPS credential.
+- owner: A / team reviewers
+- impact: Domain Schema v0.1 is published and reviewable as a remote branch, but is not merged into `main`.
+- next action: Create the Domain Schema v0.1 PR and request team review.
 
 已验证的 repository inspection：
 
@@ -386,7 +389,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Configure GitHub write credentials, push `feat/a-domain-schema-v0.1`, then create the Domain Schema v0.1 PR.**
+> **Create and review the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
 
 # 14. Update Log
 
@@ -412,3 +415,5 @@ Existing conflicting domain models: none
 - A2 status wording corrected: Phase/Task enum contracts exist, while AgentState integration and transitions remain not started.
 - Created local commit `c50eccb` (`feat(domain): add P0 domain schema v0.1`).
 - Push to `origin/feat/a-domain-schema-v0.1` failed because the environment had no usable HTTPS GitHub credentials; PR was not created.
+- Interactive HTTPS push later succeeded; remote branch `origin/feat/a-domain-schema-v0.1` was created at `858d6c6`.
+- GitHub write access is VERIFIED and A1 status is now `A1_PUBLISHED / PR_PENDING`.
