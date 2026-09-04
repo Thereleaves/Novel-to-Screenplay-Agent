@@ -12,12 +12,13 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-04
-status: REPOSITORY_VERIFIED / A1_MIGRATED_TESTED
+status: REPOSITORY_VERIFIED / A1_MIGRATED_TESTED / PUSH_PERMISSION_BLOCKED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
-  write_access: NOT_VERIFIED
+  write_access: BLOCKED_NO_CREDENTIALS
+  push_status: FAILED_AUTH
   inspected: true
   default_branch: main
   inspected_branch: main
@@ -30,7 +31,7 @@ repository:
 - 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
-- A1 已在正式仓库独立环境重新测试通过；push、PR、review、merge 状态按实际结果记录。
+- A1 已在正式仓库独立环境重新测试通过；本地 commit 已创建，但 push 因缺少 GitHub 凭据失败。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - 下列 `[ ]` 表示尚未验证完成。
 
@@ -362,10 +363,10 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: None for local migration and tests. GitHub write access and PR creation remain NOT_VERIFIED until attempted.
-- owner: A / repository maintainers
-- impact: A1 is available on the local feature branch but is not shared until push and PR succeed.
-- next action: Review the scoped diff, commit, push the feature branch, and create the Domain v0.1 PR.
+- blocker: PUSH_PERMISSION_BLOCKED — HTTPS push cannot read GitHub credentials in the current environment.
+- owner: Repository owner / environment credential administrator
+- impact: A1 is committed on the local feature branch but cannot be shared or opened as a PR.
+- next action: Configure repository write credentials, push `feat/a-domain-schema-v0.1`, then create the Domain v0.1 PR.
 
 已验证的 repository inspection：
 
@@ -385,7 +386,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Review, commit, and push `feat/a-domain-schema-v0.1`, then create the Domain Schema v0.1 PR.**
+> **Configure GitHub write credentials, push `feat/a-domain-schema-v0.1`, then create the Domain Schema v0.1 PR.**
 
 # 14. Update Log
 
@@ -409,3 +410,5 @@ Existing conflicting domain models: none
 - Preserved the formal README content and merged development/governance guidance instead of overwriting it.
 - A1 revalidated in a fresh formal-repository environment: Domain/full pytest 14 passed; ruff, compileall, and pip check passed.
 - A2 status wording corrected: Phase/Task enum contracts exist, while AgentState integration and transitions remain not started.
+- Created local commit `c50eccb` (`feat(domain): add P0 domain schema v0.1`).
+- Push to `origin/feat/a-domain-schema-v0.1` failed because the environment had no usable HTTPS GitHub credentials; PR was not created.
