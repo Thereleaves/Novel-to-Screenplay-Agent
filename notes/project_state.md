@@ -1,0 +1,411 @@
+# project_state.md
+
+> 用途：项目唯一的动态状态文件。
+> GPT 与 Codex 每次工作前都应读取本文件；每次完成实质任务后只更新与该任务直接相关的条目。
+> 本文件必须描述**仓库真实状态**，不能把计划写成已完成。
+
+# 0. Metadata
+
+```yaml
+project: novel-screenplay-agent
+course: 人工智能应用实践（2026 秋）
+owner_role: A - Tech Lead / Agent & Integration
+current_scope: P0
+last_updated: 2026-09-04
+status: REPOSITORY_VERIFIED / A1_MIGRATED_TESTED
+repository:
+  github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
+  clone_status: OK
+  read_access: VERIFIED
+  write_access: NOT_VERIFIED
+  inspected: true
+  default_branch: main
+  inspected_branch: main
+  working_branch: feat/a-domain-schema-v0.1
+  inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
+```
+
+说明：
+
+- 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
+- 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
+- A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
+- A1 已在正式仓库独立环境重新测试通过；push、PR、review、merge 状态按实际结果记录。
+- 临时目录只保留迁移前成果，不再作为正式 source of truth。
+- 下列 `[ ]` 表示尚未验证完成。
+
+# 1. Current North Star
+
+第一阶段唯一验收目标：
+
+```text
+Golden Chapter
+  ↓
+SourceSpan
+  ↓
+StoryStructure
+  ↓
+Human Review
+  ↓
+One Canonical Screenplay Scene
+```
+
+当前原则：
+
+> 先完成垂直切片，再扩展完整 P0。
+
+# 2. Active Scope
+
+## P0 Active
+
+- [ ] txt 输入
+- [ ] docx 输入
+- [ ] SourceSpan
+- [ ] Character
+- [ ] Alias
+- [ ] Scene
+- [ ] Dialogue / Speaker confidence
+- [ ] Human Review
+- [ ] Local Canon / Correction Rules
+- [ ] Canonical Screenplay
+- [ ] Rolebook deterministic core
+- [ ] Rolebook enrichment
+- [ ] Evidence Mapping
+- [ ] Deterministic Validator
+- [ ] Semantic Validator
+- [ ] Automatic Target Repair
+- [ ] Markdown export
+- [ ] Word export
+- [ ] Docker startup
+- [ ] B0/B1/B2 minimal evaluation
+
+## Stretch
+
+- [ ] Scene merge/split
+- [ ] SSE
+- [ ] Idempotency
+- [ ] expected_version / 409
+- [ ] stronger checkpoint recovery
+
+## P1 — Hold
+
+- [ ] Multi-chapter
+- [ ] Project Memory
+- [ ] Character Knowledge Boundary
+- [ ] User-triggered Local Rewrite
+- [ ] Generic artifact dependency DAG
+- [ ] Vector retrieval
+- [ ] TipTap rich editor
+- [ ] Schema migration framework
+
+P1 条目不能在 P0 vertical slice 完成前进入 active。
+
+# 3. Team Ownership
+
+| Owner | Role | Owned areas |
+|---|---|---|
+| A | Tech Lead / Agent / Integration | Domain Schema, AgentState, Graph, Corrections, Deterministic Validation, CI, ADR, integration |
+| B | AI / Evaluation | Prompts, AI semantics, annotations, eval, error analysis |
+| C | Backend / Runtime | Parser, ProviderAdapter, FastAPI, SQLite, artifacts, logging, cost, Docker |
+| D | Frontend / Demo / QA | React, review UI, screenplay/rolebook UI, evidence UI, exporters UX, Playwright |
+
+# 4. Shared Contracts
+
+| Contract | Owner | Status | Current version | Notes |
+|---|---|---|---|---|
+| Domain Schema | A | IMPLEMENTED_TESTED_IN_FORMAL_REPO | v0.1 | On `feat/a-domain-schema-v0.1`, pending review/merge |
+| Golden Fixtures | B | NOT_VERIFIED | — | Need golden chapter + expected JSON |
+| OpenAPI | C | NOT_VERIFIED | — | Contract-first |
+| Prompt Contract | B | NOT_VERIFIED | v0.1 planned | Output schema follows Domain |
+
+任何 shared contract breaking change：
+
+```text
+proposal
+→ impact list
+→ owner approval
+→ fixture update
+→ contract tests
+→ merge
+```
+
+# 5. A Workstream
+
+## A0 — Repo / Governance
+
+- [x] Inspect temporary workspace
+- [x] Inspect formal GitHub repository
+- [x] Confirm repository structure
+- [x] Confirm `.gitignore`
+- [x] Confirm `.env.example`
+- [x] Protect / document `main` workflow
+- [x] Create PR template or equivalent checklist
+- [x] Create `docs/adr/`
+- [x] Create A feature branch
+- [ ] Push A feature branch
+- [ ] Create first PR
+- [ ] Complete team Git/PR practice
+- [ ] Practice one merge conflict intentionally
+
+Exit criteria:
+
+```text
+all 4 members can branch → commit → push → PR → review → merge → pull
+```
+
+## A1 — Domain Schema v0.1
+
+- [x] Define `SourceSpan`
+- [x] Define `Character`
+- [x] Define `Scene`
+- [x] Define `DialogueLine`
+- [x] Define `StoryStructure`
+- [x] Define `ScreenplayBlock`
+- [x] Define `ScreenplayScene`
+- [x] Define `CanonicalScreenplay`
+- [x] Define `Rolebook`
+- [x] Define `CorrectionRule`
+- [x] Define `ValidationIssue`
+- [x] Define `ValidationReport`
+- [x] Define enums
+- [x] Add JSON examples
+- [x] Add Pydantic validation tests
+
+Important decisions:
+
+```text
+SourceSpan uses one key: id
+Phase and Task are separate
+CanonicalScreenplay is the only screenplay source of truth
+Rolebook dialogue text references CanonicalScreenplay
+```
+
+Exit criteria:
+
+- B fixture can validate；
+- C API types can import/reuse；
+- D mock JSON can follow the same contract。
+
+## A2 — Agent Contract
+
+- [x] Phase enum contract exists
+- [x] Task enum contract exists
+- [ ] Integrate Phase into AgentState
+- [ ] Integrate Task into AgentState
+- [ ] Define `AgentState`
+- [ ] Define transition helpers
+- [ ] Define REVIEW condition
+- [ ] Implement REVIEW bypass
+- [ ] Define error / validation state
+- [ ] Add state transition tests
+
+Target:
+
+```text
+INGEST
+→ ANALYZE
+→ (REVIEW?)
+→ ADAPT
+→ DERIVE
+→ VERIFY
+→ (REPAIR?)
+→ EXPORT
+```
+
+## A3 — Deterministic Core
+
+- [ ] `derive_rolebook()`
+- [ ] `validate_references()`
+- [ ] `validate_rolebook_consistency()`
+- [ ] `validate_evidence_integrity()`
+- [ ] invalid-ID test
+- [ ] rolebook 100% consistency test
+- [ ] evidence ADDITION/rationale test
+
+## A4 — Corrections
+
+P0 priority:
+
+- [ ] `ALIAS_REMAP`
+- [ ] `REASSIGN_SPEAKER`
+- [ ] `apply_correction()`
+- [ ] `get_affected_artifacts()`
+- [ ] fixed correction → affected-stage mapping
+- [ ] deterministic propagation tests
+
+Stretch:
+
+- [ ] Scene merge
+- [ ] Scene split
+
+## A5 — Integration
+
+- [ ] Consume B golden fixture
+- [ ] Integrate C parser output
+- [ ] Integrate C provider/runtime entry
+- [ ] Integrate B StoryStructure output
+- [ ] Integrate Human Review correction
+- [ ] Integrate one `adapt_scene`
+- [ ] Run one vertical slice
+- [ ] Add smoke test / demo script
+- [ ] Update architecture screenshot / logs for course materials
+
+# 6. Dependencies on B / C / D
+
+## Waiting from B
+
+- [ ] Golden Chapter
+- [ ] 10 initial annotated snippets
+- [ ] `structure_extract@v0.1`
+- [ ] `dialogue_attribute@v0.1`
+- [ ] `screenplay_generate@v0.1`
+- [ ] expected `structure.json`
+
+## Waiting from C
+
+- [ ] txt parser
+- [ ] docx parser
+- [ ] SourceSpan normalization integration
+- [ ] ProviderAdapter
+- [ ] `generate_json()`
+- [ ] FastAPI skeleton
+- [ ] SQLite skeleton
+- [ ] analyze API contract
+
+## Waiting from D
+
+- [ ] Import page mock
+- [ ] Structure review page mock
+- [ ] UI fields validated against golden fixture
+- [ ] basic demo flow
+
+备注：这些依赖应通过 contract / fixture 并行推进，避免“等别人写完再开始”。
+
+# 7. First Vertical Slice Acceptance
+
+必须满足：
+
+- [ ] 固定一章可导入
+- [ ] 输出稳定 SourceSpan IDs
+- [ ] StoryStructure 通过 Pydantic
+- [ ] 至少包含 Character / Scene / Dialogue
+- [ ] 至少一个低置信度 review item
+- [ ] 用户修正一条 Alias 或 Speaker
+- [ ] correction 被 AgentState 接收
+- [ ] 一场 Canonical Screenplay 生成
+- [ ] screenplay block 有 `source_span_ids` 或 `ADDITION`
+- [ ] 运行过程可看到 phase/task
+- [ ] 相关单元测试通过
+- [ ] 主分支可以复现
+
+# 8. P0 System Invariants
+
+这些属于“必须通过”，不作为平均质量指标：
+
+- [ ] 所有 ID 引用合法
+- [ ] `SourceSpan.id` 唯一
+- [ ] Rolebook line coverage = 100%
+- [ ] Rolebook same-line text consistency = 100%
+- [ ] Evidence references valid = 100%
+- [x] ADDITION block 有 rationale
+- [ ] Correction propagation tests = 100%
+
+# 9. P0 AI Metrics
+
+目标值来自工程设计基线，正式门槛需在 golden/eval 数据稳定后再冻结。
+
+```text
+Character F1            target ≈ 0.85+
+Alias F1                target ≈ 0.85+
+Scene Boundary F1       target ≈ 0.75+
+Speaker Accuracy        target ≈ 0.85+
+Key Event Preservation  target ≈ 0.90+
+Evidence Coverage       target ≈ 0.95+
+```
+
+当前状态：
+
+- [ ] Dataset ready
+- [ ] Metrics script ready
+- [ ] Baseline B0 ready
+- [ ] Baseline B1 ready
+- [ ] Agent B2 ready
+- [ ] First error analysis ready
+
+# 10. Decisions / ADR Status
+
+| ADR | Decision | Status |
+|---|---|---|
+| ADR-001 | Single Orchestrator StateGraph | ACCEPTED_FROM_DESIGN |
+| ADR-002 | CanonicalScreenplay is source of truth | ACCEPTED_FROM_DESIGN |
+| ADR-003 | SQLite + versioned JSON | ACCEPTED_FROM_DESIGN |
+| ADR-004 | Single chapter is P0 unit | ACCEPTED_FROM_DESIGN |
+| ADR-005 | P0 Local Canon; Project Memory moves to P1 | ACCEPTED_FOR_IMPLEMENTATION |
+| ADR-006 | DeepSeek ProviderAdapter | ACCEPTED_FROM_DESIGN |
+| ADR-007 | JSON + Pydantic validation | ACCEPTED_FROM_DESIGN |
+| ADR-008 | Phase and Task separated | ACCEPTED_FOR_IMPLEMENTATION |
+| ADR-009 | P0 fixed correction propagation mapping | ACCEPTED_FOR_IMPLEMENTATION |
+| ADR-010 | SSE / migration / rich editor are non-blocking stretch/P1 | ACCEPTED_FOR_IMPLEMENTATION |
+
+# 11. Risks
+
+| Risk | Current level | Owner | Mitigation |
+|---|---|---|---|
+| Schema drift | HIGH | A | Domain contract + fixture + review |
+| C becomes integration bottleneck | HIGH | A/C | Contract-first + mock-first |
+| Prompt output instability | HIGH | B/C | Pydantic + repair + regression |
+| Speaker attribution quality | HIGH | B | evidence level + human review |
+| Evidence mapping gaps | MEDIUM/HIGH | A/B | invariant + schema |
+| Rolebook drift | MEDIUM/HIGH | A/D | deterministic derivation |
+| Scope explosion | HIGH | A | P0/P1 gate |
+| Team Git mistakes | HIGH initially | A | practice before real coding |
+
+# 12. Current Blockers
+
+- blocker: None for local migration and tests. GitHub write access and PR creation remain NOT_VERIFIED until attempted.
+- owner: A / repository maintainers
+- impact: A1 is available on the local feature branch but is not shared until push and PR succeed.
+- next action: Review the scoped diff, commit, push the feature branch, and create the Domain v0.1 PR.
+
+已验证的 repository inspection：
+
+```text
+Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
+Remote: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
+Base: main @ 88356602731fc4c0c713fb7af9e2ee25eb5a4405
+Working branch: feat/a-domain-schema-v0.1
+Python: 3.13.5
+Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
+Domain tests: pytest 8.4.2, 14 passed
+Full tests: pytest 8.4.2, 14 passed
+Lint: ruff 0.16.6, passed
+Existing teammate code at inspection: none
+Existing conflicting domain models: none
+```
+
+# 13. Next Action
+
+> **Review, commit, and push `feat/a-domain-schema-v0.1`, then create the Domain Schema v0.1 PR.**
+
+# 14. Update Log
+
+## 2026-09-04
+
+- Created initial GPT/Codex collaboration context for member A.
+- P0/P1 boundary set to Local Canon vs Project Memory.
+- A owns corrections / deterministic validation.
+- Phase / Task separation adopted.
+- Inspected repository: only `notes/` existed; no Git metadata or implementation was present.
+- Added minimal Python project, governance baseline, PR checklist, and ADR directory.
+- Implemented and tested Domain Schema v0.1 in `packages/domain/`.
+- Added strict evidence validation and Rolebook internal line-text consistency.
+- Domain pytest: 14 passed; ruff and compile checks passed.
+- Git branch/status/diff and team PR workflow remain blocked until repository initialization.
+- Formal repository migration attempted: HTTPS clone failed because no credentials were available.
+- SSH access also failed with `Permission denied (publickey)`; formal repository remains uninspected.
+- A1 status changed to `IMPLEMENTED_TESTED_LOCAL_ONLY`; no formal branch, commit, push, or PR was created.
+- Formal repository successfully inspected at `main` commit `8835660`; only README existed.
+- Created `feat/a-domain-schema-v0.1` from clean `main` and migrated the scoped A0/A1 files.
+- Preserved the formal README content and merged development/governance guidance instead of overwriting it.
+- A1 revalidated in a fresh formal-repository environment: Domain/full pytest 14 passed; ruff, compileall, and pip check passed.
+- A2 status wording corrected: Phase/Task enum contracts exist, while AgentState integration and transitions remain not started.

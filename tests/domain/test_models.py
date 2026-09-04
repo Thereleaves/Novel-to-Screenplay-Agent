@@ -1,0 +1,217 @@
+import pytest
+from pydantic import ValidationError
+
+from packages.domain import (
+    CanonicalScreenplay,
+    CorrectionRule,
+    DialogueLine,
+    Rolebook,
+    Scene,
+    ScreenplayBlock,
+    SourceSpan,
+    ValidationReport,
+)
+
+
+def make_block(**overrides: object) -> ScreenplayBlock:
+    data = {
+        "id": "block:1",
+        "scene_id": "screenplay-scene:1",
+        "block_type": "ACTION",
+        "text": "雨落在窗上。",
+        "source_span_ids": ["src:demo:0:0"],
+        "transformation_type": "VISUALIZE",
+        "confidence": 0.8,
+    }
+    data.update(overrides)
+    return ScreenplayBlock.model_validate(data)
+
+
+def test_source_span_id_example_is_valid() -> None:
+    span = SourceSpan(
+        id="src:demo:0:0",
+        document_id="demo",
+        chapter_index=0,
+        paragraph_index=0,
+        original_text=" 夜雨。 ",
+        normalized_text="夜雨。",
+    )
+    assert span.id == "src:demo:0:0"
+
+
+@pytest.mark.parametrize("confidence", [-0.01, 1.01])
+@pytest.mark.parametrize("model", ["scene", "dialogue"])
+def test_confidence_outside_unit_interval_fails(model: str, confidence: float) -> None:
+    if model == "scene":
+        payload = {
+            "id": "scene:1",
+            "chapter_id": "chapter:0",
+            "summary": "A meeting.",
+            "confidence": confidence,
+        }
+        model_type = Scene
+    else:
+        payload = {
+            "id": "line:1",
+            "scene_id": "scene:1",
+            "speaker_type": "CHARACTER",
+            "text": "你好。",
+            "evidence_level": "E1",
+            "confidence": confidence,
+            "review_status": "APPROVED",
+        }
+        model_type = DialogueLine
+
+    with pytest.raises(ValidationError):
+        model_type.model_validate(payload)
+
+
+def test_scene_cast_and_source_span_structure() -> None:
+    scene = Scene(
+        id="scene:1",
+        chapter_id="chapter:0",
+        source_span_ids=["src:demo:0:0"],
+        cast_ids=["character:lin"],
+        summary="Lin listens to the rain.",
+        beats=["Lin approaches the window."],
+        confidence=1,
+    )
+    assert scene.cast_ids == ["character:lin"]
+    assert scene.source_span_ids == ["src:demo:0:0"]
+
+
+def test_dialogue_line_enums_accept_contract_values_and_reject_unknown_values() -> None:
+    valid = DialogueLine(
+        id="line:1",
+        scene_id="scene:1",
+        speaker_type="INNER_VOICE",
+        text="我必须离开。",
+        evidence_level="E3",
+        confidence=0.5,
+        review_status="PENDING",
+    )
+    assert valid.speaker_type.value == "INNER_VOICE"
+
+    with pytest.raises(ValidationError):
+        DialogueLine.model_validate(
+            {
+                **valid.model_dump(mode="json"),
+                "speaker_type": "VOICE_OVER",
+            }
+        )
+
+
+def test_addition_without_source_span_passes_with_rationale() -> None:
+    block = make_block(
+        source_span_ids=[],
+        transformation_type="ADDITION",
+        rationale="Adds a visual transition.",
+    )
+    assert block.source_span_ids == []
+
+
+def test_non_addition_without_source_span_fails() -> None:
+    with pytest.raises(ValidationError):
+        make_block(source_span_ids=[], transformation_type="QUOTE")
+
+
+def test_canonical_screenplay_round_trip() -> None:
+    screenplay = CanonicalScreenplay.model_validate(
+        {
+            "id": "screenplay:demo",
+            "project_id": "project:demo",
+            "scenes": [
+                {
+                    "id": "screenplay-scene:1",
+                    "source_scene_id": "scene:1",
+                    "cast_ids": ["character:lin"],
+                    "blocks": [make_block().model_dump(mode="json")],
+                }
+            ],
+        }
+    )
+    restored = CanonicalScreenplay.model_validate_json(screenplay.model_dump_json())
+    assert restored == screenplay
+
+
+def test_rolebook_separates_core_and_enrichment() -> None:
+    rolebook = Rolebook.model_validate(
+        {
+            "id": "rolebook:lin",
+            "project_id": "project:demo",
+            "character_id": "character:lin",
+            "scenes": [
+                {
+                    "core": {
+                        "character_id": "character:lin",
+                        "scene_id": "screenplay-scene:1",
+                        "scene_order": 0,
+                        "line_ids": ["line:1"],
+                        "lines": [
+                            {
+                                "line_id": "line:1",
+                                "text": "你好。",
+                                "cue_anchor": {"line_id": "line:cue", "text": "门响了。"},
+                            }
+                        ],
+                    },
+                    "enrichment": {
+                        "scene_summary": "Lin arrives.",
+                        "objective": "Get an answer.",
+                        "emotion": "anxious",
+                        "opponent_cues": [],
+                    },
+                }
+            ],
+        }
+    )
+    assert rolebook.scenes[0].core.line_ids == ["line:1"]
+    assert rolebook.scenes[0].enrichment.objective == "Get an answer."
+
+
+@pytest.mark.parametrize("correction_type", ["ALIAS_REMAP", "REASSIGN_SPEAKER"])
+def test_p0_correction_types(correction_type: str) -> None:
+    rule = CorrectionRule.model_validate(
+        {
+            "id": "correction:1",
+            "project_id": "project:demo",
+            "type": correction_type,
+            "scope": "DIALOGUE",
+            "payload": {"from": "character:a", "to": "character:b"},
+            "affected_ids": ["line:1"],
+            "created_by": "reviewer:demo",
+            "version": 1,
+        }
+    )
+    assert rule.type.value == correction_type
+
+
+def test_validation_report_fails_only_for_error_issues() -> None:
+    warning_report = ValidationReport.model_validate(
+        {
+            "issues": [
+                {
+                    "issue_code": "LOW_CONFIDENCE",
+                    "severity": "WARNING",
+                    "message": "Review recommended.",
+                    "affected_ids": ["line:1"],
+                    "repairable": False,
+                }
+            ]
+        }
+    )
+    error_report = ValidationReport.model_validate(
+        {
+            "issues": [
+                {
+                    "issue_code": "INVALID_REFERENCE",
+                    "severity": "ERROR",
+                    "message": "Source span does not exist.",
+                    "affected_ids": ["src:missing"],
+                    "repairable": True,
+                }
+            ]
+        }
+    )
+    assert warning_report.passed is True
+    assert error_report.passed is False

@@ -1,0 +1,675 @@
+# gptcontext.md
+
+> 用途：给 GPT 提供稳定、长期的项目上下文。
+> GPT 负责帮助成员 A 做架构决策、任务拆分、Codex 提示词、代码审查、风险判断和阶段规划。
+> 动态进度读取 `project_state.md`；具体执行约束读取 `agent.md`。
+
+# 1. 项目概述
+
+项目名称：**小说转剧本 Agent**
+
+定位：
+
+> 面向小说作者、编剧、短剧团队与配音团队的 AI 剧本生产工作台。系统接收格式松散的小说文本，抽取角色、别名、场景、事件和台词等结构，再生成规范化完整剧本和角色本，并维护原文到剧本的可追溯映射。
+
+课程目标强调：
+
+- 系统完成度；
+- 方法创新性；
+- 可行性；
+- 可展示/评估性；
+- 报告中的分析、思考和迭代。
+
+项目选择“具体场景下的 Agent”，重点体现：
+
+- 状态化工作流；
+- 类型化工具调用；
+- Human-in-the-loop；
+- 可追溯证据；
+- 自动验证与局部修复；
+- 后续 P1 的项目级记忆。
+
+# 2. 当前产品故事
+
+用户输入一章小说后：
+
+1. 系统规范化文本并建立 `SourceSpan`；
+2. AI 抽取角色、别名、场景、事件节拍和台词；
+3. 对低置信度别名 / speaker 进入 Human Review；
+4. 用户修正关键结构错误；
+5. Agent 依据确认后的结构逐场改编；
+6. 形成唯一规范源 `CanonicalScreenplay`；
+7. 角色本从完整剧本确定性派生；
+8. 每个剧本块保留原文证据；
+9. Validator 检查引用、角色本一致性和证据完整性；
+10. 可修复问题进入自动 `REPAIR`；
+11. 导出 Markdown / Word。
+
+# 3. P0 / P1 / P2
+
+## P0 — 当前唯一开发目标
+
+单章 3,000–10,000 汉字：
+
+```text
+txt/docx
+→ SourceSpan
+→ Character / Alias / Scene / Dialogue
+→ Human Review
+→ Canonical Screenplay
+→ Rolebook
+→ Evidence Mapping
+→ Basic Validator / Automatic Target Repair
+→ Markdown / Word
+```
+
+P0 采用 Local Canon / Correction Rules。
+
+P0 重点创新：
+
+1. **结构先确认再生成**；
+2. **角色本确定性派生**；
+3. **改编证据链**；
+4. **人工修正传播**；
+5. **Validator / Repair Loop**；
+6. 可观察 Agent State / Tool execution。
+
+## P1 — P0 稳定后
+
+- 多章节；
+- Project Memory；
+- Character Knowledge Boundary；
+- 跨章节 alias / relationship / fact / style；
+- 用户主动局部重写；
+- 更完整语义一致性；
+- 多章节检索。
+
+## P2 — 课程后续产品路线
+
+- PDF / EPUB；
+- 分集；
+- 分镜；
+- 短视频；
+- 多人协作；
+- 制作清单；
+- 排练模式；
+- 专业影视生产能力。
+
+# 4. 当前 Agent 架构
+
+采用：
+
+> **单 Orchestrator + 类型化 Tool + 状态图 + Human Review + Validator/Repair**
+
+工作流由代码控制，LLM 只负责语义判断和内容生成。
+
+P0 Phase：
+
+```text
+INGEST
+ANALYZE
+REVIEW
+ADAPT
+DERIVE
+VERIFY
+REPAIR
+EXPORT
+```
+
+典型 Task：
+
+```text
+PARSE_SOURCE
+INDEX_SOURCE_SPANS
+RESOLVE_CHARACTERS
+SPLIT_SCENES
+ATTRIBUTE_DIALOGUE
+ADAPT_SCENE
+DERIVE_ROLEBOOK
+VALIDATE_REFERENCES
+VALIDATE_ROLEBOOK
+VALIDATE_EVIDENCE
+REPAIR_SCENE
+EXPORT_MARKDOWN
+EXPORT_DOCX
+```
+
+重要转移：
+
+```text
+ANALYZE
+  ├── pending_review > 0 → REVIEW → ADAPT
+  └── pending_review = 0 → ADAPT
+```
+
+`REPAIR` 属于 P0 自动目标修复。
+用户主动要求“加强冲突、改写这段”等属于 P1 Local Rewrite。
+
+# 5. 核心领域对象
+
+## SourceSpan
+
+表示可稳定追踪的小说源片段。
+
+P0 重点字段：
+
+```text
+id
+document_id
+chapter_index
+paragraph_index
+original_text
+normalized_text
+```
+
+ID pattern：
+
+```text
+src:{document_id}:{chapter_index}:{paragraph_index}
+```
+
+同一对象只保留一个主键 `id`。
+
+## Character
+
+```text
+id
+canonical_name
+aliases
+role_type
+traits
+```
+
+P0 只需要支撑单章角色规范化。
+
+## Scene
+
+```text
+id
+source_span_ids
+location
+time_of_day
+cast_ids
+summary
+beats
+boundary_reason
+confidence
+```
+
+## DialogueLine
+
+```text
+id
+scene_id
+speaker_id
+speaker_type
+text
+emotion
+cue_before
+source_span_ids
+evidence_level
+confidence
+review_status
+```
+
+## CanonicalScreenplay
+
+完整剧本是唯一规范化剧本源。
+
+所有角色本必须引用它的：
+
+```text
+scene_id
+line_id
+text
+```
+
+## Rolebook
+
+分为：
+
+### Deterministic Core
+
+- 场景顺序；
+- scene_id；
+- line_id；
+- 本人台词；
+- cue anchor。
+
+### LLM Enrichment
+
+- 本场摘要；
+- 本场目标；
+- 情绪；
+- 对手提示。
+
+软件门禁：
+
+```text
+line coverage = 100%
+same line_id text consistency = 100%
+```
+
+## CorrectionRule
+
+P0 优先：
+
+```text
+ALIAS_REMAP
+REASSIGN_SPEAKER
+```
+
+Scene merge/split 属于 stretch。
+
+# 6. Evidence 设计
+
+剧本块必须：
+
+```text
+source_span_ids != []
+```
+
+或：
+
+```text
+transformation_type = ADDITION
+rationale != empty
+```
+
+变换类型：
+
+```text
+QUOTE
+PARAPHRASE
+VISUALIZE
+COMPRESS
+ADDITION
+```
+
+Evidence 的作用：
+
+1. 用户信任；
+2. 错误定位；
+3. 忠实性检查；
+4. 原文—剧本 UI；
+5. 实验评估。
+
+# 7. 四人团队
+
+## A — Tech Lead / Agent 与集成
+
+负责人当前用户。
+
+职责：
+
+- Domain Schema；
+- AgentState；
+- Phase / Task；
+- LangGraph graph；
+- Correction propagation；
+- deterministic validation；
+- CI；
+- 主分支集成；
+- ADR；
+- scope / milestone / risk；
+- 课程技术材料。
+
+## B — AI 与评测
+
+- Prompt；
+- character / alias / scene / dialogue AI；
+- screenplay generation；
+- semantic validation；
+- Golden Dataset；
+- annotation；
+- evaluation；
+- error analysis。
+
+B 只调用 C 暴露的 Provider abstraction，不负责 API plumbing。
+
+## C — Backend / Runtime
+
+- txt/docx parser；
+- DeepSeek ProviderAdapter；
+- Pydantic JSON repair；
+- FastAPI；
+- SQLite；
+- artifacts；
+- llm call logging；
+- token/cost；
+- run management；
+- Docker。
+
+## D — Frontend / Demo / QA
+
+- React；
+- Import；
+- Structure Review；
+- Screenplay / Rolebook；
+- Evidence compare；
+- export UX；
+- Playwright；
+- demo script。
+
+# 8. 四个共享契约
+
+1. Domain Schema — A owner。
+2. Golden Fixtures — B owner。
+3. OpenAPI — C owner。
+4. Prompt Contract — B owner。
+
+GPT 在给出方案时必须检查：
+
+> 这个建议会不会改变共享契约？
+
+如会改变，需要明确列出 B/C/D 的同步动作。
+
+# 9. 技术栈
+
+```text
+React + TypeScript + Vite + Ant Design
+Python + FastAPI + Pydantic
+LangGraph StateGraph
+SQLite + versioned JSON
+DeepSeek OpenAI-compatible API
+python-docx
+pytest + Vitest + Playwright
+Docker Compose
+```
+
+P0 外部 API 推理，本地无需 GPU。
+
+# 10. 工程原则
+
+## Contract-first
+
+先定义：
+
+```text
+schema
+input
+output
+error
+fixture
+```
+
+再写实现。
+
+## Mock-first
+
+D 可在 C 实现 API 前使用 fixture 开发 UI。
+
+## Small-diff
+
+Codex 每次只完成一个小任务。
+
+## Deterministic where possible
+
+以下尽量用代码：
+
+```text
+ID
+reference validation
+Rolebook derivation
+correction propagation
+Evidence integrity
+schema validation
+```
+
+以下交给 LLM：
+
+```text
+隐式角色识别
+复杂 alias resolution
+scene semantic segmentation
+ambiguous speaker attribution
+script adaptation
+semantic consistency
+targeted repair
+```
+
+## Observable
+
+每次 LLM 调用至少记录：
+
+```text
+model
+prompt_version
+input_hash
+input_tokens
+output_tokens
+latency
+phase
+task
+```
+
+# 11. P0 工程收缩决策
+
+以下能力不应阻塞 P0：
+
+- SSE：可先轮询 `/runs/{id}`；
+- 通用 dependency DAG：P0 使用固定映射；
+- Schema migration：P1；
+- Scene merge/split：stretch；
+- expected_version + 409：stretch/P1；
+- Idempotency-Key：stretch；
+- TipTap：P1；
+- 用户系统 / ownership：课程 Demo 不要求；
+- 完整进程重启恢复：P0 先做到 stage artifact 可重跑；
+- 历史 Schema migration fixture：P1。
+
+GPT 在规划任务时优先保护这个范围。
+
+# 12. P0 评测设计
+
+## Baselines
+
+### B0 — Direct Prompt
+
+```text
+Novel → Screenplay
+```
+
+### B1 — Structured Pipeline
+
+```text
+Novel → StoryStructure → Scene-by-scene Screenplay
+```
+
+### B2 — Agent
+
+```text
+B1
++ Human Review
++ Validator
++ Automatic Repair
+```
+
+P1 Project Memory 不进入 P0 baseline。
+
+## AI Quality Metrics
+
+- Character F1；
+- Alias F1；
+- Scene Boundary F1；
+- Speaker Accuracy；
+- Key Event Preservation；
+- Evidence Coverage；
+- 人工忠实性 / 可拍摄性 / 角色声音 / 节奏 / 角色本实用性。
+
+## System Correctness Invariants
+
+- Rolebook line coverage = 100%；
+- Rolebook same-line text consistency = 100%；
+- Correction propagation test pass = 100%；
+- invalid IDs = 0；
+- evidence reference validity = 100%。
+
+AI 指标允许统计误差；确定性系统 invariant 必须通过测试。
+
+# 13. GPT 与 Codex 的协作方式
+
+GPT 负责：
+
+1. 根据 `project_state.md` 判断下一步；
+2. 把目标拆成一个 Codex 可执行任务；
+3. 明确允许修改的目录；
+4. 明确输入 / 输出 contract；
+5. 明确 acceptance tests；
+6. 审查 Codex diff / 日志；
+7. 判断是否需要 ADR；
+8. 更新下一阶段技术路线。
+
+给 Codex 的任务应尽量使用：
+
+```text
+Context
+Goal
+Allowed files
+Shared contracts
+Implementation requirements
+Tests
+Do not touch
+Completion report
+```
+
+避免：
+
+> “把整个系统实现出来”。
+
+# 14. GPT 做代码审查时关注
+
+优先检查：
+
+1. 有没有破坏 Domain Schema；
+2. Phase / Task 是否混淆；
+3. 是否误把 P1 功能塞进 P0；
+4. 是否把 deterministic 问题交给 LLM；
+5. 是否引入第二套数据模型；
+6. 是否创建无必要框架；
+7. 是否缺测试；
+8. 是否没有 SourceSpan provenance；
+9. Rolebook 是否独立重新生成台词；
+10. Correction 是否真正传播；
+11. 是否修改了其他 Owner 模块；
+12. 是否与 `project_state.md` 状态一致。
+
+# 15. 当前最重要的工程目标
+
+短期唯一目标：
+
+```text
+Golden Chapter
+  ↓
+SourceSpan
+  ↓
+StoryStructure
+  ↓
+Human Review
+  ↓
+One Canonical Screenplay Scene
+```
+
+该垂直切片同时验证：
+
+- Schema；
+- parser；
+- Provider；
+- Prompt；
+- Agent State；
+- Human Review；
+- correction；
+- API；
+- UI contract；
+- 最小生成链路。
+
+在它跑通以前，不扩展多章节 Memory、复杂 UI 或生产级基础设施。
+
+# 16. 已验证的实现基线（2026-09-04）
+
+正式仓库已接入，A1 Domain Schema v0.1 已在正式仓库 feature branch 迁移并重新测试。
+动态进度、branch、commit、PR 和 blocker 仍以 `project_state.md` 为唯一来源；本节只记录
+后续 GPT/Codex 必须遵守的稳定实现事实。
+
+## 16.1 当前仓库结构
+
+```text
+packages/domain/       # Domain Schema v0.1
+tests/domain/          # Domain contract tests
+docs/adr/              # ADR 入口
+.github/               # PR checklist
+pyproject.toml         # Python、pytest、ruff 配置
+README.md              # 开发与 main workflow 说明
+notes/                 # 项目上下文与设计文档
+```
+
+当前尚未建立或验证：
+
+```text
+packages/agent/
+apps/api/
+apps/web/
+CI
+PR review / merge workflow
+```
+
+正式 source of truth：
+
+```text
+GitHub: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
+Local: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
+Default branch: main
+```
+
+临时目录 `/labmount/users/202400390026/projects/novel_to_srceenplay` 只保留迁移前成果，
+不再作为正式开发仓库，也不得在其中执行 `git init`。
+
+## 16.2 Domain Schema v0.1
+
+共享 Python contract 从以下入口导入：
+
+```python
+from packages.domain import SourceSpan, StoryStructure, CanonicalScreenplay
+```
+
+实现采用 Pydantic v2，未知字段默认拒绝。当前项目依赖范围：
+
+```text
+pydantic >=2.10,<3
+```
+
+已冻结的 v0.1 决策：
+
+- `SourceSpan` 只有 `id` 一个主键，并校验
+  `src:{document_id}:{chapter_index}:{paragraph_index}`；
+- `ScreenplayBlock` 统一使用 `id`，不并存 `block_id`；
+- confidence 字段校验 `[0, 1]`；
+- 无 `source_span_ids` 的 block 必须是 `ADDITION` 且提供非空 rationale；
+- `CanonicalScreenplay` 使用 `schema_version = "0.1"`，仍是唯一剧本 source of truth；
+- Rolebook 显式拆分 deterministic core 与 LLM enrichment；
+- Rolebook core 的 `line_ids` 必须与本人台词引用顺序一致；同一 Rolebook 内相同
+  `line_id` 的文本必须一致；
+- 跨 `CanonicalScreenplay` 的 Rolebook 100% line coverage 属于后续 A3 deterministic
+  validator，不由独立 schema 假装保证；
+- `CorrectionRule` 的 P0 类型仅开放 `ALIAS_REMAP` 与 `REASSIGN_SPEAKER`；
+- `Phase` 与 `Task` 是两个独立 enum，目前只定义 contract，未实现状态图。
+
+## 16.3 当前验证入口
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check .
+```
+
+正式仓库 A1 验证结果：Domain pytest 14 passed，全量 pytest 14 passed，ruff、compileall
+与 pip dependency check 均通过。
+
+## 16.4 后续共享契约使用要求
+
+- B 的 Prompt output 与 golden fixture 必须通过 `packages.domain` validation；
+- C 的 FastAPI request/response 应直接复用这些 Pydantic models，不复制第二套定义；
+- D 应通过 C 的 OpenAPI 生成 TypeScript 类型，不手写第二套 Domain models；
+- v0.1 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
+- 在 A3 前，不得把 Rolebook 跨产物 coverage 声明为已实现。

@@ -1,0 +1,6 @@
+# Architecture Decision Records
+
+Use this directory for decisions that materially change architecture, shared contracts,
+or the P0/P1 boundary. Name records `NNNN-short-title.md` and record context, decision,
+consequences, and status. Design decisions listed only in `notes/project_state.md` remain
+design baselines until a dedicated ADR is added.
