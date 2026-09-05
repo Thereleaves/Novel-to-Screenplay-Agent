@@ -11,7 +11,7 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-04
+last_updated: 2026-09-05
 status: REPOSITORY_VERIFIED / A1_PUBLISHED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
@@ -24,11 +24,9 @@ repository:
   inspected_branch: main
   working_branch: feat/a-domain-schema-v0.1
   inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-  published_commit: 858d6c662dd328c24172bbb976b25dcc209b8dcf
+  published_commit: 775ef80cfbcd8ee5d7c52be4fabad90950ac993d
   remote_branch: origin/feat/a-domain-schema-v0.1
   pr_status: PENDING
-  local_commits_pending_push: true
-  notes_status: UPDATED_LOCAL_PENDING_PUSH
 ```
 
 说明：
@@ -39,6 +37,7 @@ repository:
 - A1 已在正式仓库独立环境重新测试，并成功发布到远程 feature branch。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - `notes/README.md` 已建立文档索引；工程设计 v1.2 为当前基线，v1.1 作为历史版本保留。
+- 本地与远程 feature branch 已核验同步到 `775ef80`；PR 创建、review、merge 尚未验证。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -370,10 +369,10 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: Local notes/status commits still need an interactive push; PR has not been created or reviewed.
+- blocker: This context update still needs to be committed/pushed; Domain Schema v0.1 PR has not been verified as created, reviewed, or merged.
 - owner: A / team reviewers
 - impact: Domain Schema v0.1 is published and reviewable as a remote branch, but is not merged into `main`.
-- next action: Push the pending notes/status commits, then create the Domain Schema v0.1 PR and request team review.
+- next action: Publish this notes update, then create the Domain Schema v0.1 PR and request team contract review.
 
 已验证的 repository inspection：
 
@@ -393,7 +392,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Push pending notes/status commits, then create and review the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
+> **Publish this notes update, then create and review the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
 
 # 14. Update Log
 
@@ -424,3 +423,10 @@ Existing conflicting domain models: none
 - Added `notes/README.md` to define document precedence and prevent v1.1/v1.2 ambiguity.
 - Preserved engineering design v1.1 as history and added v1.2 as the current P0 engineering baseline.
 - Added the team ownership supplement and updated stable/dynamic context to reference the formal notes set.
+
+## 2026-09-05
+
+- Verified local HEAD and `origin/feat/a-domain-schema-v0.1` both point to `775ef80`.
+- Marked notes and status synchronization as published; no local commits were pending at inspection time.
+- Added the next-stage decision gate: finish PR review/merge before starting A2.
+- Recorded A2 as the next candidate only after Domain v0.1 is merged and revalidated on `main`.

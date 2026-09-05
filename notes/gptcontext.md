@@ -684,3 +684,22 @@ python3 -m venv .venv
 - `分工及重要事项.md` 是团队分工补充，不得覆盖正式共享契约；
 - 文档若与仓库实现不一致，以 `project_state.md` 中经过验证的事实为准，并安排后续修正；
 - 更新历史设计文件时保留版本，不直接覆盖或伪装为已实现状态。
+
+# 17. 下一阶段决策检查点（2026-09-05）
+
+当前 feature branch `feat/a-domain-schema-v0.1` 已同步到远程，最新已验证提交为
+`775ef80`。A1 的代码、测试、治理基线和 notes 文档均已发布到该分支。
+
+在与 GPT 商讨下一步时，必须先确认：
+
+1. Domain Schema v0.1 PR 是否已经创建；
+2. 是否至少有一名团队成员完成 contract review；
+3. PR 是否已经合并到 `main`；
+4. 合并后的 `main` 是否重新运行 Domain pytest 并保持通过。
+
+如果上述 review/merge 尚未完成，唯一优先事项是完成 Domain v0.1 PR 流程，不启动 A2。
+如果已经完成，成员 A 的下一项独立任务才是 A2：定义 `AgentState`、把现有 Phase/Task
+enum 接入状态、实现最小 transition helpers 与 REVIEW bypass，并添加确定性状态转移测试。
+
+A2 不应同时夹带 A3 validator、A4 correction propagation、FastAPI、Prompt、React 或 P1
+能力。开始 A2 前应从最新 `main` 新建独立 feature branch。
