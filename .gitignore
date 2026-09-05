@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# 密钥与本地配置
+.env
+.env.local
+
+# 数据与产物（运行期生成，不入库）
+data/
+*.db
+*.sqlite3
+
+# 前端（成员 D 后续）
+node_modules/
+dist-web/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 测试与覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
