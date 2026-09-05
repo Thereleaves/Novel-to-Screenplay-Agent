@@ -604,7 +604,7 @@ notes/                 # 项目上下文与设计文档
 ```
 
 `notes/` 的文档优先级与用途由 `notes/README.md` 统一索引。当前工程设计基线为
-`小说转剧本Agent_工程设计文档_v1.2.md`；v1.1 只用于历史追溯。
+`小说转剧本Agent_工程设计文档_v1.3.md`；v1.2 是上一版基线，v1.1 只用于历史追溯。
 
 当前尚未建立或验证：
 
@@ -627,7 +627,7 @@ Default branch: main
 临时目录 `/labmount/users/202400390026/projects/novel_to_srceenplay` 只保留迁移前成果，
 不再作为正式开发仓库，也不得在其中执行 `git init`。
 
-## 16.2 Domain Schema v0.1
+## 16.2 Domain Schema v0.1.1
 
 共享 Python contract 从以下入口导入：
 
@@ -641,7 +641,7 @@ from packages.domain import SourceSpan, StoryStructure, CanonicalScreenplay
 pydantic >=2.10,<3
 ```
 
-已冻结的 v0.1 决策：
+从 v0.1 延续且在 v0.1.1 保持的决策：
 
 - `SourceSpan` 只有 `id` 一个主键，并校验
   `src:{document_id}:{chapter_index}:{paragraph_index}`；
@@ -654,7 +654,8 @@ pydantic >=2.10,<3
   `line_id` 的文本必须一致；
 - 跨 `CanonicalScreenplay` 的 Rolebook 100% line coverage 属于后续 A3 deterministic
   validator，不由独立 schema 假装保证；
-- `CorrectionRule` 的 P0 类型仅开放 `ALIAS_REMAP` 与 `REASSIGN_SPEAKER`；
+- `CorrectionRule` 的 P0 类型仅开放 `ALIAS_REMAP` 与 `REASSIGN_SPEAKER`，v0.1.1 已将
+  对应 payload 收敛为 typed discriminated union；
 - `Phase` 与 `Task` 是两个独立 enum，目前只定义 contract，未实现状态图。
 
 ## 16.3 当前验证入口
@@ -666,8 +667,8 @@ python3 -m venv .venv
 .venv/bin/python -m ruff check .
 ```
 
-正式仓库 A1 验证结果：Domain pytest 14 passed，全量 pytest 14 passed，ruff、compileall
-与 pip dependency check 均通过。
+正式仓库 A1.1 验证结果：Domain pytest 25 passed，全量 pytest 25 passed，editable install、
+ruff、compileall 与 pip dependency check 均通过。
 
 ## 16.4 后续共享契约使用要求
 
@@ -680,10 +681,35 @@ python3 -m venv .venv
 ## 16.5 Notes 文档治理
 
 - `agent.md`、`gptcontext.md`、`project_state.md` 依次作为执行约束、稳定上下文和动态状态；
-- 工程设计文档 v1.2 是当前设计基线，v1.1 是历史版本；
+- 工程设计文档 v1.3 是当前 P0 Contract Closure 基线，v1.2 是上一版基线，v1.1 是历史版本；
 - `分工及重要事项.md` 是团队分工补充，不得覆盖正式共享契约；
 - 文档若与仓库实现不一致，以 `project_state.md` 中经过验证的事实为准，并安排后续修正；
 - 更新历史设计文件时保留版本，不直接覆盖或伪装为已实现状态。
+
+## 16.6 A1.1 P0 Contract Closure
+
+Domain Schema v0.1.1 收敛以下稳定共享决策：
+
+- `SourceSpan.id` 仍由 C parser 按 `src:{document_id}:{chapter_index}:{paragraph_index}`
+  确定性生成；
+- Character、Scene、DialogueLine、ScreenplayBlock、Rolebook 与 CorrectionRule 的最终 ID
+  由 application deterministic layer 通过 `packages.domain` helper 分配，ordinal 至少四位补零；
+- raw LLM result 只承担语义候选，不拥有 final canonical ID authority；进入 shared Domain
+  Model 前必须经过 deterministic normalization / ID assignment；
+- CorrectionRule 是以 `type` 为 discriminator 的 typed union，分别使用
+  `AliasRemapPayload` 与 `ReassignSpeakerPayload`；
+- `StoryStructure`、`CanonicalScreenplay`、`Rolebook`、`ValidationReport` 顶层携带
+  `schema_version = "0.1"`；schema version 与 artifact revision `version` 含义不同；
+- `speaker_type == CHARACTER` 时 `speaker_id` 必须非空；不额外禁止 INNER_VOICE 引用人物；
+- `NormalizedDocument` 在 P0 是 C parser/infra 私有类型，对共享层输出 `list[SourceSpan]`；
+  P0 不建立 shared Chapter model，P1 多章节时再评估；
+- `AgentState` 是内部 persistent state；外部使用更小的 `RunStatus` / `RunEnvelope` 投影，
+  两者 exact schema 与运行时代码均由 A2 实现；
+- B 必须完成 `notes/contracts/ai_semantic_contract_matrix.md`。未经 B 将字段明确标为
+  `P0_REQUIRED` 并经 A/B/C 确认，不新增 AI semantic fields。
+
+本次 CorrectionRule refinement 会影响 B fixture、C OpenAPI 和 D generated types，需要在
+A1.1 B/C review 后再合并。A2 尚未开始。
 
 # 17. 下一阶段决策检查点（2026-09-05）
 
@@ -697,9 +723,13 @@ python3 -m venv .venv
 3. PR 是否已经合并到 `main`；
 4. 合并后的 `main` 是否重新运行 Domain pytest 并保持通过。
 
-如果上述 review/merge 尚未完成，唯一优先事项是完成 Domain v0.1 PR 流程，不启动 A2。
-如果已经完成，成员 A 的下一项独立任务才是 A2：定义 `AgentState`、把现有 Phase/Task
-enum 接入状态、实现最小 transition helpers 与 REVIEW bypass，并添加确定性状态转移测试。
+当前 A1.1 已针对 C 的 blocking review 完成 Domain v0.1.1 contract refinement；下一门禁
+是 B/C 复审，其中 B 需完成 AI Semantic Contract Matrix。复审无 blocking issue 后，才可
+更新/合并 A1 PR 并在 main 做回归。不启动 A2。
+
+只有 A1.1 reviewed、merged 且 main regression passed 后，成员 A 的下一项独立任务才是
+A2：定义 `AgentState` / `RunStatus`、把现有 Phase/Task enum 接入状态、实现最小
+transition helpers 与 REVIEW bypass，并添加确定性状态转移测试。
 
 A2 不应同时夹带 A3 validator、A4 correction propagation、FastAPI、Prompt、React 或 P1
 能力。开始 A2 前应从最新 `main` 新建独立 feature branch。
