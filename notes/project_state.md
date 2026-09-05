@@ -12,23 +12,24 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-05
-status: REPOSITORY_VERIFIED / A1_PUBLISHED / PR_PENDING
+status: A1_1_IMPLEMENTED_TESTED / REVIEW_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED
-  push_status: SUCCESS
+  push_status: A1_BASE_SUCCESS / A1_1_PENDING
   inspected: true
   default_branch: main
   inspected_branch: main
   working_branch: feat/a-domain-schema-v0.1
   inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-  published_commit: f7cb28c17ba53003fa0db4eb566543d2dc7d238f
+  published_commit: a0db7e0335f4d73cd39c20afbff1802dd1f1f720
   remote_branch: origin/feat/a-domain-schema-v0.1
   pr_status: PENDING
   pr_query_status: NOT_QUERYABLE_FROM_CODEX
   pr_creation: USER_ACTION_REQUIRED
+  review_status: C_BLOCKERS_ADDRESSED / B_C_REVIEW_PENDING
 ```
 
 说明：
@@ -36,10 +37,11 @@ repository:
 - 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
-- A1 已在正式仓库独立环境重新测试，并成功发布到远程 feature branch。
+- A1 基线已发布；A1.1 Contract Closure 已在本地实现并测试，尚待提交、发布和 B/C 复审。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
-- `notes/README.md` 已建立文档索引；工程设计 v1.2 为当前基线，v1.1 作为历史版本保留。
-- 本地与远程 feature branch 已核验同步到 `775ef80`；PR 创建、review、merge 尚未验证。
+- `notes/README.md` 已建立文档索引；工程设计 v1.3 为当前 P0 Contract Closure 基线。
+- A1 基线的本地与远程 feature branch 已核验同步到 `a0db7e0`；A1.1 本地变更尚未发布。
+- PR 创建、A1.1 B/C re-review 与 merge 尚未验证。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -121,7 +123,7 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 
 | Contract | Owner | Status | Current version | Notes |
 |---|---|---|---|---|
-| Domain Schema | A | IMPLEMENTED_TESTED_IN_FORMAL_REPO | v0.1 | On `feat/a-domain-schema-v0.1`, pending review/merge |
+| Domain Schema | A | A1_1_IMPLEMENTED_TESTED / REVIEW_PENDING | v0.1.1 | Review-driven contract refinement on `feat/a-domain-schema-v0.1` |
 | Golden Fixtures | B | NOT_VERIFIED | — | Need golden chapter + expected JSON |
 | OpenAPI | C | NOT_VERIFIED | — | Contract-first |
 | Prompt Contract | B | NOT_VERIFIED | v0.1 planned | Output schema follows Domain |
@@ -194,6 +196,28 @@ Exit criteria:
 - B fixture can validate；
 - C API types can import/reuse；
 - D mock JSON can follow the same contract。
+
+## A1.1 — P0 Contract Closure
+
+- [x] Add deterministic canonical entity ID helpers and ownership contract
+- [x] Replace untyped CorrectionRule payload with typed discriminated variants
+- [x] Add `schema_version = "0.1"` to all required top-level artifacts
+- [x] Enforce `CHARACTER → non-empty speaker_id`
+- [x] Extend package discovery to future `apps*`
+- [x] Create AI Semantic Contract Matrix
+- [ ] B completes task-by-task semantic decisions
+- [ ] B/C re-review Domain Schema v0.1.1
+- [ ] Publish A1.1 commits
+- [ ] Merge PR and pass main regression
+
+Implementation boundary:
+
+```text
+NormalizedDocument = C private P0 parser type
+Chapter shared model = deferred to P1
+AgentState / RunStatus code = A2, NOT_IMPLEMENTED
+AI semantic fields = PENDING_B_REVIEW, not inferred by A
+```
 
 ## A2 — Agent Contract
 
@@ -355,6 +379,7 @@ Evidence Coverage       target ≈ 0.95+
 | ADR-008 | Phase and Task separated | ACCEPTED_FOR_IMPLEMENTATION |
 | ADR-009 | P0 fixed correction propagation mapping | ACCEPTED_FOR_IMPLEMENTATION |
 | ADR-010 | SSE / migration / rich editor are non-blocking stretch/P1 | ACCEPTED_FOR_IMPLEMENTATION |
+| ADR-011 | P0 Contract Closure: deterministic IDs, typed corrections, artifact schema versions, speaker invariant; RunStatus deferred to A2 | ACCEPTED / REVIEW_PENDING |
 
 # 11. Risks
 
@@ -371,10 +396,11 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: PR_STATUS_NOT_QUERYABLE_FROM_CODEX — no authenticated PR tool is available; user action is required to create or confirm the PR.
-- owner: A / team reviewers
-- impact: Domain Schema v0.1 is published and reviewable as a remote branch, but is not merged into `main`.
-- next action: Create the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main` and request B/C contract review.
+- blocker: A1_1_REVIEW_PENDING — B has not completed the task-by-task AI Semantic Contract Matrix and B/C have not re-reviewed Domain Schema v0.1.1.
+- owner: B / C, coordinated by A
+- impact: A1.1 cannot be approved or merged; A2 remains gated.
+- operational note: no authenticated PR query tool is available in Codex, so PR existence/status still requires user confirmation.
+- next action: B/C review Domain Schema v0.1.1 and B completes AI Semantic Contract Matrix.
 
 已验证的 repository inspection：
 
@@ -385,8 +411,8 @@ Base: main @ 88356602731fc4c0c713fb7af9e2ee25eb5a4405
 Working branch: feat/a-domain-schema-v0.1
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
-Domain tests: pytest 8.4.2, 14 passed
-Full tests: pytest 8.4.2, 14 passed
+Domain tests: pytest 8.4.2, 25 passed for A1.1
+Full tests: pytest 8.4.2, 25 passed for A1.1
 Lint: ruff 0.16.6, passed
 Existing teammate code at inspection: none
 Existing conflicting domain models: none
@@ -394,7 +420,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Create the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
+> **B/C review Domain Schema v0.1.1 and B completes AI Semantic Contract Matrix.**
 
 # 14. Update Log
 
@@ -436,3 +462,11 @@ Existing conflicting domain models: none
 - Re-ran formal-repository regression: Domain pytest 14 passed, full pytest 14 passed, ruff/compileall/pip check passed.
 - Re-verified frozen Domain v0.1 fields and enum contracts by runtime introspection; no contract/documentation mismatch found.
 - PR status could not be queried from Codex because no authenticated PR tool is available; PR remains `PENDING` and requires user action.
+- Implemented A1.1 deterministic ID helpers, typed CorrectionRule payload variants, top-level
+  artifact schema versions, CHARACTER speaker invariant, and future `apps*` package discovery.
+- Added the AI Semantic Contract Matrix with all unconfirmed semantic decisions marked
+  `PENDING_B_REVIEW`; no speculative AI fields were added.
+- Created engineering baseline v1.3 and ADR-011; retained v1.1/v1.2 as historical baselines.
+- Revalidated A1.1 locally: Domain/full pytest 25 passed; ruff, compileall, pip check, editable
+  install, and git diff check passed.
+- A2 AgentState/RunStatus implementation remains not started and gated on A1.1 review/merge/main regression.
