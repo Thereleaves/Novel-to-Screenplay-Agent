@@ -24,9 +24,11 @@ repository:
   inspected_branch: main
   working_branch: feat/a-domain-schema-v0.1
   inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-  published_commit: 775ef80cfbcd8ee5d7c52be4fabad90950ac993d
+  published_commit: f7cb28c17ba53003fa0db4eb566543d2dc7d238f
   remote_branch: origin/feat/a-domain-schema-v0.1
   pr_status: PENDING
+  pr_query_status: NOT_QUERYABLE_FROM_CODEX
+  pr_creation: USER_ACTION_REQUIRED
 ```
 
 说明：
@@ -369,10 +371,10 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: This context update still needs to be committed/pushed; Domain Schema v0.1 PR has not been verified as created, reviewed, or merged.
+- blocker: PR_STATUS_NOT_QUERYABLE_FROM_CODEX — no authenticated PR tool is available; user action is required to create or confirm the PR.
 - owner: A / team reviewers
 - impact: Domain Schema v0.1 is published and reviewable as a remote branch, but is not merged into `main`.
-- next action: Publish this notes update, then create the Domain Schema v0.1 PR and request team contract review.
+- next action: Create the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main` and request B/C contract review.
 
 已验证的 repository inspection：
 
@@ -392,7 +394,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Publish this notes update, then create and review the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
+> **Create the Domain Schema v0.1 PR from `feat/a-domain-schema-v0.1` into `main`.**
 
 # 14. Update Log
 
@@ -430,3 +432,7 @@ Existing conflicting domain models: none
 - Marked notes and status synchronization as published; no local commits were pending at inspection time.
 - Added the next-stage decision gate: finish PR review/merge before starting A2.
 - Recorded A2 as the next candidate only after Domain v0.1 is merged and revalidated on `main`.
+- Re-audited the A1 branch against `origin/main`: 18 expected files changed, no B/C/D owner directories, and `git diff --check` passed.
+- Re-ran formal-repository regression: Domain pytest 14 passed, full pytest 14 passed, ruff/compileall/pip check passed.
+- Re-verified frozen Domain v0.1 fields and enum contracts by runtime introspection; no contract/documentation mismatch found.
+- PR status could not be queried from Codex because no authenticated PR tool is available; PR remains `PENDING` and requires user action.
