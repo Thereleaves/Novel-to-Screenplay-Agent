@@ -1,7 +1,7 @@
 # AI Semantic Contract Matrix
 
-> 状态：`PENDING_B_REVIEW`  
-> Owner：B（AI / Evaluation）；A 维护 shared Domain Schema。  
+> 状态：`PENDING_B_REVIEW`
+> Owner：B（AI / Evaluation）；A 维护 shared Domain Schema。
 > 目的：逐任务确认 P0 AI 语义需求；本文件中的问题不自动构成 Schema 变更。
 
 ## Review Gate
