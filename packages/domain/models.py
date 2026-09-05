@@ -1,9 +1,9 @@
-"""Domain Schema v0.1 shared by all P0 application components."""
+"""Domain Schema v0.1.1 shared by all P0 application components."""
 
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal, TypeAlias
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -159,11 +159,20 @@ class DialogueLine(DomainModel):
     confidence: Confidence
     review_status: ReviewStatus
 
+    @model_validator(mode="after")
+    def validate_character_speaker(self) -> DialogueLine:
+        if self.speaker_type is SpeakerType.CHARACTER and (
+            self.speaker_id is None or not self.speaker_id.strip()
+        ):
+            raise ValueError("speaker_id is required when speaker_type is CHARACTER")
+        return self
+
 
 class StoryStructure(DomainModel):
     characters: list[Character] = Field(default_factory=list)
     scenes: list[Scene] = Field(default_factory=list)
     dialogues: list[DialogueLine] = Field(default_factory=list)
+    schema_version: Literal["0.1"] = "0.1"
 
 
 class ScreenplayBlock(DomainModel):
@@ -261,15 +270,41 @@ class Rolebook(DomainModel):
         return self
 
 
-class CorrectionRule(DomainModel):
+class AliasRemapPayload(DomainModel):
+    alias: NonEmptyStr
+    from_character_id: NonEmptyStr | None = None
+    to_character_id: NonEmptyStr
+
+
+class ReassignSpeakerPayload(DomainModel):
+    dialogue_line_id: NonEmptyStr
+    from_character_id: NonEmptyStr | None = None
+    to_character_id: NonEmptyStr
+
+
+class _CorrectionRuleBase(DomainModel):
     id: NonEmptyStr
     project_id: NonEmptyStr
-    type: CorrectionType
     scope: CorrectionScope
-    payload: dict[str, Any]
     affected_ids: list[str] = Field(default_factory=list)
     created_by: NonEmptyStr
     version: Annotated[int, Field(ge=1)]
+
+
+class AliasRemapCorrectionRule(_CorrectionRuleBase):
+    type: Literal[CorrectionType.ALIAS_REMAP]
+    payload: AliasRemapPayload
+
+
+class ReassignSpeakerCorrectionRule(_CorrectionRuleBase):
+    type: Literal[CorrectionType.REASSIGN_SPEAKER]
+    payload: ReassignSpeakerPayload
+
+
+CorrectionRule: TypeAlias = Annotated[
+    AliasRemapCorrectionRule | ReassignSpeakerCorrectionRule,
+    Field(discriminator="type"),
+]
 
 
 class ValidationIssue(DomainModel):
@@ -283,6 +318,7 @@ class ValidationIssue(DomainModel):
 class ValidationReport(DomainModel):
     issues: list[ValidationIssue] = Field(default_factory=list)
     passed: bool = True
+    schema_version: Literal["0.1"] = "0.1"
 
     @model_validator(mode="after")
     def derive_passed(self) -> ValidationReport:

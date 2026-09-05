@@ -1,6 +1,16 @@
-"""Public exports for Domain Schema v0.1."""
+"""Public exports for Domain Schema v0.1.1."""
 
+from .ids import (
+    make_character_id,
+    make_correction_rule_id,
+    make_dialogue_line_id,
+    make_rolebook_id,
+    make_scene_id,
+    make_screenplay_block_id,
+)
 from .models import (
+    AliasRemapCorrectionRule,
+    AliasRemapPayload,
     CanonicalScreenplay,
     Character,
     CorrectionRule,
@@ -10,6 +20,8 @@ from .models import (
     DialogueLine,
     EvidenceLevel,
     Phase,
+    ReassignSpeakerCorrectionRule,
+    ReassignSpeakerPayload,
     ReviewStatus,
     Rolebook,
     RolebookLineReference,
@@ -32,6 +44,8 @@ from .models import (
 )
 
 __all__ = [
+    "AliasRemapCorrectionRule",
+    "AliasRemapPayload",
     "CanonicalScreenplay",
     "Character",
     "CorrectionRule",
@@ -41,6 +55,8 @@ __all__ = [
     "DialogueLine",
     "EvidenceLevel",
     "Phase",
+    "ReassignSpeakerCorrectionRule",
+    "ReassignSpeakerPayload",
     "ReviewStatus",
     "Rolebook",
     "RolebookLineReference",
@@ -60,4 +76,10 @@ __all__ = [
     "ValidationIssue",
     "ValidationReport",
     "ValidationSeverity",
+    "make_character_id",
+    "make_correction_rule_id",
+    "make_dialogue_line_id",
+    "make_rolebook_id",
+    "make_scene_id",
+    "make_screenplay_block_id",
 ]

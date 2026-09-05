@@ -1,16 +1,22 @@
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from packages.domain import (
+    AliasRemapCorrectionRule,
+    AliasRemapPayload,
     CanonicalScreenplay,
     CorrectionRule,
     DialogueLine,
+    ReassignSpeakerCorrectionRule,
+    ReassignSpeakerPayload,
     Rolebook,
     Scene,
     ScreenplayBlock,
     SourceSpan,
     ValidationReport,
 )
+
+correction_rule_adapter = TypeAdapter(CorrectionRule)
 
 
 def make_block(**overrides: object) -> ScreenplayBlock:
@@ -54,6 +60,7 @@ def test_confidence_outside_unit_interval_fails(model: str, confidence: float) -
         payload = {
             "id": "line:1",
             "scene_id": "scene:1",
+            "speaker_id": "character:lin",
             "speaker_type": "CHARACTER",
             "text": "你好。",
             "evidence_level": "E1",
@@ -169,21 +176,139 @@ def test_rolebook_separates_core_and_enrichment() -> None:
     assert rolebook.scenes[0].enrichment.objective == "Get an answer."
 
 
-@pytest.mark.parametrize("correction_type", ["ALIAS_REMAP", "REASSIGN_SPEAKER"])
-def test_p0_correction_types(correction_type: str) -> None:
-    rule = CorrectionRule.model_validate(
+def test_alias_remap_payload_is_typed() -> None:
+    rule = correction_rule_adapter.validate_python(
         {
-            "id": "correction:1",
+            "id": "rule:project:demo:0001",
             "project_id": "project:demo",
-            "type": correction_type,
-            "scope": "DIALOGUE",
-            "payload": {"from": "character:a", "to": "character:b"},
-            "affected_ids": ["line:1"],
+            "type": "ALIAS_REMAP",
+            "scope": "PROJECT",
+            "payload": {
+                "alias": "小林",
+                "from_character_id": None,
+                "to_character_id": "char:project:demo:0001",
+            },
+            "affected_ids": ["char:project:demo:0001"],
             "created_by": "reviewer:demo",
             "version": 1,
         }
     )
-    assert rule.type.value == correction_type
+    assert isinstance(rule, AliasRemapCorrectionRule)
+    assert isinstance(rule.payload, AliasRemapPayload)
+
+
+def test_reassign_speaker_payload_is_typed() -> None:
+    rule = correction_rule_adapter.validate_python(
+        {
+            "id": "rule:project:demo:0002",
+            "project_id": "project:demo",
+            "type": "REASSIGN_SPEAKER",
+            "scope": "DIALOGUE",
+            "payload": {
+                "dialogue_line_id": "line:scene:project:demo:0001:0001",
+                "from_character_id": "char:project:demo:0001",
+                "to_character_id": "char:project:demo:0002",
+            },
+            "affected_ids": ["line:scene:project:demo:0001:0001"],
+            "created_by": "reviewer:demo",
+            "version": 1,
+        }
+    )
+    assert isinstance(rule, ReassignSpeakerCorrectionRule)
+    assert isinstance(rule.payload, ReassignSpeakerPayload)
+
+
+def test_alias_remap_rejects_reassign_speaker_payload() -> None:
+    with pytest.raises(ValidationError):
+        correction_rule_adapter.validate_python(
+            {
+                "id": "rule:project:demo:0001",
+                "project_id": "project:demo",
+                "type": "ALIAS_REMAP",
+                "scope": "PROJECT",
+                "payload": {
+                    "dialogue_line_id": "line:scene:project:demo:0001:0001",
+                    "from_character_id": None,
+                    "to_character_id": "char:project:demo:0001",
+                },
+                "created_by": "reviewer:demo",
+                "version": 1,
+            }
+        )
+
+
+def test_reassign_speaker_rejects_alias_remap_payload() -> None:
+    with pytest.raises(ValidationError):
+        correction_rule_adapter.validate_python(
+            {
+                "id": "rule:project:demo:0002",
+                "project_id": "project:demo",
+                "type": "REASSIGN_SPEAKER",
+                "scope": "DIALOGUE",
+                "payload": {
+                    "alias": "小林",
+                    "from_character_id": None,
+                    "to_character_id": "char:project:demo:0001",
+                },
+                "created_by": "reviewer:demo",
+                "version": 1,
+            }
+        )
+
+
+def test_correction_rule_json_schema_has_discriminator() -> None:
+    schema = correction_rule_adapter.json_schema()
+
+    assert schema["discriminator"]["propertyName"] == "type"
+    assert len(schema["oneOf"]) == 2
+
+
+def test_story_structure_defaults_schema_version() -> None:
+    from packages.domain import StoryStructure
+
+    assert StoryStructure().schema_version == "0.1"
+
+
+def test_canonical_screenplay_rejects_other_schema_version() -> None:
+    with pytest.raises(ValidationError):
+        CanonicalScreenplay.model_validate(
+            {
+                "id": "screenplay:demo",
+                "project_id": "project:demo",
+                "schema_version": "0.2",
+            }
+        )
+
+
+def test_character_speaker_requires_speaker_id() -> None:
+    with pytest.raises(ValidationError):
+        DialogueLine.model_validate(
+            {
+                "id": "line:scene:demo:0001",
+                "scene_id": "scene:demo",
+                "speaker_type": "CHARACTER",
+                "text": "你好。",
+                "evidence_level": "E1",
+                "confidence": 0.9,
+                "review_status": "APPROVED",
+            }
+        )
+
+
+def test_character_speaker_accepts_non_empty_speaker_id() -> None:
+    line = DialogueLine.model_validate(
+        {
+            "id": "line:scene:demo:0001",
+            "scene_id": "scene:demo",
+            "speaker_id": "char:demo:0001",
+            "speaker_type": "CHARACTER",
+            "text": "你好。",
+            "evidence_level": "E1",
+            "confidence": 0.9,
+            "review_status": "APPROVED",
+        }
+    )
+    assert line.speaker_id == "char:demo:0001"
 
 
 def test_validation_report_fails_only_for_error_issues() -> None:
@@ -215,3 +340,4 @@ def test_validation_report_fails_only_for_error_issues() -> None:
     )
     assert warning_report.passed is True
     assert error_report.passed is False
+    assert warning_report.schema_version == "0.1"
