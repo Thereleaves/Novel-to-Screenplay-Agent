@@ -33,7 +33,7 @@ repository:
 clarification:
   status: PENDING_PUSH
 review:
-  b_semantic_matrix: PENDING
+  b_semantic_matrix: COMPLETE
   b_final_review: BLOCKING_CHANGE_REQUIRED
   c_feedback_audit: COMPLETE
   c_final_review: PENDING
@@ -231,7 +231,7 @@ Exit criteria:
 - [x] Enforce `ScreenplayBlock DIALOGUE → non-empty speaker_id`
 - [x] Extend package discovery to future `apps*`
 - [x] Create AI Semantic Contract Matrix
-- [ ] B completes task-by-task semantic decisions
+- [x] B completes task-by-task semantic decisions
 - [ ] B re-reviews the v0.1.2 blocking fix; C completes final review
 - [x] Publish A1.1 commits
 - [ ] Merge PR and pass main regression
@@ -242,7 +242,7 @@ Implementation boundary:
 NormalizedDocument = C private P0 parser type
 Chapter shared model = deferred to P1
 AgentState / RunStatus code = A2, NOT_IMPLEMENTED
-AI semantic fields = PENDING_B_REVIEW, not inferred by A
+AI semantic review = COMPLETE / NO_NEW_FIELDS_REQUESTED
 ```
 
 C feedback audit：
@@ -455,7 +455,6 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- B has not completed the task-by-task AI Semantic Contract Matrix.
 - B's latest review is `BLOCKING_CHANGE_REQUIRED`; the sole blocking invariant is fixed locally
   and awaits B re-review.
 - C final Domain v0.1.2 review is pending.
@@ -463,8 +462,7 @@ Evidence Coverage       target ≈ 0.95+
 - Post-merge main regression is pending.
 - owner: B / C / A integration
 - impact: A1.1/A1.2 cannot close and A2_READY remains false.
-- next action: publish the v0.1.2 fix, then B re-reviews it and completes the AI Semantic
-  Contract Matrix; C completes final review.
+- next action: publish the rebased v0.1.2 fix, then B re-reviews it; C completes final review.
 
 已验证的 repository inspection：
 
@@ -484,8 +482,8 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **Publish Domain v0.1.2; B re-reviews the fixed invariant and completes the AI Semantic
-> Contract Matrix; C completes final review.**
+> **Publish the rebased Domain v0.1.2 fix; B re-reviews the fixed invariant; C completes final
+> review.**
 
 # 14. Update Log
 
@@ -564,3 +562,6 @@ Existing conflicting domain models: none
   `schema_version = "0.1"`; A2 remains not started.
 - Revalidated the formal repository: Domain/full pytest 29 passed; ruff, compileall, and pip
   dependency checks passed. B re-review is still required.
+- Integrated B's remote `ebf5f55` semantic matrix completion by rebasing the two local commits;
+  the matrix is now `COMPLETE`, while B's recorded final result remains
+  `BLOCKING_CHANGE_REQUIRED` until the v0.1.2 fix is re-reviewed.

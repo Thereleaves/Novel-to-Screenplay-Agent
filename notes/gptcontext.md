@@ -729,8 +729,9 @@ Domain Schema v0.1.2 收敛以下稳定共享决策：
   P0 不建立 shared Chapter model，P1 多章节时再评估；
 - `AgentState` 是内部 persistent state；外部使用更小的 `RunStatus` / `RunEnvelope` 投影，
   两者 exact schema 与运行时代码均由 A2 实现；
-- B 必须完成 `notes/contracts/ai_semantic_contract_matrix.md`。未经 B 将字段明确标为
-  `P0_REQUIRED` 并经 A/B/C 确认，不新增 AI semantic fields。
+- B 已完成 `notes/contracts/ai_semantic_contract_matrix.md`；除既有
+  `ScreenplayBlock.speaker_id` 条件不变量外，没有要求新增 P0 字段。未来新增字段仍必须由 B
+  标为 `P0_REQUIRED` 并经 A/B/C 确认。
 
 CorrectionRule refinement 与 ScreenplayBlock invariant refinement 会影响 B fixture、C
 OpenAPI 和 D generated types，需要在 B/C review 后再合并。A2 尚未开始。
@@ -750,12 +751,12 @@ C 第二轮反馈已按真实仓库审计：
 
 C 可并行继续 parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api`
 skeleton；只有最终 `/runs/analyze`、`/runs/{id}` response 和 `agent_runs` 精确运行字段需要
-等待 A2。B 可继续 Golden Chapter、标注、Prompt draft 与 StoryStructure fixture，但必须先
-逐 task 完成 AI Semantic Contract Matrix，才能冻结最终 Prompt output contract。
+等待 A2。B 已逐 task 完成 AI Semantic Contract Matrix，可继续 Golden Chapter、标注、
+Prompt draft 与 StoryStructure fixture；最终 review 仍需确认 v0.1.2 blocker 修复。
 
-A1.1/A1.2 真正 merge gate 是：v0.1.2 已实现且测试通过、B 完成足以确认 `P0_REQUIRED` blocker
-的语义矩阵、C 确认没有剩余 Domain/OpenAPI blocker、PR approved。AgentState 实现不属于
-A1.1 merge gate。
+A1.1/A1.2 真正 merge gate 是：v0.1.2 已实现且测试通过、B 已完成语义矩阵并复审唯一
+`P0_REQUIRED` blocker 的修复、C 确认没有剩余 Domain/OpenAPI blocker、PR approved。
+AgentState 实现不属于 A1.1 merge gate。
 
 # 17. 下一阶段决策检查点
 
@@ -770,8 +771,8 @@ A1.1 merge gate。
 4. 合并后的 `main` 是否重新运行 Domain pytest 并保持通过。
 
 当前 A1.2 已针对 B 的唯一 blocking review 项完成 Domain v0.1.2 invariant refinement；
-下一门禁是 B 对修复复审、B 完成 AI Semantic Contract Matrix，以及 C final review。复审
-无 blocking issue 后，才可更新/合并 A1 PR 并在 main 做回归。不启动 A2。
+AI Semantic Contract Matrix 已完成；下一门禁是 B 对修复复审以及 C final review。复审无
+blocking issue 后，才可更新/合并 A1 PR 并在 main 做回归。不启动 A2。
 
 只有 A1.1/A1.2 reviewed、merged 且 main regression passed 后，成员 A 的下一项独立任务才是
 A2：定义 `AgentState` / `RunStatus`、把现有 Phase/Task enum 接入状态、实现最小

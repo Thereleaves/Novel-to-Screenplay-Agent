@@ -38,11 +38,12 @@ model belongs to A2.
 
 ## Follow-up
 
-- B completes the task-by-task AI Semantic Contract Matrix.
-- B/C close the A1.1 review and the PR passes merge/main regression gates.
+- B completed the task-by-task AI Semantic Contract Matrix in `ebf5f55`; its sole blocker is
+  addressed by ADR-012 and awaits re-review.
+- B/C close the contract review and the PR passes merge/main regression gates.
 - A2 then implements AgentState and the exact RunStatus/RunEnvelope schema before C freezes
   the final run-state API.
 
 ## Status
 
-Accepted for A1.1 implementation; B/C contract review pending.
+Accepted for A1.1 implementation; B matrix complete, B fix re-review and C final review pending.

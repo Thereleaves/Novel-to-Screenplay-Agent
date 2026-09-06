@@ -66,7 +66,7 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 | Package Discovery `apps*` | `packages*` 与 `apps*` 均可发现 | A | `IMPLEMENTED_VERIFIED` | 无 | C 保留 `apps/api` 布局 |
 | AgentState | Agent 内部 persistent state | A | `NOT_IMPLEMENTED_BY_DESIGN / A2` | C 最终冻结 run-state | A2 first priority |
 | RunStatus / RunEnvelope | 外部 API run projection | A | `DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY` | C 最终冻结 run response | A2 定义 exact schema |
-| AI Semantic Contract Matrix | 逐 AI task 决定语义字段 | B | `PENDING_B_REVIEW` | final Prompt output contract | B 完成八项 review |
+| AI Semantic Contract Matrix | 逐 AI task 决定语义字段 | B | `COMPLETE / BLOCKING_CHANGE_REQUIRED` | v0.1.2 re-review | B 复审唯一 blocker 修复 |
 
 C feedback 审计结论仍为 `NO_NEW_DOMAIN_CONTENT`、`NO_RUNTIME_CONTRACT_CHANGE`。B 随后
 提出的唯一 blocker 是既有 `ScreenplayBlock.speaker_id` 的条件不变量；v0.1.2 已修复，
@@ -116,7 +116,7 @@ A 当前分支，也不等于已在 main 验证；正式 integration 前不得�
 |---|---|---|
 | Golden Chapter | YES | 无 |
 | Initial annotations | YES | 无 |
-| AI Semantic Contract Matrix | REQUIRED NOW | 无 |
+| AI Semantic Contract Matrix | COMPLETE | 无 |
 | Prompt draft | YES | Domain v0.1.2 |
 | expected StoryStructure fixture | YES | Domain v0.1.2 |
 | Final Prompt output contract | WAIT | semantic matrix 的 `P0_REQUIRED` closure |
@@ -182,8 +182,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A11B["A1.1"] --> BM["B completes AI Semantic Contract Matrix"]
-    BM --> PF["P0_REQUIRED semantic fields confirmed"]
+    A11B["A1.1"] --> BM["B completed AI Semantic Contract Matrix"]
+    BM --> PF["Single P0_REQUIRED invariant fixed in v0.1.2"]
     PF --> PG["Prompt / Golden Fixture contract"]
     PG --> AI["AI implementation / evaluation"]
 ```
