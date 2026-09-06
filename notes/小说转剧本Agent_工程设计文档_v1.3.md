@@ -24,7 +24,7 @@
 |---------------|------------------------------------------------------|
 | 版本          | v1.3 · P0 Contract Closure Baseline                  |
 | 日期          | 2026-09-05                                           |
-| 最近澄清      | 2026-09-06 · B/C review boundaries                  |
+| 最近澄清      | 2026-09-06 · B blocking invariant fix                |
 | 课程          | 人工智能应用实践（2026 秋）                          |
 | 项目组        | 四人课程项目组（正式组名待填）                       |
 | 负责人 / 成员 | 成员 A（项目负责人）/ 成员 B、C、D（姓名待填）       |
@@ -47,6 +47,7 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 - 将 P0 CorrectionRule 收敛为 `AliasRemapPayload` / `ReassignSpeakerPayload` 判别联合。
 - 统一顶层 artifact 的 `schema_version = "0.1"`，并与 artifact revision `version` 分离。
 - 增加 `speaker_type == CHARACTER → speaker_id required` 不变量。
+- 增加 `ScreenplayBlock block_type == DIALOGUE → speaker_id required` 不变量；不新增字段。
 - 冻结 AgentState 为内部持久状态、RunStatus/RunEnvelope 为 API 投影；具体代码留到 A2。
 - 增加 AI Semantic Contract Review Gate；未经 B 明确确认不扩展 AI semantic fields。
 
@@ -54,11 +55,12 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 
 | Contract / Question | Current Decision | Owner | Status | Blocks | Next Step |
 |---|---|---|---|---|---|
-| Domain Schema v0.1.1 | A1.1 review-driven refinement | A | `IMPLEMENTED_TESTED / REVIEW_PENDING` | A1.1 merge | B/C final review |
+| Domain Schema v0.1.2 | A1.2 B blocking review fix | A | `IMPLEMENTED_TESTED / B_RE_REVIEW_PENDING` | PR merge | B re-review；C final review |
 | Canonical Entity IDs | Final IDs deterministic；LLM 无 final ID authority | A | `IMPLEMENTED` | 无 | C/B 基于最新提交复审 |
 | CorrectionRule Payload | `type` 判别的 typed union | A | `IMPLEMENTED` | fixture/OpenAPI 对齐 | 行为实现留到 A4 |
 | `schema_version` | 四类 top-level artifact 使用 `"0.1"` | A | `IMPLEMENTED` | artifact contract 对齐 | C 确认 persistence 适用性 |
 | DialogueLine Speaker Invariant | `CHARACTER → speaker_id required` | A | `IMPLEMENTED` | 无 | B/C final review |
+| ScreenplayBlock Speaker Invariant | `DIALOGUE → speaker_id required` | A | `IMPLEMENTED_TESTED` | B review closure | B re-review |
 | NormalizedDocument | `packages/infra/parsing.py` 中的 C 私有 parser 类型 | C | `C_PRIVATE_P0_TYPE` | 无 | C 继续 parser 实现 |
 | Chapter | P0 为 C 私有 parser 类型 | C | `C_PRIVATE_P0_TYPE / SHARED_MODEL_DEFERRED_TO_P1` | 无 | P1 多章节时重新评估 |
 | Package Discovery `apps*` | `packages*` 与 `apps*` 均可发现 | A | `IMPLEMENTED_VERIFIED` | 无 | C 保留 `apps/api` 布局 |
@@ -66,8 +68,9 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 | RunStatus / RunEnvelope | 外部 API run projection | A | `DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY` | C 最终冻结 run response | A2 定义 exact schema |
 | AI Semantic Contract Matrix | 逐 AI task 决定语义字段 | B | `PENDING_B_REVIEW` | final Prompt output contract | B 完成八项 review |
 
-审计结论：`NO_NEW_DOMAIN_CONTENT`、`NO_RUNTIME_CONTRACT_CHANGE`。AgentState/RunStatus 尚未
-实现是 A2 的 known next dependency，不是 A1.1 Domain Schema blocking defect。
+C feedback 审计结论仍为 `NO_NEW_DOMAIN_CONTENT`、`NO_RUNTIME_CONTRACT_CHANGE`。B 随后
+提出的唯一 blocker 是既有 `ScreenplayBlock.speaker_id` 的条件不变量；v0.1.2 已修复，
+没有新增字段，等待 B re-review。AgentState/RunStatus 仍是 A2 的 known next dependency。
 
 本表描述契约决策与状态语义，不保存易过期的 branch、commit SHA、PR number、review
 结果或 merge 状态；这些动态事实统一读取 `notes/project_state.md`。
@@ -92,7 +95,7 @@ B/C review 状态由 `project_state.md` 分字段记录：
 | `packages/infra/parsing.py` | YES | C private | 不等待 |
 | NormalizedDocument | YES | C private P0 parser type | 不等待 |
 | Chapter | YES in P0 parser | C private；shared model deferred to P1 | 不等待 |
-| SourceSpan generation | YES | Domain v0.1.1 | 不等待 |
+| SourceSpan generation | YES | Domain v0.1.2 | 不等待 |
 | ProviderAdapter skeleton | YES | provider abstraction | 不等待 |
 | SQLite/artifact infrastructure | YES | basic storage/artifact contract | exact run-state columns 在 A2 后最终冻结 |
 | `apps/api` package skeleton | YES | `apps*` packaging 已支持 | 不等待；无需迁移到 `packages/` |
@@ -114,8 +117,8 @@ A 当前分支，也不等于已在 main 验证；正式 integration 前不得�
 | Golden Chapter | YES | 无 |
 | Initial annotations | YES | 无 |
 | AI Semantic Contract Matrix | REQUIRED NOW | 无 |
-| Prompt draft | YES | Domain v0.1.1 |
-| expected StoryStructure fixture | YES | Domain v0.1.1 |
+| Prompt draft | YES | Domain v0.1.2 |
+| expected StoryStructure fixture | YES | Domain v0.1.2 |
 | Final Prompt output contract | WAIT | semantic matrix 的 `P0_REQUIRED` closure |
 | Large-scale Prompt tuning | DEFER | shared contract stable |
 
@@ -158,13 +161,13 @@ minimal fix:
 
 ### A1.1 Merge Gate 与阶段依赖
 
-A1.1 merge gate：Domain v0.1.1 implemented、tests pass、B matrix 足以确认
+A1.1/A1.2 merge gate：Domain v0.1.2 implemented、tests pass、B matrix 足以确认
 `P0_REQUIRED` blockers、C 确认无剩余 Domain/OpenAPI blocker、PR approved。该门禁不要求
 AgentState 已实现。
 
 ```mermaid
 flowchart TD
-    A11["A1.1 Domain v0.1.1"] --> R["B/C Final Review"]
+    A11["A1.2 Domain v0.1.2"] --> R["B Re-review / C Final Review"]
     R --> M["PR Merge"]
     M --> G["Main Regression"]
     G --> A2["A2 Agent Contract"]
@@ -568,8 +571,9 @@ Agent 先生成本章的角色候选、别名、主要事件、时空线索和�
 | E4 歧义      | 多人同场、无提示对白           | LLM 候选概率 + 人工确认           |
 | E5 内心/旁白 | 心理活动或叙述声音             | speaker_type=inner_voice/narrator |
 
-最小共享不变量：`speaker_type == CHARACTER` 时 `speaker_id` 必须非空。当前不限制
-`INNER_VOICE` 是否可以携带人物引用，避免提前封死后续合理语义。
+最小共享不变量：`speaker_type == CHARACTER` 时 `DialogueLine.speaker_id` 必须非空；
+`block_type == DIALOGUE` 时 `ScreenplayBlock.speaker_id` 必须非空。当前不限制
+`INNER_VOICE` 是否可以携带人物引用，也不限制非 DIALOGUE block 的 `speaker_id`。
 
 ## 6.6 剧本改编
 
@@ -716,7 +720,8 @@ P0 采用 SQLite + 版本化 JSON 文件。关系表承载项目、运行、修�
 | SourceSpan | id, paragraph_index, original_text, normalized_text | 同 source_version 内 ID 稳定 |
 | Character | id, name, aliases, role_type, traits | alias 在当前项目版本内唯一指向一个角色 |
 | Scene | id, source_span_ids, location, time, cast_ids, beats | span 顺序递增；cast 引用有效 |
-| DialogueLine | id, scene_id, speaker_id, text, confidence, evidence | speaker 或 narrator 类型明确 |
+| DialogueLine | id, scene_id, speaker_id, text, confidence, evidence | CHARACTER 时 speaker_id 非空 |
+| ScreenplayBlock | id, scene_id, block_type, speaker_id, text, evidence | DIALOGUE 时 speaker_id 非空 |
 | ScreenplayScene | id, source_scene_id, blocks, cast_ids | 全部 block ID 唯一 |
 | RolebookCore | character_id, scene_entries, line_ids, cue_ids | 本人台词与完整剧本逐行一致 |
 | CorrectionRule | type, scope, payload, affected_ids | 规则可审计；P0 支持 Alias/Speaker 核心修正 |
@@ -743,9 +748,9 @@ data/projects/{project_id}/
 
 ## 8.4 Schema 与 Artifact 版本策略
 
-- Domain Contract revision（当前为 v0.1.1）表示开发与 review 的共享契约修订；artifact
-  `schema_version`（当前为 `"0.1"`）表示第一代 JSON shape family。A1.1 在首个正式
-  contract merge 前完成，因此不会自动产生 `schema_version = "0.1.1"`。
+- Domain Contract revision（当前为 v0.1.2）表示开发与 review 的共享契约修订；artifact
+  `schema_version`（当前为 `"0.1"`）表示第一代 JSON shape family。A1.1/A1.2 在首个正式
+  contract merge 前完成，因此不会自动改变 artifact `schema_version`。
 - `schema_version` 表示 JSON 数据结构版本；artifact `version` 表示同一项目产物的修订序号，
   两者不得混用。
 - P0 shared schema version 为 `"0.1"`。`StoryStructure`、`CanonicalScreenplay`、`Rolebook`
@@ -753,9 +758,10 @@ data/projects/{project_id}/
   `schema_version`。
 - 持久层 envelope 可另外保存 `artifact_id`、`project_id`、`version`、`created_at`。
 - 合法组合示例：`{"schema_version": "0.1", "version": 3}`。
-- 完整示例语义：Domain Contract revision 为 v0.1.1，而 artifact JSON 可以是
+- 完整示例语义：Domain Contract revision 为 v0.1.2，而 artifact JSON 可以是
   `{"schema_version": "0.1", "version": 3}`。未来 contract revision 即使升级到
-  v0.1.2，也只有在需要兼容既有持久化 artifact family 时才评估升级 schema_version。
+  v0.1.3 或更高，也只有在需要兼容既有持久化 artifact family 时才评估升级
+  schema_version。
 - P0 在 M3 前允许修改 Schema；M3 冻结 Schema v1，之后 breaking change 必须更新 ADR、Fixture、OpenAPI 与回归测试。
 - P0 代码始终读写当前 Schema；旧版本 migration 属于 P1。
 - Golden Fixtures 是 Schema 兼容的第一验证对象。
@@ -1199,7 +1205,7 @@ Schema migration、多人并发/版本冲突测试进入 P1。
 
 | **成员** | **最终角色** | **核心职责** | **主要代码目录** | **必须交付** | **主要对接** |
 |---|---|---|---|---|---|
-| **A** | Tech Lead / Agent 与集成负责人 | P0 scope、Domain Schema、AgentState、Phase/Task 状态图、修正传播、确定性验证、CI、主分支集成、课程材料 | `packages/domain/`、`packages/agent/graph.py`、`state.py`、`corrections/`、`docs/adr/` | Schema v0.1.1/v1、Agent 图、ID/版本规范、IMPACT_MAP、CI、集成分支、周验收 | 全员 |
+| **A** | Tech Lead / Agent 与集成负责人 | P0 scope、Domain Schema、AgentState、Phase/Task 状态图、修正传播、确定性验证、CI、主分支集成、课程材料 | `packages/domain/`、`packages/agent/graph.py`、`state.py`、`corrections/`、`docs/adr/` | Schema v0.1.2/v1、Agent 图、ID/版本规范、IMPACT_MAP、CI、集成分支、周验收 | 全员 |
 | **B** | AI 与评测负责人 | Prompt、人物/场景/对白语义、剧本生成、语义验证、Golden 数据、评测与误差分析 | `packages/ai/`、`packages/prompts/`、`data/fixtures/`、`data/annotations/`、`scripts/eval.py` | Golden Chapter、30 个标注片段、Prompt 版本库、B0/B1/B2、指标与 error analysis | A、C |
 | **C** | Backend / Runtime 负责人 | txt/docx 解析、DeepSeek Adapter、FastAPI、SQLite、artifact persistence、run 管理、日志/成本、Docker | `apps/api/`、`packages/infra/`、`packages/storage/`、`docker-compose.yml` | OpenAPI、ProviderAdapter、DB、可运行 API、日志与成本统计、Docker、Integration tests | A、B、D |
 | **D** | Frontend / Demo / QA 负责人 | React、结构确认、剧本/角色本、Evidence 对照、导出模板、E2E、Demo/手册 | `apps/web/`、`packages/exporters/`、`tests/e2e/`、`demo/` | 4 个 P0 主页面、OpenAPI 类型接入、Word/Markdown 模板、Playwright、演示脚本/视频 | C、A |
@@ -1235,7 +1241,7 @@ C 先发布 OpenAPI 契约；D 用生成 TypeScript types + Mock Fixture 开发�
 
 | **节点** | **A** | **B** | **C** | **D** | **统一验收条件** |
 |---|---|---|---|---|---|
-| M0 · 第 2 周 | P0/Schema v0.1.1/看板/CI | Golden Chapter + 首批标注 | API/DB/Provider 骨架 | React wireframe + Mock | txt→SourceSpan→structure JSON |
+| M0 · 第 2 周 | P0/Schema v0.1.2/看板/CI | Golden Chapter + 首批标注 | API/DB/Provider 骨架 | React wireframe + Mock | txt→SourceSpan→structure JSON |
 | M1 · 第 3 周 | 状态图 + impact map + 首次联调 | 结构/对白 Prompt + fixture | analyze API + persistence | 导入/结构页 mock→真实 API | 固定一章→结构→Alias/Speaker 修正→单场剧本 |
 | M2 · 第 4 周 | 主笔开题与技术口径 | 先导实验/失败案例 | 架构/API/成本截图 | 原型界面/录屏 | 范围、指标、4 契约和分工冻结 |
 | M3 · 第 6 周 | Schema v1 freeze | 结构指标可计算 | Correction API/Run API 稳定 | 结构确认页完整 | 30 片段第一轮回归 |
@@ -1416,7 +1422,7 @@ P0 Stretch/P1 不作为上述 DoD 前置条件：SSE、Scene merge/split、TipTa
 
 0. **全员，A 主持：**完成 60–90 分钟 Git/PR/conflict 演练；设置 protected main、分支命名和 reviewer 规则。
 1. **A 负责，C/D 配合：**创建 monorepo、CI、Docker Compose、FastAPI/React 最小启动骨架。
-2. **A 负责，B/C 评审：**定义 SourceSpan、Character、Scene、DialogueLine、ScreenplayScene、RolebookCore、CorrectionRule 的 Pydantic Schema v0.1.1 与 ID 规范。
+2. **A 负责，B/C 评审：**定义 SourceSpan、Character、Scene、DialogueLine、ScreenplayScene、RolebookCore、CorrectionRule 的 Pydantic Schema v0.1.2 与 ID 规范。
 3. **B 负责，全员参与：**准备 1 个 Golden Chapter + 10 个小片段，完成第一轮人工标注和 Golden Fixtures。
 4. **C 负责：**实现 txt/docx → NormalizedDocument → SourceSpan，内容哈希与 SQLite/Artifact Repository 骨架。
 5. **C 负责，B 提供 Prompt Contract：**实现 DeepSeek ProviderAdapter、调用日志、JSON 校验与一次 repair。

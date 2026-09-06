@@ -587,7 +587,7 @@ One Canonical Screenplay Scene
 
 # 16. 已验证的实现基线（2026-09-04）
 
-正式仓库已接入，A1/A1.1 Domain Contract revision v0.1.1 已在正式仓库 feature branch
+正式仓库已接入，A1/A1.1/A1.2 Domain Contract revision v0.1.2 已在正式仓库 feature branch
 实现并重新测试。
 动态进度、branch、commit、PR 和 blocker 仍以 `project_state.md` 为唯一来源；本节只记录
 后续 GPT/Codex 必须遵守的稳定实现事实。
@@ -595,7 +595,7 @@ One Canonical Screenplay Scene
 ## 16.1 当前仓库结构
 
 ```text
-packages/domain/       # Domain Contract revision v0.1.1
+packages/domain/       # Domain Contract revision v0.1.2
 tests/domain/          # Domain contract tests
 docs/adr/              # ADR 入口
 .github/               # PR checklist
@@ -632,7 +632,7 @@ Default branch: main
 临时目录 `/labmount/users/202400390026/projects/novel_to_srceenplay` 只保留迁移前成果，
 不再作为正式开发仓库，也不得在其中执行 `git init`。
 
-## 16.2 Domain Schema v0.1.1
+## 16.2 Domain Schema v0.1.2
 
 共享 Python contract 从以下入口导入：
 
@@ -646,7 +646,7 @@ from packages.domain import SourceSpan, StoryStructure, CanonicalScreenplay
 pydantic >=2.10,<3
 ```
 
-从 v0.1 延续且在 v0.1.1 保持的决策：
+从 v0.1 延续且在 v0.1.2 保持的决策：
 
 - `SourceSpan` 只有 `id` 一个主键，并校验
   `src:{document_id}:{chapter_index}:{paragraph_index}`；
@@ -661,21 +661,23 @@ pydantic >=2.10,<3
   validator，不由独立 schema 假装保证；
 - `CorrectionRule` 的 P0 类型仅开放 `ALIAS_REMAP` 与 `REASSIGN_SPEAKER`，v0.1.1 已将
   对应 payload 收敛为 typed discriminated union；
+- `ScreenplayBlock.block_type == DIALOGUE` 时 `speaker_id` 必须非空；v0.1.2 不新增字段，
+  只收紧已有字段的不变量；
 - `Phase` 与 `Task` 是两个独立 enum，目前只定义 contract，未实现状态图。
 
 版本语义必须区分：
 
 ```text
-Domain Contract revision = v0.1.1
+Domain Contract revision = v0.1.2
 Artifact JSON schema_version = "0.1"
 Artifact revision = version
 ```
 
 Domain Contract revision 表示当前开发与 review 的共享契约修订。artifact
 `schema_version = "0.1"` 表示 P0 第一代对外/持久化 JSON shape family；artifact `version`
-表示同一产物的修订序号。A1.1 发生在首个正式 contract merge 前，因此此次 refinement
-不自动把 artifact schema_version 改成 `"0.1.1"`。未来 contract revision 可升级为
-v0.1.2；是否升级 artifact schema_version，取决于是否需要兼容已发布或持久化的旧产物。
+表示同一产物的修订序号。A1.1/A1.2 发生在首个正式 contract merge 前，因此此次
+refinement 不自动改变 artifact schema_version。未来 contract revision 是否同时升级
+artifact schema_version，取决于是否需要兼容已发布或持久化的旧产物。
 P0 不建立 migration framework。
 
 ## 16.3 当前验证入口
@@ -687,7 +689,7 @@ python3 -m venv .venv
 .venv/bin/python -m ruff check .
 ```
 
-正式仓库 A1.1 验证结果：Domain pytest 25 passed，全量 pytest 25 passed，editable install、
+正式仓库 A1.2 验证结果：Domain pytest 29 passed，全量 pytest 29 passed；
 ruff、compileall 与 pip dependency check 均通过。
 
 ## 16.4 后续共享契约使用要求
@@ -695,7 +697,7 @@ ruff、compileall 与 pip dependency check 均通过。
 - B 的 Prompt output 与 golden fixture 必须通过 `packages.domain` validation；
 - C 的 FastAPI request/response 应直接复用这些 Pydantic models，不复制第二套定义；
 - D 应通过 C 的 OpenAPI 生成 TypeScript 类型，不手写第二套 Domain models；
-- v0.1.1 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
+- v0.1.2 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
 - 在 A3 前，不得把 Rolebook 跨产物 coverage 声明为已实现。
 
 ## 16.5 Notes 文档治理
@@ -706,9 +708,9 @@ ruff、compileall 与 pip dependency check 均通过。
 - 文档若与仓库实现不一致，以 `project_state.md` 中经过验证的事实为准，并安排后续修正；
 - 更新历史设计文件时保留版本，不直接覆盖或伪装为已实现状态。
 
-## 16.6 A1.1 P0 Contract Closure
+## 16.6 A1.1/A1.2 P0 Contract Closure
 
-Domain Schema v0.1.1 收敛以下稳定共享决策：
+Domain Schema v0.1.2 收敛以下稳定共享决策：
 
 - `SourceSpan.id` 仍由 C parser 按 `src:{document_id}:{chapter_index}:{paragraph_index}`
   确定性生成；
@@ -721,6 +723,8 @@ Domain Schema v0.1.1 收敛以下稳定共享决策：
 - `StoryStructure`、`CanonicalScreenplay`、`Rolebook`、`ValidationReport` 顶层携带
   `schema_version = "0.1"`；schema version 与 artifact revision `version` 含义不同；
 - `speaker_type == CHARACTER` 时 `speaker_id` 必须非空；不额外禁止 INNER_VOICE 引用人物；
+- `ScreenplayBlock.block_type == DIALOGUE` 时 `speaker_id` 必须非空；ACTION、TRANSITION、
+  HEADING 不受该条件限制；
 - `NormalizedDocument` 在 P0 是 C parser/infra 私有类型，对共享层输出 `list[SourceSpan]`；
   P0 不建立 shared Chapter model，P1 多章节时再评估；
 - `AgentState` 是内部 persistent state；外部使用更小的 `RunStatus` / `RunEnvelope` 投影，
@@ -728,8 +732,8 @@ Domain Schema v0.1.1 收敛以下稳定共享决策：
 - B 必须完成 `notes/contracts/ai_semantic_contract_matrix.md`。未经 B 将字段明确标为
   `P0_REQUIRED` 并经 A/B/C 确认，不新增 AI semantic fields。
 
-本次 CorrectionRule refinement 会影响 B fixture、C OpenAPI 和 D generated types，需要在
-A1.1 B/C review 后再合并。A2 尚未开始。
+CorrectionRule refinement 与 ScreenplayBlock invariant refinement 会影响 B fixture、C
+OpenAPI 和 D generated types，需要在 B/C review 后再合并。A2 尚未开始。
 
 ## 16.7 C Feedback Audit 与并行依赖边界（2026-09-06）
 
@@ -749,7 +753,7 @@ skeleton；只有最终 `/runs/analyze`、`/runs/{id}` response 和 `agent_runs`
 等待 A2。B 可继续 Golden Chapter、标注、Prompt draft 与 StoryStructure fixture，但必须先
 逐 task 完成 AI Semantic Contract Matrix，才能冻结最终 Prompt output contract。
 
-A1.1 真正 merge gate 是：v0.1.1 已实现且测试通过、B 完成足以确认 `P0_REQUIRED` blocker
+A1.1/A1.2 真正 merge gate 是：v0.1.2 已实现且测试通过、B 完成足以确认 `P0_REQUIRED` blocker
 的语义矩阵、C 确认没有剩余 Domain/OpenAPI blocker、PR approved。AgentState 实现不属于
 A1.1 merge gate。
 
@@ -765,11 +769,11 @@ A1.1 merge gate。
 3. PR 是否已经合并到 `main`；
 4. 合并后的 `main` 是否重新运行 Domain pytest 并保持通过。
 
-当前 A1.1 已针对 C 的 blocking review 完成 Domain v0.1.1 contract refinement；下一门禁
-是 B/C 复审，其中 B 需完成 AI Semantic Contract Matrix。复审无 blocking issue 后，才可
-更新/合并 A1 PR 并在 main 做回归。不启动 A2。
+当前 A1.2 已针对 B 的唯一 blocking review 项完成 Domain v0.1.2 invariant refinement；
+下一门禁是 B 对修复复审、B 完成 AI Semantic Contract Matrix，以及 C final review。复审
+无 blocking issue 后，才可更新/合并 A1 PR 并在 main 做回归。不启动 A2。
 
-只有 A1.1 reviewed、merged 且 main regression passed 后，成员 A 的下一项独立任务才是
+只有 A1.1/A1.2 reviewed、merged 且 main regression passed 后，成员 A 的下一项独立任务才是
 A2：定义 `AgentState` / `RunStatus`、把现有 Phase/Task enum 接入状态、实现最小
 transition helpers 与 REVIEW bypass，并添加确定性状态转移测试。
 

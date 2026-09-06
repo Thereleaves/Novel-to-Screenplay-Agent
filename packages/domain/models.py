@@ -1,4 +1,4 @@
-"""Domain Schema v0.1.1 shared by all P0 application components."""
+"""Domain Schema v0.1.2 shared by all P0 application components."""
 
 from __future__ import annotations
 
@@ -186,6 +186,14 @@ class ScreenplayBlock(DomainModel):
     transformation_type: TransformationType
     confidence: Confidence | None = None
     rationale: str | None = None
+
+    @model_validator(mode="after")
+    def validate_dialogue_speaker(self) -> ScreenplayBlock:
+        if self.block_type is ScreenplayBlockType.DIALOGUE and (
+            self.speaker_id is None or not self.speaker_id.strip()
+        ):
+            raise ValueError("speaker_id is required when block_type is DIALOGUE")
+        return self
 
     @model_validator(mode="after")
     def validate_evidence(self) -> ScreenplayBlock:

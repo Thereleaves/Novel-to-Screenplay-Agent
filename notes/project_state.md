@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-06
-status: A1_1_IMPLEMENTED_TESTED / REVIEW_PENDING
+status: A1_2_IMPLEMENTED_TESTED / B_RE_REVIEW_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -34,9 +34,15 @@ clarification:
   status: PENDING_PUSH
 review:
   b_semantic_matrix: PENDING
-  b_final_review: PENDING
+  b_final_review: BLOCKING_CHANGE_REQUIRED
   c_feedback_audit: COMPLETE
   c_final_review: PENDING
+b_review_fix:
+  blocking_contract: DIALOGUE_SCREENPLAY_BLOCK_REQUIRES_NON_EMPTY_SPEAKER_ID
+  new_field_required: false
+  status: IMPLEMENTED_TESTED / RE_REVIEW_PENDING
+  contract_revision: v0.1.2
+  publication: PENDING_PUSH
 contract_clarification:
   agent_state_run_status: DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY
   normalized_document: C_PRIVATE_P0_TYPE / OWNERSHIP_CLARIFIED
@@ -52,7 +58,7 @@ contract_clarification:
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
 - A1.1 Contract Closure 与 C feedback clarification 已发布到远程 feature branch；本轮
-  consistency cleanup 待发布。
+  consistency cleanup 及 B blocking review 修复待发布。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - `notes/README.md` 已建立文档索引；工程设计 v1.3 为当前 P0 Contract Closure 基线。
 - 本轮开始时本地与远程 feature branch 已核验同步；具体 commit 见 Metadata。
@@ -142,7 +148,7 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 
 | Contract | Owner | Status | Current version | Notes |
 |---|---|---|---|---|
-| Domain Schema | A | A1_1_IMPLEMENTED_TESTED / REVIEW_PENDING | v0.1.1 | Review-driven contract refinement on `feat/a-domain-schema-v0.1` |
+| Domain Schema | A | A1_2_IMPLEMENTED_TESTED / B_RE_REVIEW_PENDING | v0.1.2 | B blocking review fix on `feat/a-domain-schema-v0.1` |
 | Golden Fixtures | B | NOT_VERIFIED | — | Need golden chapter + expected JSON |
 | OpenAPI | C | NOT_VERIFIED | — | Contract-first |
 | Prompt Contract | B | NOT_VERIFIED | v0.1 planned | Output schema follows Domain |
@@ -222,10 +228,11 @@ Exit criteria:
 - [x] Replace untyped CorrectionRule payload with typed discriminated variants
 - [x] Add `schema_version = "0.1"` to all required top-level artifacts
 - [x] Enforce `CHARACTER → non-empty speaker_id`
+- [x] Enforce `ScreenplayBlock DIALOGUE → non-empty speaker_id`
 - [x] Extend package discovery to future `apps*`
 - [x] Create AI Semantic Contract Matrix
 - [ ] B completes task-by-task semantic decisions
-- [ ] B/C re-review Domain Schema v0.1.1
+- [ ] B re-reviews the v0.1.2 blocking fix; C completes final review
 - [x] Publish A1.1 commits
 - [ ] Merge PR and pass main regression
 
@@ -251,6 +258,19 @@ Runtime Contract Change = NO_RUNTIME_CONTRACT_CHANGE
 
 AgentState 未实现不属于 A1.1 blocking defect。C 可继续 parser、provider、基础 storage 与
 API skeleton，只需等待 A2 再最终冻结 run-state API/fields。
+
+## A1.2 — B Blocking Review Fix
+
+- [x] Record B result as `BLOCKING_CHANGE_REQUIRED`
+- [x] Require non-empty `speaker_id` when `ScreenplayBlock.block_type == DIALOGUE`
+- [x] Reject missing, empty, and whitespace-only `speaker_id`
+- [x] Keep non-DIALOGUE blocks unrestricted by this invariant
+- [x] Keep artifact `schema_version = "0.1"`
+- [x] Pass Domain/full pytest, ruff, compileall, and dependency checks
+- [ ] Publish fix and obtain B re-review
+
+No field was added. This is a Domain Contract invariant refinement from v0.1.1 to v0.1.2;
+A2 remains gated on review, merge, and main regression.
 
 ## A2 — Agent Contract
 
@@ -436,13 +456,15 @@ Evidence Coverage       target ≈ 0.95+
 # 12. Current Blockers
 
 - B has not completed the task-by-task AI Semantic Contract Matrix.
-- B final A1.1 review is pending.
-- C final A1.1 review is pending.
+- B's latest review is `BLOCKING_CHANGE_REQUIRED`; the sole blocking invariant is fixed locally
+  and awaits B re-review.
+- C final Domain v0.1.2 review is pending.
 - PR merge is pending.
 - Post-merge main regression is pending.
 - owner: B / C / A integration
-- impact: A1.1 cannot close and A2_READY remains false.
-- next action: B completes AI Semantic Contract Matrix and B/C perform final A1.1 review.
+- impact: A1.1/A1.2 cannot close and A2_READY remains false.
+- next action: publish the v0.1.2 fix, then B re-reviews it and completes the AI Semantic
+  Contract Matrix; C completes final review.
 
 已验证的 repository inspection：
 
@@ -453,8 +475,8 @@ Base: main @ 88356602731fc4c0c713fb7af9e2ee25eb5a4405
 Working branch: feat/a-domain-schema-v0.1
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
-Domain tests: pytest 8.4.2, 25 passed for A1.1
-Full tests: pytest 8.4.2, 25 passed for A1.1
+Domain tests: pytest 8.4.2, 29 passed for A1.2
+Full tests: pytest 8.4.2, 29 passed for A1.2
 Lint: ruff 0.16.6, passed
 Existing teammate code at inspection: none
 Existing conflicting domain models: none
@@ -462,7 +484,8 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **B completes AI Semantic Contract Matrix and B/C perform final A1.1 review.**
+> **Publish Domain v0.1.2; B re-reviews the fixed invariant and completes the AI Semantic
+> Contract Matrix; C completes final review.**
 
 # 14. Update Log
 
@@ -532,3 +555,12 @@ Existing conflicting domain models: none
 - Recorded C own-branch work as reported but not integrated or tested on main.
 - Clarified Domain Contract revision v0.1.1 versus artifact `schema_version = "0.1"` and artifact
   revision `version`.
+- Recorded B's final review result as `BLOCKING_CHANGE_REQUIRED` with one blocking item and no
+  requested field additions.
+- Added the `ScreenplayBlock` invariant
+  `block_type == DIALOGUE → non-empty speaker_id`, including missing/empty/whitespace rejection
+  and a positive contract test.
+- Advanced the Domain Contract revision to v0.1.2 while keeping artifact
+  `schema_version = "0.1"`; A2 remains not started.
+- Revalidated the formal repository: Domain/full pytest 29 passed; ruff, compileall, and pip
+  dependency checks passed. B re-review is still required.

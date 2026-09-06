@@ -1,4 +1,4 @@
-# Domain Schema v0.1.1
+# Domain Schema v0.1.2
 
 Import the shared contract from `packages.domain`. Models reject unknown fields and emit
 JSON-compatible enum values with `model_dump(mode="json")`.
@@ -30,6 +30,9 @@ a rationale:
   "rationale": "Adds a shootable visual cue without changing the plot."
 }
 ```
+
+A `ScreenplayBlock` with `block_type = "DIALOGUE"` must provide a non-empty `speaker_id`.
+Other block types do not gain this restriction.
 
 `CanonicalScreenplay` is the only source of truth for screenplay dialogue. A rolebook's
 deterministic core stores canonical `line_id` references and matching text; it must never

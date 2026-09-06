@@ -1,4 +1,4 @@
-"""Public exports for Domain Schema v0.1.1."""
+"""Public exports for Domain Schema v0.1.2."""
 
 from .ids import (
     make_character_id,

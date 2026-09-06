@@ -8,3 +8,4 @@ design baselines until a dedicated ADR is added.
 ## Records
 
 - [ADR-011: P0 Contract Closure](ADR-011-p0-contract-closure.md)
+- [ADR-012: Dialogue Block Speaker Invariant](ADR-012-dialogue-block-speaker-invariant.md)

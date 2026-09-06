@@ -122,6 +122,20 @@ def test_non_addition_without_source_span_fails() -> None:
         make_block(source_span_ids=[], transformation_type="QUOTE")
 
 
+@pytest.mark.parametrize("speaker_id", [None, "", "   "])
+def test_dialogue_block_requires_non_empty_speaker_id(
+    speaker_id: str | None,
+) -> None:
+    with pytest.raises(ValidationError):
+        make_block(block_type="DIALOGUE", speaker_id=speaker_id)
+
+
+def test_dialogue_block_accepts_non_empty_speaker_id() -> None:
+    block = make_block(block_type="DIALOGUE", speaker_id="char:demo:0001")
+
+    assert block.speaker_id == "char:demo:0001"
+
+
 def test_canonical_screenplay_round_trip() -> None:
     screenplay = CanonicalScreenplay.model_validate(
         {
