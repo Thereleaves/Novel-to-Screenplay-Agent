@@ -11,25 +11,33 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-05
+last_updated: 2026-09-06
 status: A1_1_IMPLEMENTED_TESTED / REVIEW_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED
-  push_status: A1_BASE_SUCCESS / A1_1_PENDING
+  push_status: A1_1_SUCCESS / CLARIFICATION_PENDING
   inspected: true
   default_branch: main
   inspected_branch: main
   working_branch: feat/a-domain-schema-v0.1
   inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-  published_commit: a0db7e0335f4d73cd39c20afbff1802dd1f1f720
+  published_commit: 02fd8cbcdb03cc7d7a9b7e724b1dd13c8b73e079
   remote_branch: origin/feat/a-domain-schema-v0.1
-  pr_status: PENDING
+  pr_status: OPEN
   pr_query_status: NOT_QUERYABLE_FROM_CODEX
-  pr_creation: USER_ACTION_REQUIRED
-  review_status: C_BLOCKERS_ADDRESSED / B_C_REVIEW_PENDING
+  pr_creation: EXISTING_PR
+  review_status: C_FEEDBACK_AUDITED / B_C_FINAL_REVIEW_PENDING
+  a2_ready: false
+contract_clarification:
+  agent_state_run_status: DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY
+  normalized_document: C_PRIVATE_P0_TYPE / OWNERSHIP_CLARIFIED
+  chapter: C_PRIVATE_P0_TYPE / SHARED_MODEL_DEFERRED_TO_P1
+  apps_package_discovery: IMPLEMENTED_VERIFIED
+  need_new_domain_content: false
+  runtime_contract_change: NO_RUNTIME_CONTRACT_CHANGE
 ```
 
 说明：
@@ -37,11 +45,12 @@ repository:
 - 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
-- A1 基线已发布；A1.1 Contract Closure 已在本地实现并测试，尚待提交、发布和 B/C 复审。
+- A1.1 Contract Closure 已实现、测试并发布到远程 feature branch；本轮 clarification 待发布。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - `notes/README.md` 已建立文档索引；工程设计 v1.3 为当前 P0 Contract Closure 基线。
-- A1 基线的本地与远程 feature branch 已核验同步到 `a0db7e0`；A1.1 本地变更尚未发布。
-- PR 创建、A1.1 B/C re-review 与 merge 尚未验证。
+- 本轮开始时本地与远程 feature branch 已核验同步到 `02fd8cb`。
+- 用户提供的 C 最新 PR 评论证明原 PR 已存在；PR number/URL 未在本环境查询，A1.1 B/C
+  final review 与 merge 尚未完成。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -207,7 +216,7 @@ Exit criteria:
 - [x] Create AI Semantic Contract Matrix
 - [ ] B completes task-by-task semantic decisions
 - [ ] B/C re-review Domain Schema v0.1.1
-- [ ] Publish A1.1 commits
+- [x] Publish A1.1 commits
 - [ ] Merge PR and pass main regression
 
 Implementation boundary:
@@ -218,6 +227,20 @@ Chapter shared model = deferred to P1
 AgentState / RunStatus code = A2, NOT_IMPLEMENTED
 AI semantic fields = PENDING_B_REVIEW, not inferred by A
 ```
+
+C feedback audit：
+
+```text
+AgentState / RunStatus = DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY
+NormalizedDocument = C_PRIVATE_P0_TYPE / OWNERSHIP_CLARIFIED
+Chapter = C_PRIVATE_P0_TYPE / SHARED_MODEL_DEFERRED_TO_P1
+apps* package discovery = IMPLEMENTED_VERIFIED
+Need New Domain Content = NO
+Runtime Contract Change = NO_RUNTIME_CONTRACT_CHANGE
+```
+
+AgentState 未实现不属于 A1.1 blocking defect。C 可继续 parser、provider、基础 storage 与
+API skeleton，只需等待 A2 再最终冻结 run-state API/fields。
 
 ## A2 — Agent Contract
 
@@ -396,11 +419,12 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- blocker: A1_1_REVIEW_PENDING — B has not completed the task-by-task AI Semantic Contract Matrix and B/C have not re-reviewed Domain Schema v0.1.1.
-- owner: B / C, coordinated by A
-- impact: A1.1 cannot be approved or merged; A2 remains gated.
-- operational note: no authenticated PR query tool is available in Codex, so PR existence/status still requires user confirmation.
-- next action: B/C review Domain Schema v0.1.1 and B completes AI Semantic Contract Matrix.
+- B has not completed the task-by-task AI Semantic Contract Matrix.
+- B/C final A1.1 review is pending.
+- PR merge and post-merge main regression are pending.
+- owner: B / C / A integration
+- impact: A1.1 cannot close and A2_READY remains false.
+- next action: B completes AI Semantic Contract Matrix and B/C perform final A1.1 review.
 
 已验证的 repository inspection：
 
@@ -420,7 +444,7 @@ Existing conflicting domain models: none
 
 # 13. Next Action
 
-> **B/C review Domain Schema v0.1.1 and B completes AI Semantic Contract Matrix.**
+> **B completes AI Semantic Contract Matrix and B/C perform final A1.1 review.**
 
 # 14. Update Log
 
@@ -470,3 +494,16 @@ Existing conflicting domain models: none
 - Revalidated A1.1 locally: Domain/full pytest 25 passed; ruff, compileall, pip check, editable
   install, and git diff check passed.
 - A2 AgentState/RunStatus implementation remains not started and gated on A1.1 review/merge/main regression.
+
+## 2026-09-06
+
+- Audited C's latest three review comments against the actual A1.1 branch.
+- Classified AgentState/RunStatus as `DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY`, not an A1.1
+  Domain defect.
+- Verified `packages*` + `apps*` discovery and the prior successful editable install;
+  no pyproject change was required.
+- Clarified NormalizedDocument and P0 Chapter as C-owned private parser types, with shared
+  Chapter modelling deferred to P1.
+- Recorded `NO_NEW_DOMAIN_CONTENT` and `NO_RUNTIME_CONTRACT_CHANGE`; Domain v0.1.1 runtime
+  files and tests were not modified.
+- Added B/C dependency matrices, review closure checklists, and stage dependency graphs to v1.3.

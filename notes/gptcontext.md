@@ -711,10 +711,32 @@ Domain Schema v0.1.1 收敛以下稳定共享决策：
 本次 CorrectionRule refinement 会影响 B fixture、C OpenAPI 和 D generated types，需要在
 A1.1 B/C review 后再合并。A2 尚未开始。
 
+## 16.7 C Feedback Audit 与并行依赖边界（2026-09-06）
+
+C 第二轮反馈已按真实仓库审计：
+
+- AgentState 与 RunStatus/RunEnvelope 的 internal/external 边界已经定义，exact schema、
+  Phase/Task integration、transition helpers 和 REVIEW bypass 均为
+  `DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY`；这不是 A1.1 Domain blocking defect；
+- `pyproject.toml` 已包含 `packages*` 与 `apps*`，editable install 已验证，状态为
+  `IMPLEMENTED_VERIFIED`；C 可保留 `apps/api`；
+- `NormalizedDocument` 是 C 在 `packages/infra/parsing.py` 维护的 P0 私有 parser 类型；
+- `Chapter` 在 P0 同样由 C 私有维护，shared model 延后到 P1 多章节阶段重新评估；
+- A1.1 不需要新增 Domain 内容，也没有 runtime contract change。
+
+C 可并行继续 parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api`
+skeleton；只有最终 `/runs/analyze`、`/runs/{id}` response 和 `agent_runs` 精确运行字段需要
+等待 A2。B 可继续 Golden Chapter、标注、Prompt draft 与 StoryStructure fixture，但必须先
+逐 task 完成 AI Semantic Contract Matrix，才能冻结最终 Prompt output contract。
+
+A1.1 真正 merge gate 是：v0.1.1 已实现且测试通过、B 完成足以确认 `P0_REQUIRED` blocker
+的语义矩阵、C 确认没有剩余 Domain/OpenAPI blocker、PR approved。AgentState 实现不属于
+A1.1 merge gate。
+
 # 17. 下一阶段决策检查点（2026-09-05）
 
-当前 feature branch `feat/a-domain-schema-v0.1` 已同步到远程，最新已验证提交为
-`775ef80`。A1 的代码、测试、治理基线和 notes 文档均已发布到该分支。
+当前 feature branch `feat/a-domain-schema-v0.1` 已同步到远程，A1.1 runtime 与 v1.3 基线
+最新已验证提交为 `02fd8cb`。
 
 在与 GPT 商讨下一步时，必须先确认：
 

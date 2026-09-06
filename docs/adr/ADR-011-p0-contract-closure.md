@@ -29,6 +29,17 @@ model belongs to A2.
   consumers must update before merge.
 - No correction propagation, AgentState, RunStatus implementation, or migration framework is
   introduced by this ADR.
+- The run-state contract is a known A2 dependency; its absence is not an A1.1 Domain defect.
+- `NormalizedDocument` and P0 `Chapter` remain C-owned private parser types outside Domain;
+  shared Chapter modelling is reconsidered in P1.
+- Package discovery already supports both `packages*` and `apps*`, so C can retain `apps/api`.
+
+## Follow-up
+
+- B completes the task-by-task AI Semantic Contract Matrix.
+- B/C close the A1.1 review and the PR passes merge/main regression gates.
+- A2 then implements AgentState and the exact RunStatus/RunEnvelope schema before C freezes
+  the final run-state API.
 
 ## Status
 

@@ -24,6 +24,7 @@
 |---------------|------------------------------------------------------|
 | 版本          | v1.3 · P0 Contract Closure Baseline                  |
 | 日期          | 2026-09-05                                           |
+| 最近澄清      | 2026-09-06 · B/C review boundaries                  |
 | 课程          | 人工智能应用实践（2026 秋）                          |
 | 项目组        | 四人课程项目组（正式组名待填）                       |
 | 负责人 / 成员 | 成员 A（项目负责人）/ 成员 B、C、D（姓名待填）       |
@@ -48,6 +49,121 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 - 增加 `speaker_type == CHARACTER → speaker_id required` 不变量。
 - 冻结 AgentState 为内部持久状态、RunStatus/RunEnvelope 为 API 投影；具体代码留到 A2。
 - 增加 AI Semantic Contract Review Gate；未经 B 明确确认不扩展 AI semantic fields。
+
+## P0 Shared Contract Closure Status
+
+| Contract / Question | Current Decision | Owner | Status | Blocks | Next Step |
+|---|---|---|---|---|---|
+| Domain Schema v0.1.1 | A1.1 review-driven refinement | A | `IMPLEMENTED_TESTED / REVIEW_PENDING` | A1.1 merge | B/C final review |
+| Canonical Entity IDs | Final IDs deterministic；LLM 无 final ID authority | A | `IMPLEMENTED` | 无 | C/B 基于最新提交复审 |
+| CorrectionRule Payload | `type` 判别的 typed union | A | `IMPLEMENTED` | fixture/OpenAPI 对齐 | 行为实现留到 A4 |
+| `schema_version` | 四类 top-level artifact 使用 `"0.1"` | A | `IMPLEMENTED` | artifact contract 对齐 | C 确认 persistence 适用性 |
+| DialogueLine Speaker Invariant | `CHARACTER → speaker_id required` | A | `IMPLEMENTED` | 无 | B/C final review |
+| NormalizedDocument | `packages/infra/parsing.py` 中的 C 私有 parser 类型 | C | `C_PRIVATE_P0_TYPE` | 无 | C 继续 parser 实现 |
+| Chapter | P0 为 C 私有 parser 类型 | C | `C_PRIVATE_P0_TYPE / SHARED_MODEL_DEFERRED_TO_P1` | 无 | P1 多章节时重新评估 |
+| Package Discovery `apps*` | `packages*` 与 `apps*` 均可发现 | A | `IMPLEMENTED_VERIFIED` | 无 | C 保留 `apps/api` 布局 |
+| AgentState | Agent 内部 persistent state | A | `NOT_IMPLEMENTED_BY_DESIGN / A2` | C 最终冻结 run-state | A2 first priority |
+| RunStatus / RunEnvelope | 外部 API run projection | A | `DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY` | C 最终冻结 run response | A2 定义 exact schema |
+| AI Semantic Contract Matrix | 逐 AI task 决定语义字段 | B | `PENDING_B_REVIEW` | final Prompt output contract | B 完成八项 review |
+
+审计结论：`NO_NEW_DOMAIN_CONTENT`、`NO_RUNTIME_CONTRACT_CHANGE`。AgentState/RunStatus 尚未
+实现是 A2 的 known next dependency，不是 A1.1 Domain Schema blocking defect。
+
+### Backend / Runtime Dependency Matrix
+
+| C 当前工作 | 是否可以继续 | Shared Contract | 等待 A |
+|---|---|---|---|
+| `packages/infra/parsing.py` | YES | C private | 不等待 |
+| NormalizedDocument | YES | C private P0 parser type | 不等待 |
+| Chapter | YES in P0 parser | C private；shared model deferred to P1 | 不等待 |
+| SourceSpan generation | YES | Domain v0.1.1 | 不等待 |
+| ProviderAdapter skeleton | YES | provider abstraction | 不等待 |
+| SQLite/artifact infrastructure | YES | basic storage/artifact contract | exact run-state columns 在 A2 后最终冻结 |
+| `apps/api` package skeleton | YES | `apps*` packaging 已支持 | 不等待；无需迁移到 `packages/` |
+| `POST /runs/analyze` final response | NOT FINALIZE YET | waits RunStatus/RunEnvelope | A2 |
+| `GET /runs/{id}` final response | NOT FINALIZE YET | waits RunStatus | A2 |
+| `agent_runs` exact runtime state fields | NOT FINALIZE YET | waits AgentState | A2 |
+
+C 不需要等待 A2 才开始全部后端工作；只需等待 A2 才最终冻结 run-state API 和对应精确
+runtime state fields。
+
+### AI / Evaluation Dependency Matrix
+
+| B 当前工作 | 是否可以继续 | 等待什么 |
+|---|---|---|
+| Golden Chapter | YES | 无 |
+| Initial annotations | YES | 无 |
+| AI Semantic Contract Matrix | REQUIRED NOW | 无 |
+| Prompt draft | YES | Domain v0.1.1 |
+| expected StoryStructure fixture | YES | Domain v0.1.1 |
+| Final Prompt output contract | WAIT | semantic matrix 的 `P0_REQUIRED` closure |
+| Large-scale Prompt tuning | DEFER | shared contract stable |
+
+### B Review Closure Checklist
+
+B 必须针对矩阵中的八个 AI tasks，逐项填写 current schema sufficient、`P0_REQUIRED`、
+`P0_OPTIONAL`、`P1` 和 conclusion，不能只给出“Schema 太简单”或“字段不够丰富”的笼统
+结论。任何新增字段必须写明：
+
+```text
+field:
+AI task:
+why P0_REQUIRED:
+what behavior is blocked without it:
+```
+
+只有 `P0_REQUIRED` + 明确 task justification + A/B/C 确认，才能加入 shared Domain
+Schema。最终结论只允许 `APPROVE` 或 `BLOCKING_CHANGE_REQUIRED`。
+
+### C Review Closure Checklist
+
+C 需要确认：
+
+1. Canonical ID contract 是否足够支撑 SQLite/API/reference？
+2. typed Correction payload 是否可进入 OpenAPI？
+3. `schema_version` 是否满足 artifact persistence？
+4. `CHARACTER → speaker_id required` 是否足够？
+5. `apps*` packaging 是否已经满足？
+6. NormalizedDocument private ownership 是否清楚？
+7. Chapter P0 private ownership是否清楚？
+8. 除 A2 AgentState/RunStatus 外，是否仍有 Domain/OpenAPI blocker？
+
+最终只给 `APPROVE` 或 `BLOCKING_CHANGE_REQUIRED`。若 blocking，必须列出：
+
+```text
+field / contract:
+reason:
+minimal fix:
+```
+
+### A1.1 Merge Gate 与阶段依赖
+
+A1.1 merge gate：Domain v0.1.1 implemented、tests pass、B matrix 足以确认
+`P0_REQUIRED` blockers、C 确认无剩余 Domain/OpenAPI blocker、PR approved。该门禁不要求
+AgentState 已实现。
+
+```mermaid
+flowchart TD
+    A11["A1.1 Domain v0.1.1"] --> R["B/C Final Review"]
+    R --> M["PR Merge"]
+    M --> G["Main Regression"]
+    G --> A2["A2 Agent Contract"]
+    A2 --> AS["AgentState"]
+    A2 --> RS["RunStatus / RunEnvelope"]
+    A2 --> PT["Phase / Task integration"]
+    A2 --> TH["Transition Helpers"]
+    A2 --> RB["REVIEW Bypass"]
+    AS --> CAPI["C freezes POST /runs/analyze and GET /runs/{id}"]
+    RS --> CAPI
+```
+
+```mermaid
+flowchart TD
+    A11B["A1.1"] --> BM["B completes AI Semantic Contract Matrix"]
+    BM --> PF["P0_REQUIRED semantic fields confirmed"]
+    PF --> PG["Prompt / Golden Fixture contract"]
+    PG --> AI["AI implementation / evaluation"]
+```
 
 
 # 文档导读
@@ -301,6 +417,17 @@ error
 本节只冻结接口方向。`AgentState`、`RunStatus`、`RunEnvelope`、转移 helper 与 REVIEW
 bypass 均由 A2 编码实现，本轮没有对应运行时代码。
 
+依赖顺序必须保持：
+
+```text
+A1.1 reviewed + merged + main regression
+→ A2 first priority
+→ AgentState + RunStatus/RunEnvelope
+→ C freezes /runs/analyze and /runs/{id}
+```
+
+因此 `DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY` 不应被误判为 A1.1 Domain 缺陷。
+
 ## 5.4 状态与转移
 
 | **Phase** | **主要输入** | **主要产物** | **转移条件** |
@@ -339,8 +466,23 @@ bypass 均由 A2 编码实现，本轮没有对应运行时代码。
 
 导入模块统一编码、换行、空白和引号，同时保留段落级原文映射。`SourceSpan.id` 是唯一规范字段；P0 的证据定位以 span_id 与段落文本为主，字符 offset 仅作为辅助信息。若记录 offset，必须区分 raw 与 normalized 两套坐标，避免标准化后错位。
 
-P0 中 `NormalizedDocument` 是 C parser/infra 的私有类型，它的共享边界输出为
-`list[SourceSpan]`。P0 为单章模式，不建立 shared `Chapter` model；进入 P1 多章节后再评估。
+P0 中 `NormalizedDocument` 与 `Chapter` 均由 C 在 `packages/infra/parsing.py` 维护，是
+parser/infra 私有类型，不属于 `packages.domain`。共享边界为：
+
+```text
+txt/docx
+↓
+C private NormalizedDocument / Chapter
+↓
+normalization
+↓
+SourceSpan[]
+↓
+shared Domain
+```
+
+P0 为单章模式，不建立 shared `Chapter` model；进入 P1 多章节后，再重新评估 Chapter
+是否升级为 shared Domain。A 不维护这两个 P0 parser 类型。
 
 ID pattern：`src:{document_id}:{chapter_index}:{paragraph_index}`。
 
@@ -801,6 +943,9 @@ novel-screenplay-agent/
 
 Python package discovery 同时包含 `packages*` 与 `apps*`。当前没有 `apps/` 时不影响安装；
 C 后续增加 `apps/api` 后，`pip install -e .` 应能发现对应 Python package。
+
+Packaging readiness：`IMPLEMENTED_VERIFIED`。A1.1 已完成 editable install 验证；C 可直接
+保留 `apps/api`，无需为了安装发现机制迁移到 `packages/`。
 
 ## 12.3 环境变量
 
