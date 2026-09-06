@@ -48,7 +48,7 @@ class Artifact(Base):
     type: Mapped[str] = mapped_column(String, nullable=False)  # structure/screenplay/rolebook/validation
     version: Mapped[int] = mapped_column(Integer, default=1)
     path: Mapped[str] = mapped_column(String, nullable=False)
-    schema_version: Mapped[str] = mapped_column(String, default="1.0")
+    schema_version: Mapped[str] = mapped_column(String, default="0.1")
     status: Mapped[str] = mapped_column(String, default="created")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
@@ -95,12 +95,16 @@ class LLMCall(Base):
     run_id: Mapped[str] = mapped_column(String, default="")
     stage: Mapped[str] = mapped_column(String, nullable=False)
     model: Mapped[str] = mapped_column(String, default="")
+    model_tier: Mapped[str] = mapped_column(String, default="fast")
     prompt_version: Mapped[str] = mapped_column(String, default="")
     prompt_tokens: Mapped[int] = mapped_column(Integer, default=0)
     completion_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    total_tokens: Mapped[int] = mapped_column(Integer, default=0)
     latency_ms: Mapped[int] = mapped_column(Integer, default=0)
     cost: Mapped[float] = mapped_column(Float, default=0.0)
     ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    repaired: Mapped[bool] = mapped_column(Boolean, default=False)
+    error: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
 

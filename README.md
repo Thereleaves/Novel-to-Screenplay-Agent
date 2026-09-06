@@ -31,7 +31,7 @@ uvicorn apps.api.main:app --reload
 Docker 方式：
 
 ```bash
-cp .env.example .env
+# 可选：如需真实模型调用，先 cp .env.example .env 并填 DEEPSEEK_API_KEY
 docker compose up --build
 ```
 
