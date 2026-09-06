@@ -587,14 +587,15 @@ One Canonical Screenplay Scene
 
 # 16. 已验证的实现基线（2026-09-04）
 
-正式仓库已接入，A1 Domain Schema v0.1 已在正式仓库 feature branch 迁移并重新测试。
+正式仓库已接入，A1/A1.1 Domain Contract revision v0.1.1 已在正式仓库 feature branch
+实现并重新测试。
 动态进度、branch、commit、PR 和 blocker 仍以 `project_state.md` 为唯一来源；本节只记录
 后续 GPT/Codex 必须遵守的稳定实现事实。
 
 ## 16.1 当前仓库结构
 
 ```text
-packages/domain/       # Domain Schema v0.1
+packages/domain/       # Domain Contract revision v0.1.1
 tests/domain/          # Domain contract tests
 docs/adr/              # ADR 入口
 .github/               # PR checklist
@@ -606,15 +607,19 @@ notes/                 # 项目上下文与设计文档
 `notes/` 的文档优先级与用途由 `notes/README.md` 统一索引。当前工程设计基线为
 `小说转剧本Agent_工程设计文档_v1.3.md`；v1.2 是上一版基线，v1.1 只用于历史追溯。
 
-当前尚未建立或验证：
+尚未在 A 当前分支集成或验证：
 
 ```text
 packages/agent/
 apps/api/
 apps/web/
+C-owned parser/storage implementation
 CI
-PR review / merge workflow
 ```
+
+C 已反馈其个人分支存在 `packages/storage/models.py` 与 `packages/infra/parsing.py`，包括
+agent_runs storage skeleton、NormalizedDocument 与 Chapter。在正式 merge/integration 前，
+这些能力不视为 A 当前分支已集成，更不视为已在 main 测试。
 
 正式 source of truth：
 
@@ -658,6 +663,21 @@ pydantic >=2.10,<3
   对应 payload 收敛为 typed discriminated union；
 - `Phase` 与 `Task` 是两个独立 enum，目前只定义 contract，未实现状态图。
 
+版本语义必须区分：
+
+```text
+Domain Contract revision = v0.1.1
+Artifact JSON schema_version = "0.1"
+Artifact revision = version
+```
+
+Domain Contract revision 表示当前开发与 review 的共享契约修订。artifact
+`schema_version = "0.1"` 表示 P0 第一代对外/持久化 JSON shape family；artifact `version`
+表示同一产物的修订序号。A1.1 发生在首个正式 contract merge 前，因此此次 refinement
+不自动把 artifact schema_version 改成 `"0.1.1"`。未来 contract revision 可升级为
+v0.1.2；是否升级 artifact schema_version，取决于是否需要兼容已发布或持久化的旧产物。
+P0 不建立 migration framework。
+
 ## 16.3 当前验证入口
 
 ```bash
@@ -675,7 +695,7 @@ ruff、compileall 与 pip dependency check 均通过。
 - B 的 Prompt output 与 golden fixture 必须通过 `packages.domain` validation；
 - C 的 FastAPI request/response 应直接复用这些 Pydantic models，不复制第二套定义；
 - D 应通过 C 的 OpenAPI 生成 TypeScript 类型，不手写第二套 Domain models；
-- v0.1 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
+- v0.1.1 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
 - 在 A3 前，不得把 Rolebook 跨产物 coverage 声明为已实现。
 
 ## 16.5 Notes 文档治理
@@ -733,10 +753,10 @@ A1.1 真正 merge gate 是：v0.1.1 已实现且测试通过、B 完成足以确
 的语义矩阵、C 确认没有剩余 Domain/OpenAPI blocker、PR approved。AgentState 实现不属于
 A1.1 merge gate。
 
-# 17. 下一阶段决策检查点（2026-09-05）
+# 17. 下一阶段决策检查点
 
-当前 feature branch `feat/a-domain-schema-v0.1` 已同步到远程，A1.1 runtime 与 v1.3 基线
-最新已验证提交为 `02fd8cb`。
+当前 branch、commit、PR、review、merge 与 blocker 状态统一读取 `project_state.md`；本文件
+不保存易过期的 SHA 或 PR 状态。
 
 在与 GPT 商讨下一步时，必须先确认：
 

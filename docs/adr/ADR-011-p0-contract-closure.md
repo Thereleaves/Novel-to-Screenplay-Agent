@@ -33,6 +33,8 @@ model belongs to A2.
 - `NormalizedDocument` and P0 `Chapter` remain C-owned private parser types outside Domain;
   shared Chapter modelling is reconsidered in P1.
 - Package discovery already supports both `packages*` and `apps*`, so C can retain `apps/api`.
+- Domain Contract revision v0.1.1 is the review revision; artifact `schema_version = "0.1"`
+  remains the first P0 JSON shape family and artifact `version` remains its revision counter.
 
 ## Follow-up
 

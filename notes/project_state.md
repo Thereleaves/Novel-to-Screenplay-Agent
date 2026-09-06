@@ -18,19 +18,25 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED
-  push_status: A1_1_SUCCESS / CLARIFICATION_PENDING
+  push_status: SUCCESS
   inspected: true
   default_branch: main
   inspected_branch: main
   working_branch: feat/a-domain-schema-v0.1
   inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-  published_commit: 02fd8cbcdb03cc7d7a9b7e724b1dd13c8b73e079
+  published_commit: c7d805bb4d40fe9bc1a1f1eb64bc9cc08f1e7c50
   remote_branch: origin/feat/a-domain-schema-v0.1
   pr_status: OPEN
   pr_query_status: NOT_QUERYABLE_FROM_CODEX
   pr_creation: EXISTING_PR
-  review_status: C_FEEDBACK_AUDITED / B_C_FINAL_REVIEW_PENDING
   a2_ready: false
+clarification:
+  status: PENDING_PUSH
+review:
+  b_semantic_matrix: PENDING
+  b_final_review: PENDING
+  c_feedback_audit: COMPLETE
+  c_final_review: PENDING
 contract_clarification:
   agent_state_run_status: DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY
   normalized_document: C_PRIVATE_P0_TYPE / OWNERSHIP_CLARIFIED
@@ -45,10 +51,11 @@ contract_clarification:
 - 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
 - A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
-- A1.1 Contract Closure 已实现、测试并发布到远程 feature branch；本轮 clarification 待发布。
+- A1.1 Contract Closure 与 C feedback clarification 已发布到远程 feature branch；本轮
+  consistency cleanup 待发布。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - `notes/README.md` 已建立文档索引；工程设计 v1.3 为当前 P0 Contract Closure 基线。
-- 本轮开始时本地与远程 feature branch 已核验同步到 `02fd8cb`。
+- 本轮开始时本地与远程 feature branch 已核验同步；具体 commit 见 Metadata。
 - 用户提供的 C 最新 PR 评论证明原 PR 已存在；PR number/URL 未在本环境查询，A1.1 B/C
   final review 与 merge 尚未完成。
 - 下列 `[ ]` 表示尚未验证完成。
@@ -75,20 +82,23 @@ One Canonical Screenplay Scene
 
 # 2. Active Scope
 
-## P0 Active
+## P0 Runtime / End-to-End Capability
 
-- [ ] txt 输入
-- [ ] docx 输入
-- [ ] SourceSpan
-- [ ] Character
-- [ ] Alias
-- [ ] Scene
-- [ ] Dialogue / Speaker confidence
-- [ ] Human Review
-- [ ] Local Canon / Correction Rules
-- [ ] Canonical Screenplay
-- [ ] Rolebook deterministic core
-- [ ] Rolebook enrichment
+本节 checkbox 表示能力是否已经进入可运行的端到端系统，不表示对应 Domain Schema 是否
+已经定义。Domain contract 的实现与 review 状态见 A1/A1.1。
+
+- [ ] txt runtime input
+- [ ] docx runtime input
+- [ ] SourceSpan runtime generation
+- [ ] Character runtime extraction
+- [ ] Alias runtime resolution
+- [ ] Scene runtime extraction
+- [ ] Dialogue runtime attribution / Speaker confidence
+- [ ] Human Review runtime
+- [ ] Local Canon / Correction Rules runtime
+- [ ] Canonical Screenplay runtime generation
+- [ ] Rolebook deterministic core runtime
+- [ ] Rolebook enrichment runtime
 - [ ] Evidence Mapping
 - [ ] Deterministic Validator
 - [ ] Semantic Validator
@@ -163,7 +173,7 @@ proposal
 - [x] Add notes document index and current design baseline
 - [x] Create A feature branch
 - [x] Push A feature branch
-- [ ] Create first PR
+- [x] Create first PR
 - [ ] Complete team Git/PR practice
 - [ ] Practice one merge conflict intentionally
 
@@ -317,16 +327,22 @@ Stretch:
 - [ ] `screenplay_generate@v0.1`
 - [ ] expected `structure.json`
 
-## Waiting from C
+## Dependencies on C
 
-- [ ] txt parser
-- [ ] docx parser
-- [ ] SourceSpan normalization integration
-- [ ] ProviderAdapter
-- [ ] `generate_json()`
-- [ ] FastAPI skeleton
-- [ ] SQLite skeleton
-- [ ] analyze API contract
+| Capability | Current status |
+|---|---|
+| txt parser | `C_REPORTED_IN_OWN_BRANCH / NOT_INTEGRATED` |
+| docx parser | `NOT_VERIFIED` |
+| NormalizedDocument | `C_REPORTED_IN_OWN_BRANCH / PRIVATE_P0_TYPE` |
+| Chapter | `C_REPORTED_IN_OWN_BRANCH / PRIVATE_P0_TYPE` |
+| SourceSpan normalization integration | `NOT_INTEGRATED` |
+| storage skeleton | `C_REPORTED_IN_OWN_BRANCH / NOT_INTEGRATED` |
+| agent_runs table | `C_REPORTED_IN_OWN_BRANCH / EXACT_RUNTIME_FIELDS_WAIT_A2` |
+| ProviderAdapter / `generate_json()` | `NOT_VERIFIED` |
+| `apps/api` | `NOT_FINALIZED / RUN_API_WAITS_A2` |
+
+`REPORTED` 不等于 `INTEGRATED`，`INTEGRATED` 也不等于 `TESTED_ON_MAIN`。A 当前分支不
+合并或复刻 C owner 代码。
 
 ## Waiting from D
 
@@ -420,8 +436,10 @@ Evidence Coverage       target ≈ 0.95+
 # 12. Current Blockers
 
 - B has not completed the task-by-task AI Semantic Contract Matrix.
-- B/C final A1.1 review is pending.
-- PR merge and post-merge main regression are pending.
+- B final A1.1 review is pending.
+- C final A1.1 review is pending.
+- PR merge is pending.
+- Post-merge main regression is pending.
 - owner: B / C / A integration
 - impact: A1.1 cannot close and A2_READY remains false.
 - next action: B completes AI Semantic Contract Matrix and B/C perform final A1.1 review.
@@ -507,3 +525,10 @@ Existing conflicting domain models: none
 - Recorded `NO_NEW_DOMAIN_CONTENT` and `NO_RUNTIME_CONTRACT_CHANGE`; Domain v0.1.1 runtime
   files and tests were not modified.
 - Added B/C dependency matrices, review closure checklists, and stage dependency graphs to v1.3.
+- Aligned PR state by marking the existing first PR without marking review/merge workflow complete.
+- Split repository push status, clarification publication status, and B/C review states into
+  independent fields.
+- Reframed P0 checkboxes as runtime/end-to-end capabilities rather than Domain definitions.
+- Recorded C own-branch work as reported but not integrated or tested on main.
+- Clarified Domain Contract revision v0.1.1 versus artifact `schema_version = "0.1"` and artifact
+  revision `version`.

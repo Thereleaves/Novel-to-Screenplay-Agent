@@ -69,6 +69,22 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 审计结论：`NO_NEW_DOMAIN_CONTENT`、`NO_RUNTIME_CONTRACT_CHANGE`。AgentState/RunStatus 尚未
 实现是 A2 的 known next dependency，不是 A1.1 Domain Schema blocking defect。
 
+本表描述契约决策与状态语义，不保存易过期的 branch、commit SHA、PR number、review
+结果或 merge 状态；这些动态事实统一读取 `notes/project_state.md`。
+
+Domain definition 与 runtime capability 是两个维度：模型已在 A1/A1.1 定义并测试，不代表
+parser、AI、API、storage、UI 已形成可运行端到端能力。P0 runtime checkbox 只应在能力已
+集成并验证后完成。
+
+B/C review 状态由 `project_state.md` 分字段记录：
+
+| Review field | Allowed state semantics |
+|---|---|
+| `b_semantic_matrix` | `PENDING` / `COMPLETE` |
+| `b_final_review` | `PENDING` / `APPROVE` / `BLOCKING_CHANGE_REQUIRED` |
+| `c_feedback_audit` | `PENDING` / `COMPLETE` |
+| `c_final_review` | `PENDING` / `APPROVE` / `BLOCKING_CHANGE_REQUIRED` |
+
 ### Backend / Runtime Dependency Matrix
 
 | C 当前工作 | 是否可以继续 | Shared Contract | 等待 A |
@@ -86,6 +102,10 @@ invariant，并将 AgentState/RunStatus 纳入 A2 下一阶段接口冻结。
 
 C 不需要等待 A2 才开始全部后端工作；只需等待 A2 才最终冻结 run-state API 和对应精确
 runtime state fields。
+
+C 已报告其个人分支存在 `packages/storage/models.py` 与 `packages/infra/parsing.py`，包括
+agent_runs skeleton、NormalizedDocument 和 Chapter。own-branch reported 不等于已集成到
+A 当前分支，也不等于已在 main 验证；正式 integration 前不得把这些能力标为完成。
 
 ### AI / Evaluation Dependency Matrix
 
@@ -723,6 +743,9 @@ data/projects/{project_id}/
 
 ## 8.4 Schema 与 Artifact 版本策略
 
+- Domain Contract revision（当前为 v0.1.1）表示开发与 review 的共享契约修订；artifact
+  `schema_version`（当前为 `"0.1"`）表示第一代 JSON shape family。A1.1 在首个正式
+  contract merge 前完成，因此不会自动产生 `schema_version = "0.1.1"`。
 - `schema_version` 表示 JSON 数据结构版本；artifact `version` 表示同一项目产物的修订序号，
   两者不得混用。
 - P0 shared schema version 为 `"0.1"`。`StoryStructure`、`CanonicalScreenplay`、`Rolebook`
@@ -730,6 +753,9 @@ data/projects/{project_id}/
   `schema_version`。
 - 持久层 envelope 可另外保存 `artifact_id`、`project_id`、`version`、`created_at`。
 - 合法组合示例：`{"schema_version": "0.1", "version": 3}`。
+- 完整示例语义：Domain Contract revision 为 v0.1.1，而 artifact JSON 可以是
+  `{"schema_version": "0.1", "version": 3}`。未来 contract revision 即使升级到
+  v0.1.2，也只有在需要兼容既有持久化 artifact family 时才评估升级 schema_version。
 - P0 在 M3 前允许修改 Schema；M3 冻结 Schema v1，之后 breaking change 必须更新 ADR、Fixture、OpenAPI 与回归测试。
 - P0 代码始终读写当前 Schema；旧版本 migration 属于 P1。
 - Golden Fixtures 是 Schema 兼容的第一验证对象。
