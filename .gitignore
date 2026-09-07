@@ -31,3 +31,7 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Lint / 类型检查
+.ruff_cache/
+.mypy_cache/
