@@ -44,7 +44,7 @@ def test_upload_source_file():
         pid = client.post("/api/projects", json={"name": "文件上传"}).json()["id"]
         resp = client.post(
             f"/api/projects/{pid}/sources",
-            files={"file": ("ch1.txt", "第一章 测试\n\n内容段落。".encode("utf-8"), "text/plain")},
+            files={"file": ("ch1.txt", "第一章 测试\n\n内容段落。".encode(), "text/plain")},
         )
         assert resp.status_code == 200
         assert resp.json()["span_count"] == 2
