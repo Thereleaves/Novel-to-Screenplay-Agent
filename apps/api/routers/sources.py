@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from sqlalchemy import select
 
 from apps.api.config import settings
 from apps.api.deps import get_db
@@ -25,6 +26,12 @@ async def create_source(
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="项目不存在")
+
+    existing = db.scalars(
+        select(SourceDocument).where(SourceDocument.project_id == project_id)
+    ).first()
+    if existing is not None:
+        raise HTTPException(status_code=409, detail="该项目已上传源文档（P0 每项目仅支持一个）")
 
     if file is not None:
         data = await file.read()

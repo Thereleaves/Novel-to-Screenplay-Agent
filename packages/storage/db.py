@@ -1,6 +1,9 @@
 """SQLite 引擎与会话管理。"""
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -12,10 +15,19 @@ class Base(DeclarativeBase):
 _engine = None
 _SessionLocal: sessionmaker | None = None
 
+_SQLITE_PATH_RE = re.compile(r"^sqlite(?:\+[a-z0-9]+)?:///(.+)$")
+
 
 def init_db(database_url: str) -> None:
     """初始化引擎并建表（幂等）。"""
     global _engine, _SessionLocal
+    # SQLite 不会自动创建 DB 文件所在目录，先确保父目录存在。
+    m = _SQLITE_PATH_RE.match(database_url)
+    if m:
+        db_path = m.group(1)
+        if db_path and db_path != ":memory:":
+            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+
     connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
     _engine = create_engine(database_url, connect_args=connect_args)
     _SessionLocal = sessionmaker(bind=_engine, autoflush=False, autocommit=False)
