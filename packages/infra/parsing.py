@@ -10,9 +10,8 @@
   Domain Schema v0.1）。
 - 同一 source_version 内 SourceSpan 保持不变，供后续证据链引用。
 
-契约说明：SourceSpan 属于契约 1（Domain Schema），字段与 ID 规则已对齐
-packages/domain/models.py 中的 SourceSpan v0.1；待 packages.domain 合入 main 后，
-本模块改为直接 import，删除本地重复定义。NormalizedDocument / Chapter 为成员 C
+契约说明：SourceSpan 属于契约 1（Domain Schema），已改为直接 import
+``packages.domain.SourceSpan``（v0.1）。NormalizedDocument / Chapter 为成员 C
 的 infra 私有类型（解析中间产物），不进共享契约，归属待 A 确认。
 """
 from __future__ import annotations
@@ -20,31 +19,9 @@ from __future__ import annotations
 import hashlib
 import re
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field
 
-
-class SourceSpan(BaseModel):
-    """一个自然段的最小不可变切片，剧本块与台词据此回溯源文。
-
-    字段与 ID 规则对齐成员 A 的 Domain Schema v0.1（packages.domain.SourceSpan）：
-    单 key ``id``，0-based 不补零。待 domain 合入后删除本定义、改为 import。
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    id: str
-    document_id: str
-    chapter_index: int
-    paragraph_index: int
-    original_text: str
-    normalized_text: str
-
-    @model_validator(mode="after")
-    def validate_id(self) -> "SourceSpan":
-        expected = f"src:{self.document_id}:{self.chapter_index}:{self.paragraph_index}"
-        if self.id != expected:
-            raise ValueError(f"id must equal {expected!r}")
-        return self
+from packages.domain import SourceSpan
 
 
 class Chapter(BaseModel):
