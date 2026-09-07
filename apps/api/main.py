@@ -13,7 +13,6 @@ from packages.storage.db import init_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Path("data").mkdir(exist_ok=True)
     Path(settings.project_data_dir).mkdir(parents=True, exist_ok=True)
     init_db(settings.database_url)
     yield

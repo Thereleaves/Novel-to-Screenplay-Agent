@@ -79,3 +79,9 @@ def test_artifact_version_increments_and_latest(session, tmp_path):
     art, data = read_latest_artifact(session, project_id="p1", artifact_type="structure")
     assert art.version == 2
     assert data == {"v": 2}
+
+
+def test_init_db_creates_parent_dir(tmp_path):
+    nested = tmp_path / "a" / "b" / "app.db"
+    init_db(f"sqlite:///{nested.as_posix()}")
+    assert nested.parent.exists()

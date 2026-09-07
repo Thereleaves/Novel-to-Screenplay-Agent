@@ -61,3 +61,18 @@ def test_upload_source_unknown_project_404():
     with TestClient(app) as client:
         resp = client.post("/api/projects/nope/sources", data={"text": "x"})
         assert resp.status_code == 404
+
+
+def test_upload_source_twice_returns_409():
+    with TestClient(app) as client:
+        pid = client.post("/api/projects", json={"name": "重复上传"}).json()["id"]
+        first = client.post(
+            f"/api/projects/{pid}/sources",
+            data={"text": "第一章 甲\n\n内容。", "filename": "ch1.txt"},
+        )
+        assert first.status_code == 200
+        second = client.post(
+            f"/api/projects/{pid}/sources",
+            data={"text": "第一章 乙\n\n另一段。", "filename": "ch2.txt"},
+        )
+        assert second.status_code == 409
