@@ -49,7 +49,7 @@ class NormalizedDocument(BaseModel):
 
 # ---- 归一化 ----
 
-_ZERO_WIDTH_CHARS = "​‌‍﻿"
+_ZERO_WIDTH_CHARS = "\u200b\u200c\u200d\ufeff"
 
 _CHAPTER_RE = re.compile(
     r"^\s*(?:"
@@ -220,15 +220,16 @@ def detect_encoding(data: bytes) -> str:
         return "big5"
     except UnicodeDecodeError:
         pass
-    # 5. charset-normalizer 兜底
+    # 5. charset-normalizer 兜底（失败静默降级到 utf-8，不阻断解析）
     try:
         from charset_normalizer import from_bytes
 
         best = from_bytes(data).best()
-        if best is not None and best.encoding:
-            return best.encoding
-    except Exception:
-        pass
+    except Exception:  # noqa: BLE001  # 兜底探测：任何异常都回退 utf-8
+        best = None
+
+    if best is not None and best.encoding:
+        return best.encoding
     return "utf-8"
 
 
