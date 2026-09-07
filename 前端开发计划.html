@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小说转剧本 Agent — 前端开发计划</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card-hover: #222632;
+    --border: #2d3142;
+    --accent: #6c8aff;
+    --accent2: #4fd1a5;
+    --accent3: #f0a868;
+    --accent4: #e879b0;
+    --text: #e2e4ea;
+    --text-dim: #9499a8;
+    --text-muted: #6b7080;
+    --code-bg: #151821;
+    --tag-bg: rgba(108, 138, 255, 0.12);
+    --tag-border: rgba(108, 138, 255, 0.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* Hero */
+  .hero {
+    padding: 64px 0 48px;
+    text-align: center;
+    background: radial-gradient(ellipse 800px 400px at 50% 0%, rgba(108,138,255,0.08), transparent);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+  .hero .subtitle {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Section */
+  section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-title .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #8a6cff);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-title h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 20px;
+    padding-left: 44px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(108,138,255,0.35); }
+  .card h3 { font-size: 17px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .icon { font-size: 20px; }
+  .card p { color: var(--text-dim); margin-bottom: 8px; }
+  .card ul { list-style: none; padding-left: 0; }
+  .card ul li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 6px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .card ul li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 11px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Tech stack chips */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .tech-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .tech-item .tech-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .tech-item .tech-reason { font-size: 12px; color: var(--text-muted); }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: rgba(108,138,255,0.06);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td code, p code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--accent2);
+    font-family: "Cascadia Code", "Fira Code", monospace;
+  }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .tag-p0 { background: rgba(240,168,104,0.15); color: var(--accent3); border: 1px solid rgba(240,168,104,0.25); }
+  .tag-p1 { background: rgba(79,209,165,0.15); color: var(--accent2); border: 1px solid rgba(79,209,165,0.25); }
+  .tag-done { background: rgba(79,209,165,0.15); color: var(--accent2); }
+  .tag-todo { background: rgba(240,168,104,0.15); color: var(--accent3); }
+
+  /* Color coding legend */
+  .color-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .color-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .color-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -28px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .timeline-item .tl-week {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .timeline-item .tl-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 4px 0 8px;
+  }
+  .timeline-item .tl-body {
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .timeline-item .tl-body ul { list-style: none; padding-left: 0; }
+  .timeline-item .tl-body li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 4px;
+  }
+  .timeline-item .tl-body li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* Steps */
+  .step-list { counter-reset: step; }
+  .step-item {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px 20px 64px;
+    margin-bottom: 12px;
+  }
+  .step-item::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 20px; top: 20px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #8a6cff);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-item .step-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .step-item .step-body { font-size: 13px; color: var(--text-dim); }
+  .step-item .step-body ul { list-style: none; padding-left: 0; }
+  .step-item .step-body li {
+    padding-left: 14px;
+    position: relative;
+    margin-bottom: 3px;
+  }
+  .step-item .step-body li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* Callout */
+  .callout {
+    background: linear-gradient(135deg, rgba(108,138,255,0.08), rgba(79,209,165,0.05));
+    border: 1px solid rgba(108,138,255,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .callout .callout-label {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .callout p { color: var(--text-dim); font-size: 14px; }
+
+  /* Deliverable checklist */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px 12px 44px;
+    margin-bottom: 8px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .checklist li::before {
+    content: '☐';
+    position: absolute;
+    left: 16px; top: 12px;
+    font-size: 16px;
+    color: var(--accent);
+  }
+
+  /* API endpoint block */
+  .api-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 8px 0;
+    font-family: "Cascadia Code", "Fira Code", monospace;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+  .api-method {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+    margin-right: 8px;
+  }
+  .m-post { background: rgba(79,209,165,0.15); color: var(--accent2); }
+  .m-get { background: rgba(108,138,255,0.15); color: var(--accent); }
+  .m-patch { background: rgba(240,168,104,0.15); color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="container">
+    <span class="badge">FRONTEND ENGINEERING PLAN</span>
+    <h1>小说转剧本 Agent · 前端开发计划</h1>
+    <p class="subtitle">基于《工程设计文档 v1.1》提取的前端全部开发内容、交互细节与里程碑步骤。面向成员 D（前端与质量交付负责人）的完整工作清单。</p>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ========== 1. 技术栈 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">1</span>
+    <h2>技术栈总览</h2>
+  </div>
+  <p class="section-desc">文档第 12.1 节明确规定了前端技术选型，以下为各技术的选用理由。</p>
+  <div class="tech-grid">
+    <div class="tech-item">
+      <div class="tech-name">React + TypeScript</div>
+      <div class="tech-reason">生态成熟，类型安全，配合 OpenAPI 类型生成减少字段漂移</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-name">Vite</div>
+      <div class="tech-reason">快速 HMR 开发体验，构建速度快</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-name">Ant Design</div>
+      <div class="tech-reason">表格、抽屉、表单、上传等企业级组件完整，减少造轮子</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-name">TipTap</div>
+      <div class="tech-reason">支持结构化文档、扩展节点与行内标注，用于剧本编辑区</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-name">Vitest</div>
+      <div class="tech-reason">前端单元测试，与 Vite 生态无缝集成</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-name">Playwright</div>
+      <div class="tech-reason">E2E 测试，覆盖关键演示路径（导入→分析→修正→生成→角色本→导出）</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. 页面架构 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">2</span>
+    <h2>页面架构总览（P0 六大页面 + 运行抽屉）</h2>
+  </div>
+  <p class="section-desc">文档第 10 节定义了 7 个核心前端区域，以下为每个页面的职责摘要。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:14%">页面</th>
+        <th style="width:30%">核心区域</th>
+        <th style="width:36%">P0 交互</th>
+        <th style="width:20%">优先级</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>项目首页</td>
+        <td>项目列表、创建入口、最近运行</td>
+        <td>创建、打开、删除项目</td>
+        <td><span class="tag tag-p0">P0</span></td>
+      </tr>
+      <tr>
+        <td>导入页</td>
+        <td>上传/粘贴区、目标格式选择、改编参数</td>
+        <td>文本预览、字符统计、开始解析</td>
+        <td><span class="tag tag-p0">P0</span></td>
+      </tr>
+      <tr>
+        <td>结构确认页</td>
+        <td>章节/场景树、角色表、台词表、待确认队列</td>
+        <td>改名、归并、改派、合并/拆分场景、保存修正规则</td>
+        <td><span class="tag tag-p0">P0</span></td>
+      </tr>
+      <tr>
+        <td>剧本页</td>
+        <td>场次目录、剧本编辑区（TipTap）、右侧角色/证据面板</td>
+        <td>查看、局部重写、保存版本</td>
+        <td><span class="tag tag-p0">P0</span></td>
+      </tr>
+      <tr>
+        <td>角色本页</td>
+        <td>角色选择器、场景摘要、本人台词、接话提示</td>
+        <td>切换角色、筛选场景、导出</td>
+        <td><span class="tag tag-p0">P0</span></td>
+      </tr>
+      <tr>
+        <td>对照页</td>
+        <td>左侧原文、右侧剧本、映射连线/高亮</td>
+        <td>双向定位、查看变换类型</td>
+        <td><span class="tag tag-p0">P0</span></td>
+      </tr>
+      <tr>
+        <td>运行抽屉</td>
+        <td>Stage 进度、耗时、Token、问题列表</td>
+        <td>查看状态、重试失败阶段</td>
+        <td><span class="tag tag-p0">P0</span> <span class="tag tag-p1">全局</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== 3. 逐页详细需求 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">3</span>
+    <h2>逐页详细需求</h2>
+  </div>
+
+  <!-- 3.1 项目首页 -->
+  <div class="card">
+    <h3><span class="icon">📋</span> 3.1 项目首页</h3>
+    <table>
+      <thead><tr><th>区域</th><th>功能点</th><th>对接 API</th></tr></thead>
+      <tbody>
+        <tr><td>项目列表</td><td>卡片/表格展示项目名称、状态、当前版本号、最后修改时间</td><td><code>GET /api/projects</code>（隐含）</td></tr>
+        <tr><td>创建入口</td><td>对话框：项目名称、目标格式（P0 固定 <code>short_drama</code>）</td><td><code>POST /api/projects</code></td></tr>
+        <tr><td>最近运行</td><td>展示最近 run 的 stage、状态、耗时</td><td><code>GET /api/runs/{run_id}</code></td></tr>
+        <tr><td>删除项目</td><td>二次确认删除，覆盖数据库与项目文件</td><td><code>DELETE /api/projects/{id}</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3.2 导入页 -->
+  <div class="card">
+    <h3><span class="icon">📥</span> 3.2 导入页</h3>
+    <table>
+      <thead><tr><th>区域</th><th>功能点</th><th>对接 API</th></tr></thead>
+      <tbody>
+        <tr><td>文件上传</td><td>拖拽上传 <code>.txt</code> / <code>.docx</code>，Ant Design Upload 组件</td><td><code>POST /api/projects/{id}/sources</code></td></tr>
+        <tr><td>粘贴输入</td><td>大文本框直接粘贴，支持中文字符</td><td>同上</td></tr>
+        <tr><td>文本预览</td><td>清洗后预览，显示段落数、字符数、哈希值</td><td>同上返回</td></tr>
+        <tr><td>字符统计</td><td>实时统计字数，提示 P0 约束 3,000–10,000 汉字</td><td>前端计算</td></tr>
+        <tr><td>改编参数</td><td>目标格式选择（P0 固定短剧）、可选风格参数</td><td>随 run 提交</td></tr>
+        <tr><td>开始解析</td><td>触发 INGEST→ANALYZE 流程，带 <code>Idempotency-Key</code></td><td><code>POST /api/projects/{id}/runs/analyze</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <div class="callout-label">NFR-01 进度反馈</div>
+      <p>点击"开始解析"后 2 秒内显示任务已创建和当前 stage（通过 SSE 推送）。</p>
+    </div>
+  </div>
+
+  <!-- 3.3 结构确认页 -->
+  <div class="card">
+    <h3><span class="icon">🔍</span> 3.3 结构确认页（核心页面 · 最复杂）</h3>
+    <p>结构先于剧本生成。此页面是"人工修正"闭环的关键入口。</p>
+
+    <h4 style="margin:16px 0 8px; color:var(--accent);">章节/场景树（左侧导航）</h4>
+    <ul>
+      <li>树形展示章节 → 场景层级，场景节点显示地点、时间、角色数</li>
+      <li>场景合并：选中两个相邻场景 → 合并按钮 → POST merge</li>
+      <li>场景拆分：选中某 <code>source_span</code> 位置 → 拆分为两个场景</li>
+      <li>点击场景 → 右侧加载该场景的角色、台词、事件节拍</li>
+    </ul>
+
+    <h4 style="margin:16px 0 8px; color:var(--accent);">角色表（表格区）</h4>
+    <table>
+      <thead><tr><th>字段</th><th>交互</th><th>API</th></tr></thead>
+      <tbody>
+        <tr><td>canonical_name</td><td>行内编辑角色名</td><td><code>PATCH .../characters/{cid}</code></td></tr>
+        <tr><td>aliases[]</td><td>添加/删除别名标签</td><td>同上</td></tr>
+        <tr><td>role_type</td><td>下拉选择（主角/配角/群演）</td><td>同上</td></tr>
+        <tr><td>confidence</td><td>颜色标识（高/中/低）</td><td>只读</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin:16px 0 8px; color:var(--accent);">台词表（表格区）</h4>
+    <table>
+      <thead><tr><th>字段</th><th>交互</th><th>API</th></tr></thead>
+      <tbody>
+        <tr><td>text</td><td>预览台词原文</td><td>只读</td></tr>
+        <tr><td>speaker_id</td><td>下拉切换说话人（触发改派）</td><td><code>PATCH .../dialogues/{lid}</code></td></tr>
+        <tr><td>confidence</td><td>颜色标识 + 证据等级 E1–E5</td><td>只读</td></tr>
+        <tr><td>evidence_level</td><td>E1 显式 / E2 近邻 / E3 轮换 / E4 歧义 / E5 内心旁白</td><td>只读</td></tr>
+        <tr><td>source_span_ids</td><td>点击跳转原文对应段落</td><td>前端联动</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin:16px 0 8px; color:var(--accent);">待确认队列（低置信度面板）</h4>
+    <ul>
+      <li>按 <strong>confidence、影响范围、出现次数</strong> 三维度排序</li>
+      <li>批量处理：用户可一次处理多个歧义项（如别名归并）</li>
+      <li>保存修正规则前，前端预估展示影响范围：<strong>"将更新 4 个场景、12 条台词、2 个角色本"</strong></li>
+      <li>提交后展示受影响 <code>affected_ids</code> 和重算进度</li>
+    </ul>
+  </div>
+
+  <!-- 3.4 剧本页 -->
+  <div class="card">
+    <h3><span class="icon">🎬</span> 3.4 剧本页</h3>
+    <table>
+      <thead><tr><th>区域</th><th>功能点</th><th>技术要点</th></tr></thead>
+      <tbody>
+        <tr><td>场次目录（左侧）</td><td>场次列表，点击跳转对应场景剧本</td><td>锚点导航</td></tr>
+        <tr><td>剧本编辑区（中央）</td><td>TipTap 富文本编辑器，结构化展示场次、动作、对白、旁白</td><td>自定义节点类型（heading/action/dialogue/voice_over）</td></tr>
+        <tr><td>角色/证据面板（右侧）</td><td>当前场景 cast 列表、证据覆盖状态、source_span 引用</td><td>侧边栏组件</td></tr>
+        <tr><td>局部重写</td><td>选中某个 block → 触发 rewrite → 展示差异摘要</td><td><code>POST .../rewrite</code>（P1）</td></tr>
+        <tr><td>版本展示</td><td>显示当前版本号、上次修改者、生成时间、差异摘要</td><td>版本元数据渲染</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3.5 角色本页 -->
+  <div class="card">
+    <h3><span class="icon">📚</span> 3.5 角色本页</h3>
+    <table>
+      <thead><tr><th>区域</th><th>功能点</th><th>数据来源</th></tr></thead>
+      <tbody>
+        <tr><td>角色选择器</td><td>下拉/卡片切换角色，展示 1–3 个主要角色</td><td><code>GET .../rolebooks/{cid}</code></td></tr>
+        <tr><td>场景摘要</td><td>该角色出场的场景列表 + 每场目标摘要</td><td>Rolebook.scene_entries</td></tr>
+        <tr><td>本人台词</td><td>按场景分组的台词列表，引用完整剧本 line_id</td><td>Rolebook.line_ids</td></tr>
+        <tr><td>接话提示</td><td>每条台词前的 <code>cue_before</code> 提示文字</td><td>Rolebook.cues</td></tr>
+        <tr><td>情绪标注</td><td>每条台词的 <code>emotion</code> 字段</td><td>DialogueLine.emotion</td></tr>
+        <tr><td>筛选</td><td>按场景/情绪筛选台词</td><td>前端过滤</td></tr>
+        <tr><td>导出</td><td>导出当前角色本为 Word</td><td><code>POST .../exports</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <div class="callout-label">不变量 NFR-06</div>
+      <p>角色本本人台词文本与完整剧本逐行一致率 = 100%。前端展示时直接引用 line_id，不做文本改写。</p>
+    </div>
+  </div>
+
+  <!-- 3.6 对照页 -->
+  <div class="card">
+    <h3><span class="icon">🔗</span> 3.6 对照页（证据链可视化）</h3>
+    <table>
+      <thead><tr><th>交互方向</th><th>行为</th><th>数据依据</th></tr></thead>
+      <tbody>
+        <tr><td>剧本 → 原文</td><td>点击剧本块（dialogue/action/voice_over），高亮全部 <code>source_span_ids</code> 对应的原文段落</td><td>ScreenplayBlock.source_span_ids</td></tr>
+        <tr><td>原文 → 剧本</td><td>点击原文段落，列出关联的所有动作、台词与压缩内容</td><td>反向索引</td></tr>
+        <tr><td>变换类型颜色</td><td>不同 transformation_type 用不同颜色标识</td><td>见下方图例</td></tr>
+        <tr><td>问题栏</td><td>右侧集中呈现证据缺失与低置信度项</td><td>ValidationReport</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin:16px 0 8px; color:var(--accent);">变换类型颜色编码图例</h4>
+    <div class="color-legend">
+      <div class="color-chip"><span class="color-dot" style="background:#4fd1a5;"></span> QUOTE（保留原句）</div>
+      <div class="color-chip"><span class="color-dot" style="background:#6c8aff;"></span> PARAPHRASE（改写）</div>
+      <div class="color-chip"><span class="color-dot" style="background:#f0a868;"></span> VISUALIZE（视觉化）</div>
+      <div class="color-chip"><span class="color-dot" style="background:#e879b0;"></span> COMPRESS（压缩）</div>
+      <div class="color-chip"><span class="color-dot" style="background:#e05555;"></span> ADDITION（AI 补充）</div>
+    </div>
+  </div>
+
+  <!-- 3.7 运行抽屉 -->
+  <div class="card">
+    <h3><span class="icon">⚡</span> 3.7 运行抽屉（全局浮动组件）</h3>
+    <p>全局可调出的右侧抽屉，在任何页面都能查看当前 run 的实时状态。</p>
+    <table>
+      <thead><tr><th>展示项</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>当前 Stage</td><td>INGEST / ANALYZE / REVIEW / ADAPT / DERIVE / VERIFY / REPAIR / EXPORT</td></tr>
+        <tr><td>进度条</td><td><code>progress</code> 0–1，逐场生成时展示 scene i/n</td></tr>
+        <tr><td>耗时</td><td>当前 stage 已耗时 + 总耗时</td></tr>
+        <tr><td>Token 用量</td><td>input/output tokens（来自 SSE 事件）</td></tr>
+        <tr><td>待确认数</td><td><code>pending_review_count</code></td></tr>
+        <tr><td>问题列表</td><td>error / warning / info 分级展示</td></tr>
+        <tr><td>重试按钮</td><td>失败 stage 可重试，从 checkpoint 恢复</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ========== 4. API 对接 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">4</span>
+    <h2>API 对接与数据流</h2>
+  </div>
+
+  <h3 style="margin-bottom:12px;">4.1 REST 接口全景</h3>
+  <div class="api-block">
+<span class="api-method m-post">POST</span>/api/projects                        — 创建项目<br>
+<span class="api-method m-post">POST</span>/api/projects/{id}/sources             — 上传/粘贴小说<br>
+<span class="api-method m-post">POST</span>/api/projects/{id}/runs/analyze        — 启动结构分析<br>
+<span class="api-method m-get">GET</span>&nbsp;/api/runs/{run_id}                   — 查询状态/阶段/进度/错误<br>
+<span class="api-method m-get">GET</span>&nbsp;/api/runs/{run_id}/events             — SSE 推送 stage/progress/review/error<br>
+<span class="api-method m-get">GET</span>&nbsp;/api/projects/{id}/structure          — 读取当前结构版本<br>
+<span class="api-method m-patch">PATCH</span>/api/projects/{id}/characters/{cid}  — 修改角色与别名<br>
+<span class="api-method m-patch">PATCH</span>/api/projects/{id}/dialogues/{lid}   — 修改台词归属<br>
+<span class="api-method m-post">POST</span>/api/projects/{id}/scenes/merge       — 合并场景<br>
+<span class="api-method m-post">POST</span>/api/projects/{id}/runs/generate      — 生成完整剧本<br>
+<span class="api-method m-get">GET</span>&nbsp;/api/projects/{id}/screenplay        — 读取当前剧本版本<br>
+<span class="api-method m-get">GET</span>&nbsp;/api/projects/{id}/rolebooks/{cid}   — 读取指定角色本<br>
+<span class="api-method m-post">POST</span>/api/projects/{id}/rewrite             — 局部重写（P1）<br>
+<span class="api-method m-post">POST</span>/api/projects/{id}/exports            — 导出 Word/Markdown/JSON<br>
+<span class="api-method m-get">GET</span>&nbsp;/api/exports/{export_id}             — 下载导出文件
+  </div>
+
+  <h3 style="margin:24px 0 12px;">4.2 SSE 实时事件流</h3>
+  <div class="card">
+    <p>运行抽屉和各页面进度依赖 SSE（Server-Sent Events）推送实时状态：</p>
+    <div class="api-block">
+event: <strong>stage.progress</strong><br>
+data: {<br>
+&nbsp;&nbsp;"run_id": "run_20260902_001",<br>
+&nbsp;&nbsp;"stage": "ATTRIBUTE_DIALOGUE",<br>
+&nbsp;&nbsp;"progress": 0.62,<br>
+&nbsp;&nbsp;"message": "scene 5/8",<br>
+&nbsp;&nbsp;"pending_review_count": 3<br>
+}
+    </div>
+    <ul>
+      <li>使用 <code>EventSource</code> 或 <code>fetch</code> + ReadableStream 接收</li>
+      <li>断线自动重连，重连后拉取 <code>GET /api/runs/{run_id}</code> 补齐状态</li>
+      <li>收到 <code>review</code> 事件时，结构确认页的待确认队列自动刷新</li>
+    </ul>
+  </div>
+
+  <h3 style="margin:24px 0 12px;">4.3 接口通用规则（前端必须处理）</h3>
+  <table>
+    <thead><tr><th>规则</th><th>前端处理</th></tr></thead>
+    <tbody>
+      <tr><td>Idempotency-Key</td><td>创建/运行接口生成唯一 key 存入 sessionStorage，重复请求返回同一任务</td></tr>
+      <tr><td>expected_version</td><td>所有 PATCH 请求携带当前版本号，版本冲突返回 409 时提示用户刷新</td></tr>
+      <tr><td>错误响应</td><td>解析 <code>error_code / message / stage / retryable / details</code>，retryable=true 时提供重试按钮</td></tr>
+      <tr><td>OpenAPI 类型生成</td><td>从后端 <code>/openapi.json</code> 生成 TS 类型，减少字段漂移</td></tr>
+      <tr><td>文件下载</td><td>使用 <code>export_id</code> 下载，浏览器直接触发文件保存</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== 5. 状态管理 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">5</span>
+    <h2>状态管理设计</h2>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>全局状态</h3>
+      <ul>
+        <li>当前选中项目（project_id, name, status）</li>
+        <li>当前 run 状态（run_id, stage, progress, errors）</li>
+        <li>SSE 连接管理器（订阅/断线重连）</li>
+        <li>当前结构版本号（expected_version 来源）</li>
+        <li>待确认队列数量（badge 显示）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>页面级状态</h3>
+      <ul>
+        <li>结构确认页：选中场景、展开的角色/台词行、未保存修正草稿</li>
+        <li>剧本页：选中场次、TipTap 编辑器内容、右侧面板激活 tab</li>
+        <li>对照页：左侧选中段落、右侧选中 block、高亮映射关系</li>
+        <li>运行抽屉：折叠/展开、自动滚动开关</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <div class="callout-label">推荐方案</div>
+    <p>使用 Zustand 或 React Context 管理全局状态；SSE 连接由独立 hook (<code>useRunEvents</code>) 管理；页面级状态用 useState/useReducer。避免引入 Redux 等重框架。</p>
+  </div>
+</section>
+
+<!-- ========== 6. 关键交互细节 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">6</span>
+    <h2>关键交互细节（文档第 10.1–10.3 节）</h2>
+  </div>
+
+  <div class="card">
+    <h3>6.1 低置信度确认交互流程</h3>
+    <ol style="padding-left:20px; color:var(--text-dim); font-size:14px;">
+      <li>解析完成后，低置信度项（medium/low）自动进入待确认队列</li>
+      <li>队列按 confidence 升序、影响范围降序、出现次数降序排列</li>
+      <li>用户逐条或批量处理：别名归并、说话人改派、场景边界调整</li>
+      <li>保存前，前端调用影响预估，展示"将更新 N 个场景、M 条台词、K 个角色本"</li>
+      <li>用户确认后提交 CorrectionRule，后端执行 affected_ids 下游重算</li>
+      <li>前端展示重算进度，完成后刷新受影响数据</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>6.2 对照视图交互流程</h3>
+    <ol style="padding-left:20px; color:var(--text-dim); font-size:14px;">
+      <li>双栏布局：左侧原文 SourceSpan 列表，右侧剧本 ScreenplayBlock 列表</li>
+      <li>点击右侧剧本块 → 左侧高亮全部 <code>source_span_ids</code> 对应段落，滚动定位</li>
+      <li>点击左侧原文段落 → 右侧高亮所有引用该 span 的剧本块</li>
+      <li>变换类型用颜色边框/底色区分（QUOTE/PARAPHRASE/VISUALIZE/COMPRESS/ADDITION）</li>
+      <li>ADDITION 类型展示 <code>rationale</code>（AI 补充理由）</li>
+      <li>右侧问题栏集中展示证据缺失与低置信度项</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>6.3 进度与失败体验</h3>
+    <ul>
+      <li>任务创建后 <strong>2 秒内</strong> 显示已创建状态和当前 stage（NFR-01）</li>
+      <li>每个 stage 展示 <strong>已完成单位/总单位</strong>（如 scene 3/8）</li>
+      <li>逐场生成时实时展示 scene i/n 进度</li>
+      <li>可重试错误：保留已完成产物，重启从最近 checkpoint 继续</li>
+      <li>失败时展示 error_code + message + retryable 标识，retryable=true 提供一键重试</li>
+      <li>API 超时/限流场景：展示等待提示，不阻塞 UI</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 7. 公共组件 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">7</span>
+    <h2>公共组件清单</h2>
+  </div>
+  <table>
+    <thead><tr><th>组件名</th><th>职责</th><th>复用页面</th></tr></thead>
+    <tbody>
+      <tr><td><code>RunDrawer</code></td><td>全局运行状态抽屉</td><td>所有页面</td></tr>
+      <tr><td><code>StageProgress</code></td><td>Stage 进度条 + scene i/n</td><td>运行抽屉、导入页</td></tr>
+      <tr><td><code>ConfidenceBadge</code></td><td>高/中/低置信度颜色标识</td><td>结构确认页、剧本页、对照页</td></tr>
+      <tr><td><code>EvidenceLevelTag</code></td><td>E1–E5 证据等级标签</td><td>台词表、对照页</td></tr>
+      <tr><td><code>TransformationBadge</code></td><td>QUOTE/PARAPHRASE/VISUALIZE/COMPRESS/ADDITION 变换类型标识</td><td>剧本页、对照页</td></tr>
+      <tr><td><code>SourceSpanLink</code></td><td>点击跳转原文段落的链接组件</td><td>台词表、剧本页、对照页</td></tr>
+      <tr><td><code>VersionMeta</code></td><td>版本号、修改者、生成时间、差异摘要</td><td>剧本页、角色本页</td></tr>
+      <tr><td><code>ImpactPreview</code></td><td>修正影响范围预估展示</td><td>结构确认页</td></tr>
+      <tr><td><code>ErrorBoundary</code></td><td>局部错误隔离，展示 error_code + retry</td><td>全局</td></tr>
+      <tr><td><code>FileUploader</code></td><td>拖拽上传 txt/docx + 粘贴输入</td><td>导入页</td></tr>
+      <tr><td><code>ExportButton</code></td><td>导出 Word/Markdown 触发 + 下载</td><td>剧本页、角色本页</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== 8. 开发步骤与里程碑 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">8</span>
+    <h2>开发步骤与里程碑（16 周节奏）</h2>
+  </div>
+  <p class="section-desc">对齐文档第 16 章里程碑，成员 D 负责的前端节点。</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-week">第 1–2 周 · M0</div>
+      <div class="tl-title">项目骨架与交互线框</div>
+      <div class="tl-body">
+        <ul>
+          <li>初始化 React + TypeScript + Vite 项目，集成 Ant Design</li>
+          <li>完成 P0 六页面交互线框图（Figma 或低保真原型）</li>
+          <li>编写组件清单（上方第 7 节），确认公共组件拆分</li>
+          <li>搭建路由骨架（React Router），页面占位框架</li>
+          <li>对接 OpenAPI 类型生成脚本，确认前后端 schema 联调机制</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 3 周 · M1</div>
+      <div class="tl-title">垂直切片：导入页 + 结构确认页 Mock</div>
+      <div class="tl-body">
+        <ul>
+          <li>导入页：完成文件上传 + 粘贴 + 文本预览 + 字符统计</li>
+          <li>结构确认页：使用 Mock 数据完成场景树 + 角色表 + 台词表布局</li>
+          <li>运行抽屉：Mock SSE 事件流，展示 stage 进度</li>
+          <li>与后端联调 <code>POST /sources</code> 和 <code>POST /runs/analyze</code></li>
+          <li>验收："固定一章 → 结构 JSON → 人工修正 → 单场剧本"跑通</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 4 周 · M2</div>
+      <div class="tl-title">开题原型与录屏</div>
+      <div class="tl-body">
+        <ul>
+          <li>基于垂直切片产出可交互原型界面</li>
+          <li>录制开题演示录屏</li>
+          <li>与成员 C 确认 API 契约细节，输出前后端接口联调问题清单</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 5–6 周 · M3</div>
+      <div class="tl-title">结构确认页完整实现</div>
+      <div class="tl-body">
+        <ul>
+          <li>对接 <code>GET /structure</code> 真实数据</li>
+          <li>实现角色改名、别名编辑、台词改派交互（PATCH 接口）</li>
+          <li>实现场景合并/拆分交互</li>
+          <li>实现低置信度待确认队列：排序、批量处理、影响预估展示</li>
+          <li>实现修正保存 + affected_ids 重算进度展示</li>
+          <li>验收：30 个标注片段第一轮回归通过</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 7–8 周 · M4</div>
+      <div class="tl-title">剧本页 + 角色本页 + 对照页 + 导出</div>
+      <div class="tl-body">
+        <ul>
+          <li>剧本页：TipTap 编辑器集成，自定义 heading/action/dialogue/voice_over 节点</li>
+          <li>剧本页：对接 <code>GET /screenplay</code>，渲染场次目录 + 剧本内容 + 右侧角色/证据面板</li>
+          <li>剧本页：版本元数据展示（VersionMeta 组件）</li>
+          <li>角色本页：对接 <code>GET /rolebooks/{cid}</code>，渲染场景摘要 + 台词 + 接话提示 + 情绪</li>
+          <li>角色本页：角色切换 + 场景筛选 + 导出 Word</li>
+          <li>对照页：双栏布局 + source_span 双向高亮 + 变换类型颜色编码</li>
+          <li>导出功能：对接 <code>POST /exports</code> + <code>GET /exports/{id}</code> 下载</li>
+          <li>验收：P0 主路径端到端通过</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 9–10 周 · M5</div>
+      <div class="tl-title">中期 Demo 固化</div>
+      <div class="tl-body">
+        <ul>
+          <li>固化演示界面，确保固定样本连续 3 次成功</li>
+          <li>录制完整演示视频（讲述顺序：痛点 → Agent 工作流 → 人工闭环 → 结果资产 → 量化评估）</li>
+          <li>准备离线固定产物备份，防止现场网络问题</li>
+          <li>运行抽屉打磨：Token 展示、问题列表 error/warning/info 分级</li>
+          <li>验收：固定演示 3 次连续成功</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 11–12 周</div>
+      <div class="tl-title">P1 功能：局部重写 + 项目记忆入口</div>
+      <div class="tl-body">
+        <ul>
+          <li>剧本页局部重写：选中 block → POST rewrite → 差异摘要展示 + 旧版本保留</li>
+          <li>项目记忆跨章节复用入口（如有后端支持）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 13–14 周 · M6</div>
+      <div class="tl-title">界面打磨 + 回归测试 + 用户文档</div>
+      <div class="tl-body">
+        <ul>
+          <li>UI 打磨：响应式适配、空状态、加载骨架屏、错误页</li>
+          <li>E2E 回归：Playwright 覆盖关键演示路径（T01–T12 测试用例）</li>
+          <li>编写用户操作手册</li>
+          <li>性能优化：组件懒加载、SSE 断线重连、防抖/节流</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-week">第 15–16 周 · M7</div>
+      <div class="tl-title">结题冻结与答辩</div>
+      <div class="tl-body">
+        <ul>
+          <li>冻结前端版本，确保演示环境稳定</li>
+          <li>最终演示视频产出</li>
+          <li>负责产品演示与视频答辩</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9. 测试要求 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">9</span>
+    <h2>前端测试要求</h2>
+  </div>
+  <table>
+    <thead><tr><th>层次</th><th>范围</th><th>工具</th></tr></thead>
+    <tbody>
+      <tr><td>Unit</td><td>公共组件渲染、props 校验、状态钩子逻辑</td><td>Vitest + React Testing Library</td></tr>
+      <tr><td>Contract</td><td>OpenAPI 类型生成一致性、Mock fixtures 与真实 API 兼容</td><td>固定 JSON fixtures</td></tr>
+      <tr><td>E2E</td><td>导入→分析→修正→生成→角色本→导出 主路径</td><td>Playwright</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin:24px 0 12px;">关键 E2E 测试用例（文档 T01–T12 前端相关）</h3>
+  <div class="grid-2">
+    <div class="card" style="padding:16px;">
+      <ul>
+        <li><strong>T01</strong> UTF-8 txt/docx 导入后段落数、字符数正确</li>
+        <li><strong>T04</strong> 多人同场无主语对白 → 低置信度项进入 review queue</li>
+        <li><strong>T05</strong> 用户改派一条台词 → 两个角色本和验证报告更新</li>
+        <li><strong>T06</strong> 合并两个场景 → 场次重新编号</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:16px;">
+      <ul>
+        <li><strong>T07</strong> 模型返回缺字段 JSON → repair 成功或待确认项</li>
+        <li><strong>T08</strong> 生成中 API 超时 → 从 checkpoint 恢复</li>
+        <li><strong>T09</strong> 角色本导出 → line_id 覆盖一致</li>
+        <li><strong>T10</strong> 点击剧本对白 → 对照页定位原文段落</li>
+        <li><strong>T12</strong> 删除项目 → 前端列表移除</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 10. 交付清单 ========== -->
+<section>
+  <div class="section-title">
+    <span class="num">10</span>
+    <h2>P0 前端交付清单</h2>
+  </div>
+  <ul class="checklist">
+    <li>P0 六个核心页面（项目首页、导入页、结构确认页、剧本页、角色本页、对照页）</li>
+    <li>运行抽屉全局组件（Stage 进度、Token、问题列表、重试）</li>
+    <li>OpenAPI 类型接入（从后端 schema 自动生成 TS 类型）</li>
+    <li>SSE 实时事件订阅与断线重连</li>
+    <li>低置信度待确认队列（排序、批量处理、影响预估、修正提交）</li>
+    <li>场景合并/拆分交互</li>
+    <li>角色改名、别名编辑、台词改派交互</li>
+    <li>TipTap 剧本编辑器（heading/action/dialogue/voice_over 自定义节点）</li>
+    <li>对照视图双向高亮 + 变换类型颜色编码</li>
+    <li>Markdown / Word 导出功能</li>
+    <li>版本元数据展示（版本号、修改者、生成时间、差异摘要）</li>
+    <li>expected_version 乐观锁处理（409 冲突提示）</li>
+    <li>Idempotency-Key 防重复提交</li>
+    <li>错误响应统一处理（error_code / retryable）</li>
+    <li>Playwright E2E 脚本覆盖主路径</li>
+    <li>演示视频与操作手册</li>
+  </ul>
+
+  <div class="callout" style="margin-top:24px;">
+    <div class="callout-label">当前最优先</div>
+    <p>先完成"固定一章 → 结构 JSON → 用户修正 → 一场规范化剧本"的垂直切片前端部分：导入页 + 结构确认页 Mock + 运行抽屉 Mock。这是开题先导实验与后续开发的共同基础。</p>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

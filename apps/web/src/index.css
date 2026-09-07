@@ -1,0 +1,81 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  background: #0f1117;
+  color: #e2e4ea;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #1a1d27; }
+::-webkit-scrollbar-thumb { background: #2d3142; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3d4252; }
+
+.page-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #e2e4ea;
+}
+
+/* Confidence colors */
+.conf-high { color: #4fd1a5; }
+.conf-medium { color: #f0a868; }
+.conf-low { color: #e05555; }
+
+/* Transformation type colors */
+.tf-QUOTE { background: rgba(79,209,165,0.15); color: #4fd1a5; border: 1px solid rgba(79,209,165,0.3); }
+.tf-PARAPHRASE { background: rgba(108,138,255,0.15); color: #6c8aff; border: 1px solid rgba(108,138,255,0.3); }
+.tf-VISUALIZE { background: rgba(240,168,104,0.15); color: #f0a868; border: 1px solid rgba(240,168,104,0.3); }
+.tf-COMPRESS { background: rgba(232,121,176,0.15); color: #e879b0; border: 1px solid rgba(232,121,176,0.3); }
+.tf-ADDITION { background: rgba(224,85,85,0.15); color: #e05555; border: 1px solid rgba(224,85,85,0.3); }
+
+/* Highlight for source spans */
+.span-highlight {
+  background: rgba(108,138,255,0.2);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin: 1px 0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.span-highlight:hover { background: rgba(108,138,255,0.35); }
+.span-active { background: rgba(108,138,255,0.4) !important; }
+
+/* Block highlight for screenplay */
+.block-highlight {
+  background: rgba(79,209,165,0.1);
+  border-left: 3px solid #4fd1a5;
+  padding-left: 8px;
+  cursor: pointer;
+}
+.block-active {
+  background: rgba(79,209,165,0.2) !important;
+  border-left-color: #4fd1a5;
+}
+
+/* TipTap editor */
+.prose-editor .ProseMirror {
+  min-height: 400px;
+  padding: 16px;
+  outline: none;
+}
+.prose-editor .ProseMirror:focus { outline: none; }
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: #6b7080;
+}

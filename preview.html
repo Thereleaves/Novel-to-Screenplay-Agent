@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小说转剧本 Agent · 前端预览</title>
+<style>
+:root {
+  --bg-base: #141414;
+  --bg-container: #1f1f1f;
+  --bg-elevated: #2a2a2a;
+  --bg-hover: #303030;
+  --border: #3a3a3a;
+  --border-light: #4a4a4a;
+  --text-primary: #e8e8e8;
+  --text-secondary: #a0a0a0;
+  --text-tertiary: #6a6a6a;
+  --primary: #1668dc;
+  --primary-hover: #2879e8;
+  --success: #52c41a;
+  --warning: #faad14;
+  --error: #ff4d4f;
+  --info: #1777ff;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow: 0 6px 16px rgba(0,0,0,0.35);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+}
+/* Layout */
+.app { display: flex; height: 100vh; }
+.sidebar {
+  width: 220px;
+  background: #161616;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+.sidebar-header p {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.sidebar-nav {
+  flex: 1;
+  padding: 8px 0;
+  overflow-y: auto;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  font-size: 13px;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active {
+  background: rgba(22,104,220,0.12);
+  color: var(--primary);
+  border-left-color: var(--primary);
+}
+.nav-icon { width: 16px; text-align: center; font-size: 14px; }
+.main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  height: 48px;
+  background: #161616;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-title { font-size: 15px; font-weight: 500; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+/* Components */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 15px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.btn-danger { border-color: var(--error); color: var(--error); }
+.btn-danger:hover { background: rgba(255,77,79,0.1); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.card {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.tag-high { background: rgba(82,196,26,0.15); color: #52c41a; border:1px solid rgba(82,196,26,0.3); }
+.tag-mid { background: rgba(250,173,20,0.15); color: #faad14; border:1px solid rgba(250,173,20,0.3); }
+.tag-low { background: rgba(255,77,79,0.15); color: #ff4d4f; border:1px solid rgba(255,77,79,0.3); }
+.tag-confirmed { background: rgba(82,196,26,0.15); color: #52c41a; border:1px solid rgba(82,196,26,0.3); }
+.tag-pending { background: rgba(250,173,20,0.15); color: #faad14; border:1px solid rgba(250,173,20,0.3); }
+.tag-e1 { background: rgba(82,196,26,0.12); color: #73d13d; }
+.tag-e2 { background: rgba(82,196,26,0.08); color: #95de64; }
+.tag-e4 { background: rgba(250,173,20,0.12); color: #ffc53d; }
+.tag-e5 { background: rgba(255,77,79,0.12); color: #ff7875; }
+.tag-quote { background: rgba(82,196,26,0.15); color: #52c41a; }
+.tag-paraphrase { background: rgba(250,173,20,0.15); color: #faad14; }
+.tag-visualize { background: rgba(23,119,255,0.15); color: #1777ff; }
+.tag-compress { background: rgba(114,46,209,0.15); color: #b37feb; }
+.tag-addition { background: rgba(255,77,79,0.15); color: #ff4d4f; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+input, textarea, select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 7px 11px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+th { color: var(--text-secondary); font-weight: 500; background: var(--bg-elevated); }
+tr:hover { background: var(--bg-hover); }
+
+/* Page-specific styles */
+/* Project List */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.project-card {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.project-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+.project-card h3 { font-size: 16px; margin-bottom: 8px; }
+.project-card .meta { display: flex; gap: 12px; font-size: 12px; color: var(--text-tertiary); margin-top: 12px; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.status-SCREENPLAY_READY { background: var(--success); }
+.status-ANALYZED { background: var(--warning); }
+.status-IMPORTED { background: var(--info); }
+
+/* Import page */
+.import-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.upload-zone {
+  border: 2px dashed var(--border-light);
+  border-radius: var(--radius);
+  padding: 48px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.upload-zone:hover { border-color: var(--primary); background: rgba(22,104,220,0.05); }
+.upload-icon { font-size: 48px; color: var(--text-tertiary); margin-bottom: 16px; }
+.upload-zone p { color: var(--text-secondary); margin-bottom: 4px; }
+.upload-zone .hint { font-size: 12px; color: var(--text-tertiary); }
+.paste-area textarea { width: 100%; min-height: 300px; resize: vertical; font-family: inherit; line-height: 1.8; }
+.stats-row { display: flex; gap: 16px; margin-top: 16px; }
+.stat-box { background: var(--bg-elevated); border-radius: var(--radius); padding: 12px 20px; text-align: center; flex: 1; }
+.stat-box .num { font-size: 24px; font-weight: 600; color: var(--primary); }
+.stat-box .label { font-size: 11px; color: var(--text-tertiary); }
+
+/* Structure Confirm */
+.struct-grid { display: grid; grid-template-columns: 200px 1fr; gap: 16px; height: 100%; }
+.scene-tree {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  overflow-y: auto;
+}
+.scene-tree h4 { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; text-transform: uppercase; }
+.tree-item {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+.tree-item:hover { background: var(--bg-hover); }
+.tree-item.active { background: rgba(22,104,220,0.15); color: var(--primary); }
+.struct-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.struct-tab {
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.struct-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.struct-tab .count {
+  background: var(--bg-hover);
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  margin-left: 4px;
+}
+.struct-tab.active .count { background: rgba(22,104,220,0.2); color: var(--primary); }
+
+/* Review Queue */
+.review-queue { display: flex; flex-direction: column; gap: 8px; }
+.review-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.2s;
+}
+.review-item:hover { border-color: var(--primary); }
+.review-item .confidence { width: 50px; text-align: center; }
+
+/* Screenplay */
+.screenplay-grid { display: grid; grid-template-columns: 200px 1fr 280px; gap: 16px; height: 100%; }
+.sp-outline {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  overflow-y: auto;
+}
+.sp-editor {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 32px;
+  overflow-y: auto;
+}
+.sp-block { margin-bottom: 16px; padding: 8px; border-radius: var(--radius-sm); transition: background 0.2s; }
+.sp-block:hover { background: var(--bg-hover); }
+.sp-block-heading {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.sp-block-action {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+.sp-block-dialogue {
+  padding-left: 24px;
+}
+.sp-block-dialogue .speaker {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.sp-block-dialogue .text {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.sp-block-voice_over {
+  padding-left: 24px;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+.sp-block-voice_over::before { content: "（旁白）"; color: var(--warning); font-style: normal; margin-right: 4px; font-size: 11px; }
+.sp-evidence {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-y: auto;
+}
+.sp-evidence h4 { font-size: 12px; color: var(--text-tertiary); margin-bottom: 12px; text-transform: uppercase; }
+.evidence-item {
+  padding: 10px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.evidence-item:hover { border-left: 3px solid var(--primary); padding-left: 13px; }
+.evidence-item .src-id { color: var(--text-tertiary); font-size: 11px; margin-bottom: 4px; }
+
+/* Rolebook */
+.rolebook-grid { display: grid; grid-template-columns: 200px 1fr; gap: 16px; }
+.role-tabs {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.role-tab {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 4px;
+}
+.role-tab:hover { background: var(--bg-hover); }
+.role-tab.active { background: rgba(22,104,220,0.15); color: var(--primary); }
+.role-tab .role-type { font-size: 11px; color: var(--text-tertiary); }
+
+/* Compare */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: calc(100% - 120px); }
+.compare-col {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  overflow-y: auto;
+}
+.compare-col h4 { font-size: 12px; color: var(--text-tertiary); margin-bottom: 16px; text-transform: uppercase; }
+.orig-para {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.orig-para:hover { background: var(--bg-hover); }
+.orig-para.highlighted { background: rgba(22,104,220,0.12); border-color: var(--primary); }
+.sp-block.highlighted { background: rgba(22,104,220,0.12); }
+
+/* Run Drawer */
+.drawer-overlay {
+  position: fixed;
+  top: 0; right: 0;
+  width: 420px;
+  height: 100vh;
+  background: var(--bg-container);
+  border-left: 1px solid var(--border);
+  box-shadow: -6px 0 16px rgba(0,0,0,0.3);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s;
+}
+.drawer-overlay.open { transform: translateX(0); }
+.drawer-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+.stage-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.stage-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.stage-item.done { color: var(--success); }
+.stage-item.current { background: rgba(22,104,220,0.12); color: var(--primary); }
+.stage-item.pending { color: var(--text-tertiary); }
+.stage-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.stage-dot.done { background: var(--success); }
+.stage-dot.current { background: var(--primary); animation: pulse 1.5s infinite; }
+.stage-dot.pending { background: var(--text-tertiary); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.token-bar {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.token-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.token-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.token-fill { height: 100%; border-radius: 3px; }
+.token-fill.input { background: var(--primary); }
+.token-fill.output { background: var(--success); }
+.issue-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.issue-warning { background: rgba(250,173,20,0.08); border-left: 3px solid var(--warning); }
+.issue-info { background: rgba(23,119,255,0.08); border-left: 3px solid var(--info); }
+.issue-error { background: rgba(255,77,79,0.08); border-left: 3px solid var(--error); }
+.issue-item .code { font-weight: 600; font-size: 11px; }
+.issue-item .suggestion { color: var(--text-secondary); margin-top: 4px; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-container);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 480px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-body { padding: 20px; }
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Utility */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.text-sm { font-size: 12px; }
+.text-tertiary { color: var(--text-tertiary); }
+.text-secondary { color: var(--text-secondary); }
+.font-bold { font-weight: 600; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+.hidden { display: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>小说转剧本 Agent</h1>
+      <p>v1.1 · P0 前端预览</p>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item active" onclick="showPage('projects')">
+        <span class="nav-icon">&#9776;</span> 项目首页
+      </div>
+      <div class="nav-item" onclick="showPage('import')">
+        <span class="nav-icon">&#8682;</span> 导入原文
+      </div>
+      <div class="nav-item" onclick="showPage('structure')">
+        <span class="nav-icon">&#9881;</span> 结构确认
+      </div>
+      <div class="nav-item" onclick="showPage('screenplay')">
+        <span class="nav-icon">&#9998;</span> 剧本
+      </div>
+      <div class="nav-item" onclick="showPage('rolebook')">
+        <span class="nav-icon">&#9794;</span> 角色本
+      </div>
+      <div class="nav-item" onclick="showPage('compare')">
+        <span class="nav-icon">&#8646;</span> 原文对照
+      </div>
+    </div>
+    <div style="padding:16px 20px; border-top:1px solid var(--border);">
+      <button class="btn btn-primary btn-sm w-full" onclick="openDrawer()">运行抽屉</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="pageTitle">项目首页</span>
+      </div>
+      <div class="topbar-right">
+        <span class="text-sm text-tertiary">暗巷追踪·第一章</span>
+        <span class="status-dot status-SCREENPLAY_READY"></span>
+        <span class="text-sm text-secondary">剧本就绪 · v3</span>
+      </div>
+    </div>
+    <div class="content-area" id="content">
+
+      <!-- ============ PAGE: PROJECT LIST ============ -->
+      <div id="page-projects" class="page">
+        <div class="flex justify-between items-center mb-24">
+          <h2 style="font-size:20px;">我的项目</h2>
+          <button class="btn btn-primary" onclick="showPage('import')">+ 新建项目</button>
+        </div>
+        <div class="project-grid">
+          <div class="project-card" onclick="showPage('structure')">
+            <div class="flex justify-between items-center">
+              <h3>暗巷追踪·第一章</h3>
+              <span class="tag tag-confirmed">剧本就绪</span>
+            </div>
+            <p class="text-sm text-secondary mt-12">短剧格式 · 3 个场景 · 4 个角色</p>
+            <div class="meta">
+              <span>v3</span>
+              <span>2026-09-03 16:30</span>
+            </div>
+          </div>
+          <div class="project-card" onclick="showPage('structure')">
+            <div class="flex justify-between items-center">
+              <h3>雾都迷案·第三章</h3>
+              <span class="tag tag-pending">已解析</span>
+            </div>
+            <p class="text-sm text-secondary mt-12">短剧格式 · 待结构确认</p>
+            <div class="meta">
+              <span>v1</span>
+              <span>2026-09-03 14:00</span>
+            </div>
+          </div>
+          <div class="project-card" style="border-style:dashed; display:flex; align-items:center; justify-content:center; min-height:140px;" onclick="showPage('import')">
+            <div class="text-center">
+              <div style="font-size:32px; color:var(--text-tertiary); margin-bottom:8px;">+</div>
+              <p class="text-secondary">新建项目</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PAGE: IMPORT ============ -->
+      <div id="page-import" class="page hidden">
+        <h2 style="font-size:20px;" class="mb-24">导入原文</h2>
+        <div class="import-area">
+          <div>
+            <h4 class="text-sm text-tertiary mb-12" style="text-transform:uppercase;">文件上传</h4>
+            <div class="upload-zone">
+              <div class="upload-icon">&#8682;</div>
+              <p>点击或拖拽文件到此区域</p>
+              <p class="hint">支持 .txt / .docx / .md · 单文件最大 10MB</p>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="num" id="charCount">0</div>
+                <div class="label">字符数</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="paraCount">0</div>
+                <div class="label">段落数</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="estCount">0</div>
+                <div class="label">预估场景</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-sm text-tertiary mb-12" style="text-transform:uppercase;">粘贴文本</h4>
+            <textarea id="pasteArea" placeholder="在此粘贴小说原文..." oninput="updateStats()"></textarea>
+            <button class="btn btn-sm mt-12" onclick="fillDemo()">填充演示文本</button>
+            <button class="btn btn-primary mt-12" onclick="showPage('structure')">开始解析 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PAGE: STRUCTURE CONFIRM ============ -->
+      <div id="page-structure" class="page hidden" style="height:100%;">
+        <h2 style="font-size:20px;" class="mb-16">结构确认</h2>
+        <!-- Review Queue Banner -->
+        <div class="card mb-16" style="border-color:var(--warning); background:rgba(250,173,20,0.06);">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-12">
+              <span style="font-size:20px;">&#9888;</span>
+              <div>
+                <div class="font-bold">待确认队列 · 2 项</div>
+                <div class="text-sm text-tertiary">以下项目置信度低于阈值 0.70，需人工审核</div>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="switchStructTab('review')">查看队列</button>
+          </div>
+        </div>
+
+        <div class="struct-tabs">
+          <div class="struct-tab active" id="tab-scenes" onclick="switchStructTab('scenes')">场景 <span class="count">3</span></div>
+          <div class="struct-tab" id="tab-characters" onclick="switchStructTab('characters')">角色 <span class="count">4</span></div>
+          <div class="struct-tab" id="tab-dialogues" onclick="switchStructTab('dialogues')">台词 <span class="count">6</span></div>
+          <div class="struct-tab" id="tab-review" onclick="switchStructTab('review')">待确认 <span class="count" style="background:rgba(250,173,20,0.2); color:var(--warning);">2</span></div>
+        </div>
+
+        <!-- Scenes Tab -->
+        <div id="struct-scenes" class="struct-grid" style="height:calc(100vh - 320px);">
+          <div class="scene-tree">
+            <h4>场景列表</h4>
+            <div class="tree-item active">第一场 · 城中旧巷 · 夜</div>
+            <div class="tree-item">第二场 · 旧巷深处 · 夜</div>
+            <div class="tree-item">第三场 · 死巷尽头 · 夜</div>
+          </div>
+          <div style="overflow-y:auto;">
+            <div class="card mb-16">
+              <div class="flex justify-between items-center mb-12">
+                <h3 class="font-bold">第一场 · 城中旧巷 · 夜</h3>
+                <span class="badge tag-high">&#9679; 0.93</span>
+              </div>
+              <p class="text-secondary mb-12">两人躲避追踪进入旧巷，苏晚质问林澈。</p>
+              <div class="flex gap-8 mb-12">
+                <span class="tag tag-confirmed">边界：location_and_event_goal</span>
+                <span class="tag tag-confirmed">夜</span>
+                <span class="tag tag-confirmed">2人</span>
+              </div>
+              <h4 class="text-sm text-tertiary mb-8">情节节拍</h4>
+              <div class="flex gap-12 mb-12">
+                <span class="badge" style="background:var(--bg-elevated);">1. 两人进入旧巷</span>
+                <span class="badge" style="background:var(--bg-elevated);">2. 苏晚甩手质问</span>
+              </div>
+              <h4 class="text-sm text-tertiary mb-8">原文引用</h4>
+              <div class="evidence-item">
+                <div class="src-id">src:doc_01:001:0038-0039</div>
+                夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Characters Tab -->
+        <div id="struct-characters" class="hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>角色名</th>
+                <th>别名</th>
+                <th>类型</th>
+                <th>特征</th>
+                <th>置信度</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">林澈</td>
+                <td><span class="text-sm text-secondary">林澈, 林少, 少爷</span></td>
+                <td><span class="tag tag-quote">主角</span></td>
+                <td class="text-sm">沉默寡言, 行动果决, 对苏晚有保护欲</td>
+                <td><span class="tag tag-high">0.95</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+                <td><button class="btn btn-sm">改名</button></td>
+              </tr>
+              <tr>
+                <td class="font-bold">苏晚</td>
+                <td><span class="text-sm text-secondary">苏晚, 小晚</span></td>
+                <td><span class="tag tag-quote">主角</span></td>
+                <td class="text-sm">性格直率, 观察力强, 情绪外露</td>
+                <td><span class="tag tag-high">0.92</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+                <td><button class="btn btn-sm">改名</button></td>
+              </tr>
+              <tr>
+                <td class="font-bold">周叔</td>
+                <td><span class="text-sm text-secondary">周叔, 老周</span></td>
+                <td><span class="tag tag-visualize">配角</span></td>
+                <td class="text-sm">神秘, 可靠</td>
+                <td><span class="tag tag-mid">0.78</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+                <td><button class="btn btn-sm">改名</button></td>
+              </tr>
+              <tr>
+                <td class="font-bold">追兵</td>
+                <td><span class="text-sm text-secondary">追兵, 黑衣人</span></td>
+                <td><span class="tag" style="background:rgba(255,77,79,0.15); color:#ff4d4f;">龙套</span></td>
+                <td class="text-sm">行动迅速, 组织性</td>
+                <td><span class="tag tag-mid">0.72</span></td>
+                <td><span class="tag tag-pending">待确认</span></td>
+                <td><button class="btn btn-sm">改名</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Dialogues Tab -->
+        <div id="struct-dialogues" class="hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>台词ID</th>
+                <th>场景</th>
+                <th>说话人</th>
+                <th>类型</th>
+                <th>台词</th>
+                <th>情绪</th>
+                <th>证据</th>
+                <th>置信度</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-sm text-tertiary">line_001</td>
+                <td>第一场</td>
+                <td class="font-bold">苏晚</td>
+                <td><span class="tag tag-quote">角色台词</span></td>
+                <td>你到底惹了什么人？连这种地方都要躲。</td>
+                <td class="text-sm">愤怒且紧张</td>
+                <td><span class="tag tag-e1">E1</span></td>
+                <td><span class="tag tag-high">0.92</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+              </tr>
+              <tr>
+                <td class="text-sm text-tertiary">line_002</td>
+                <td>第一场</td>
+                <td class="font-bold">林澈</td>
+                <td><span class="tag tag-quote">角色台词</span></td>
+                <td>现在不是解释的时候。等甩掉他们，我什么都不瞒你。</td>
+                <td class="text-sm">低沉且坚定</td>
+                <td><span class="tag tag-e1">E1</span></td>
+                <td><span class="tag tag-high">0.95</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+              </tr>
+              <tr>
+                <td class="text-sm text-tertiary">line_003</td>
+                <td>第二场</td>
+                <td class="font-bold">苏晚</td>
+                <td><span class="tag tag-paraphrase">内心独白</span></td>
+                <td>此刻无论问什么，他都不会松口。</td>
+                <td class="text-sm">无奈</td>
+                <td><span class="tag tag-e5">E5</span></td>
+                <td><span class="tag tag-mid">0.80</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+              </tr>
+              <tr>
+                <td class="text-sm text-tertiary">line_004</td>
+                <td>第三场</td>
+                <td class="font-bold">林澈</td>
+                <td><span class="tag tag-quote">角色台词</span></td>
+                <td>如果我有三长两短，你去找一个叫周叔的人，他会安排你。</td>
+                <td class="text-sm">愧疚且严肃</td>
+                <td><span class="tag tag-e1">E1</span></td>
+                <td><span class="tag tag-high">0.90</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+              </tr>
+              <tr>
+                <td class="text-sm text-tertiary">line_005</td>
+                <td>第三场</td>
+                <td class="font-bold">苏晚</td>
+                <td><span class="tag tag-quote">角色台词</span></td>
+                <td>你在说什么？什么三长两短——林澈，你给我说清楚！</td>
+                <td class="text-sm">急切且恐惧</td>
+                <td><span class="tag tag-e2">E2</span></td>
+                <td><span class="tag tag-mid">0.86</span></td>
+                <td><span class="tag tag-confirmed">已确认</span></td>
+              </tr>
+              <tr style="background:rgba(250,173,20,0.04);">
+                <td class="text-sm text-tertiary">line_006</td>
+                <td>第三场</td>
+                <td class="font-bold">追兵</td>
+                <td><span class="tag tag-quote">角色台词</span></td>
+                <td>别跑了，林澈，我们老板想跟你谈谈。</td>
+                <td class="text-sm">阴冷且得意</td>
+                <td><span class="tag tag-e4">E4</span></td>
+                <td><span class="tag tag-low">0.65</span></td>
+                <td><span class="tag tag-pending">待确认</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Review Queue Tab -->
+        <div id="struct-review" class="hidden">
+          <div class="review-queue">
+            <div class="review-item">
+              <div class="confidence"><span class="tag tag-low">0.65</span></div>
+              <div style="flex:1;">
+                <div class="font-bold">line_006 · 追兵台词</div>
+                <div class="text-sm text-secondary">"别跑了，林澈，我们老板想跟你谈谈。"</div>
+                <div class="text-sm text-tertiary mt-12">场景 3 · 证据 E4 · 说话人置信度低于 0.70</div>
+              </div>
+              <button class="btn btn-sm btn-primary">确认</button>
+              <button class="btn btn-sm">改派</button>
+              <button class="btn btn-sm btn-danger">删除</button>
+            </div>
+            <div class="review-item">
+              <div class="confidence"><span class="tag tag-mid">0.72</span></div>
+              <div style="flex:1;">
+                <div class="font-bold">char_pursuer · 追兵角色</div>
+                <div class="text-sm text-secondary">龙套角色 · 别名：追兵, 黑衣人</div>
+                <div class="text-sm text-tertiary mt-12">角色置信度低于 0.75 · 建议确认或合并</div>
+              </div>
+              <button class="btn btn-sm btn-primary">确认</button>
+              <button class="btn btn-sm">合并</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PAGE: SCREENPLAY ============ -->
+      <div id="page-screenplay" class="page hidden" style="height:100%;">
+        <div class="screenplay-grid">
+          <!-- Outline -->
+          <div class="sp-outline">
+            <h4 class="text-sm text-tertiary mb-8" style="text-transform:uppercase;">场次目录</h4>
+            <div class="tree-item active">第一场 · 城中旧巷</div>
+            <div class="tree-item">第二场 · 旧巷深处</div>
+            <div class="tree-item">第三场 · 死巷尽头</div>
+            <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+              <div class="text-sm text-tertiary mb-8">版本信息</div>
+              <div class="text-sm">v3 · 2026-09-03</div>
+              <div class="text-sm text-tertiary mt-12">Schema 1.0</div>
+            </div>
+          </div>
+
+          <!-- Editor -->
+          <div class="sp-editor">
+            <!-- Scene 1 -->
+            <div class="sp-block sp-block-heading">第一场 · 城中旧巷 · 夜</div>
+            <div class="sp-block sp-block-action" onmouseover="highlightOrig(38)" onmouseout="unhighlightOrig()">
+              夜幕低垂。林澈拉着苏晚快步钻入城中村一条斑驳旧巷，两侧墙壁剥落，头顶电线交错如蛛网。远处传来急促脚步声。
+              <span class="tag tag-quote" style="margin-left:8px;">QUOTE</span>
+              <span class="tag tag-high" style="margin-left:4px;">0.93</span>
+            </div>
+            <div class="sp-block sp-block-dialogue" onmouseover="highlightOrig(39)" onmouseout="unhighlightOrig()">
+              <div class="speaker">苏晚</div>
+              <div class="text">你到底惹了什么人？连这种地方都要躲。</div>
+              <span class="tag tag-quote" style="margin-top:4px; display:inline-block;">QUOTE</span>
+              <span class="tag tag-e1">E1</span>
+              <span class="tag tag-high">0.92</span>
+            </div>
+            <div class="sp-block sp-block-action">
+              苏晚甩开林澈的手，背靠墙壁喘息。
+              <span class="tag tag-quote" style="margin-left:8px;">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-dialogue">
+              <div class="speaker">林澈</div>
+              <div class="text">现在不是解释的时候。等甩掉他们，我什么都不瞒你。</div>
+              <span class="tag tag-quote">QUOTE</span>
+              <span class="tag tag-e1">E1</span>
+              <span class="tag tag-high">0.95</span>
+            </div>
+
+            <!-- Scene 2 -->
+            <div class="sp-block sp-block-heading" style="margin-top:32px;">第二场 · 旧巷深处 · 夜</div>
+            <div class="sp-block sp-block-action">
+              脚步声越来越近。苏晚攥紧拳头，跟上林澈。
+              <span class="tag tag-compress" style="margin-left:8px;">COMPRESS</span>
+              <span class="tag tag-mid">0.88</span>
+            </div>
+            <div class="sp-block sp-block-voice_over">
+              此刻无论问什么，他都不会松口。
+              <span class="tag tag-paraphrase" style="margin-left:8px;">PARAPHRASE</span>
+              <span class="tag tag-e5">E5</span>
+            </div>
+
+            <!-- Scene 3 -->
+            <div class="sp-block sp-block-heading" style="margin-top:32px;">第三场 · 死巷尽头 · 夜</div>
+            <div class="sp-block sp-block-action">
+              巷子尽头是一堵死墙。林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。
+              <span class="tag tag-quote" style="margin-left:8px;">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-dialogue">
+              <div class="speaker">林澈</div>
+              <div class="text">如果我有三长两短，你去找一个叫周叔的人，他会安排你。</div>
+              <span class="tag tag-quote">QUOTE</span>
+              <span class="tag tag-e1">E1</span>
+            </div>
+            <div class="sp-block sp-block-dialogue">
+              <div class="speaker">苏晚</div>
+              <div class="text">你在说什么？什么三长两短——林澈，你给我说清楚！</div>
+              <span class="tag tag-quote">QUOTE</span>
+              <span class="tag tag-e2">E2</span>
+            </div>
+            <div class="sp-block sp-block-action">
+              巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。
+              <span class="tag tag-quote" style="margin-left:8px;">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-dialogue" style="background:rgba(255,77,79,0.06); border:1px dashed rgba(255,77,79,0.3);">
+              <div class="speaker" style="color:var(--error);">追兵</div>
+              <div class="text">别跑了，林澈，我们老板想跟你谈谈。</div>
+              <span class="tag tag-addition">ADDITION</span>
+              <span class="tag tag-e4">E4</span>
+              <span class="tag tag-low">0.65</span>
+              <div class="text-sm text-tertiary mt-12" style="font-style:italic;">AI 补充：原文明示追兵到达但无对白，AI 补充对峙台词增强戏剧冲突</div>
+            </div>
+          </div>
+
+          <!-- Evidence Panel -->
+          <div class="sp-evidence">
+            <h4>证据面板</h4>
+            <div class="evidence-item">
+              <div class="src-id">src:doc_01:001:0038</div>
+              夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。
+            </div>
+            <div class="evidence-item">
+              <div class="src-id">src:doc_01:001:0039</div>
+              苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"
+            </div>
+            <div class="evidence-item">
+              <div class="src-id">src:doc_01:001:0040</div>
+              林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"
+            </div>
+            <div class="evidence-item">
+              <div class="src-id">src:doc_01:001:0041</div>
+              脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。
+            </div>
+            <div class="evidence-item">
+              <div class="src-id">src:doc_01:001:0042</div>
+              巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"
+            </div>
+            <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+              <h4 class="text-sm text-tertiary mb-8">变换类型说明</h4>
+              <div class="flex gap-8 mb-8" style="flex-wrap:wrap;">
+                <span class="tag tag-quote">QUOTE 原文直引</span>
+                <span class="tag tag-paraphrase">PARAPHRASE 改写</span>
+                <span class="tag tag-visualize">VISUALIZE 可视化</span>
+                <span class="tag tag-compress">COMPRESS 压缩</span>
+                <span class="tag tag-addition">ADDITION 新增</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PAGE: ROLEBOOK ============ -->
+      <div id="page-rolebook" class="page hidden">
+        <h2 style="font-size:20px;" class="mb-24">角色本</h2>
+        <div class="rolebook-grid">
+          <div class="role-tabs">
+            <h4 class="text-sm text-tertiary mb-8" style="text-transform:uppercase;">角色列表</h4>
+            <div class="role-tab active" onclick="switchRole('suwan')">
+              <div class="font-bold">苏晚</div>
+              <div class="role-type">主角 · 3 场 · 3 条台词</div>
+            </div>
+            <div class="role-tab" onclick="switchRole('linche')">
+              <div class="font-bold">林澈</div>
+              <div class="role-type">主角 · 2 场 · 2 条台词</div>
+            </div>
+          </div>
+          <div id="rolebook-content">
+            <!-- 苏晚 Rolebook -->
+            <div id="role-suwan">
+              <div class="card mb-16">
+                <div class="flex justify-between items-center mb-12">
+                  <h3 class="font-bold" style="font-size:18px;">苏晚 · 角色本</h3>
+                  <span class="tag tag-confirmed">v3</span>
+                </div>
+                <h4 class="text-sm text-tertiary mb-12">场景摘要</h4>
+                <table>
+                  <thead><tr><th>场次</th><th>地点</th><th>角色目标</th></tr></thead>
+                  <tbody>
+                    <tr><td>第一场</td><td>城中旧巷</td><td>质问林澈，弄清真相</td></tr>
+                    <tr><td>第二场</td><td>旧巷深处</td><td>被迫跟上林澈，内心挣扎</td></tr>
+                    <tr><td>第三场</td><td>死巷尽头</td><td>逼问林澈说清楚，保护自己</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h4 class="text-sm text-tertiary mb-12">本人台词</h4>
+                <table>
+                  <thead><tr><th>台词ID</th><th>场景</th><th>提示词</th><th>台词</th><th>情绪</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="text-sm text-tertiary">line_001</td>
+                      <td>第一场</td>
+                      <td class="text-sm">苏晚甩开林澈的手，背靠墙壁喘息</td>
+                      <td>你到底惹了什么人？连这种地方都要躲。</td>
+                      <td><span class="tag tag-paraphrase">愤怒且紧张</span></td>
+                    </tr>
+                    <tr>
+                      <td class="text-sm text-tertiary">line_003</td>
+                      <td>第二场</td>
+                      <td class="text-sm text-tertiary">（苏晚内心活动）</td>
+                      <td style="font-style:italic; color:var(--text-tertiary);">此刻无论问什么，他都不会松口。</td>
+                      <td><span class="tag tag-visualize">无奈</span></td>
+                    </tr>
+                    <tr>
+                      <td class="text-sm text-tertiary">line_005</td>
+                      <td>第三场</td>
+                      <td class="text-sm">苏晚心里一沉</td>
+                      <td>你在说什么？什么三长两短——林澈，你给我说清楚！</td>
+                      <td><span class="tag tag-addition">急切且恐惧</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- 林澈 Rolebook -->
+            <div id="role-linche" class="hidden">
+              <div class="card mb-16">
+                <div class="flex justify-between items-center mb-12">
+                  <h3 class="font-bold" style="font-size:18px;">林澈 · 角色本</h3>
+                  <span class="tag tag-confirmed">v3</span>
+                </div>
+                <h4 class="text-sm text-tertiary mb-12">场景摘要</h4>
+                <table>
+                  <thead><tr><th>场次</th><th>地点</th><th>角色目标</th></tr></thead>
+                  <tbody>
+                    <tr><td>第一场</td><td>城中旧巷</td><td>带苏晚摆脱追踪</td></tr>
+                    <tr><td>第二场</td><td>旧巷深处</td><td>判断追兵距离，继续前行</td></tr>
+                    <tr><td>第三场</td><td>死巷尽头</td><td>交代后路，独自应对追兵</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h4 class="text-sm text-tertiary mb-12">本人台词</h4>
+                <table>
+                  <thead><tr><th>台词ID</th><th>场景</th><th>提示词</th><th>台词</th><th>情绪</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="text-sm text-tertiary">line_002</td>
+                      <td>第一场</td>
+                      <td class="text-sm">林澈没有回头，低声说</td>
+                      <td>现在不是解释的时候。等甩掉他们，我什么都不瞒你。</td>
+                      <td><span class="tag tag-quote">低沉且坚定</span></td>
+                    </tr>
+                    <tr>
+                      <td class="text-sm text-tertiary">line_004</td>
+                      <td>第三场</td>
+                      <td class="text-sm">林澈突然停下，转身看着苏晚</td>
+                      <td>如果我有三长两短，你去找一个叫周叔的人，他会安排你。</td>
+                      <td><span class="tag tag-paraphrase">愧疚且严肃</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PAGE: COMPARE ============ -->
+      <div id="page-compare" class="page hidden" style="height:100%;">
+        <h2 style="font-size:20px;" class="mb-16">原文对照</h2>
+        <div class="card mb-16" style="border-color:var(--warning); background:rgba(250,173,20,0.06);">
+          <div class="flex items-center gap-12">
+            <span style="font-size:18px;">&#9888;</span>
+            <div>
+              <div class="font-bold">校验报告 · 3 项问题</div>
+              <div class="text-sm text-tertiary">2 个 warning · 1 个 info</div>
+            </div>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h4>小说原文</h4>
+            <div class="orig-para" id="orig-38" onmouseover="highlightSp('blk_001_002')" onmouseout="unhighlightSp()">
+              <div class="text-sm text-tertiary mb-8">¶38</div>
+              夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。
+            </div>
+            <div class="orig-para" id="orig-39" onmouseover="highlightSp('blk_001_003')" onmouseout="unhighlightSp()">
+              <div class="text-sm text-tertiary mb-8">¶39</div>
+              苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"
+            </div>
+            <div class="orig-para" id="orig-40">
+              <div class="text-sm text-tertiary mb-8">¶40</div>
+              林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"
+            </div>
+            <div class="orig-para" id="orig-41">
+              <div class="text-sm text-tertiary mb-8">¶41</div>
+              脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。
+            </div>
+            <div class="orig-para" id="orig-42">
+              <div class="text-sm text-tertiary mb-8">¶42</div>
+              巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"
+            </div>
+            <div class="orig-para" id="orig-43">
+              <div class="text-sm text-tertiary mb-8">¶43</div>
+              苏晚心里一沉，"你在说什么？什么三长两短——林澈，你给我说清楚！"
+            </div>
+            <div class="orig-para" id="orig-44">
+              <div class="text-sm text-tertiary mb-8">¶44</div>
+              巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。
+            </div>
+          </div>
+          <div class="compare-col">
+            <h4>剧本输出</h4>
+            <div class="sp-block sp-block-heading" id="sp-blk-001">第一场 · 城中旧巷 · 夜</div>
+            <div class="sp-block sp-block-action" id="blk_001_002">
+              夜幕低垂。林澈拉着苏晚快步钻入城中村一条斑驳旧巷，两侧墙壁剥落，头顶电线交错如蛛网。远处传来急促脚步声。
+              <span class="tag tag-quote">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-dialogue" id="blk_001_003">
+              <div class="speaker">苏晚</div>
+              <div class="text">你到底惹了什么人？连这种地方都要躲。</div>
+              <span class="tag tag-quote">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-action">
+              苏晚甩开林澈的手，背靠墙壁喘息。
+              <span class="tag tag-quote">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-dialogue">
+              <div class="speaker">林澈</div>
+              <div class="text">现在不是解释的时候。等甩掉他们，我什么都不瞒你。</div>
+              <span class="tag tag-quote">QUOTE</span>
+            </div>
+            <div class="sp-block sp-block-heading" style="margin-top:24px;">第二场 · 旧巷深处 · 夜</div>
+            <div class="sp-block sp-block-action">
+              脚步声越来越近。苏晚攥紧拳头，跟上林澈。
+              <span class="tag tag-compress">COMPRESS</span>
+            </div>
+            <div class="sp-block sp-block-voice_over">
+              此刻无论问什么，他都不会松口。
+              <span class="tag tag-paraphrase">PARAPHRASE</span>
+            </div>
+            <div class="sp-block sp-block-heading" style="margin-top:24px;">第三场 · 死巷尽头 · 夜</div>
+            <div class="sp-block sp-block-action">巷子尽头是一堵死墙。林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。<span class="tag tag-quote">QUOTE</span></div>
+            <div class="sp-block sp-block-dialogue"><div class="speaker">林澈</div><div class="text">如果我有三长两短，你去找一个叫周叔的人，他会安排你。</div><span class="tag tag-quote">QUOTE</span></div>
+            <div class="sp-block sp-block-dialogue"><div class="speaker">苏晚</div><div class="text">你在说什么？什么三长两短——林澈，你给我说清楚！</div><span class="tag tag-quote">QUOTE</span></div>
+            <div class="sp-block sp-block-action">巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。<span class="tag tag-quote">QUOTE</span></div>
+            <div class="sp-block sp-block-dialogue" style="background:rgba(255,77,79,0.06); border:1px dashed rgba(255,77,79,0.3);">
+              <div class="speaker" style="color:var(--error);">追兵</div>
+              <div class="text">别跑了，林澈，我们老板想跟你谈谈。</div>
+              <span class="tag tag-addition">ADDITION</span>
+              <span class="text-sm text-tertiary mt-12" style="font-style:italic;">无原文证据 · AI 补充对峙台词</span>
+            </div>
+          </div>
+        </div>
+        <!-- Issues -->
+        <div class="mt-16">
+          <h4 class="text-sm text-tertiary mb-12" style="text-transform:uppercase;">问题列表</h4>
+          <div class="issue-item issue-warning">
+            <span class="code">EVIDENCE_MISSING</span> · warning<br>
+            剧本块 blk_003_006 无 source_span_ids，已标记为 ADDITION
+            <div class="suggestion">→ 确认 AI 补充对白是否合理，或补充原文证据</div>
+          </div>
+          <div class="issue-item issue-warning">
+            <span class="code">SPEAKER_LOW_CONFIDENCE</span> · warning<br>
+            line_006 说话人置信度 0.65，低于阈值 0.7
+            <div class="suggestion">→ 人工确认追兵头目的台词归属</div>
+          </div>
+          <div class="issue-item issue-info">
+            <span class="code">CHARACTER_ALIAS_CONFLICT</span> · info<br>
+            "林少" 与 "少爷" 均指向 char_linche，建议统一别名
+            <div class="suggestion">→ 在角色管理中合并别名</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Run Drawer -->
+<div class="drawer-overlay" id="runDrawer">
+  <div class="drawer-header">
+    <div class="flex items-center gap-8">
+      <span style="font-size:16px; font-weight:600;">运行状态</span>
+      <span class="tag tag-pending">RUNNING</span>
+    </div>
+    <button class="btn btn-sm" onclick="closeDrawer()">&#10005;</button>
+  </div>
+  <div class="drawer-body">
+    <!-- Stages -->
+    <h4 class="text-sm text-tertiary mb-12" style="text-transform:uppercase;">处理阶段</h4>
+    <div class="stage-list">
+      <div class="stage-item done"><span class="stage-dot done"></span> PARSE 文档解析</div>
+      <div class="stage-item done"><span class="stage-dot done"></span> ANALYZE 故事分析</div>
+      <div class="stage-item done"><span class="stage-dot done"></span> SEGMENT 场景切分</div>
+      <div class="stage-item done"><span class="stage-dot done"></span> EXTRACT 角色提取</div>
+      <div class="stage-item done"><span class="stage-dot done"></span> ASSIGN 台词归属</div>
+      <div class="stage-item current"><span class="stage-dot current"></span> ADAPT 剧本改编 <span style="margin-left:auto; font-size:12px;">62% · scene 2/3</span></div>
+      <div class="stage-item pending"><span class="stage-dot pending"></span> REVIEW 一致性校验</div>
+      <div class="stage-item pending"><span class="stage-dot pending"></span> EXPORT 输出</div>
+    </div>
+
+    <!-- Token Usage -->
+    <h4 class="text-sm text-tertiary mb-12" style="text-transform:uppercase;">Token 用量</h4>
+    <div class="token-bar">
+      <div class="token-row"><span>输入</span><span>8,420</span></div>
+      <div class="token-track"><div class="token-fill input" style="width:65%;"></div></div>
+      <div class="token-row mt-12"><span>输出</span><span>3,210</span></div>
+      <div class="token-track"><div class="token-fill output" style="width:35%;"></div></div>
+      <div class="token-row mt-12 text-tertiary"><span>延迟</span><span>45,000ms</span></div>
+    </div>
+
+    <!-- Pending Reviews -->
+    <div class="card mb-16" style="border-color:var(--warning); background:rgba(250,173,20,0.06); padding:12px;">
+      <div class="flex items-center gap-8">
+        <span style="font-size:16px;">&#9888;</span>
+        <div>
+          <div class="font-bold text-sm">待确认：1 项</div>
+          <div class="text-sm text-tertiary">ADAPT 阶段暂停，等待人工审核</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Issues -->
+    <h4 class="text-sm text-tertiary mb-12" style="text-transform:uppercase;">问题列表</h4>
+    <div class="issue-item issue-warning">
+      <span class="code">EVIDENCE_MISSING</span><br>
+      blk_003_006 无 source_span_ids
+    </div>
+    <div class="issue-item issue-warning">
+      <span class="code">SPEAKER_LOW_CONFIDENCE</span><br>
+      line_006 置信度 0.65 < 阈值 0.70
+    </div>
+    <div class="issue-item issue-info">
+      <span class="code">CHARACTER_ALIAS_CONFLICT</span><br>
+      "林少" 与 "少爷" 均指向 char_linche
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-16">
+      <button class="btn btn-primary w-full">处理待确认项</button>
+      <button class="btn w-full mt-12">重试当前阶段</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const titles = {
+  projects: '项目首页',
+  import: '导入原文',
+  structure: '结构确认',
+  screenplay: '剧本',
+  rolebook: '角色本',
+  compare: '原文对照',
+};
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('page-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('pageTitle').textContent = titles[name];
+  // Reset structure tab
+  if (name === 'structure') switchStructTab('scenes');
+}
+
+function switchStructTab(tab) {
+  const tabs = ['scenes','characters','dialogues','review'];
+  tabs.forEach(t => {
+    document.getElementById('struct-' + t).classList.add('hidden');
+    document.getElementById('tab-' + t).classList.remove('active');
+  });
+  document.getElementById('struct-' + tab).classList.remove('hidden');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function switchRole(role) {
+  document.getElementById('role-suwan').classList.add('hidden');
+  document.getElementById('role-linche').classList.add('hidden');
+  document.getElementById('role-' + role).classList.remove('hidden');
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+function openDrawer() { document.getElementById('runDrawer').classList.add('open'); }
+function closeDrawer() { document.getElementById('runDrawer').classList.remove('open'); }
+
+function updateStats() {
+  const text = document.getElementById('pasteArea').value;
+  const chars = text.length;
+  const paras = text.trim() ? text.trim().split(/\n+/).filter(p => p.trim()).length : 0;
+  const est = Math.max(1, Math.floor(chars / 200));
+  document.getElementById('charCount').textContent = chars;
+  document.getElementById('paraCount').textContent = paras;
+  document.getElementById('estCount').textContent = est;
+}
+
+function fillDemo() {
+  document.getElementById('pasteArea').value = `夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。
+
+苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"
+
+林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"
+
+脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。
+
+巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"
+
+苏晚心里一沉，"你在说什么？什么三长两短——林澈，你给我说清楚！"
+
+巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。`;
+  updateStats();
+}
+
+function highlightOrig(idx) {
+  const el = document.getElementById('orig-' + idx);
+  if (el) el.classList.add('highlighted');
+}
+function unhighlightOrig() {
+  document.querySelectorAll('.orig-para').forEach(p => p.classList.remove('highlighted'));
+}
+function highlightSp(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('highlighted');
+}
+function unhighlightSp() {
+  document.querySelectorAll('.sp-block').forEach(b => b.classList.remove('highlighted'));
+}
+</script>
+</body>
+</html>
