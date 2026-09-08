@@ -11,38 +11,38 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-06
-status: A1_2_IMPLEMENTED_TESTED / B_RE_REVIEW_PENDING
+last_updated: 2026-09-08
+status: A1_2_MERGED_MAIN_VERIFIED / C_RUNTIME_FOUNDATION_MERGED_LINT_CLEAN / A2_READY
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
-  write_access: VERIFIED
-  push_status: SUCCESS
+  write_access: NOT_AVAILABLE_VIA_CURRENT_READ_ONLY_DEPLOY_KEY
+  push_status: NOT_TESTED / EXPECTED_READ_ONLY
   inspected: true
   default_branch: main
   inspected_branch: main
-  working_branch: feat/a-domain-schema-v0.1
-  inspected_commit: 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-  published_commit: c7d805bb4d40fe9bc1a1f1eb64bc9cc08f1e7c50
-  remote_branch: origin/feat/a-domain-schema-v0.1
-  pr_status: OPEN
-  pr_query_status: NOT_QUERYABLE_FROM_CODEX
-  pr_creation: EXISTING_PR
-  a2_ready: false
+  working_branch: docs/a-main-state-sync
+  inspected_commit: 523ea1cc7a8664420cc05bb54cc64fb06d39f3f7
+  published_commit: 523ea1cc7a8664420cc05bb54cc64fb06d39f3f7
+  remote_branch: origin/main
+  pr_status: PR_1_THROUGH_PR_4_MERGED
+  pr_query_status: VERIFIED_FROM_MAIN_HISTORY
+  pr_creation: NOT_APPLICABLE_FOR_CURRENT_SYNC
+  a2_ready: true
 clarification:
-  status: PENDING_PUSH
+  status: MERGED_MAIN_VERIFIED
 review:
   b_semantic_matrix: COMPLETE
-  b_final_review: BLOCKING_CHANGE_REQUIRED
+  b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
-  c_final_review: PENDING
+  c_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
 b_review_fix:
   blocking_contract: DIALOGUE_SCREENPLAY_BLOCK_REQUIRES_NON_EMPTY_SPEAKER_ID
   new_field_required: false
-  status: IMPLEMENTED_TESTED / RE_REVIEW_PENDING
+  status: MERGED_MAIN_VERIFIED
   contract_revision: v0.1.2
-  publication: PENDING_PUSH
+  publication: MERGED_VIA_PR_1
 contract_clarification:
   agent_state_run_status: DEFERRED_TO_A2 / KNOWN_NEXT_DEPENDENCY
   normalized_document: C_PRIVATE_P0_TYPE / OWNERSHIP_CLARIFIED
@@ -56,14 +56,15 @@ contract_clarification:
 
 - 2026-09-04 已实际检查正式 Git repository；基线 `main` 仅有两行 README。
 - 正式仓库检查时没有 packages/apps/tests、项目配置或其他成员代码。
-- A0 治理基线与 A1 Domain Schema v0.1 已迁移到正式 feature branch。
-- A1.1 Contract Closure 与 C feedback clarification 已发布到远程 feature branch；本轮
-  consistency cleanup 及 B blocking review 修复待发布。
+- A0 治理基线与 A1/A1.1/A1.2 Domain Schema v0.1.2 已通过 PR #1 合并到 `main`。
+- C Runtime Foundation 已通过 PR #2 合并；PR #3 修复重复上传与 SQLite 目录问题，
+  PR #4 修复 PR #2 引入的 16 条 Ruff errors。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - `notes/README.md` 已建立文档索引；工程设计 v1.3 为当前 P0 Contract Closure 基线。
-- 本轮开始时本地与远程 feature branch 已核验同步；具体 commit 见 Metadata。
-- 用户提供的 C 最新 PR 评论证明原 PR 已存在；PR number/URL 未在本环境查询，A1.1 B/C
-  final review 与 merge 尚未完成。
+- 2026-09-07 已通过 SSH 成功 fetch，本地 `main` 与 `origin/main` 均指向 `523ea1c`。
+- `main@523ea1c` 已在独立 detached worktree 中验证：Ruff PASS、full pytest 57 passed、
+  `pip check` PASS。
+- A2 的 merge/main-regression 门禁已满足，但 A2 实现仍未开始。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -148,7 +149,7 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 
 | Contract | Owner | Status | Current version | Notes |
 |---|---|---|---|---|
-| Domain Schema | A | A1_2_IMPLEMENTED_TESTED / B_RE_REVIEW_PENDING | v0.1.2 | B blocking review fix on `feat/a-domain-schema-v0.1` |
+| Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.2 | PR #1 merged; main regression passed at `523ea1c` |
 | Golden Fixtures | B | NOT_VERIFIED | — | Need golden chapter + expected JSON |
 | OpenAPI | C | NOT_VERIFIED | — | Contract-first |
 | Prompt Contract | B | NOT_VERIFIED | v0.1 planned | Output schema follows Domain |
@@ -232,9 +233,9 @@ Exit criteria:
 - [x] Extend package discovery to future `apps*`
 - [x] Create AI Semantic Contract Matrix
 - [x] B completes task-by-task semantic decisions
-- [ ] B re-reviews the v0.1.2 blocking fix; C completes final review
+- [x] Merge gate satisfied; review approval details were not independently queried
 - [x] Publish A1.1 commits
-- [ ] Merge PR and pass main regression
+- [x] Merge PR and pass main regression
 
 Implementation boundary:
 
@@ -267,10 +268,10 @@ API skeleton，只需等待 A2 再最终冻结 run-state API/fields。
 - [x] Keep non-DIALOGUE blocks unrestricted by this invariant
 - [x] Keep artifact `schema_version = "0.1"`
 - [x] Pass Domain/full pytest, ruff, compileall, and dependency checks
-- [ ] Publish fix and obtain B re-review
+- [x] Publish fix and merge through PR #1
 
-No field was added. This is a Domain Contract invariant refinement from v0.1.1 to v0.1.2;
-A2 remains gated on review, merge, and main regression.
+No field was added. This is a Domain Contract invariant refinement from v0.1.1 to v0.1.2.
+PR #1 and post-merge main regression are complete; A2 is ready but not started.
 
 ## A2 — Agent Contract
 
@@ -351,18 +352,18 @@ Stretch:
 
 | Capability | Current status |
 |---|---|
-| txt parser | `C_REPORTED_IN_OWN_BRANCH / NOT_INTEGRATED` |
-| docx parser | `NOT_VERIFIED` |
-| NormalizedDocument | `C_REPORTED_IN_OWN_BRANCH / PRIVATE_P0_TYPE` |
-| Chapter | `C_REPORTED_IN_OWN_BRANCH / PRIVATE_P0_TYPE` |
-| SourceSpan normalization integration | `NOT_INTEGRATED` |
-| storage skeleton | `C_REPORTED_IN_OWN_BRANCH / NOT_INTEGRATED` |
-| agent_runs table | `C_REPORTED_IN_OWN_BRANCH / EXACT_RUNTIME_FIELDS_WAIT_A2` |
-| ProviderAdapter / `generate_json()` | `NOT_VERIFIED` |
-| `apps/api` | `NOT_FINALIZED / RUN_API_WAITS_A2` |
+| txt parser | `INTEGRATED_MAIN / TESTED` |
+| docx parser | `INTEGRATED_MAIN / NO_DEDICATED_TEST_FOUND` |
+| NormalizedDocument | `INTEGRATED_MAIN / PRIVATE_P0_TYPE` |
+| Chapter | `INTEGRATED_MAIN / PRIVATE_P0_TYPE` |
+| SourceSpan normalization integration | `INTEGRATED_MAIN / TESTED` |
+| storage skeleton | `INTEGRATED_MAIN / TESTED` |
+| agent_runs table | `INTEGRATED_SKELETON / EXACT_RUNTIME_FIELDS_WAIT_A2` |
+| ProviderAdapter / `generate_json()` | `INTEGRATED_MAIN / UNIT_TESTED_WITH_MOCK` |
+| `apps/api` | `SKELETON_INTEGRATED_MAIN / RUN_API_WAITS_A2` |
 
-`REPORTED` 不等于 `INTEGRATED`，`INTEGRATED` 也不等于 `TESTED_ON_MAIN`。A 当前分支不
-合并或复刻 C owner 代码。
+C-owned runtime 代码已通过 PR #2–#4 进入 `main` 并完成 main regression。A2 只定义
+AgentState/RunStatus 共享边界，不顺手重构 C owner 实现。
 
 ## Waiting from D
 
@@ -438,7 +439,7 @@ Evidence Coverage       target ≈ 0.95+
 | ADR-008 | Phase and Task separated | ACCEPTED_FOR_IMPLEMENTATION |
 | ADR-009 | P0 fixed correction propagation mapping | ACCEPTED_FOR_IMPLEMENTATION |
 | ADR-010 | SSE / migration / rich editor are non-blocking stretch/P1 | ACCEPTED_FOR_IMPLEMENTATION |
-| ADR-011 | P0 Contract Closure: deterministic IDs, typed corrections, artifact schema versions, speaker invariant; RunStatus deferred to A2 | ACCEPTED / REVIEW_PENDING |
+| ADR-011 | P0 Contract Closure: deterministic IDs, typed corrections, artifact schema versions, speaker invariant; RunStatus deferred to A2 | ACCEPTED / MERGED_MAIN |
 
 # 11. Risks
 
@@ -455,35 +456,33 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
-- B's latest review is `BLOCKING_CHANGE_REQUIRED`; the sole blocking invariant is fixed locally
-  and awaits B re-review.
-- C final Domain v0.1.2 review is pending.
-- PR merge is pending.
-- Post-merge main regression is pending.
-- owner: B / C / A integration
-- impact: A1.1/A1.2 cannot close and A2_READY remains false.
-- next action: publish the rebased v0.1.2 fix, then B re-reviews it; C completes final review.
+- No verified blocker remains for starting the narrowly scoped A2 Agent Contract task.
+- B Golden Fixture/Prompt deliverables and D UI deliverables remain downstream vertical-slice dependencies,
+  but do not block the isolated A2 state-contract implementation.
+- The exact `AgentState` / external `RunStatus` boundary remains the known A2 implementation task.
 
 已验证的 repository inspection：
 
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
-Remote: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
-Base: main @ 88356602731fc4c0c713fb7af9e2ee25eb5a4405
-Working branch: feat/a-domain-schema-v0.1
+Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
+Base: main @ 523ea1cc7a8664420cc05bb54cc64fb06d39f3f7
+Working branch: docs/a-main-state-sync
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
-Domain tests: pytest 8.4.2, 29 passed for A1.2
-Full tests: pytest 8.4.2, 29 passed for A1.2
+Domain tests: included in full main regression
+Full tests: 57 passed at main @ 523ea1c
 Lint: ruff 0.16.6, passed
-Existing teammate code at inspection: none
+Dependency integrity: pip check passed
+Existing teammate code at inspection: C runtime foundation integrated through PR #2–#4
 Existing conflicting domain models: none
 ```
 
 # 13. Next Action
 
-> **Publish the rebased Domain v0.1.2 fix; B re-reviews the fixed invariant; C completes final
-> review.**
+> **Start A2 Agent Contract from latest verified `main` in an independent feature branch; keep the
+> task limited to AgentState/RunStatus, Phase/Task integration, transition helpers, REVIEW bypass,
+> and deterministic state-transition tests.**
 
 # 14. Update Log
 
@@ -565,3 +564,18 @@ Existing conflicting domain models: none
 - Integrated B's remote `ebf5f55` semantic matrix completion by rebasing the two local commits;
   the matrix is now `COMPLETE`, while B's recorded final result remains
   `BLOCKING_CHANGE_REQUIRED` until the v0.1.2 fix is re-reviewed.
+
+## 2026-09-07
+
+- Verified PR #1 merged A1/A1.1/A1.2 Domain Contract v0.1.2 into `main` at `1f34c02`.
+- Verified PR #2 merged C Runtime Foundation into `main` at `7d1a501`.
+- Audited the 16 Ruff failures at `7d1a501`: Domain scope passed; every failing line was introduced
+  by PR #2; pre-PR main passed under the same Ruff executable and current configuration.
+- Verified PR #3 merged duplicate-upload handling and SQLite parent-directory fixes at `3d281f6`.
+- Verified PR #4 merged the 16-error Backend/Runtime lint fix at `523ea1c`.
+- Configured the repository remote to use the repository-scoped SSH deploy-key alias and completed
+  an authenticated `git fetch origin main`.
+- Fast-forwarded local `main` to `523ea1c`; local HEAD and `origin/main` matched with a clean tree.
+- Revalidated `main@523ea1c` in a detached worktree: Ruff 0.16.6 passed, full pytest reported
+  57 passed, and `pip check` reported no broken requirements.
+- Closed the A1 merge/main-regression gate and marked A2 ready but not started.
