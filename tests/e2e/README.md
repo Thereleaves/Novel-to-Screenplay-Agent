@@ -1,10 +1,15 @@
 # E2E 测试 (Playwright)
 
+> **状态：MINIMUM VIABLE / PLANNED**
+>
+> 当前仅保留最小 smoke 测试，确保页面可正常渲染和导航。
+> 完整 E2E 覆盖待 API contract 稳定、页面组件 data-testid 规范化后补充。
+
 ## 环境准备
 
 ```bash
-# 安装 Playwright
-npm install -D @playwright/test
+# 安装依赖
+npm install
 
 # 安装浏览器
 npx playwright install chromium
@@ -13,36 +18,32 @@ npx playwright install chromium
 ## 运行测试
 
 ```bash
-# 运行全部 E2E 测试（会自动启动前端开发服务器）
-npx playwright test
+# 运行 smoke 测试
+npm run e2e
 
-# 运行指定用例
-npx playwright test T01
-npx playwright test T05
-npx playwright test T11
+# 指定用例
+npm run e2e -- smoke
 
 # 生成 HTML 报告
-npx playwright test --reporter=html
+npm run e2e -- --reporter=html
 npx playwright show-report
 
-# 调试模式（带浏览器界面）
-npx playwright test --headed
-npx playwright test --debug
+# 调试模式
+npm run e2e -- --headed
+npm run e2e -- --debug
 ```
 
-## 测试用例清单
+## 当前测试用例
 
-| 编号 | 文件 | 内容 |
+| 文件 | 内容 | 状态 |
 |------|------|------|
-| T01 | `T01-project-list.spec.ts` | 项目列表展示 |
-| T02 | `T01-project-list.spec.ts` | 创建新项目 |
-| T03 | `T03-import.spec.ts` | 导入页填充演示文本 |
-| T04 | `T03-import.spec.ts` | 导入页手动粘贴文本 |
-| T05 | `T05-structure.spec.ts` | 结构确认页场景树 |
-| T06 | `T05-structure.spec.ts` | 结构确认页 Tab 切换 |
-| T07 | `T05-structure.spec.ts` | 低置信度队列排序 |
-| T08 | `T08-screenplay.spec.ts` | 剧本页场次和剧本块 |
-| T09 | `T09-rolebook.spec.ts` | 角色本角色切换 |
-| T10 | `T10-compare.spec.ts` | 对照页双栏高亮 |
-| T11 | `T11-export.spec.ts` | 导出面板格式切换和预览 |
-| T12 | `T12-run-drawer.spec.ts` | 运行抽屉阶段进度和问题 |
+| `smoke.spec.ts` | 首页加载 + 侧边栏导航 | ✅ SMOKE |
+
+## 后续计划
+
+待 API contract 稳定后补充：
+- 各页面核心交互测试
+- 导入流程测试
+- 结构确认修正测试
+- 导出功能端到端测试
+- 运行抽屉 SSE 事件测试

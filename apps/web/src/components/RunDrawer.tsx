@@ -10,7 +10,7 @@ import {
 import { useStore } from '@/store/useStore'
 import StageProgress from './StageProgress'
 import { mockValidationReport } from '@/mock/data'
-import type { IssueSeverity } from '@/types'
+import type { MockIssueSeverity as IssueSeverity } from '@/mock/types'
 
 const { Text, Title } = Typography
 
@@ -44,11 +44,17 @@ export default function RunDrawer() {
       open={drawerOpen}
       onClose={() => setDrawerOpen(false)}
       width={480}
+      extra={
+        <Tag style={{ fontSize: 11 }} color="default">
+          ⚠️ Mock / Provisional
+        </Tag>
+      }
     >
       <div style={{ marginBottom: 24 }}>
         <Title level={5}>当前阶段</Title>
         <StageProgress
-          currentStage={currentRun.stage}
+          currentPhase={currentRun.phase}
+          currentTask={currentRun.task}
           progress={currentRun.progress}
           message={currentRun.message}
         />

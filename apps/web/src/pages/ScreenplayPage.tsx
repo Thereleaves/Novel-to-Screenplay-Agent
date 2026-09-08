@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
@@ -32,11 +32,11 @@ export default function ScreenplayPage() {
   const renderBlock = (block: ScreenplayBlock) => {
     const style = blockStyleMap[block.block_type]
     const speaker = block.speaker_id ? mockCharacters.find((c) => c.id === block.speaker_id) : null
-    const isActive = block.block_id === selectedBlockId
+    const isActive = block.id === selectedBlockId
 
     return (
       <div
-        key={block.block_id}
+        key={block.id}
         className={isActive ? 'block-active' : 'block-highlight'}
         style={{
           ...style,
@@ -44,7 +44,7 @@ export default function ScreenplayPage() {
           cursor: 'pointer',
           marginLeft: -3,
         }}
-        onClick={() => setSelectedBlockId(block.block_id)}
+        onClick={() => setSelectedBlockId(block.id)}
       >
         {block.block_type === 'dialogue' && speaker && (
           <div style={{ fontSize: 12, color: '#6c8aff', marginBottom: 2 }}>
@@ -89,7 +89,7 @@ export default function ScreenplayPage() {
     ),
   }))
 
-  const selectedBlock = scene?.blocks.find((b) => b.block_id === selectedBlockId)
+  const selectedBlock = scene?.blocks.find((b) => b.id === selectedBlockId)
   const blockEvidence = selectedBlock?.source_span_ids
     .map((id) => mockSourceSpans.find((s) => s.id === id))
     .filter(Boolean) ?? []
@@ -166,7 +166,7 @@ export default function ScreenplayPage() {
                 <div>
                   <div style={{ marginBottom: 8 }}>
                     <Text type="secondary" style={{ fontSize: 12 }}>
-                      选中：{selectedBlock.block_id}
+                      选中：{selectedBlock.id}
                     </Text>
                   </div>
                   <Space direction="vertical" size="small" style={{ width: '100%' }}>

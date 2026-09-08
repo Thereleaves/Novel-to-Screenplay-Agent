@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
@@ -19,7 +19,7 @@ export default function ComparePage() {
 
   const allBlocks = mockScreenplay.scenes.flatMap((s) => s.blocks)
 
-  const selectedBlock = allBlocks.find((b) => b.block_id === selectedBlockId)
+  const selectedBlock = allBlocks.find((b) => b.id === selectedBlockId)
   const selectedSpan = mockSourceSpans.find((s) => s.id === selectedSpanId)
 
   const blockSpanIds = selectedBlock?.source_span_ids ?? []
@@ -31,14 +31,14 @@ export default function ComparePage() {
 
   const renderBlock = (block: ScreenplayBlock) => {
     const isHighlighted = selectedSpan && block.source_span_ids.includes(selectedSpan.id)
-    const isSelected = block.block_id === selectedBlockId
+    const isSelected = block.id === selectedBlockId
     const speaker = block.speaker_id
 
     return (
       <div
-        key={block.block_id}
+        key={block.id}
         onClick={() => {
-          setSelectedBlockId(block.block_id)
+          setSelectedBlockId(block.id)
           if (block.source_span_ids.length > 0) {
             setSelectedSpanId(block.source_span_ids[0])
           }

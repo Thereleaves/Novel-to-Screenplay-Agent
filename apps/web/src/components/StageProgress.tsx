@@ -9,9 +9,16 @@ import {
   ToolOutlined,
   ExportOutlined,
 } from '@ant-design/icons'
-import type { Stage } from '@/types'
+import type { MockPhase as Phase } from '@/mock/types'
 
-const stageConfig: Record<Stage, { icon: React.ReactNode; label: string; color: string }> = {
+/**
+ * Mock 阶段进度组件
+ *
+ * ⚠️ PROVISIONAL — 基于 mock Phase 枚举
+ * 正式 A2 Agent 状态图确定后将替换为生成类型
+ */
+
+const phaseConfig: Record<Phase, { icon: React.ReactNode; label: string; color: string }> = {
   INGEST: { icon: <ImportOutlined />, label: '文本导入', color: 'blue' },
   ANALYZE: { icon: <SearchOutlined />, label: '结构分析', color: 'cyan' },
   REVIEW: { icon: <AuditOutlined />, label: '人工确认', color: 'gold' },
@@ -22,29 +29,30 @@ const stageConfig: Record<Stage, { icon: React.ReactNode; label: string; color: 
   EXPORT: { icon: <ExportOutlined />, label: '导出', color: 'geekblue' },
 }
 
-const stageOrder: Stage[] = ['INGEST', 'ANALYZE', 'REVIEW', 'ADAPT', 'DERIVE', 'VERIFY', 'REPAIR', 'EXPORT']
+const phaseOrder: Phase[] = ['INGEST', 'ANALYZE', 'REVIEW', 'ADAPT', 'DERIVE', 'VERIFY', 'REPAIR', 'EXPORT']
 
 interface Props {
-  currentStage: Stage
+  currentPhase: Phase
   progress: number
+  currentTask?: string
   message?: string
 }
 
-export default function StageProgress({ currentStage, progress, message }: Props) {
-  const currentIndex = stageOrder.indexOf(currentStage)
+export default function StageProgress({ currentPhase, progress, currentTask, message }: Props) {
+  const currentIndex = phaseOrder.indexOf(currentPhase)
   const percent = Math.round(progress * 100)
 
   return (
     <div>
       <div style={{ marginBottom: 16 }}>
         <Space wrap>
-          {stageOrder.map((stage, idx) => {
-            const c = stageConfig[stage]
-            const isCurrent = stage === currentStage
+          {phaseOrder.map((phase, idx) => {
+            const c = phaseConfig[phase]
+            const isCurrent = phase === currentPhase
             const isDone = idx < currentIndex
             return (
               <Tag
-                key={stage}
+                key={phase}
                 color={isCurrent ? c.color : isDone ? 'success' : 'default'}
                 icon={c.icon}
                 style={{ opacity: isCurrent || isDone ? 1 : 0.4 }}
@@ -55,9 +63,14 @@ export default function StageProgress({ currentStage, progress, message }: Props
           })}
         </Space>
       </div>
-      <Progress percent={percent} status={currentStage === 'EXPORT' ? 'success' : 'active'} />
+      <Progress percent={percent} status={currentPhase === 'EXPORT' ? 'success' : 'active'} />
+      {currentTask && (
+        <div style={{ color: '#6c8aff', fontSize: 12, marginTop: 8 }}>
+          当前任务：{currentTask}
+        </div>
+      )}
       {message && (
-        <div style={{ color: '#9499a8', fontSize: 12, marginTop: 8 }}>{message}</div>
+        <div style={{ color: '#9499a8', fontSize: 12, marginTop: 4 }}>{message}</div>
       )}
     </div>
   )

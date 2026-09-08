@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Python
 __pycache__/
 *.py[cod]
@@ -12,38 +11,21 @@ venv/
 # 密钥与本地配置
 .env
 .env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # 数据与产物（运行期生成，不入库）
 data/
 *.db
 *.sqlite3
 
-# 前端（成员 D 后续）
-node_modules/
-dist-web/
-
-# IDE / OS
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
-
-# 测试与覆盖率
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Lint / 类型检查
-.ruff_cache/
-.mypy_cache/
-=======
-# Dependencies
+# 前端
 node_modules/
 .pnp
 .pnp.js
-
-# Build output
 dist/
+dist-web/
 dist-ssr/
 *.local
 
@@ -56,26 +38,28 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Editor directories and files
+# IDE / OS
+.idea/
 .vscode/*
 !.vscode/extensions.json
-.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# 测试与覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Lint / 类型检查
+.ruff_cache/
+.mypy_cache/
+*.tsbuildinfo
 
 # Misc
-*.tsbuildinfo
 .cache/
 .temp/
->>>>>>> edff4b6 (feat(frontend): 完成P0前端框架及6个核心页面)

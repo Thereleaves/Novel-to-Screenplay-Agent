@@ -7,7 +7,9 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "strict": true,
-    "noEmit": true
+    "noEmit": true,
+    "composite": true,
+    "types": ["node"]
   },
   "include": ["vite.config.ts"]
 }

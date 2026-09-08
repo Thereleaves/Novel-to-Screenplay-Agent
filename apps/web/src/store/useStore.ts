@@ -1,11 +1,18 @@
 import { create } from 'zustand'
-import type { Project, AgentRun, StoryStructure } from '@/types'
+import type { MockProject as Project, MockAgentRun as AgentRun, MockStoryStructure as StoryStructure } from '@/mock/types'
 import {
   mockProjects,
   mockAgentRun,
   mockStoryStructure,
 } from '@/mock/data'
 
+/**
+ * Mock-first app state
+ *
+ * ⚠️ 当前所有数据均为 mock，后续接入 OpenAPI 后替换
+ * currentRun 的 phase/task/status 结构为 provisional mock，
+ * 不代表正式 A2 Agent Contract
+ */
 interface AppState {
   projects: Project[]
   currentProject: Project | null

@@ -1,18 +1,18 @@
-import type {
-  Project,
-  SourceSpan,
-  Character,
-  Scene,
-  DialogueLine,
-  ScreenplayBlock,
-  ScreenplayScene,
-  Screenplay,
-  Rolebook,
-  CorrectionRule,
-  ValidationReport,
-  StoryStructure,
-  AgentRun,
-} from '@/types'
+﻿import type {
+  MockProject as Project,
+  MockSourceSpan as SourceSpan,
+  MockCharacter as Character,
+  MockScene as Scene,
+  MockDialogueLine as DialogueLine,
+  MockScreenplayBlock as ScreenplayBlock,
+  MockScreenplayScene as ScreenplayScene,
+  MockScreenplay as Screenplay,
+  MockRolebook as Rolebook,
+  MockCorrectionRule as CorrectionRule,
+  MockValidationReport as ValidationReport,
+  MockStoryStructure as StoryStructure,
+  MockAgentRun as AgentRun,
+} from './types'
 
 // ============= Projects =============
 
@@ -40,13 +40,41 @@ export const mockProjects: Project[] = [
 // ============= Source Spans =============
 
 export const mockSourceSpans: SourceSpan[] = [
-  { id: 'src:doc_01:001:0038', document_id: 'doc_01', chapter_index: 1, paragraph_index: 38, text: '夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。', char_start: 980, char_end: 1120, source_version: 1 },
-  { id: 'src:doc_01:001:0039', document_id: 'doc_01', chapter_index: 1, paragraph_index: 39, text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"', char_start: 1120, char_end: 1210, source_version: 1 },
-  { id: 'src:doc_01:001:0040', document_id: 'doc_01', chapter_index: 1, paragraph_index: 40, text: '林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"', char_start: 1210, char_end: 1310, source_version: 1 },
-  { id: 'src:doc_01:001:0041', document_id: 'doc_01', chapter_index: 1, paragraph_index: 41, text: '脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。', char_start: 1310, char_end: 1382, source_version: 1 },
-  { id: 'src:doc_01:001:0042', document_id: 'doc_01', chapter_index: 1, paragraph_index: 42, text: '巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"', char_start: 1382, char_end: 1568, source_version: 1 },
-  { id: 'src:doc_01:001:0043', document_id: 'doc_01', chapter_index: 1, paragraph_index: 43, text: '苏晚心里一沉，"你在说什么？什么三长两短——林澈，你给我说清楚！"', char_start: 1568, char_end: 1660, source_version: 1 },
-  { id: 'src:doc_01:001:0044', document_id: 'doc_01', chapter_index: 1, paragraph_index: 44, text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。', char_start: 1660, char_end: 1760, source_version: 1 },
+  { id: 'src:doc_01:001:0038', document_id: 'doc_01', chapter_index: 1, paragraph_index: 38,
+    original_text: '夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。',
+    normalized_text: '夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。',
+    text: '夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。',
+    raw_char_start: 980, raw_char_end: 1120, source_version: 1 },
+  { id: 'src:doc_01:001:0039', document_id: 'doc_01', chapter_index: 1, paragraph_index: 39,
+    original_text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"',
+    normalized_text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"',
+    text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？连这种地方都要躲。"',
+    raw_char_start: 1120, raw_char_end: 1210, source_version: 1 },
+  { id: 'src:doc_01:001:0040', document_id: 'doc_01', chapter_index: 1, paragraph_index: 40,
+    original_text: '林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"',
+    normalized_text: '林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"',
+    text: '林澈没有回头，只低声道："现在不是解释的时候。等甩掉他们，我什么都不瞒你。"',
+    raw_char_start: 1210, raw_char_end: 1310, source_version: 1 },
+  { id: 'src:doc_01:001:0041', document_id: 'doc_01', chapter_index: 1, paragraph_index: 41,
+    original_text: '脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。',
+    normalized_text: '脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。',
+    text: '脚步声越来越近，苏晚攥紧拳头，跟上了林澈。她知道此刻无论问什么，他都不会松口。',
+    raw_char_start: 1310, raw_char_end: 1382, source_version: 1 },
+  { id: 'src:doc_01:001:0042', document_id: 'doc_01', chapter_index: 1, paragraph_index: 42,
+    original_text: '巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"',
+    normalized_text: '巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"',
+    text: '巷子尽头是一堵死墙，林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。"如果我有三长两短，"他说，"你去找一个叫周叔的人，他会安排你。"',
+    raw_char_start: 1382, raw_char_end: 1568, source_version: 1 },
+  { id: 'src:doc_01:001:0043', document_id: 'doc_01', chapter_index: 1, paragraph_index: 43,
+    original_text: '苏晚心里一沉，"你在说什么？什么三长两短——林澈，你给我说清楚！"',
+    normalized_text: '苏晚心里一沉，"你在说什么？什么三长两短——林澈，你给我说清楚！"',
+    text: '苏晚心里一沉，"你在说什么？什么三长两短——林澈，你给我说清楚！"',
+    raw_char_start: 1568, raw_char_end: 1660, source_version: 1 },
+  { id: 'src:doc_01:001:0044', document_id: 'doc_01', chapter_index: 1, paragraph_index: 44,
+    original_text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+    normalized_text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+    text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+    raw_char_start: 1660, raw_char_end: 1760, source_version: 1 },
 ]
 
 // ============= Characters =============
@@ -54,6 +82,7 @@ export const mockSourceSpans: SourceSpan[] = [
 export const mockCharacters: Character[] = [
   {
     id: 'char_linche',
+    canonical_name: '林澈',
     name: '林澈',
     aliases: ['林澈', '林少', '少爷'],
     role_type: 'protagonist',
@@ -64,6 +93,7 @@ export const mockCharacters: Character[] = [
   },
   {
     id: 'char_suwan',
+    canonical_name: '苏晚',
     name: '苏晚',
     aliases: ['苏晚', '小晚'],
     role_type: 'protagonist',
@@ -74,6 +104,7 @@ export const mockCharacters: Character[] = [
   },
   {
     id: 'char_zhou',
+    canonical_name: '周叔',
     name: '周叔',
     aliases: ['周叔', '老周'],
     role_type: 'supporting',
@@ -84,6 +115,7 @@ export const mockCharacters: Character[] = [
   },
   {
     id: 'char_pursuer',
+    canonical_name: '追兵',
     name: '追兵',
     aliases: ['追兵', '黑衣人'],
     role_type: 'extra',
@@ -237,7 +269,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
     cast_ids: ['char_linche', 'char_suwan'],
     blocks: [
       {
-        block_id: 'blk_001_001',
+        id: 'blk_001_001',
         scene_id: 'scene_001',
         block_type: 'heading',
         line_id: null,
@@ -249,7 +281,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_001_002',
+        id: 'blk_001_002',
         scene_id: 'scene_001',
         block_type: 'action',
         line_id: null,
@@ -261,7 +293,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_001_003',
+        id: 'blk_001_003',
         scene_id: 'scene_001',
         block_type: 'dialogue',
         line_id: 'line_001',
@@ -273,7 +305,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_001_004',
+        id: 'blk_001_004',
         scene_id: 'scene_001',
         block_type: 'action',
         line_id: null,
@@ -285,7 +317,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_001_005',
+        id: 'blk_001_005',
         scene_id: 'scene_001',
         block_type: 'dialogue',
         line_id: 'line_002',
@@ -304,7 +336,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
     cast_ids: ['char_linche', 'char_suwan'],
     blocks: [
       {
-        block_id: 'blk_002_001',
+        id: 'blk_002_001',
         scene_id: 'scene_002',
         block_type: 'heading',
         line_id: null,
@@ -316,7 +348,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_002_002',
+        id: 'blk_002_002',
         scene_id: 'scene_002',
         block_type: 'action',
         line_id: null,
@@ -328,7 +360,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: '压缩原段叙述节奏',
       },
       {
-        block_id: 'blk_002_003',
+        id: 'blk_002_003',
         scene_id: 'scene_002',
         block_type: 'voice_over',
         line_id: 'line_003',
@@ -347,7 +379,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
     cast_ids: ['char_linche', 'char_suwan', 'char_pursuer'],
     blocks: [
       {
-        block_id: 'blk_003_001',
+        id: 'blk_003_001',
         scene_id: 'scene_003',
         block_type: 'heading',
         line_id: null,
@@ -359,7 +391,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_003_002',
+        id: 'blk_003_002',
         scene_id: 'scene_003',
         block_type: 'action',
         line_id: null,
@@ -371,7 +403,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_003_003',
+        id: 'blk_003_003',
         scene_id: 'scene_003',
         block_type: 'dialogue',
         line_id: 'line_004',
@@ -383,7 +415,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_003_004',
+        id: 'blk_003_004',
         scene_id: 'scene_003',
         block_type: 'dialogue',
         line_id: 'line_005',
@@ -395,7 +427,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_003_005',
+        id: 'blk_003_005',
         scene_id: 'scene_003',
         block_type: 'action',
         line_id: null,
@@ -407,7 +439,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
         rationale: null,
       },
       {
-        block_id: 'blk_003_006',
+        id: 'blk_003_006',
         scene_id: 'scene_003',
         block_type: 'dialogue',
         line_id: 'line_006',
@@ -423,7 +455,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
 ]
 
 export const mockScreenplay: Screenplay = {
-  schema_version: '1.0',
+  schema_version: '0.1',
   project_id: 'proj_demo',
   version: 3,
   scenes: mockScreenplayScenes,
@@ -507,7 +539,7 @@ export const mockCorrectionRules: CorrectionRule[] = [
   {
     id: 'rule_20260902_001',
     project_id: 'proj_demo',
-    type: 'MERGE_CHARACTER',
+    type: 'ALIAS_REMAP',
     scope: 'PROJECT',
     payload: { from_alias: '少爷', to_character_id: 'char_linche' },
     affected_ids: ['scene_001', 'scene_002', 'scene_003', 'rolebook_char_linche'],
@@ -537,7 +569,7 @@ export const mockValidationReport: ValidationReport = {
       severity: 'warning',
       message: '剧本块 blk_003_006 无 source_span_ids，已标记为 ADDITION',
       scene_id: 'scene_003',
-      block_id: 'blk_003_006',
+      id: 'blk_003_006',
       suggestion: '确认 AI 补充对白是否合理，或补充原文证据',
     },
     {
@@ -545,7 +577,7 @@ export const mockValidationReport: ValidationReport = {
       severity: 'warning',
       message: 'line_006 说话人置信度 0.65，低于阈值 0.7',
       scene_id: 'scene_003',
-      block_id: 'blk_003_006',
+      id: 'blk_003_006',
       suggestion: '人工确认追兵头目的台词归属',
     },
     {
@@ -553,7 +585,7 @@ export const mockValidationReport: ValidationReport = {
       severity: 'info',
       message: '"林少" 与 "少爷" 均指向 char_linche，建议统一别名',
       scene_id: null,
-      block_id: null,
+      id: null,
       suggestion: '在角色管理中合并别名',
     },
   ],
@@ -562,12 +594,12 @@ export const mockValidationReport: ValidationReport = {
 // ============= Story Structure (aggregate) =============
 
 export const mockStoryStructure: StoryStructure = {
-  schema_version: '1.0',
+  schema_version: '0.1',
   project_id: 'proj_demo',
   version: 1,
   characters: mockCharacters,
   scenes: mockScenes,
-  dialogue_lines: mockDialogueLines,
+  dialogues: mockDialogueLines,
   source_spans: mockSourceSpans,
 }
 
@@ -576,7 +608,8 @@ export const mockStoryStructure: StoryStructure = {
 export const mockAgentRun: AgentRun = {
   id: 'run_20260902_001',
   project_id: 'proj_demo',
-  stage: 'ADAPT',
+  phase: 'ADAPT',
+  task: 'ADAPT_SCENE',
   status: 'RUNNING',
   progress: 0.62,
   message: 'scene 2/3',
