@@ -57,3 +57,28 @@ export function subscribeRunEvents(
   }
   return es
 }
+
+// ============= Export API =============
+
+import type { ExportRequest, ExportResult } from '@/types'
+
+export async function requestExport(
+  req: ExportRequest,
+): Promise<ExportResult> {
+  return apiRequest<ExportResult>('/exports', {
+    method: 'POST',
+    body: JSON.stringify(req),
+  })
+}
+
+export async function getExport(
+  exportId: string,
+): Promise<ExportResult> {
+  return apiRequest<ExportResult>(`/exports/${exportId}`)
+}
+
+export async function listExports(
+  projectId: string,
+): Promise<ExportResult[]> {
+  return apiRequest<ExportResult[]>(`/projects/${projectId}/exports`)
+}

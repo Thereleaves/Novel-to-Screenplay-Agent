@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert } from 'antd'
+import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
   WarningOutlined, ExclamationCircleOutlined, InfoCircleOutlined,
+  DownloadOutlined,
 } from '@ant-design/icons'
-import { mockScreenplay, mockSourceSpans, mockValidationReport } from '@/mock/data'
+import { mockScreenplay, mockSourceSpans, mockValidationReport, mockCharacters, mockRolebookSuwan } from '@/mock/data'
 import TransformationBadge from '@/components/TransformationBadge'
+import ExportPanel from '@/components/ExportPanel'
 import type { ScreenplayBlock } from '@/types'
 
 const { Title, Text, Paragraph } = Typography
@@ -13,6 +15,7 @@ const { Title, Text, Paragraph } = Typography
 export default function ComparePage() {
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [selectedSpanId, setSelectedSpanId] = useState<string | null>(null)
+  const [showExport, setShowExport] = useState(false)
 
   const allBlocks = mockScreenplay.scenes.flatMap((s) => s.blocks)
 
@@ -102,7 +105,25 @@ export default function ComparePage() {
 
   return (
     <div className="page-container">
-      <h1 className="page-title">原文—剧本对照视图</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <h1 className="page-title" style={{ margin: 0 }}>原文—剧本对照视图</h1>
+        <Button
+          type={showExport ? 'primary' : 'default'}
+          icon={<DownloadOutlined />}
+          onClick={() => setShowExport(!showExport)}
+        >
+          {showExport ? '收起导出' : '导出剧本/角色本'}
+        </Button>
+      </div>
+
+      {showExport && (
+        <ExportPanel
+          screenplay={mockScreenplay}
+          characters={mockCharacters}
+          rolebook={mockRolebookSuwan}
+          projectId="proj_demo"
+        />
+      )}
 
       <Alert
         type="info"

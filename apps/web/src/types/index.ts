@@ -40,6 +40,28 @@ export type IssueSeverity = 'error' | 'warning' | 'info'
 
 export type ExportFormat = 'docx' | 'markdown' | 'json'
 
+export type ExportScope = 'screenplay' | 'rolebook' | 'full'
+
+export interface ExportRequest {
+  project_id: string
+  format: ExportFormat
+  scope: ExportScope
+  character_id?: string
+  include_evidence?: boolean
+  include_metadata?: boolean
+}
+
+export interface ExportResult {
+  export_id: string
+  project_id: string
+  format: ExportFormat
+  scope: ExportScope
+  filename: string
+  download_url: string
+  created_at: string
+  size_bytes: number
+}
+
 // ============= Domain Objects =============
 
 export interface Project {

@@ -382,6 +382,14 @@ tr:hover { background: var(--bg-hover); }
   overflow-y: auto;
 }
 .compare-col h4 { font-size: 12px; color: var(--text-tertiary); margin-bottom: 16px; text-transform: uppercase; }
+
+/* Export Panel */
+.export-fmt-btn {
+  padding: 6px 16px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg-elevated); color: var(--text-primary); cursor: pointer; font-size: 13px;
+  transition: all 0.2s;
+}
+.export-fmt-btn.active { border-color: var(--primary); background: var(--primary); color: #fff; }
 .orig-para {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
@@ -1108,7 +1116,51 @@ tr:hover { background: var(--bg-hover); }
 
       <!-- ============ PAGE: COMPARE ============ -->
       <div id="page-compare" class="page hidden" style="height:100%;">
-        <h2 style="font-size:20px;" class="mb-16">原文对照</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 style="font-size:20px; margin:0;">原文对照</h2>
+          <button class="btn" id="exportToggle" onclick="toggleExport()" style="padding:6px 16px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--text-primary); cursor:pointer; font-size:13px;">
+            ⬇ 导出剧本/角色本
+          </button>
+        </div>
+
+        <!-- Export Panel -->
+        <div id="exportPanel" class="card mb-16" style="display:none;">
+          <div style="margin-bottom:16px;">
+            <div class="text-sm text-tertiary mb-8">导出格式</div>
+            <div style="display:flex; gap:8px;">
+              <button class="export-fmt-btn active" data-fmt="markdown" onclick="setExportFmt('markdown')">Markdown</button>
+              <button class="export-fmt-btn" data-fmt="docx" onclick="setExportFmt('docx')">Word</button>
+              <button class="export-fmt-btn" data-fmt="json" onclick="setExportFmt('json')">JSON</button>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div class="text-sm text-tertiary mb-8">导出范围</div>
+            <div style="display:flex; gap:16px;">
+              <label style="cursor:pointer;"><input type="radio" name="export-scope" value="screenplay" checked onchange="setExportScope('screenplay')"> 完整剧本</label>
+              <label style="cursor:pointer;"><input type="radio" name="export-scope" value="rolebook" onchange="setExportScope('rolebook')"> 角色本</label>
+              <label style="cursor:pointer;"><input type="radio" name="export-scope" value="full" onchange="setExportScope('full')"> 全部</label>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div class="text-sm text-tertiary mb-8">选项</div>
+            <div style="display:flex; gap:16px;">
+              <label style="cursor:pointer;"><input type="checkbox" id="export-evidence" checked> 包含证据链</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="export-metadata" checked> 包含元数据</label>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" onclick="previewExport()" style="padding:6px 16px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--text-primary); cursor:pointer; font-size:13px;">👁 预览</button>
+            <button class="btn" onclick="downloadExport()" style="padding:6px 16px; border-radius:6px; border:1px solid var(--primary); background:var(--primary); color:#fff; cursor:pointer; font-size:13px;">⬇ 下载</button>
+          </div>
+          <div id="export-preview" style="display:none; margin-top:16px;">
+            <div class="text-sm text-tertiary mb-8">预览</div>
+            <pre id="export-preview-content" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:12px; max-height:300px; overflow:auto; font-size:12px; line-height:1.5; white-space:pre-wrap; word-break:break-word; margin:0;"></pre>
+          </div>
+          <div class="text-sm text-tertiary mt-8" style="font-size:11px; color:var(--text-tertiary);">
+            Markdown 适合版本管理和 Git 追踪；Word 适合打印和批注；JSON 包含完整结构化数据。
+          </div>
+        </div>
+
         <div class="card mb-16" style="border-color:var(--warning); background:rgba(250,173,20,0.06);">
           <div class="flex items-center gap-12">
             <span style="font-size:18px;">&#9888;</span>
@@ -1366,6 +1418,149 @@ function highlightSp(id) {
 }
 function unhighlightSp() {
   document.querySelectorAll('.sp-block').forEach(b => b.classList.remove('highlighted'));
+}
+
+// ============ Export Functions ============
+var exportFmt = 'markdown';
+var exportScope = 'screenplay';
+
+function toggleExport() {
+  var panel = document.getElementById('exportPanel');
+  var btn = document.getElementById('exportToggle');
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    btn.style.borderColor = 'var(--primary)';
+    btn.style.background = 'var(--primary)';
+    btn.style.color = '#fff';
+    btn.textContent = '✓ 收起导出';
+  } else {
+    panel.style.display = 'none';
+    btn.style.borderColor = 'var(--border)';
+    btn.style.background = 'var(--bg-elevated)';
+    btn.style.color = 'var(--text-primary)';
+    btn.textContent = '⬇ 导出剧本/角色本';
+  }
+}
+
+function setExportFmt(fmt) {
+  exportFmt = fmt;
+  document.querySelectorAll('.export-fmt-btn').forEach(function(b) {
+    if (b.getAttribute('data-fmt') === fmt) b.classList.add('active');
+    else b.classList.remove('active');
+  });
+  document.getElementById('export-preview').style.display = 'none';
+}
+
+function setExportScope(scope) {
+  exportScope = scope;
+  document.getElementById('export-preview').style.display = 'none';
+}
+
+function getExportContent() {
+  var includeEvidence = document.getElementById('export-evidence').checked;
+  var includeMetadata = document.getElementById('export-metadata').checked;
+  var ts = new Date().toISOString().slice(0, 10);
+
+  if (exportScope === 'rolebook') {
+    if (exportFmt === 'json') {
+      return { content: JSON.stringify({ character_name: '苏晚', lines: 3, version: 3 }, null, 2), filename: 'rolebook_苏晚_' + ts + '.json' };
+    }
+    var rb = '# 苏晚 角色本\n\n';
+    if (includeMetadata) { rb += '> 角色: 苏晚 (char_suwan) | 版本: v3\n> 导出时间: ' + new Date().toISOString() + '\n\n---\n\n'; }
+    rb += '## 第 1 场\n- 场景: scene_001\n- 目标: 质问林澈，弄清真相\n- 地点: 城中旧巷\n\n### 台词\n*（苏晚甩开林澈的手，背靠墙壁喘息）*\n> 你到底惹了什么人？连这种地方都要躲。\n*情绪: 愤怒且紧张*\n\n';
+    rb += '## 第 2 场\n- 场景: scene_002\n- 目标: 被迫跟上林澈，内心挣扎\n- 地点: 旧巷深处\n\n### 台词\n*（苏晚内心活动）*\n> 此刻无论问什么，他都不会松口。\n*情绪: 无奈*\n\n';
+    rb += '## 第 3 场\n- 场景: scene_003\n- 目标: 逼问林澈说清楚，保护自己\n- 地点: 死巷尽头\n\n### 台词\n*（苏晚心里一沉）*\n> 你在说什么？什么三长两短——林澈，你给我说清楚！\n*情绪: 急切且恐惧*\n';
+    if (exportFmt === 'docx') {
+      var html = '<html><head><meta charset="utf-8"></head><body><h1>苏晚 角色本</h1><pre style="white-space:pre-wrap;">' + rb.replace(/</g,'&lt;') + '</pre></body></html>';
+      return { content: html, filename: 'rolebook_苏晚_' + ts + '.doc' };
+    }
+    return { content: rb, filename: 'rolebook_苏晚_' + ts + '.md' };
+  }
+
+  // screenplay or full
+  var md = '# 改编剧本\n\n';
+  if (includeMetadata) {
+    md += '> 项目: proj_demo | 版本: v3 | Schema: 1.0\n> 导出时间: ' + new Date().toISOString() + '\n\n---\n\n';
+  }
+  var scenes = [
+    { title: '第一场 · 城中旧巷 · 夜', blocks: [
+      { type: 'action', text: '夜幕低垂。林澈拉着苏晚快步钻入城中村一条斑驳旧巷，两侧墙壁剥落，头顶电线交错如蛛网。远处传来急促脚步声。', spans: ['src:doc_01:001:0038'], tf: 'QUOTE' },
+      { type: 'dialogue', speaker: '苏晚', text: '你到底惹了什么人？连这种地方都要躲。', spans: ['src:doc_01:001:0039'], tf: 'QUOTE' },
+      { type: 'action', text: '苏晚甩开林澈的手，背靠墙壁喘息。', spans: ['src:doc_01:001:0039'], tf: 'QUOTE' },
+      { type: 'dialogue', speaker: '林澈', text: '现在不是解释的时候。等甩掉他们，我什么都不瞒你。', spans: ['src:doc_01:001:0040'], tf: 'QUOTE' },
+    ]},
+    { title: '第二场 · 旧巷深处 · 夜', blocks: [
+      { type: 'action', text: '脚步声越来越近。苏晚攥紧拳头，跟上林澈。', spans: ['src:doc_01:001:0041'], tf: 'COMPRESS', rationale: '压缩原段叙述节奏' },
+      { type: 'voice_over', speaker: '苏晚', text: '此刻无论问什么，他都不会松口。', spans: ['src:doc_01:001:0041'], tf: 'PARAPHRASE', rationale: '内心活动转为旁白' },
+    ]},
+    { title: '第三场 · 死巷尽头 · 夜', blocks: [
+      { type: 'action', text: '巷子尽头是一堵死墙。林澈突然停下，转身看着苏晚，眼中闪过一丝愧疚。', spans: ['src:doc_01:001:0042'], tf: 'QUOTE' },
+      { type: 'dialogue', speaker: '林澈', text: '如果我有三长两短，你去找一个叫周叔的人，他会安排你。', spans: ['src:doc_01:001:0042'], tf: 'QUOTE' },
+      { type: 'dialogue', speaker: '苏晚', text: '你在说什么？什么三长两短——林澈，你给我说清楚！', spans: ['src:doc_01:001:0043'], tf: 'QUOTE' },
+      { type: 'action', text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。', spans: ['src:doc_01:001:0044'], tf: 'QUOTE' },
+      { type: 'dialogue', speaker: '追兵', text: '别跑了，林澈，我们老板想跟你谈谈。', spans: [], tf: 'ADDITION', rationale: '原文明示追兵到达但无对白，AI 补充对峙台词增强戏剧冲突' },
+    ]},
+  ];
+  for (var i = 0; i < scenes.length; i++) {
+    var sc = scenes[i];
+    md += '## ' + sc.title + '\n\n';
+    for (var j = 0; j < sc.blocks.length; j++) {
+      var b = sc.blocks[j];
+      if (b.type === 'action') md += b.text + '\n\n';
+      else if (b.type === 'dialogue') md += '**' + b.speaker + '**：' + b.text + '\n\n';
+      else if (b.type === 'voice_over') md += '*' + b.speaker + '（旁白）*：' + b.text + '\n\n';
+      if (includeEvidence && b.spans.length > 0) {
+        md += '> [证据] ' + b.tf + ' · 来源: ' + b.spans.join(', ');
+        if (b.rationale) md += '\n> [理由] ' + b.rationale;
+        md += '\n\n';
+      }
+    }
+    md += '---\n\n';
+  }
+  if (exportFmt === 'json') {
+    return { content: JSON.stringify({ project_id: 'proj_demo', version: 3, scenes: scenes, export_metadata: { type: exportScope, exported_at: new Date().toISOString() } }, null, 2), filename: 'screenplay_proj_demo_' + ts + '.json' };
+  }
+  if (exportFmt === 'docx') {
+    var html2 = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:"宋体",SimSun,serif;font-size:14px;line-height:1.8}h1{text-align:center;font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc}.dialogue{padding-left:2em}.speaker{font-weight:bold}</style></head><body>';
+    if (includeMetadata) html2 += '<div style="font-size:11px;color:#999">项目: proj_demo | 版本: v3 | 导出时间: ' + new Date().toISOString() + '</div>';
+    html2 += '<h1>改编剧本</h1>';
+    for (var k = 0; k < scenes.length; k++) {
+      for (var l = 0; l < scenes[k].blocks.length; l++) {
+        var bb = scenes[k].blocks[l];
+        if (l === 0) html2 += '<h2>' + scenes[k].title + '</h2>';
+        if (bb.type === 'action') html2 += '<div>' + bb.text + '</div>';
+        else if (bb.type === 'dialogue') html2 += '<div class="dialogue"><span class="speaker">' + bb.speaker + '</span>：' + bb.text + '</div>';
+        else if (bb.type === 'voice_over') html2 += '<div class="dialogue" style="color:#666;font-style:italic;"><span class="speaker">' + bb.speaker + '</span>（旁白）：' + bb.text + '</div>';
+      }
+      html2 += '<hr>';
+    }
+    html2 += '</body></html>';
+    return { content: html2, filename: 'screenplay_proj_demo_' + ts + '.doc' };
+  }
+  return { content: md, filename: 'screenplay_proj_demo_' + ts + '.md' };
+}
+
+function previewExport() {
+  var result = getExportContent();
+  var previewDiv = document.getElementById('export-preview');
+  var contentEl = document.getElementById('export-preview-content');
+  contentEl.textContent = result.content.slice(0, 2000) + (result.content.length > 2000 ? '\n\n... (预览截断，完整内容请下载查看)' : '');
+  previewDiv.style.display = 'block';
+}
+
+function downloadExport() {
+  var result = getExportContent();
+  var mimeMap = { markdown: 'text/markdown', docx: 'application/msword', json: 'application/json' };
+  var extMap = { markdown: 'md', docx: 'doc', json: 'json' };
+  var blob = new Blob([result.content], { type: (mimeMap[exportFmt] || 'text/plain') + ';charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = result.filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 </script>
 </body>
