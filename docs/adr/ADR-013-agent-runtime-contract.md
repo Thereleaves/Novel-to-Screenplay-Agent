@@ -64,4 +64,3 @@ available number instead of rewriting ADR history.
   propagation, and vertical-slice integration. Those remain A3, A4, and A5 work.
 - Persisted lowercase skeleton status values need an explicit C compatibility adapter or a reviewed
   migration to the uppercase canonical enum values.
-

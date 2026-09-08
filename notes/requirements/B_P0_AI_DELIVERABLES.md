@@ -1,8 +1,8 @@
 # B P0 AI Deliverables
 
-> Owner: B — AI / Evaluation  
-> Issued by: A — Tech Lead / Agent & Integration  
-> Status: `REQUIREMENTS_ISSUED / DELIVERY_PENDING`  
+> Owner: B — AI / Evaluation
+> Issued by: A — Tech Lead / Agent & Integration
+> Status: `REQUIREMENTS_ISSUED / DELIVERY_PENDING`
 > Date: 2026-09-08
 
 ## 1. Purpose
