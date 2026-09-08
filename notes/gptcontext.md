@@ -596,7 +596,11 @@ One Canonical Screenplay Scene
 
 ```text
 packages/domain/       # Domain Contract revision v0.1.2
+packages/infra/        # C-owned parser and ProviderAdapter runtime foundation
+packages/storage/      # C-owned SQLite and versioned artifact storage foundation
+apps/api/              # C-owned FastAPI skeleton
 tests/domain/          # Domain contract tests
+tests/test_*.py        # C runtime/API/storage regression tests
 docs/adr/              # ADR 入口
 .github/               # PR checklist
 pyproject.toml         # Python、pytest、ruff 配置
@@ -607,19 +611,17 @@ notes/                 # 项目上下文与设计文档
 `notes/` 的文档优先级与用途由 `notes/README.md` 统一索引。当前工程设计基线为
 `小说转剧本Agent_工程设计文档_v1.3.md`；v1.2 是上一版基线，v1.1 只用于历史追溯。
 
-尚未在 A 当前分支集成或验证：
+尚未在 `main` 集成或验证：
 
 ```text
 packages/agent/
-apps/api/
 apps/web/
-C-owned parser/storage implementation
 CI
 ```
 
-C 已反馈其个人分支存在 `packages/storage/models.py` 与 `packages/infra/parsing.py`，包括
-agent_runs storage skeleton、NormalizedDocument 与 Chapter。在正式 merge/integration 前，
-这些能力不视为 A 当前分支已集成，更不视为已在 main 测试。
+C-owned parser、ProviderAdapter、SQLite/artifact storage、agent_runs skeleton 与 FastAPI skeleton
+已通过 PR #2–#4 进入 `main`，并通过 runtime/API/storage tests。最终 run-state API/fields 仍等待
+A2 定义 `AgentState` / `RunStatus` 共享边界。
 
 正式 source of truth：
 
@@ -689,8 +691,8 @@ python3 -m venv .venv
 .venv/bin/python -m ruff check .
 ```
 
-正式仓库 A1.2 验证结果：Domain pytest 29 passed，全量 pytest 29 passed；
-ruff、compileall 与 pip dependency check 均通过。
+最新已验证 `main` 结果：全量 pytest 57 passed；Ruff 0.16.6 与 pip dependency check
+均通过。Domain Contract tests 包含在全量回归中。
 
 ## 16.4 后续共享契约使用要求
 
@@ -733,8 +735,8 @@ Domain Schema v0.1.2 收敛以下稳定共享决策：
   `ScreenplayBlock.speaker_id` 条件不变量外，没有要求新增 P0 字段。未来新增字段仍必须由 B
   标为 `P0_REQUIRED` 并经 A/B/C 确认。
 
-CorrectionRule refinement 与 ScreenplayBlock invariant refinement 会影响 B fixture、C
-OpenAPI 和 D generated types，需要在 B/C review 后再合并。A2 尚未开始。
+CorrectionRule refinement 与 ScreenplayBlock invariant refinement 已随 Domain Contract v0.1.2 合并到
+`main`。B fixture、C OpenAPI 和 D generated types 仍必须遵守该共享契约。A2 尚未开始。
 
 ## 16.7 C Feedback Audit 与并行依赖边界（2026-09-06）
 
@@ -749,14 +751,13 @@ C 第二轮反馈已按真实仓库审计：
 - `Chapter` 在 P0 同样由 C 私有维护，shared model 延后到 P1 多章节阶段重新评估；
 - A1.1 不需要新增 Domain 内容，也没有 runtime contract change。
 
-C 可并行继续 parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api`
-skeleton；只有最终 `/runs/analyze`、`/runs/{id}` response 和 `agent_runs` 精确运行字段需要
+C-owned parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api` skeleton 已集成
+到 `main`。最终 `/runs/analyze`、`/runs/{id}` response 和 `agent_runs` 精确运行字段仍
 等待 A2。B 已逐 task 完成 AI Semantic Contract Matrix，可继续 Golden Chapter、标注、
-Prompt draft 与 StoryStructure fixture；最终 review 仍需确认 v0.1.2 blocker 修复。
+Prompt draft 与 StoryStructure fixture。
 
-A1.1/A1.2 真正 merge gate 是：v0.1.2 已实现且测试通过、B 已完成语义矩阵并复审唯一
-`P0_REQUIRED` blocker 的修复、C 确认没有剩余 Domain/OpenAPI blocker、PR approved。
-AgentState 实现不属于 A1.1 merge gate。
+A1.1/A1.2 已合并且 main regression 已通过。AgentState 实现不属于 A1.1 merge gate，
+现为 A2 的独立任务。
 
 # 17. 下一阶段决策检查点
 
@@ -770,13 +771,10 @@ AgentState 实现不属于 A1.1 merge gate。
 3. PR 是否已经合并到 `main`；
 4. 合并后的 `main` 是否重新运行 Domain pytest 并保持通过。
 
-当前 A1.2 已针对 B 的唯一 blocking review 项完成 Domain v0.1.2 invariant refinement；
-AI Semantic Contract Matrix 已完成；下一门禁是 B 对修复复审以及 C final review。复审无
-blocking issue 后，才可更新/合并 A1 PR 并在 main 做回归。不启动 A2。
-
-只有 A1.1/A1.2 reviewed、merged 且 main regression passed 后，成员 A 的下一项独立任务才是
-A2：定义 `AgentState` / `RunStatus`、把现有 Phase/Task enum 接入状态、实现最小
-transition helpers 与 REVIEW bypass，并添加确定性状态转移测试。
+当前 A1.1/A1.2 已合并，main regression passed；AI Semantic Contract Matrix 已完成。
+PR 的具体 approval 记录未在本地独立查询，不将审核细节写为已验证事实。
+成员 A 的下一项独立任务是 A2：定义 `AgentState` / `RunStatus`、把现有 Phase/Task
+enum 接入状态、实现最小 transition helpers 与 REVIEW bypass，并添加确定性状态转移测试。
 
 A2 不应同时夹带 A3 validator、A4 correction propagation、FastAPI、Prompt、React 或 P1
 能力。开始 A2 前应从最新 `main` 新建独立 feature branch。
