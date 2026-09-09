@@ -776,8 +776,10 @@ A4 correction propagation、LangGraph 或 C/D owner code。
 4. D 的独立 frontend 修复是否通过重新审计，并改用 C 生成的 OpenAPI 类型。
 
 A2 Agent Runtime Contract 已实现并测试。下一步是 A/C contract review；B 的即时交付清单见
-`notes/requirements/B_P0_AI_DELIVERABLES.md`。D 已有 partial frontend foundation，但仍在
-独立修复、尚未合并，不阻塞 A2。
+`notes/requirements/B_P0_AI_DELIVERABLES.md`。D 已有 partial frontend foundation，但增量复审
+确认 clean install、production build、Vitest、Playwright、Domain mock 和 Agent runtime mock
+仍未达到 merge gate；D 继续独立修复且尚未合并，不阻塞 A2。动态 SHA 与逐项证据见
+`project_state.md` 和 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
 
 不得把 A2 完成自动扩展为 A3 validator、A4 correction propagation、A5 integration、
 FastAPI、Prompt、React 或 P1 工作。
