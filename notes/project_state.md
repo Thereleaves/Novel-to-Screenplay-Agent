@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-09
-status: A4_MIN_IMPLEMENTED_TESTED / PR_PENDING
+status: A4_MIN_FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -26,9 +26,9 @@ repository:
   inspected_commit: 595fb6da18fe5064e6cfe293f1fb1b7ea0fb7c4f
   published_commit: A4_MIN_BRANCH_HEAD
   remote_branch: origin/feat/a-corrections-v0.1
-  pr_status: PR_7_MERGED_MAIN_VERIFIED / A4_MIN_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: PR7_VERIFIED_FROM_MAIN_HISTORY
-  pr_creation: A4_MIN_PR_PENDING
+  pr_status: PR_7_MERGED_MAIN_VERIFIED / A4_MIN_PR_MANUAL_CREATION_REQUIRED / PR_5_NOT_MERGED
+  pr_query_status: PR7_VERIFIED_FROM_MAIN_HISTORY / A4_GH_CLI_UNAVAILABLE
+  pr_creation: A4_MIN_PR_MANUAL_CREATION_REQUIRED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -76,7 +76,10 @@ cross_owner_fix:
   handoff: notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md
   status: COMPLETE
 a4_min:
-  status: IMPLEMENTED_TESTED / PR_PENDING
+  status: IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
+  final_audit: PASSED
+  pr: MANUAL_CREATION_REQUIRED
+  merge: PENDING
   alias_remap: IMPLEMENTED_TESTED
   reassign_speaker: IMPLEMENTED_TESTED
   apply_correction: IMPLEMENTED_TESTED
@@ -84,7 +87,15 @@ a4_min:
   affected_artifacts: IMPLEMENTED_TESTED
   review_to_adapt: IMPLEMENTED_TESTED
   full_a4_complete: false
-b_ai_deliverables: REQUIREMENTS_ISSUED / DELIVERY_PENDING
+b_ai_deliverables: FIRST_SUBMISSION_AUDITED / BLOCKING_CHANGES_REQUIRED / REVISION_IN_PROGRESS
+b_ai_audit:
+  branch: B
+  audited_commit: 1f4581eb35f0b1ccf2123d3f51bdc7c1ff828c93
+  golden_domain_validation: PASSED
+  source_span_validation: 219_VALID_UNIQUE / 0_INVALID
+  expected_structure: 12_CHARACTERS / 4_SCENES / 173_DIALOGUES / 0_INVALID_REFERENCES
+  blockers: [RIGHTS_SAFE_DATA_NOT_ESTABLISHED, RAW_CHARACTER_DOMAIN_MAPPING_MISMATCH]
+  merge: BLOCKED_PENDING_REVISION
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -113,10 +124,12 @@ d_frontend:
 - `notes/README.md` 已建立文档索引；工程设计 v1.4 为当前 P0 Agent Runtime Contract 基线。
 - 2026-09-09 已验证 `main@595fb6d` 包含 PR #7 runtime alignment 与 PR #8 A2 contract。
 - PR #7 post-merge regression 全部通过，C storage/API ownership 已返回 C。
-- A4-min correction runtime 已实现并完成 focused/full regression，等待独立 PR review/merge。
+- A4-min correction runtime 已实现并通过最终范围、契约与全量回归审计；由于当前环境
+  缺少 `gh`，独立 PR 需手工创建，之后仍需 review/merge。
 - D PR #5 已完成一次 delta re-audit；仅 conflict marker 与 lint blocker 关闭，仍不可合并，
   且不阻塞 A2。
-- B P0 AI 即时交付要求已发布，Golden Chapter、Prompt/fixture 与标注仍待交付。
+- B P0 AI 首次交付已审计，技术 fixture 验证通过，但 rights-safe 数据与
+  `structure_extract` mapping 仍需独立修订和 delta re-audit。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -203,9 +216,9 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 |---|---|---|---|---|
 | Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.2 | PR #1 merged; latest main baseline verified |
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
-| Golden Fixtures | B | NOT_VERIFIED | — | Need golden chapter + expected JSON |
+| Golden Fixtures | B | FIRST_SUBMISSION_AUDITED / REVISION_REQUIRED | 0.1 candidate | Domain validation passed; rights-safe replacement/proof required |
 | OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
-| Prompt Contract | B | NOT_VERIFIED | v0.1 planned | Output schema follows Domain |
+| Prompt Contract | B | FIRST_SUBMISSION_AUDITED / REVISION_REQUIRED | v0.1 candidate | `structure_extract` RawCharacter mapping must be corrected |
 
 任何 shared contract breaking change：
 
@@ -391,7 +404,8 @@ P0 priority:
 - [x] REVIEW → ADAPT acceptance test
 - [x] deterministic propagation tests
 
-状态：`A4_MIN_IMPLEMENTED_TESTED / PR_PENDING`。这不表示 full A4 完成；以下 stretch 仍未实现。
+状态：`A4_MIN_IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED`。
+这不表示 full A4 完成；以下 stretch 仍未实现。
 
 Stretch:
 
@@ -415,12 +429,15 @@ Stretch:
 ## Waiting from B
 
 - [x] Issue `notes/requirements/B_P0_AI_DELIVERABLES.md`
-- [ ] Golden Chapter
-- [ ] 10 initial annotated snippets
-- [ ] `structure_extract@v0.1`
-- [ ] `dialogue_attribute@v0.1`
-- [ ] `screenplay_generate@v0.1`
-- [ ] expected `structure.json`
+- [x] Receive and audit the first Golden Chapter submission
+- [x] Receive 10 initial annotated snippets
+- [x] Receive `structure_extract@v0.1`
+- [x] Receive `dialogue_attribute@v0.1`
+- [x] Receive `screenplay_generate@v0.1`
+- [x] Validate the first expected `structure.json` against Domain v0.1.2
+- [ ] Replace/prove rights-safe Golden and annotation sources, then regenerate dependent fixtures
+- [ ] Correct the `RawCharacter.confidence/evidence_span_ids` to Domain mapping statement
+- [ ] Request B delta re-audit and satisfy the Batch 1 merge gate
 
 ## Dependencies on C
 
@@ -544,8 +561,12 @@ Evidence Coverage       target ≈ 0.95+
 
 - A2 已合并 main，没有已知 contract blocker。
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
-- A4-min 已实现测试并推送 feature branch，当前等待 PR creation/review、merge 和 main regression。
-- B Golden Chapter/Prompt/annotation delivery remains a vertical-slice dependency.
+- A4-min 已实现、通过最终审计并推送 feature branch。当前环境缺少 `gh`，
+  需手工创建 PR，然后完成 review、merge 和 main regression。
+- B first submission was audited at `origin/B@1f4581e`. Its Golden/StoryStructure technical checks
+  passed, but rights-safe data was not established and `structure_extract` contains an invalid
+  RawCharacter-to-Domain mapping statement. B is revising independently; merge and VS-0 input
+  acceptance remain blocked pending delta re-audit.
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -572,12 +593,15 @@ Run compatibility: fresh DB and legacy physical stage-schema DB passed; POST/GET
 Existing teammate code at inspection: C runtime alignment merged through PR #7; D PR #5 delta
 re-audited at 4829f1f and not merged
 Existing conflicting domain models: none
+B first-submission audit: origin/B @ 1f4581e, behind 0 / ahead 1 at audit time
+B Golden validation: 219 parser spans, 12 characters, 4 scenes, 173 dialogues, 0 invalid refs
+B audit decision: BLOCKING_CHANGES_REQUIRED / independent revision in progress
 ```
 
 # 13. Next Action
 
-> **A reviews and merges A4-min, runs main regression, then starts VS-0 when B Golden Chapter /
-> expected structure are available; D independently continues PR #5 fixes.**
+> **A manually creates, reviews and merges the A4-min PR, runs main regression, then starts VS-0
+> when B Golden Chapter / expected structure are ready; D independently continues PR #5 fixes.**
 
 # 14. Update Log
 
@@ -734,3 +758,12 @@ Existing conflicting domain models: none
   tests; Ruff, compileall, pip check and diff checks passed. Domain and C production code were not
   modified.
 - Pushed `feat/a-corrections-v0.1` to origin; A4-min now awaits PR creation and final review.
+- Re-fetched `origin/main` and `origin/feat/a-corrections-v0.1`; confirmed A4-min is based on the
+  latest main with `behind=0`, `ahead=4`, no Domain or C/D production changes, and a clean scope.
+- Re-ran the A4-min final gate: 23 correction tests, 61 Agent tests, 29 Domain tests, 9 run API tests
+  and 131 full tests passed; public imports, Ruff, compileall, pip check and diff checks also passed.
+- Confirmed the local and remote A4 heads both point to `27eafa9`. The environment has no `gh`
+  executable, so PR creation remains manual; no PR number or merge state was fabricated.
+- Synchronized the completed read-only B first-submission audit into project context without
+  modifying branch B: its Golden parser/Domain/reference checks passed, while rights-safe data and
+  the `RawCharacter` mapping statement remain merge blockers pending B's independent revision.

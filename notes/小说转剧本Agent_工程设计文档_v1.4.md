@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-09 · C runtime compatibility fix + D frontend delta re-audit |
+| 最近状态复核 | 2026-09-09 · A4-min final audit passed |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | PR #7 merged/main verified；A4-min correction implemented/tested |
+| 当前里程碑 | PR #7 merged/main verified；A4-min final-audited / PR manual creation required |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -283,7 +283,7 @@ A 因 C 暂时不可投入、PR #7 blocker 阻塞主线而临时修改 C-owned p
 
 ## 8. B Immediate Deliverables
 
-AI Semantic Contract Matrix 已完成。B 当前交付：
+AI Semantic Contract Matrix 已完成。B 的首次提交已包含：
 
 - Golden Chapter；
 - expected `structure.json`；
@@ -292,8 +292,14 @@ AI Semantic Contract Matrix 已完成。B 当前交付：
 - `dialogue_attribute@v0.1`；
 - `screenplay_generate@v0.1`。
 
-全部输出必须通过 Domain v0.1.2，不允许 free-form canonical IDs，必须保留 SourceSpan
-evidence，低置信度必须进入 review。详细边界与验收见
+首次审计已证实 C parser 可稳定生成 219 个合法且唯一的 SourceSpan，
+`expected_structure.json` 以 Domain v0.1.2 验证通过，且所有 canonical ID 和引用合法。
+
+当前不可合并：提交未建立 Golden/标注数据的 rights-safe 依据；
+`structure_extract@v0.1` 还错误声明可把 raw character confidence/evidence 写入不包含
+这些字段的 Domain `Character`。B 需独立修订并申请 delta re-audit。全部输出仍必须通过
+Domain v0.1.2，不允许 free-form canonical IDs，必须保留 SourceSpan evidence，
+低置信度必须进入 review。详细边界与验收见
 `notes/requirements/B_P0_AI_DELIVERABLES.md`。
 
 ## 9. D Frontend Status
@@ -313,7 +319,7 @@ flowchart TD
     C0["C Runtime Foundation\nmerged + verified"] --> CR["A/C Runtime Contract Review"]
     A2 --> CR
     CR --> CAPI["C aligns persistence + implements RunStatus APIs"]
-    BM["B Semantic Matrix complete"] --> BD["B Golden Chapter + prompts + annotations"]
+    BM["B Semantic Matrix complete"] --> BD["B revises Golden + prompts + annotations"]
     BD --> VS["First Vertical Slice"]
     CAPI --> VS
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
@@ -337,7 +343,7 @@ flowchart TD
 | C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3/A5 | `NOT_STARTED` |
-| A4-min correction runtime | `IMPLEMENTED_TESTED / REVIEW_PENDING` |
+| A4-min correction runtime | `IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED` |
 
 ## 12. Quality Gates
 
@@ -367,10 +373,10 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-A reviews and merges A4-min, then runs main regression. In parallel, B delivers the Golden Chapter,
-prompt fixtures and annotations while D independently clears PR #5 blockers. VS-0 can begin when B's
-fixture inputs are available. A3 deterministic validation, full A5 integration and stretch correction
-types remain separate tasks.
+A manually creates, reviews and merges the A4-min PR, then runs main regression. In parallel, B
+revises the Golden Chapter, prompt fixtures and annotations while D independently clears PR #5
+blockers. VS-0 can begin after the required inputs are accepted and integrated into main. A3
+deterministic validation, full A5 integration and stretch correction types remain separate tasks.
 
 ## 15. A4-min Correction Runtime
 
