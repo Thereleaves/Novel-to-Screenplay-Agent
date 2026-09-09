@@ -18,13 +18,13 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: C_RUNTIME_FIX_COMMITS_PENDING_PUSH
+  push_status: C_RUNTIME_FIX_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: feat/c-runtime-align
   working_branch: feat/c-runtime-align
   inspected_commit: f6a40cab184553ed178a1f76d8249a758316dd92
-  published_commit: C_RUNTIME_FIX_PENDING_PUSH
+  published_commit: C_RUNTIME_FIX_BRANCH_HEAD
   remote_branch: origin/feat/c-runtime-align
   pr_status: PR_8_MERGED_A2 / PR_7_REVIEW_PENDING / PR_5_NOT_MERGED
   pr_query_status: PR7_REMOTE_BRANCH_VERIFIED / GITHUB_PR_API_UNAVAILABLE
@@ -705,3 +705,5 @@ Existing conflicting domain models: none
   the canonical OpenAPI schemas.
 - Added ADR-014 and `notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md`; storage/API ownership returns
   to C after PR #7 merge. B delivery and D blocker states were left unchanged.
+- Pushed the synchronized compatibility fix, regression test and documentation commits to the
+  existing `origin/feat/c-runtime-align` branch so PR #7 can enter final manual review.
