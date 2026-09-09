@@ -18,14 +18,14 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A4_MIN_COMMITS_PENDING_PUSH
+  push_status: A4_MIN_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: main
   working_branch: feat/a-corrections-v0.1
   inspected_commit: 595fb6da18fe5064e6cfe293f1fb1b7ea0fb7c4f
-  published_commit: A4_MIN_PENDING_PUSH
-  remote_branch: PENDING_CREATE
+  published_commit: A4_MIN_BRANCH_HEAD
+  remote_branch: origin/feat/a-corrections-v0.1
   pr_status: PR_7_MERGED_MAIN_VERIFIED / A4_MIN_PR_PENDING / PR_5_NOT_MERGED
   pr_query_status: PR7_VERIFIED_FROM_MAIN_HISTORY
   pr_creation: A4_MIN_PR_PENDING
@@ -544,7 +544,7 @@ Evidence Coverage       target ≈ 0.95+
 
 - A2 已合并 main，没有已知 contract blocker。
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
-- A4-min 已实现测试，当前等待 feature branch push、PR review/merge 和 main regression。
+- A4-min 已实现测试并推送 feature branch，当前等待 PR creation/review、merge 和 main regression。
 - B Golden Chapter/Prompt/annotation delivery remains a vertical-slice dependency.
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
@@ -733,3 +733,4 @@ Existing conflicting domain models: none
 - Passed 23 focused correction tests, 61 agent tests, 29 Domain tests, 9 run API tests and 131 full
   tests; Ruff, compileall, pip check and diff checks passed. Domain and C production code were not
   modified.
+- Pushed `feat/a-corrections-v0.1` to origin; A4-min now awaits PR creation and final review.
