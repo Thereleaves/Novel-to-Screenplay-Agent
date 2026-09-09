@@ -8,7 +8,7 @@
 | 日期 | 2026-09-08 |
 | 最近状态复核 | 2026-09-09 · C runtime compatibility fix + D frontend delta re-audit |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A2 merged to main；C runtime alignment fixed/tested；PR #7 review pending |
+| 当前里程碑 | PR #7 merged/main verified；A4-min correction implemented/tested |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -27,8 +27,8 @@ v1.4 的实质变化：
   已合并 main。
 - REVIEW bypass、VERIFY 分流和外部状态投影已由纯确定性 helper 实现。
 - run API 精确方向冻结为直接返回 `RunStatus`，不引入空壳 `RunEnvelope`。
-- C 的数据库和 FastAPI 适配已实现；A 临时完成 SQLite compatibility blocker 修复，等待
-  PR #7 最终 review/merge。
+- C 的数据库和 FastAPI 适配及 SQLite compatibility fix 已通过 PR #7 合并 main；长期
+  storage/API ownership 已返回 C。
 - B 的即时 P0 AI 交付要求已经单独发出。
 
 ## 1. 当前 P0 北极星
@@ -334,9 +334,10 @@ flowchart TD
 | REVIEW bypass | `IMPLEMENTED_TESTED` |
 | VERIFY routing | `IMPLEMENTED_TESTED` |
 | public import contract | `IMPLEMENTED_TESTED` |
-| C persistence/API alignment | `FIXED_TESTED / PR7_REVIEW_PENDING` |
+| C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
-| A3/A4/A5 | `NOT_STARTED` |
+| A3/A5 | `NOT_STARTED` |
+| A4-min correction runtime | `IMPLEMENTED_TESTED / REVIEW_PENDING` |
 
 ## 12. Quality Gates
 
@@ -366,7 +367,40 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-A/C review the canonical runtime contract. In parallel, B delivers the Golden Chapter, prompt
-fixtures, and annotations; D independently clears PR #5 blockers. After C alignment, the team can
-enter A5 vertical-slice integration. A3 deterministic validation and A4 correction propagation remain
-separate scoped tasks and are not implied by A2 completion.
+A reviews and merges A4-min, then runs main regression. In parallel, B delivers the Golden Chapter,
+prompt fixtures and annotations while D independently clears PR #5 blockers. VS-0 can begin when B's
+fixture inputs are available. A3 deterministic validation, full A5 integration and stretch correction
+types remain separate tasks.
+
+## 15. A4-min Correction Runtime
+
+P0 Human Review 使用已有 typed `CorrectionRule` 驱动纯确定性应用：
+
+```text
+StoryStructure
+  ↓ apply_correction(ALIAS_REMAP | REASSIGN_SPEAKER)
+corrected StoryStructure
+  ↓ record_correction_resolution(review_id, rule.id)
+pending_review_ids
+  ↓ needs_review / next_phase
+REVIEW（仍有待审）或 ADAPT（全部清空）
+```
+
+`ALIAS_REMAP` 验证 source/target Character 和 stale source，移动指定 alias，不改变 Character ID、
+canonical name、Scene、Dialogue 或 provenance。未提供 source 时不猜测 alias 全局唯一，只确保
+target 包含 alias。
+
+`REASSIGN_SPEAKER` 验证 DialogueLine、source/target Character 和 stale speaker，把目标 line 的
+`speaker_id` 指向 target 并设为 `CHARACTER`；line ID、text、scene、evidence、confidence 和其他
+dialogue 保持不变。两类 correction 重复应用均产生相同语义结果。
+
+Review resolution 只移除指定 `pending_review_id` 并去重记录 `correction_rule_id`，不直接改变
+phase 或 lifecycle。既有 `needs_review()`/`next_phase()` 决定多 review 保持 REVIEW、最后一个
+review 清空后进入 ADAPT。
+
+### Affected artifact policy
+
+P0 使用固定 mapping，不建立 generic DAG：source 与当前 structure 不作为下游 stale artifact；
+若已物化，则按 screenplay → rolebooks 原顺序返回并去重。`get_affected_artifacts()` 只识别 ID，
+不删除数据库记录、不重写 artifact、不调用 C API。真正 invalidation/re-run 由 A5 integration
+消费这些 stale IDs。
