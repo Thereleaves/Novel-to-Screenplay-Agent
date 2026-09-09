@@ -621,9 +621,9 @@ CI
 ```
 
 C-owned parser、ProviderAdapter、SQLite/artifact storage、agent_runs skeleton 与 FastAPI skeleton
-已进入 `main` 并通过 runtime/API/storage tests。A2 `AgentState` / `RunStatus` 共享边界已合并
-main。C 已在原 runtime-alignment 分支实现 persistence/FastAPI alignment；A 因 C 暂时不可投入
-而临时修复其 SQLite compatibility blocker，最终 merge 状态以 `project_state.md` 为准。
+已进入 `main` 并通过 runtime/API/storage tests。A2 `AgentState` / `RunStatus` 共享边界和 C 的
+persistence/FastAPI alignment 均已合并 main。A 因 C 暂时不可投入而临时修复 SQLite
+compatibility blocker；main regression 完成后，长期 storage/API ownership 已返回 C。
 
 正式 source of truth：
 
@@ -756,10 +756,9 @@ C runtime 已按真实仓库审计：
 - A1.1 不需要新增 Domain 内容，也没有 runtime contract change。
 
 C-owned parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api` skeleton 已集成
-到 `main`。`POST /api/projects/{project_id}/runs/analyze` 和 `GET /api/runs/{run_id}` 已在 C 的
-runtime-alignment 分支实现并直接返回 `RunStatus`。P0 persistence 保留物理 `stage` 兼容已有
-SQLite，完整 Phase/Task state 存在 checkpoint；B 应继续 Golden Chapter、标注、Prompt
-contracts 与 StoryStructure fixture。
+到 `main`。`POST /api/projects/{project_id}/runs/analyze` 和 `GET /api/runs/{run_id}` 已合并并
+直接返回 `RunStatus`。P0 persistence 保留物理 `stage` 兼容已有 SQLite，完整 Phase/Task state
+存在 checkpoint；B 应继续 Golden Chapter、标注、Prompt contracts 与 StoryStructure fixture。
 
 A1.1/A1.2 已合并且 main regression 已通过。A2 保持独立范围，没有夹带 A3 validator、
 A4 correction propagation、LangGraph 或 C/D owner code。
@@ -771,14 +770,17 @@ A4 correction propagation、LangGraph 或 C/D owner code。
 
 在与 GPT 商讨下一步时，必须先确认：
 
-1. C runtime-alignment PR 是否完成最终人工 review、merge 和 main regression；
+1. A4-min correction 是否完成 review、merge 和 main regression；
 2. runtime persistence 是否继续遵守 ADR-014 的 P0 physical-schema compatibility；
-3. B 是否提交 Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract；
+3. B 修订后的 rights-safe Golden、expected structure 和 `structure_extract` mapping 是否通过 delta re-audit；
 4. D 的独立 frontend 修复是否通过重新审计，并改用 C 生成的 OpenAPI 类型。
 
-A2 Agent Runtime Contract 已合并 main，C runtime alignment 已完成实现与 compatibility fix。
-下一步是 A 对原 PR 做最终人工 review、merge 和 main regression；B 的即时交付清单见
-`notes/requirements/B_P0_AI_DELIVERABLES.md`。D 已有 partial frontend foundation，但增量复审
+A2 Agent Runtime Contract 与 C runtime alignment 已合并 main 并完成回归。A4-min correction
+runtime 已实现并通过最终契约/回归审计；当前需手工创建 PR，然后由 A 完成 review、
+merge 和 main regression。B 的即时交付清单见
+`notes/requirements/B_P0_AI_DELIVERABLES.md`。B 首次提交的 parser/Domain/reference 技术验证已通过，
+但 rights-safe 数据依据与 `RawCharacter` 到 Domain 的映射说明仍需修正，所以尚未进入
+Batch 1 merge gate。D 已有 partial frontend foundation，但增量复审
 确认 clean install、production build、Vitest、Playwright、Domain mock 和 Agent runtime mock
 仍未达到 merge gate；D 继续独立修复且尚未合并，不阻塞 A2。动态 SHA 与逐项证据见
 `project_state.md` 和 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
@@ -802,8 +804,9 @@ A2 的稳定事实：
 - `POST /api/projects/{project_id}/runs/analyze` 与 `GET /api/runs/{run_id}` 在 C runtime
   alignment 中直接返回 `RunStatus`，StoryStructure 由独立 structure/artifact endpoint 获取；
 - C 负责 persistence/FastAPI adapter；D 后续消费 C 的 OpenAPI generated types；
-- B 的 Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract 是当前
-  vertical-slice 输入。
+- B 首次 Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract
+  已完成审计，但必须先关闭 rights-safe 和 `RawCharacter` mapping blocker；修订版通过
+  delta re-audit 后才能成为 vertical-slice 输入。
 
 # 19. P0 Runtime Persistence Compatibility
 
@@ -812,7 +815,24 @@ A2 的稳定事实：
 - P0 物理 `agent_runs` 表保留 legacy `stage`，其值只映射 `AgentState.phase.value`。
 - 完整状态以 `AgentState` JSON 存在 `checkpoint`，Task 在 P0 只存在 checkpoint 中。
 - P0 不引入 migration framework；未来物理 `phase/task` normalization 属于 C 的独立提案。
-- A 因 C 暂时不可投入且主线被阻断而执行一次 cross-owner emergency fix；完成后 storage/API
-  ownership 返回 C。
+- A 因 C 暂时不可投入且主线被阻断而执行一次 cross-owner emergency fix；PR #7 合并并通过
+  main regression 后，storage/API ownership 已返回 C。
 - 跨 owner 原因、技术债和后续责任见
   `notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md`；持久决策见 ADR-014。
+
+# 20. A4-min Correction Runtime
+
+- P0 correction 直接复用 Domain `CorrectionRule` typed union，只支持 `ALIAS_REMAP` 与
+  `REASSIGN_SPEAKER`。
+- `apply_correction()` 以 deep-copy 方式返回新的 `StoryStructure`；不调用 LLM、数据库、API、
+  filesystem、时间或随机数。
+- alias remap 只移动/补充指定 alias，不改变 Character ID、canonical name、Scene、Dialogue 或
+  SourceSpan provenance。
+- speaker reassignment 只修改目标 DialogueLine 的 `speaker_id`/`speaker_type`，保留 line ID、
+  text、evidence、confidence 和其他 dialogue。
+- `record_correction_resolution()` 只移除指定 pending review 并去重记录 correction rule ID，
+  不自行修改 phase 或 lifecycle。
+- REVIEW 只有在所有 `pending_review_ids` 清空后才由既有 `next_phase()` 前进到 ADAPT。
+- `get_affected_artifacts()` 使用固定 P0 mapping，只返回已物化的 screenplay 和 rolebooks，顺序
+  稳定且去重；它不删除或重写 storage。
+- 通用 artifact dependency DAG、实际 invalidation/re-run 和 A5 integration 继续 deferred。

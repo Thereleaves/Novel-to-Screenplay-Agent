@@ -12,23 +12,23 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-09
-status: C_RUNTIME_ALIGNMENT_FIXED_TESTED / PR7_REVIEW_PENDING
+status: A4_MIN_FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: C_RUNTIME_FIX_BRANCH_PUSHED
+  push_status: A4_MIN_BRANCH_PUSHED
   inspected: true
   default_branch: main
-  inspected_branch: feat/c-runtime-align
-  working_branch: feat/c-runtime-align
-  inspected_commit: f6a40cab184553ed178a1f76d8249a758316dd92
-  published_commit: C_RUNTIME_FIX_BRANCH_HEAD
-  remote_branch: origin/feat/c-runtime-align
-  pr_status: PR_8_MERGED_A2 / PR_7_REVIEW_PENDING / PR_5_NOT_MERGED
-  pr_query_status: PR7_REMOTE_BRANCH_VERIFIED / GITHUB_PR_API_UNAVAILABLE
-  pr_creation: PR7_EXISTING_BRANCH
+  inspected_branch: main
+  working_branch: feat/a-corrections-v0.1
+  inspected_commit: 595fb6da18fe5064e6cfe293f1fb1b7ea0fb7c4f
+  published_commit: A4_MIN_BRANCH_HEAD
+  remote_branch: origin/feat/a-corrections-v0.1
+  pr_status: PR_7_MERGED_MAIN_VERIFIED / A4_MIN_PR_MANUAL_CREATION_REQUIRED / PR_5_NOT_MERGED
+  pr_query_status: PR7_VERIFIED_FROM_MAIN_HISTORY / A4_GH_CLI_UNAVAILABLE
+  pr_creation: A4_MIN_PR_MANUAL_CREATION_REQUIRED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -37,7 +37,7 @@ review:
   b_semantic_matrix: COMPLETE
   b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
-  c_final_review: PR7_RUNTIME_FIX_TESTED / FINAL_A_MANUAL_REVIEW_PENDING
+  c_final_review: PR7_MERGED_MAIN_VERIFIED
 b_review_fix:
   blocking_contract: DIALOGUE_SCREENPLAY_BLOCK_REQUIRES_NON_EMPTY_SPEAKER_ID
   new_field_required: false
@@ -59,7 +59,7 @@ a2:
   phase_task: IMPLEMENTED_TESTED
   transitions: IMPLEMENTED_TESTED
   review_bypass: IMPLEMENTED_TESTED
-  c_alignment: IMPLEMENTED_TESTED / PR7_REVIEW_PENDING
+  c_alignment: MERGED_MAIN_VERIFIED
 c_runtime_alignment:
   branch: feat/c-runtime-align
   pr: 7
@@ -67,14 +67,35 @@ c_runtime_alignment:
   persistence_compatibility: FIXED_BY_A_CROSS_OWNER
   tests: PASSED
   main_sync: COMPLETE
-  merge: PENDING
+  merge: COMPLETE
   ownership_after_merge: C
 cross_owner_fix:
   actor: A
   reason: C_UNAVAILABLE / MAINLINE_BLOCKER
   scope: C_RUNTIME_PERSISTENCE_COMPATIBILITY
   handoff: notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md
-b_ai_deliverables: REQUIREMENTS_ISSUED / DELIVERY_PENDING
+  status: COMPLETE
+a4_min:
+  status: IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
+  final_audit: PASSED
+  pr: MANUAL_CREATION_REQUIRED
+  merge: PENDING
+  alias_remap: IMPLEMENTED_TESTED
+  reassign_speaker: IMPLEMENTED_TESTED
+  apply_correction: IMPLEMENTED_TESTED
+  review_resolution: IMPLEMENTED_TESTED
+  affected_artifacts: IMPLEMENTED_TESTED
+  review_to_adapt: IMPLEMENTED_TESTED
+  full_a4_complete: false
+b_ai_deliverables: FIRST_SUBMISSION_AUDITED / BLOCKING_CHANGES_REQUIRED / REVISION_IN_PROGRESS
+b_ai_audit:
+  branch: B
+  audited_commit: 1f4581eb35f0b1ccf2123d3f51bdc7c1ff828c93
+  golden_domain_validation: PASSED
+  source_span_validation: 219_VALID_UNIQUE / 0_INVALID
+  expected_structure: 12_CHARACTERS / 4_SCENES / 173_DIALOGUES / 0_INVALID_REFERENCES
+  blockers: [RIGHTS_SAFE_DATA_NOT_ESTABLISHED, RAW_CHARACTER_DOMAIN_MAPPING_MISMATCH]
+  merge: BLOCKED_PENDING_REVISION
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -101,12 +122,14 @@ d_frontend:
   PR #4 修复 PR #2 引入的 16 条 Ruff errors。
 - 临时目录只保留迁移前成果，不再作为正式 source of truth。
 - `notes/README.md` 已建立文档索引；工程设计 v1.4 为当前 P0 Agent Runtime Contract 基线。
-- 2026-09-09 已验证 `origin/main@f6a40ca` 包含 PR #8 合并的 A2 runtime contract。
-- C runtime-alignment 分支已 merge 最新 main；A 临时完成 SQLite compatibility blocker 修复，
-  兼容测试、真实 API smoke 和全量回归均通过，等待 PR #7 最终人工 review/merge。
+- 2026-09-09 已验证 `main@595fb6d` 包含 PR #7 runtime alignment 与 PR #8 A2 contract。
+- PR #7 post-merge regression 全部通过，C storage/API ownership 已返回 C。
+- A4-min correction runtime 已实现并通过最终范围、契约与全量回归审计；由于当前环境
+  缺少 `gh`，独立 PR 需手工创建，之后仍需 review/merge。
 - D PR #5 已完成一次 delta re-audit；仅 conflict marker 与 lint blocker 关闭，仍不可合并，
   且不阻塞 A2。
-- B P0 AI 即时交付要求已发布，Golden Chapter、Prompt/fixture 与标注仍待交付。
+- B P0 AI 首次交付已审计，技术 fixture 验证通过，但 rights-safe 数据与
+  `structure_extract` mapping 仍需独立修订和 delta re-audit。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -193,9 +216,9 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 |---|---|---|---|---|
 | Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.2 | PR #1 merged; latest main baseline verified |
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
-| Golden Fixtures | B | NOT_VERIFIED | — | Need golden chapter + expected JSON |
-| OpenAPI | C | IMPLEMENTED_TESTED_ON_PR7 / MERGE_PENDING | v0.1 | Canonical RunStatus endpoints |
-| Prompt Contract | B | NOT_VERIFIED | v0.1 planned | Output schema follows Domain |
+| Golden Fixtures | B | FIRST_SUBMISSION_AUDITED / REVISION_REQUIRED | 0.1 candidate | Domain validation passed; rights-safe replacement/proof required |
+| OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
+| Prompt Contract | B | FIRST_SUBMISSION_AUDITED / REVISION_REQUIRED | v0.1 candidate | `structure_extract` RawCharacter mapping must be corrected |
 
 任何 shared contract breaking change：
 
@@ -301,7 +324,7 @@ Runtime Contract Change = NO_RUNTIME_CONTRACT_CHANGE
 ```
 
 AgentState 未实现曾不属于 A1.1 blocking defect；A2 现已冻结并合并 canonical runtime contract。
-C alignment 已实现且通过兼容回归，等待 PR #7 最终人工 review/merge。
+C alignment 已通过 PR #7 合并并完成 main regression。
 
 ## A1.2 — B Blocking Review Fix
 
@@ -314,7 +337,7 @@ C alignment 已实现且通过兼容回归，等待 PR #7 最终人工 review/me
 - [x] Publish fix and merge through PR #1
 
 No field was added. This is a Domain Contract invariant refinement from v0.1.1 to v0.1.2.
-PR #1 and post-merge main regression are complete; A2 is implemented/tested and awaits A/C review.
+PR #1 and post-merge main regression are complete; A2 and C runtime alignment are merged/verified.
 
 ## A2 — Agent Contract
 
@@ -333,7 +356,7 @@ PR #1 and post-merge main regression are complete; A2 is implemented/tested and 
 - [x] C aligns persistence and FastAPI run endpoints
 - [x] Preserve physical `agent_runs.stage` without a migration framework
 - [x] Add fresh/legacy SQLite persistence regression
-- [ ] Complete PR #7 final manual review and merge
+- [x] Complete PR #7 final manual review, merge and main regression
 
 Target:
 
@@ -372,12 +395,17 @@ LangGraph / tools / A3 / A4 / A5 = not included
 
 P0 priority:
 
-- [ ] `ALIAS_REMAP`
-- [ ] `REASSIGN_SPEAKER`
-- [ ] `apply_correction()`
-- [ ] `get_affected_artifacts()`
-- [ ] fixed correction → affected-stage mapping
-- [ ] deterministic propagation tests
+- [x] `ALIAS_REMAP`
+- [x] `REASSIGN_SPEAKER`
+- [x] `apply_correction()`
+- [x] `get_affected_artifacts()`
+- [x] `record_correction_resolution()`
+- [x] fixed correction → affected-artifact mapping
+- [x] REVIEW → ADAPT acceptance test
+- [x] deterministic propagation tests
+
+状态：`A4_MIN_IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED`。
+这不表示 full A4 完成；以下 stretch 仍未实现。
 
 Stretch:
 
@@ -401,12 +429,15 @@ Stretch:
 ## Waiting from B
 
 - [x] Issue `notes/requirements/B_P0_AI_DELIVERABLES.md`
-- [ ] Golden Chapter
-- [ ] 10 initial annotated snippets
-- [ ] `structure_extract@v0.1`
-- [ ] `dialogue_attribute@v0.1`
-- [ ] `screenplay_generate@v0.1`
-- [ ] expected `structure.json`
+- [x] Receive and audit the first Golden Chapter submission
+- [x] Receive 10 initial annotated snippets
+- [x] Receive `structure_extract@v0.1`
+- [x] Receive `dialogue_attribute@v0.1`
+- [x] Receive `screenplay_generate@v0.1`
+- [x] Validate the first expected `structure.json` against Domain v0.1.2
+- [ ] Replace/prove rights-safe Golden and annotation sources, then regenerate dependent fixtures
+- [ ] Correct the `RawCharacter.confidence/evidence_span_ids` to Domain mapping statement
+- [ ] Request B delta re-audit and satisfy the Batch 1 merge gate
 
 ## Dependencies on C
 
@@ -418,13 +449,13 @@ Stretch:
 | Chapter | `INTEGRATED_MAIN / PRIVATE_P0_TYPE` |
 | SourceSpan normalization integration | `INTEGRATED_MAIN / TESTED` |
 | storage skeleton | `INTEGRATED_MAIN / TESTED` |
-| agent_runs table | `PR7_IMPLEMENTED_TESTED / LEGACY_STAGE_COMPATIBLE / MERGE_PENDING` |
+| agent_runs table | `MERGED_MAIN_VERIFIED / LEGACY_STAGE_COMPATIBLE` |
 | ProviderAdapter / `generate_json()` | `INTEGRATED_MAIN / UNIT_TESTED_WITH_MOCK` |
-| `apps/api` | `RUN_ENDPOINTS_IMPLEMENTED_TESTED_ON_PR7 / MERGE_PENDING` |
+| `apps/api` | `RUN_ENDPOINTS_MERGED_MAIN_VERIFIED` |
 
-C-owned runtime foundation 已通过 PR #2–#4 进入 `main`。PR #7 已直接复用 main 上的
-AgentState/RunStatus，实现两个 run endpoint 和 checkpoint adapter。A 因 C 暂时不可投入而
-临时修复 physical schema compatibility；PR 合并后 ownership 返回 C。
+C-owned runtime foundation 和 PR #7 alignment 已进入 `main` 并完成回归。A 的 cross-owner
+compatibility fix 已结束，storage/API/run persistence ownership 已返回 C。A4-min 未修改 C
+production code。
 
 ## Waiting from D
 
@@ -507,7 +538,7 @@ Evidence Coverage       target ≈ 0.95+
 | ADR-006 | DeepSeek ProviderAdapter | ACCEPTED_FROM_DESIGN |
 | ADR-007 | JSON + Pydantic validation | ACCEPTED_FROM_DESIGN |
 | ADR-008 | Phase and Task separated | ACCEPTED_FOR_IMPLEMENTATION |
-| ADR-009 | P0 fixed correction propagation mapping | ACCEPTED_FOR_IMPLEMENTATION |
+| ADR-009 | P0 fixed correction propagation mapping | ACCEPTED / IMPLEMENTED_IN_A4_MIN |
 | ADR-010 | SSE / migration / rich editor are non-blocking stretch/P1 | ACCEPTED_FOR_IMPLEMENTATION |
 | ADR-011 | P0 Contract Closure: deterministic IDs, typed corrections, artifact schema versions, speaker invariant; RunStatus deferred to A2 | ACCEPTED / MERGED_MAIN |
 | ADR-012 | Dialogue screenplay block requires non-empty speaker_id | ACCEPTED / MERGED_MAIN |
@@ -529,9 +560,13 @@ Evidence Coverage       target ≈ 0.95+
 # 12. Current Blockers
 
 - A2 已合并 main，没有已知 contract blocker。
-- C runtime alignment 的已知 SQLite blocker 已修复并完成回归；当前只等待 PR #7 最终人工
-  review、merge 和 main regression。
-- B Golden Chapter/Prompt/annotation delivery remains a vertical-slice dependency.
+- C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
+- A4-min 已实现、通过最终审计并推送 feature branch。当前环境缺少 `gh`，
+  需手工创建 PR，然后完成 review、merge 和 main regression。
+- B first submission was audited at `origin/B@1f4581e`. Its Golden/StoryStructure technical checks
+  passed, but rights-safe data was not established and `structure_extract` contains an invalid
+  RawCharacter-to-Domain mapping statement. B is revising independently; merge and VS-0 input
+  acceptance remain blocked pending delta re-audit.
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -541,27 +576,32 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: origin/main @ f6a40cab184553ed178a1f76d8249a758316dd92
-Working branch: feat/c-runtime-align
+Base: main @ 595fb6da18fe5064e6cfe293f1fb1b7ea0fb7c4f
+Working branch: feat/a-corrections-v0.1
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
-Baseline full tests: 95 passed with A2 on main
-A2 focused tests: 38 passed
+Baseline full tests: 108 passed on main after PR #7
+A4-min focused tests: 23 passed
+A2 + A4-min agent tests: 61 passed
 Domain tests: 29 passed
-Feature-branch full tests: 108 passed with one upstream Starlette deprecation warning
+Run API tests: 9 passed
+Feature-branch full tests: 131 passed with one upstream Starlette deprecation warning
 Lint: ruff 0.16.6, passed
 Dependency integrity: pip check passed
 Run compatibility: fresh DB and legacy physical stage-schema DB passed; POST/GET SQLite smoke passed
-Existing teammate code at inspection: C runtime foundation integrated through PR #2–#4; PR #7
-alignment fixed/tested but not merged; D PR #5 delta re-audited at 4829f1f and not merged
+Existing teammate code at inspection: C runtime alignment merged through PR #7; D PR #5 delta
+re-audited at 4829f1f and not merged
 Existing conflicting domain models: none
+B first-submission audit: origin/B @ 1f4581e, behind 0 / ahead 1 at audit time
+B Golden validation: 219 parser spans, 12 characters, 4 scenes, 173 dialogues, 0 invalid refs
+B audit decision: BLOCKING_CHANGES_REQUIRED / independent revision in progress
 ```
 
 # 13. Next Action
 
-> **A performs final PR #7 review → merge → main regression, while B delivers Golden Chapter /
-> Prompt fixtures and D independently fixes PR #5.**
+> **A manually creates, reviews and merges the A4-min PR, runs main regression, then starts VS-0
+> when B Golden Chapter / expected structure are ready; D independently continues PR #5 fixes.**
 
 # 14. Update Log
 
@@ -707,3 +747,23 @@ Existing conflicting domain models: none
   to C after PR #7 merge. B delivery and D blocker states were left unchanged.
 - Pushed the synchronized compatibility fix, regression test and documentation commits to the
   existing `origin/feat/c-runtime-align` branch so PR #7 can enter final manual review.
+- Verified PR #7 merged into `main@595fb6d`; post-merge A2 38, Domain 29, run API 9 and full 108
+  tests passed with Ruff, compileall, pip check and diff checks.
+- Marked the cross-owner runtime fix complete and returned storage/API ownership to C.
+- Created `feat/a-corrections-v0.1` from verified main and implemented pure deterministic
+  `apply_correction()`, `get_affected_artifacts()` and `record_correction_resolution()` helpers.
+- Added ALIAS_REMAP, REASSIGN_SPEAKER, stale-input, idempotence, review bookkeeping, fixed affected
+  artifact mapping, multi-review and final REVIEW → ADAPT tests.
+- Passed 23 focused correction tests, 61 agent tests, 29 Domain tests, 9 run API tests and 131 full
+  tests; Ruff, compileall, pip check and diff checks passed. Domain and C production code were not
+  modified.
+- Pushed `feat/a-corrections-v0.1` to origin; A4-min now awaits PR creation and final review.
+- Re-fetched `origin/main` and `origin/feat/a-corrections-v0.1`; confirmed A4-min is based on the
+  latest main with `behind=0`, `ahead=4`, no Domain or C/D production changes, and a clean scope.
+- Re-ran the A4-min final gate: 23 correction tests, 61 Agent tests, 29 Domain tests, 9 run API tests
+  and 131 full tests passed; public imports, Ruff, compileall, pip check and diff checks also passed.
+- Confirmed the local and remote A4 heads both point to `27eafa9`. The environment has no `gh`
+  executable, so PR creation remains manual; no PR number or merge state was fabricated.
+- Synchronized the completed read-only B first-submission audit into project context without
+  modifying branch B: its Golden parser/Domain/reference checks passed, while rights-safe data and
+  the `RawCharacter` mapping statement remain merge blockers pending B's independent revision.

@@ -54,3 +54,11 @@ PR #7 合并后，上述日常 ownership 立即回到 C。
 - Ruff、compileall、pip check 和 `git diff --check` 通过。
 - 独立真实 SQLite smoke 完成 project/source → POST analyze → GET run，响应为 canonical
   `RunStatus`，物理列保持七个 legacy 字段。
+
+## Completion status
+
+- PR #7: `MERGED_MAIN_VERIFIED`
+- Cross-owner emergency fix: `COMPLETE`
+- Storage/API ownership: `RETURNED_TO_C`
+- Future migration, storage and Run API: C owner
+- A4-min correction runtime does not modify C-owned production code.
