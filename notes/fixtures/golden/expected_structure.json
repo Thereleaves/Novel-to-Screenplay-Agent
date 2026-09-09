@@ -1,0 +1,3097 @@
+{
+  "characters": [
+    {
+      "id": "char:proj_golden:0001",
+      "canonical_name": "笹垣润三",
+      "aliases": [
+        "笹垣",
+        "笹垣刑警",
+        "大阪府警笹垣"
+      ],
+      "role_type": "刑警",
+      "traits": [
+        "观察敏锐",
+        "直觉强",
+        "沉稳",
+        "不善表达同情"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0002",
+      "canonical_name": "桐原洋介",
+      "aliases": [
+        "被害人",
+        "死者",
+        "当铺老板",
+        "老板",
+        "桐原先生",
+        "桐原当铺的老板"
+      ],
+      "role_type": "被害人",
+      "traits": [
+        "独断",
+        "衣着讲究"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0003",
+      "canonical_name": "桐原弥生子",
+      "aliases": [
+        "弥生子",
+        "死者的妻子",
+        "桐原太太",
+        "太太",
+        "他老婆",
+        "被害人妻子"
+      ],
+      "role_type": "遗孀",
+      "traits": [
+        "妆容浓艳",
+        "情绪外放",
+        "回避实质问题"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0004",
+      "canonical_name": "烤乌贼饼摊老板娘",
+      "aliases": [
+        "老板娘",
+        "中年妇人",
+        "妇人",
+        "胖女人"
+      ],
+      "role_type": "摊贩",
+      "traits": [
+        "爱看热闹",
+        "健谈"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0005",
+      "canonical_name": "附近主妇",
+      "aliases": [
+        "中年女子",
+        "家庭主妇",
+        "主妇",
+        "女子"
+      ],
+      "role_type": "路人",
+      "traits": [
+        "好奇"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0006",
+      "canonical_name": "中冢",
+      "aliases": [
+        "组长",
+        "老大",
+        "中冢组长"
+      ],
+      "role_type": "搜查一科组长",
+      "traits": [
+        "寡言",
+        "思考时左手叉腰右手抚脸",
+        "对下属直接"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0007",
+      "canonical_name": "松野秀臣",
+      "aliases": [
+        "松野教授",
+        "教授"
+      ],
+      "role_type": "法医",
+      "traits": [
+        "判断果断",
+        "表述精确"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0008",
+      "canonical_name": "古贺",
+      "aliases": [
+        "年轻刑警",
+        "古贺刑警"
+      ],
+      "role_type": "刑警",
+      "traits": [
+        "资历浅",
+        "执行力强"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0009",
+      "canonical_name": "小林",
+      "aliases": [
+        "刑警小林",
+        "后进刑警",
+        "后进"
+      ],
+      "role_type": "刑警",
+      "traits": [
+        "问讯细致"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0010",
+      "canonical_name": "松浦勇",
+      "aliases": [
+        "松浦",
+        "店长",
+        "男子",
+        "桐原当铺店长",
+        "松浦先生"
+      ],
+      "role_type": "当铺店长",
+      "traits": [
+        "谨慎",
+        "爱漂亮",
+        "应答周全"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0011",
+      "canonical_name": "小亮",
+      "aliases": [
+        "男孩",
+        "他儿子",
+        "儿子",
+        "桐原先生的儿子",
+        "那孩子",
+        "小亮"
+      ],
+      "role_type": "被害人之子",
+      "traits": [
+        "沉默",
+        "眼神阴沉"
+      ]
+    },
+    {
+      "id": "char:proj_golden:0012",
+      "canonical_name": "无名同僚刑警",
+      "aliases": [
+        "其中一个",
+        "对方",
+        "同组刑警"
+      ],
+      "role_type": "刑警",
+      "traits": [
+        "身份未在文中点名"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene:proj_golden:0001",
+      "chapter_id": "chapter:proj_golden:0001",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:0",
+        "src:golden_chapter_txt_c95c85b9:0:1",
+        "src:golden_chapter_txt_c95c85b9:0:2",
+        "src:golden_chapter_txt_c95c85b9:0:3",
+        "src:golden_chapter_txt_c95c85b9:0:4",
+        "src:golden_chapter_txt_c95c85b9:0:5",
+        "src:golden_chapter_txt_c95c85b9:0:6",
+        "src:golden_chapter_txt_c95c85b9:0:7",
+        "src:golden_chapter_txt_c95c85b9:0:8",
+        "src:golden_chapter_txt_c95c85b9:0:9",
+        "src:golden_chapter_txt_c95c85b9:0:10",
+        "src:golden_chapter_txt_c95c85b9:0:11",
+        "src:golden_chapter_txt_c95c85b9:0:12",
+        "src:golden_chapter_txt_c95c85b9:0:13",
+        "src:golden_chapter_txt_c95c85b9:0:14",
+        "src:golden_chapter_txt_c95c85b9:0:15",
+        "src:golden_chapter_txt_c95c85b9:0:16",
+        "src:golden_chapter_txt_c95c85b9:0:17",
+        "src:golden_chapter_txt_c95c85b9:0:18",
+        "src:golden_chapter_txt_c95c85b9:0:19"
+      ],
+      "location": "近铁布施站前商店街与真澄公园旁",
+      "time_of_day": "DAY",
+      "cast_ids": [
+        "char:proj_golden:0001",
+        "char:proj_golden:0004",
+        "char:proj_golden:0005"
+      ],
+      "summary": "笹垣被召往现场，途中在烤乌贼饼摊旁听闻大楼出事",
+      "beats": [
+        "笹垣休假中被召至现场",
+        "在烤乌贼饼摊旁听闻大楼出事",
+        "判断大楼已成儿童游乐场"
+      ],
+      "boundary_reason": "chapter_start：文本起始段",
+      "confidence": 0.9
+    },
+    {
+      "id": "scene:proj_golden:0002",
+      "chapter_id": "chapter:proj_golden:0001",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:20",
+        "src:golden_chapter_txt_c95c85b9:0:21",
+        "src:golden_chapter_txt_c95c85b9:0:22",
+        "src:golden_chapter_txt_c95c85b9:0:23",
+        "src:golden_chapter_txt_c95c85b9:0:24",
+        "src:golden_chapter_txt_c95c85b9:0:25",
+        "src:golden_chapter_txt_c95c85b9:0:26",
+        "src:golden_chapter_txt_c95c85b9:0:27",
+        "src:golden_chapter_txt_c95c85b9:0:28",
+        "src:golden_chapter_txt_c95c85b9:0:29",
+        "src:golden_chapter_txt_c95c85b9:0:30",
+        "src:golden_chapter_txt_c95c85b9:0:31",
+        "src:golden_chapter_txt_c95c85b9:0:32",
+        "src:golden_chapter_txt_c95c85b9:0:33",
+        "src:golden_chapter_txt_c95c85b9:0:34",
+        "src:golden_chapter_txt_c95c85b9:0:35",
+        "src:golden_chapter_txt_c95c85b9:0:36",
+        "src:golden_chapter_txt_c95c85b9:0:37",
+        "src:golden_chapter_txt_c95c85b9:0:38",
+        "src:golden_chapter_txt_c95c85b9:0:39",
+        "src:golden_chapter_txt_c95c85b9:0:40",
+        "src:golden_chapter_txt_c95c85b9:0:41",
+        "src:golden_chapter_txt_c95c85b9:0:42",
+        "src:golden_chapter_txt_c95c85b9:0:43",
+        "src:golden_chapter_txt_c95c85b9:0:44",
+        "src:golden_chapter_txt_c95c85b9:0:45",
+        "src:golden_chapter_txt_c95c85b9:0:46",
+        "src:golden_chapter_txt_c95c85b9:0:47",
+        "src:golden_chapter_txt_c95c85b9:0:48",
+        "src:golden_chapter_txt_c95c85b9:0:49",
+        "src:golden_chapter_txt_c95c85b9:0:50",
+        "src:golden_chapter_txt_c95c85b9:0:51",
+        "src:golden_chapter_txt_c95c85b9:0:52",
+        "src:golden_chapter_txt_c95c85b9:0:53",
+        "src:golden_chapter_txt_c95c85b9:0:54",
+        "src:golden_chapter_txt_c95c85b9:0:55",
+        "src:golden_chapter_txt_c95c85b9:0:56",
+        "src:golden_chapter_txt_c95c85b9:0:57",
+        "src:golden_chapter_txt_c95c85b9:0:58",
+        "src:golden_chapter_txt_c95c85b9:0:59",
+        "src:golden_chapter_txt_c95c85b9:0:60",
+        "src:golden_chapter_txt_c95c85b9:0:61",
+        "src:golden_chapter_txt_c95c85b9:0:62",
+        "src:golden_chapter_txt_c95c85b9:0:63",
+        "src:golden_chapter_txt_c95c85b9:0:64",
+        "src:golden_chapter_txt_c95c85b9:0:65",
+        "src:golden_chapter_txt_c95c85b9:0:66",
+        "src:golden_chapter_txt_c95c85b9:0:67",
+        "src:golden_chapter_txt_c95c85b9:0:68",
+        "src:golden_chapter_txt_c95c85b9:0:69",
+        "src:golden_chapter_txt_c95c85b9:0:70",
+        "src:golden_chapter_txt_c95c85b9:0:71",
+        "src:golden_chapter_txt_c95c85b9:0:72",
+        "src:golden_chapter_txt_c95c85b9:0:73",
+        "src:golden_chapter_txt_c95c85b9:0:74",
+        "src:golden_chapter_txt_c95c85b9:0:75",
+        "src:golden_chapter_txt_c95c85b9:0:76",
+        "src:golden_chapter_txt_c95c85b9:0:77",
+        "src:golden_chapter_txt_c95c85b9:0:78",
+        "src:golden_chapter_txt_c95c85b9:0:79",
+        "src:golden_chapter_txt_c95c85b9:0:80",
+        "src:golden_chapter_txt_c95c85b9:0:81",
+        "src:golden_chapter_txt_c95c85b9:0:82",
+        "src:golden_chapter_txt_c95c85b9:0:83",
+        "src:golden_chapter_txt_c95c85b9:0:84",
+        "src:golden_chapter_txt_c95c85b9:0:85",
+        "src:golden_chapter_txt_c95c85b9:0:86",
+        "src:golden_chapter_txt_c95c85b9:0:87",
+        "src:golden_chapter_txt_c95c85b9:0:88",
+        "src:golden_chapter_txt_c95c85b9:0:89",
+        "src:golden_chapter_txt_c95c85b9:0:90",
+        "src:golden_chapter_txt_c95c85b9:0:91",
+        "src:golden_chapter_txt_c95c85b9:0:92",
+        "src:golden_chapter_txt_c95c85b9:0:93",
+        "src:golden_chapter_txt_c95c85b9:0:94",
+        "src:golden_chapter_txt_c95c85b9:0:95",
+        "src:golden_chapter_txt_c95c85b9:0:96",
+        "src:golden_chapter_txt_c95c85b9:0:97"
+      ],
+      "location": "废弃大楼（施工现场）",
+      "time_of_day": "DAY",
+      "cast_ids": [
+        "char:proj_golden:0012",
+        "char:proj_golden:0001",
+        "char:proj_golden:0007",
+        "char:proj_golden:0006",
+        "char:proj_golden:0008",
+        "char:proj_golden:0002"
+      ],
+      "summary": "发现尸体、法医初检、确认身份",
+      "beats": [
+        "穿过警戒线进入废弃大楼",
+        "松野教授判定他杀与死亡时间",
+        "弥生子认尸，反应夸张",
+        "笹垣发现皮带松了两扣",
+        "中冢与笹垣研判凶手与动机",
+        "中冢命笹垣送弥生子回家"
+      ],
+      "boundary_reason": "location_change：从露天商店街进入废弃大楼内部",
+      "confidence": 0.95
+    },
+    {
+      "id": "scene:proj_golden:0003",
+      "chapter_id": "chapter:proj_golden:0001",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:98",
+        "src:golden_chapter_txt_c95c85b9:0:99",
+        "src:golden_chapter_txt_c95c85b9:0:100",
+        "src:golden_chapter_txt_c95c85b9:0:101",
+        "src:golden_chapter_txt_c95c85b9:0:102",
+        "src:golden_chapter_txt_c95c85b9:0:103",
+        "src:golden_chapter_txt_c95c85b9:0:104",
+        "src:golden_chapter_txt_c95c85b9:0:105",
+        "src:golden_chapter_txt_c95c85b9:0:106",
+        "src:golden_chapter_txt_c95c85b9:0:107",
+        "src:golden_chapter_txt_c95c85b9:0:108",
+        "src:golden_chapter_txt_c95c85b9:0:109",
+        "src:golden_chapter_txt_c95c85b9:0:110",
+        "src:golden_chapter_txt_c95c85b9:0:111",
+        "src:golden_chapter_txt_c95c85b9:0:112",
+        "src:golden_chapter_txt_c95c85b9:0:113",
+        "src:golden_chapter_txt_c95c85b9:0:114",
+        "src:golden_chapter_txt_c95c85b9:0:115",
+        "src:golden_chapter_txt_c95c85b9:0:116",
+        "src:golden_chapter_txt_c95c85b9:0:117",
+        "src:golden_chapter_txt_c95c85b9:0:118",
+        "src:golden_chapter_txt_c95c85b9:0:119",
+        "src:golden_chapter_txt_c95c85b9:0:120",
+        "src:golden_chapter_txt_c95c85b9:0:121",
+        "src:golden_chapter_txt_c95c85b9:0:122",
+        "src:golden_chapter_txt_c95c85b9:0:123",
+        "src:golden_chapter_txt_c95c85b9:0:124",
+        "src:golden_chapter_txt_c95c85b9:0:125",
+        "src:golden_chapter_txt_c95c85b9:0:126",
+        "src:golden_chapter_txt_c95c85b9:0:127",
+        "src:golden_chapter_txt_c95c85b9:0:128",
+        "src:golden_chapter_txt_c95c85b9:0:129",
+        "src:golden_chapter_txt_c95c85b9:0:130",
+        "src:golden_chapter_txt_c95c85b9:0:131",
+        "src:golden_chapter_txt_c95c85b9:0:132",
+        "src:golden_chapter_txt_c95c85b9:0:133",
+        "src:golden_chapter_txt_c95c85b9:0:134",
+        "src:golden_chapter_txt_c95c85b9:0:135"
+      ],
+      "location": "大楼外与警车旁",
+      "time_of_day": "DAY",
+      "cast_ids": [
+        "char:proj_golden:0001",
+        "char:proj_golden:0009",
+        "char:proj_golden:0008",
+        "char:proj_golden:0003"
+      ],
+      "summary": "向小林了解问讯结果，送弥生子回家",
+      "beats": [
+        "向小林确认随身物品失窃与不在场线索",
+        "车内问话：弥生子的回答全为否定句"
+      ],
+      "boundary_reason": "location_change：离开现场，转为室外与车内问话",
+      "confidence": 0.9
+    },
+    {
+      "id": "scene:proj_golden:0004",
+      "chapter_id": "chapter:proj_golden:0001",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:136",
+        "src:golden_chapter_txt_c95c85b9:0:137",
+        "src:golden_chapter_txt_c95c85b9:0:138",
+        "src:golden_chapter_txt_c95c85b9:0:139",
+        "src:golden_chapter_txt_c95c85b9:0:140",
+        "src:golden_chapter_txt_c95c85b9:0:141",
+        "src:golden_chapter_txt_c95c85b9:0:142",
+        "src:golden_chapter_txt_c95c85b9:0:143",
+        "src:golden_chapter_txt_c95c85b9:0:144",
+        "src:golden_chapter_txt_c95c85b9:0:145",
+        "src:golden_chapter_txt_c95c85b9:0:146",
+        "src:golden_chapter_txt_c95c85b9:0:147",
+        "src:golden_chapter_txt_c95c85b9:0:148",
+        "src:golden_chapter_txt_c95c85b9:0:149",
+        "src:golden_chapter_txt_c95c85b9:0:150",
+        "src:golden_chapter_txt_c95c85b9:0:151",
+        "src:golden_chapter_txt_c95c85b9:0:152",
+        "src:golden_chapter_txt_c95c85b9:0:153",
+        "src:golden_chapter_txt_c95c85b9:0:154",
+        "src:golden_chapter_txt_c95c85b9:0:155",
+        "src:golden_chapter_txt_c95c85b9:0:156",
+        "src:golden_chapter_txt_c95c85b9:0:157",
+        "src:golden_chapter_txt_c95c85b9:0:158",
+        "src:golden_chapter_txt_c95c85b9:0:159",
+        "src:golden_chapter_txt_c95c85b9:0:160",
+        "src:golden_chapter_txt_c95c85b9:0:161",
+        "src:golden_chapter_txt_c95c85b9:0:162",
+        "src:golden_chapter_txt_c95c85b9:0:163",
+        "src:golden_chapter_txt_c95c85b9:0:164",
+        "src:golden_chapter_txt_c95c85b9:0:165",
+        "src:golden_chapter_txt_c95c85b9:0:166",
+        "src:golden_chapter_txt_c95c85b9:0:167",
+        "src:golden_chapter_txt_c95c85b9:0:168",
+        "src:golden_chapter_txt_c95c85b9:0:169",
+        "src:golden_chapter_txt_c95c85b9:0:170",
+        "src:golden_chapter_txt_c95c85b9:0:171",
+        "src:golden_chapter_txt_c95c85b9:0:172",
+        "src:golden_chapter_txt_c95c85b9:0:173",
+        "src:golden_chapter_txt_c95c85b9:0:174",
+        "src:golden_chapter_txt_c95c85b9:0:175",
+        "src:golden_chapter_txt_c95c85b9:0:176",
+        "src:golden_chapter_txt_c95c85b9:0:177",
+        "src:golden_chapter_txt_c95c85b9:0:178",
+        "src:golden_chapter_txt_c95c85b9:0:179",
+        "src:golden_chapter_txt_c95c85b9:0:180",
+        "src:golden_chapter_txt_c95c85b9:0:181",
+        "src:golden_chapter_txt_c95c85b9:0:182",
+        "src:golden_chapter_txt_c95c85b9:0:183",
+        "src:golden_chapter_txt_c95c85b9:0:184",
+        "src:golden_chapter_txt_c95c85b9:0:185",
+        "src:golden_chapter_txt_c95c85b9:0:186",
+        "src:golden_chapter_txt_c95c85b9:0:187",
+        "src:golden_chapter_txt_c95c85b9:0:188",
+        "src:golden_chapter_txt_c95c85b9:0:189",
+        "src:golden_chapter_txt_c95c85b9:0:190",
+        "src:golden_chapter_txt_c95c85b9:0:191",
+        "src:golden_chapter_txt_c95c85b9:0:192",
+        "src:golden_chapter_txt_c95c85b9:0:193",
+        "src:golden_chapter_txt_c95c85b9:0:194",
+        "src:golden_chapter_txt_c95c85b9:0:195",
+        "src:golden_chapter_txt_c95c85b9:0:196",
+        "src:golden_chapter_txt_c95c85b9:0:197",
+        "src:golden_chapter_txt_c95c85b9:0:198",
+        "src:golden_chapter_txt_c95c85b9:0:199",
+        "src:golden_chapter_txt_c95c85b9:0:200",
+        "src:golden_chapter_txt_c95c85b9:0:201",
+        "src:golden_chapter_txt_c95c85b9:0:202",
+        "src:golden_chapter_txt_c95c85b9:0:203",
+        "src:golden_chapter_txt_c95c85b9:0:204",
+        "src:golden_chapter_txt_c95c85b9:0:205",
+        "src:golden_chapter_txt_c95c85b9:0:206",
+        "src:golden_chapter_txt_c95c85b9:0:207",
+        "src:golden_chapter_txt_c95c85b9:0:208",
+        "src:golden_chapter_txt_c95c85b9:0:209",
+        "src:golden_chapter_txt_c95c85b9:0:210",
+        "src:golden_chapter_txt_c95c85b9:0:211",
+        "src:golden_chapter_txt_c95c85b9:0:212",
+        "src:golden_chapter_txt_c95c85b9:0:213",
+        "src:golden_chapter_txt_c95c85b9:0:214",
+        "src:golden_chapter_txt_c95c85b9:0:215",
+        "src:golden_chapter_txt_c95c85b9:0:216",
+        "src:golden_chapter_txt_c95c85b9:0:217",
+        "src:golden_chapter_txt_c95c85b9:0:218"
+      ],
+      "location": "桐原当铺店内",
+      "time_of_day": "DUSK",
+      "cast_ids": [
+        "char:proj_golden:0008",
+        "char:proj_golden:0001",
+        "char:proj_golden:0010",
+        "char:proj_golden:0003",
+        "char:proj_golden:0011"
+      ],
+      "summary": "询问店长松浦勇，索取客户名册，与亮司照面",
+      "beats": [
+        "松浦勇确认老板昨日行踪",
+        "笹垣套问营业时间与不在场证明",
+        "索取客户名册",
+        "亮司沉默出门，笹垣记下其阴郁眼神"
+      ],
+      "boundary_reason": "location_change：抵达当铺，人物组合变化",
+      "confidence": 0.95
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "line:scene:proj_golden:0001:0001",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "老板娘，给我烤一片。",
+      "emotion": null,
+      "cue_before": "笹垣出声招呼",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:6"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0002",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0004",
+      "speaker_type": "CHARACTER",
+      "text": "好，来了来了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:7"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0003",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0004",
+      "speaker_type": "CHARACTER",
+      "text": "好了",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:12"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0004",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0004",
+      "speaker_type": "CHARACTER",
+      "text": "多谢。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:13"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0005",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0005",
+      "speaker_type": "CHARACTER",
+      "text": "那边好像很热闹，是不是出了什么事呀？",
+      "emotion": null,
+      "cue_before": "她指着大楼问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:14"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0006",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0004",
+      "speaker_type": "CHARACTER",
+      "text": "好像是，刚才来了好多警车，不知是不是小孩受伤了。",
+      "emotion": null,
+      "cue_before": "老板娘说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:15"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0007",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "小孩？",
+      "emotion": null,
+      "cue_before": "笹垣回头问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:16"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0008",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "大楼里怎么会有小孩？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:16"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0009",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0004",
+      "speaker_type": "CHARACTER",
+      "text": "那栋大楼已经成了小孩的游乐场。我早就担心迟早会有人玩到受伤，结果真的出事了，不是吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:17"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0010",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "哦，在那样的大楼里，能玩些什么？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:18"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0001:0011",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": "char:proj_golden:0004",
+      "speaker_type": "CHARACTER",
+      "text": "谁知道他们的把戏！反正我早就觉得该把那里整顿一下，太危险了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:19"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0001",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0012",
+      "speaker_type": "CHARACTER",
+      "text": "哦，辛苦了。难得的休假，你真倒霉呀。",
+      "emotion": null,
+      "cue_before": "其中一个对笹垣说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:26"
+      ],
+      "evidence_level": "E4",
+      "confidence": 0.65,
+      "review_status": "PENDING"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0002",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "我一大早就有预感，觉得不太妙，这种第六感何必这么准呢？",
+      "emotion": null,
+      "cue_before": "说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:27"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0003",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "老大心情怎么样？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:27"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0004",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "这样啊。也难怪，他才说想轻松一下，就出了这种事。现在里面在做什么？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:29"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0005",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0012",
+      "speaker_type": "CHARACTER",
+      "text": "松野教授刚到。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:30"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.72,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0006",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "哦。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:31"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0007",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0012",
+      "speaker_type": "CHARACTER",
+      "text": "那我们去外头转转。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:32"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.7,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0008",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "好，辛苦了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:33"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0009",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "是他杀，错不了。",
+      "emotion": null,
+      "cue_before": "教授肯定地说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:44"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0010",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "有五处刺伤。胸部两处，肩部三处。致命伤应该是左胸下方的刺伤，在胸骨往左几厘米的地方。凶器应该是穿过肋骨的间隙，直达心脏。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:44"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0011",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "当场死亡？",
+      "emotion": null,
+      "cue_before": "中冢问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:45"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0012",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "大概一分钟之内就死了，我想是冠状动脉出血压迫心脏，引起心包膜填塞。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:46"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0013",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "凶手身上溅到血了吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:47"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0014",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "不，我想应该没有多少。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:48"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0015",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "凶器呢？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:49"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0016",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "是细而锐利的刀刃，可能比水果刀更窄一点。反正不是菜刀或开山刀之类。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:50"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0017",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "推定死亡时间呢？",
+      "emotion": null,
+      "cue_before": "这个问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:51"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0018",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "死后僵直已经遍及全身，而且尸斑不再位移，角膜也相当混浊，可能已经过了十七个小时到快一整天，就看解剖可以精确到什么程度。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:52"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0019",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "那马上送去解剖吧。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:54"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0020",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0007",
+      "speaker_type": "CHARACTER",
+      "text": "这样比较好。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:55"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0021",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0008",
+      "speaker_type": "CHARACTER",
+      "text": "死者的妻子到了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:56"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0022",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "总算来了。那就先让她认人，带她进来。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:57"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0023",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "已经知道死者的身份了？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:59"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0024",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "UNKNOWN",
+      "text": "死者身上有驾照和名片，是这附近当铺的老板。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:60"
+      ],
+      "evidence_level": "E4",
+      "confidence": 0.35,
+      "review_status": "PENDING"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0025",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "当铺？被拿走什么东西？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:61"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0026",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "UNKNOWN",
+      "text": "不知道，但是没有找到钱包。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:62"
+      ],
+      "evidence_level": "E4",
+      "confidence": 0.35,
+      "review_status": "PENDING"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0027",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0008",
+      "speaker_type": "CHARACTER",
+      "text": "这边请",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:63"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0028",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "是你先生吗？",
+      "emotion": null,
+      "cue_before": "中冢问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:66"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0029",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "被害人是吃饱后遇害的？",
+      "emotion": null,
+      "cue_before": "他喃喃道",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:71"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0030",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0008",
+      "speaker_type": "CHARACTER",
+      "text": "什么？",
+      "emotion": null,
+      "cue_before": "在他身边的古贺反问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:72"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0031",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "这个啊。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:73"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0032",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "你看，皮带系的孔比平常松了两扣。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:73"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0033",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0008",
+      "speaker_type": "CHARACTER",
+      "text": "啊，果然。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:74"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0034",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "笹垣，",
+      "emotion": null,
+      "cue_before": "中冢说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:79"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0035",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "你觉得呢？是什么样的凶手？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:79"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0036",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "完全看不出来。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:80"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0037",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "现在顶多知道是被害人认识的人。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:80"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0038",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "问题是被害人与凶手在这里做什么。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:82"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0039",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "当铺啊……",
+      "emotion": null,
+      "cue_before": "中冢冒出",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:88"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0040",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "当铺的老板，有什么事得和人约在这种地方碰面呢？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:88"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0041",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "大概是不希望被别人看到，或是被看到了不太妥当的人吧。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:89"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0042",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "就算是这样，也不必特地选这种地方啊，可以避人耳目私下密谈的地点多得是。如果真的怕被看见，应该会尽量离家远一点，不是吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:90"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0043",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "的确。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:91"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0044",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "对了，他老婆的打扮真夸张。",
+      "emotion": null,
+      "cue_before": "中冢提起另一个话题，说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:92"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0045",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "差不多三十出头吧，被害人的年龄是五十二岁，感觉差太多了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:92"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0046",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "她应该做过那一行。",
+      "emotion": null,
+      "cue_before": "笹垣小声回应",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:93"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0047",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "嗯……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:94"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0048",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "女人真是可怕！现场离家根本没有几步路，却还化了妆才来。不过，她看到丈夫尸体时哭的那个样子真是有意思。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:94"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0049",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "哭法和化妆一样，太夸张了，是吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:95"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0050",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "我可没这么说。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:96"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0051",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0006",
+      "speaker_type": "CHARACTER",
+      "text": "应该差不多问完他老婆了，笹垣，不好意思，可以麻烦你送她回家吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:96"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0052",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "好。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:97"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.98,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0001",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "情况怎样？",
+      "emotion": null,
+      "cue_before": "笹垣问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:100"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0002",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "大致问过了，刚问完。不过说实在的，情绪还是有点不太稳定。",
+      "emotion": null,
+      "cue_before": "小林以手掩口说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:101"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0003",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "她确认过随身物品了吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:102"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0004",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "确认过了。果然，钱包不见了，还有打火机。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:103"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0005",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "打火机？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:104"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0006",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "听说是高级货登喜路。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:105"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0007",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "哦。那，她先生什么时候失去联系的？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:106"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0008",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "她说昨天两三点出的门，去哪里不知道。到今天早上还没回来，她很担心。本想再不回来就要报警，结果就接到发现尸体的通知。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:107"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0009",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "她先生是被人叫出去的吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:108"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0010",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "她说不知道，她不记得先生出门前有没有接到电话。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:109"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0011",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "她先生出门时的样子呢？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:110"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0012",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "说是没什么不对劲的地方。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:111"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0013",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "照这个样子，也不知道谁可能行凶了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:113"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0014",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "是啊。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:114"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0015",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "她知道这栋大楼吗？有没有什么线索，问过了吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:115"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0016",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "问过了。她以前就知道这栋大楼，但这是什么样的建筑，她完全不知道，今天才第一次踏进去，也从来没听她先生提过这栋大楼。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:116"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0017",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "从头到尾都是否定句啊。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:117"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0018",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "对不起。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:118"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0019",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "这不是你的错。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:119"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0020",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "我来送她，让古贺开车，可以吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:119"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0021",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
+      "text": "好的，请。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:120"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.8,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0022",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "稍微绕一下再去，媒体那些人还没察觉被害人的家就在附近。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:122"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0023",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0008",
+      "speaker_type": "CHARACTER",
+      "text": "好的。",
+      "emotion": null,
+      "cue_before": "古贺回答",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:123"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0024",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "府上现在有人在吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:125"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.82,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0025",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "有，有人在看店，我儿子也从学校回来了。",
+      "emotion": null,
+      "cue_before": "她头也不抬地回答",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:126"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0026",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "你有儿子啊，几岁了？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:127"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0027",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "读小学五年级。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:128"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0028",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "听说你先生昨天什么都没交代就出门了，这种情况常有吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:130"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0029",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "有时候，都是直接去喝酒。昨天我也以为是那样，没怎么放在心上。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:131"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0030",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "会到天亮才回家？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:132"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0031",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "很少。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:133"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0032",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "这种情况下他不会打电话回家吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:134"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0033",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "他很少打。我要他晚归的时候打电话，不知道说了多少次，他总是嘴上答应，也不打，我也习惯了。可是，万万没想到他会被杀……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:135"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0001",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0008",
+      "speaker_type": "CHARACTER",
+      "text": "在那边。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:137"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0002",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "我送桐原太太回家，你先回去吧。",
+      "emotion": null,
+      "cue_before": "笹垣吩咐",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:138"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0003",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "啊，回来了。",
+      "emotion": null,
+      "cue_before": "待在柜台的男子出声招呼",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:141"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0004",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "怎么样？",
+      "emotion": null,
+      "cue_before": "男子问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:143"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0005",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "是他。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:144"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0006",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "怎么会……",
+      "emotion": null,
+      "cue_before": "男子一脸沉郁，眉心出现一道",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:145"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0007",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "果然是被……被杀的吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:145"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0008",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "嗯。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:146"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0009",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "岂有此理！怎么会发生这种事？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:147"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0010",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "我是大阪府警笹垣。这件事真的很令人遗憾。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:148"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0011",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "你是这里的……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:148"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0012",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "我姓松浦，在这里工作。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:149"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0013",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "你在这里待很久了吗？",
+      "emotion": null,
+      "cue_before": "笹垣问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:152"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0014",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "嗯，已经是第五年了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:153"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0015",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "听说桐原先生是昨天白天出门的。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:155"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0016",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "是的，我记得应该是两点半左右。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:156"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0017",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "他没有提起要去办什么事？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:157"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0018",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "没有。我们老板有些独断，很少跟我讨论工作的事。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:158"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0019",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "他出门时，有没有跟平常不同的地方？例如服装的感觉不太一样，或者带着没见过的东西之类的。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:159"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0020",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "这个嘛，我没有注意。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:160"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0021",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "不过，好像很在意时间。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:160"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0022",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "哦，在意时间。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:161"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0023",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "他好像看了好几次手表。不过，可能是我想太多了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:162"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0024",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "昨天店里营业到几点？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:164"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0025",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "这个，",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:165"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0026",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "平常六点打烊，不过，昨天拖拖拉拉的，一直开到快七点。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:165"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0027",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "看店的只有松浦先生一人吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:166"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0028",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "是的，老板不在的时候大多是这样。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:167"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0029",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "打烊之后呢？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:168"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0030",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "我就回家了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:169"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0031",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "府上在哪里？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:170"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0032",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "寺田町。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:171"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0033",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "寺田町？开车上班吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:172"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0034",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "不是，我搭电车。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:173"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0035",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "松浦先生，你家里有些什么人？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:175"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0036",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "没有。我六年前离婚，现在一个人住公寓。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:176"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0037",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "这么说，昨晚你回去之后，也都是一个人了？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:177"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0038",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "是啊。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:178"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0039",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "桐原太太，你平常都不出来看店吗？",
+      "emotion": null,
+      "cue_before": "笹垣问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:180"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0040",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "因为店里的事我都不懂。",
+      "emotion": null,
+      "cue_before": "她以虚弱的声音回答",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:181"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0041",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "昨天你出门了吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:182"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0042",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "没有，我一整天都在家。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:183"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0043",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "一步都没有出门？也没有去买东西？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:184"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0044",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "嗯。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:185"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0045",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0003",
+      "speaker_type": "CHARACTER",
+      "text": "不好意思，我可以去休息了吗？我累得连坐着都不舒服。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:185"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0046",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "当然，不好意思。你请休息吧。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:186"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0047",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "桐原先生没回家的事，你是今天早上听说的？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:188"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0048",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "是的。我和老板娘都觉得很奇怪，也很担心。结果就接到警察的电话……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:189"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0049",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "想必很吃惊。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:190"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0050",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "当然啊！",
+      "emotion": null,
+      "cue_before": "松浦说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:191"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0051",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "怎么会呢？我还是不敢相信，老板竟然会遭人杀害……一定是哪里弄错了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:191"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0052",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "那么，你完全没有头绪？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:192"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0053",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "哪来的头绪呢？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:193"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0054",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "可是，你们是做这一行的，上门的客人也有千百种吧。有没有客人为了钱和老板发生争执？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:194"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0055",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "当然，我们是有些特别的客人。明明是借钱给人反而被怨恨，这种事也不是没有。但是，再怎么样也不至于要杀老板……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:195"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.93,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0056",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "我实在很难想象。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:195"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.93,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0057",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "也难怪，你们是做生意的，不能说客人的不是。不过，这样我们就无从调查了。如果能借看最近的客户名册，对我们会很有帮助。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:196"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0058",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "名册啊……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:197"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0059",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "一定有吧，不然就不知道钱借给了谁，也没办法管理典当品了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:198"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0060",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "当然，名册是有的。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:199"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0061",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "不好意思，跟你借一下。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:200"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0062",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "我把正本带回去，复印之后马上奉还。当然，我们会非常小心，不让其他人看到。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:200"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0063",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "这不是我可以决定的……",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:201"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0064",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "那好，我在这里等，可以麻烦你去征求老板娘同意吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:202"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0065",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "唔。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:203"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0066",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "好吧。既然这样，东西可以借给你们，但是，请千万好好保管。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:203"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.95,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0067",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "谢谢，不用先征求老板娘同意吗？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:204"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0068",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "应该可以出借，回头我再告诉她。仔细一想，老板已经不在了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:205"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0069",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "你是桐原先生的儿子？",
+      "emotion": null,
+      "cue_before": "笹垣问",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:209"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.97,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0070",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "哦，是的。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:210"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.93,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0071",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "小亮，你要去哪儿？今天最好还是待在家里。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:212"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0072",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "真可怜，他一定受到了不小的打击。",
+      "emotion": null,
+      "cue_before": "笹垣说",
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:214"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0073",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "也许吧。不过，那孩子有点特别。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:215"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0074",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "怎么说？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:216"
+      ],
+      "evidence_level": "E3",
+      "confidence": 0.85,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0075",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "这个，我也说不好。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:217"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.93,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0076",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0010",
+      "speaker_type": "CHARACTER",
+      "text": "这是最近的客户名册。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:217"
+      ],
+      "evidence_level": "E1",
+      "confidence": 0.93,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0077",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": "char:proj_golden:0001",
+      "speaker_type": "CHARACTER",
+      "text": "那我就不客气了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:218"
+      ],
+      "evidence_level": "E2",
+      "confidence": 0.92,
+      "review_status": "NOT_REQUIRED"
+    }
+  ],
+  "schema_version": "0.1"
+}

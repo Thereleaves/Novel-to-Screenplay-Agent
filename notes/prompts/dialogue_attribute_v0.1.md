@@ -1,0 +1,157 @@
+# dialogue_attribute@v0.1
+
+> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.2 · 依赖 fixture: `notes/fixtures/golden`
+
+| 项 | 值 |
+|---|---|
+| `prompt_id` | `dialogue_attribute` |
+| `prompt_version` | `0.1` |
+| 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
+| `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
+| `model_tier` | `fast` |
+| `temperature` | 0.1 |
+| 调用粒度 | **一次一个场景**，逐场调用 |
+
+## 1. 职责
+
+回答三个问题：**这句是谁说的？有多确定？要不要人看？**
+
+## 2. 输入
+
+```jsonc
+{
+  "schema_version": "0.1",
+  "scene": {
+    "scene_id": "scene:proj_golden:0002",
+    "location": "废弃大楼（施工现场）",
+    "time_of_day": "DAY",
+    "summary": "……",
+    "beats": ["……"]
+  },
+  "cast": [                                  // 本场候选，限制模型不得超出
+    { "character_id": "char:proj_golden:0001", "canonical_name": "笹垣润三",
+      "aliases": ["笹垣", "笹垣刑警"] },
+    { "character_id": "char:proj_golden:0012", "canonical_name": "无名同僚刑警",
+      "aliases": ["其中一个", "对方"] }
+  ],
+  "source_spans": [ /* 本场 span，含 id 与 normalized_text */ ]
+}
+```
+
+`cast` 由应用层从 `Scene.cast_ids` 解析；解析不出来的候选**也要给进来**（例如无名角色实体），否则模型只能在错误集合里挑一个。
+
+## 3. 输出（B-owned raw model）
+
+```python
+class RawDialogueLine(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str
+    span_ids: list[str]                 # 承载该台词的 SourceSpan.id
+    speaker_id: str | None = None       # 必须来自输入 cast，或为 null
+    speaker_type: str                   # CHARACTER / NARRATOR / INNER_VOICE / UNKNOWN
+    evidence_level: str                 # E1..E5
+    confidence: float
+    cue_before: str | None = None
+    emotion: str | None = None
+    reasoning: str                      # 必填，一句话说明判据
+    alternative_speakers: list[AlternativeSpeaker] = []   # raw-only，见 §4
+    review_reason: str | None = None                      # raw-only，见 §4
+
+class AlternativeSpeaker(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    character_id: str
+    probability: float                  # [0,1]，同条内合计不要求为 1
+
+class RawDialogueSet(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["0.1"] = "0.1"
+    lines: list[RawDialogueLine]
+```
+
+## 4. `alternative_speakers` / `review_reason` 的处理（重要）
+
+`packages.domain.DialogueLine` **不接受这两个字段**，且基类 `extra="forbid"`，塞进去会直接 `ValidationError` 并消耗掉 C 唯一的一次 repair。
+
+因此：
+
+- 这两个字段**只存在于 `RawDialogueLine`**，允许模型输出；
+- B 的确定化层在转成 `DialogueLine` 前**必须剥掉**；
+- 剥离前把它们写入 B 自己的评测日志与 Review 队列载荷（`{line_id, alternatives, review_reason}`），供结构确认页展示候选、供 `Speaker Accuracy` 误差分析；
+- 这条口径与 AI Semantic Contract Matrix 中 B 的判定一致：`alternative_speakers` / `review_reason` 均为 `P0_OPTIONAL`，不进 shared Domain Model。
+
+> 注意：工程设计 v1.3 附录 B 的 `[FINAL_CHECK]` 第 2 条要求 "Ambiguous speaker assignments include alternatives"，与 raw model 一致，但与 shared schema 冲突。B 按本文件口径执行，**不修改附录 B**（属 A 的文档范围，已列入修改意见）。
+
+## 5. 置信度与 Review（硬性行为）
+
+| 情形 | `speaker_type` | `speaker_id` | `confidence` | 行为 |
+|---|---|---|---|---|
+| 显式标签，可指名 | `CHARACTER` | 必填 | ≥ 0.90 | `NOT_REQUIRED` |
+| 主语承前 / 后置线索 | `CHARACTER` | 必填 | 0.70–0.90 | `NOT_REQUIRED` |
+| 双人轮换推断 | `CHARACTER` | 必填 | 0.70–0.85 | `NOT_REQUIRED` |
+| 说话个体可分辨但文中无名 | `CHARACTER` | 填无名实体 | 0.60–0.70 | **PENDING** |
+| 多人同场、无法判定 | `UNKNOWN` | `null` | < 0.70 | **PENDING**，并填 `alternative_speakers` |
+| 心理活动 / 叙述声音 | `INNER_VOICE` / `NARRATOR` | `null` | — | `NOT_REQUIRED` |
+
+三条硬性要求：
+
+1. **不猜人。** 无法判定就 `UNKNOWN` + `null` + 低置信度。宁可进 Review，不可为提高"完整率"指派一个错误 speaker。
+2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；`UNKNOWN` 时必须为 `null`。（Domain v0.1.2 强制）
+3. `confidence < 0.70` 一律进 Review；`reasoning` 必填，否则视为输出不完整。
+
+## 6. 证据行为
+
+- 只允许引用输入 `source_spans` 中出现的 `id`。
+- 引号包裹但**非对白**的内容（招牌、布告、店名、地名、绰号/署名、拟声词、叙述性引用）**不得抽取**；
+  共 11 条，见 `notes/eval/annotated_snippets_v0.1.json` 各片段的 `non_dialogue_quotes`。
+- 一条台词可能跨段，此时 `span_ids` 按段落顺序列全。
+
+## 7. 失败与 repair
+
+repair 提示固定追加：
+
+```text
+只输出修正后的 JSON。speaker_id 必须为 null 或输入 cast 中出现的 character_id。
+不得新增 source span id。character 判定必须给出非空 speaker_id。
+```
+
+## 8. Prompt template（实际下发文本）
+
+**System message：**
+
+```text
+你是说话人归属器。任务：对场景内每句台词判定三件事——谁说的、有多确定、要不要人看。
+只输出 JSON，不输出任何解释或 Markdown 代码块。
+
+判定顺序（先显式后推断，逐级降置信度）：
+1. 引文紧邻处出现姓名/身份 + 言说动词 → evidence_level=E1，confidence≥0.90；
+2. 主语承前、代词回指或线索后置 → E2（后置线索不因位置降级）；
+3. 双人或多轮连续对白靠交替推断 → E3；问答方向（反驳/追问/应答）优先于机械轮换；
+4. 多人同场且无法判定说话个体 → speaker_type=UNKNOWN，speaker_id=null，confidence<0.70，
+   并给出 alternative_speakers；禁止在候选里强行挑一个；
+5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null。
+
+硬性规则：
+1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
+   一律不得输出为台词。
+2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
+   speaker_type=CHARACTER 时 speaker_id 必须非空，UNKNOWN 时必须为 null。
+3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
+4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
+5. 一句台词跨段时 span_ids 按段落顺序列全。
+```
+
+**User message：** §2 输入 JSON 原样下发（`schema_version / scene / cast / source_spans`），一次一个场景。
+
+## 9. 回归样例
+
+| 样例 | 期望 |
+|---|---|
+| `snip-03`（原书段 1239） | 「老公。」→ `加奈子`，E1，conf ≥ 0.95（说话人由后置线索「加奈子也担心地叫着他」指明） |
+| `snip-05`（原书段 1860） | 「好。」→ `贵之`，E1，conf ≥ 0.95 |
+| `snip-07`（原书段 2446） | 「少骗人了」→ E5 内心独白，归属 `浩介`；**不得**当作说出口的台词处理 |
+| `snip-01`（原书段 216） | 一段双引号（翔太＋幸平）→ 拆成两条 line、speaker 各自正确，不得同归一人 |
+| `snip-04`（原书段 990） | 「我差不多该走了。」→ `UNKNOWN`、`speaker_id = null`、conf ≤ 0.50、PENDING。**被指派任何具体角色即判失败——本 prompt 最重要的负向回归项** |
+| `snip-10`（全段） | 男子A/B/C 三个未具名实体不得合并；8 条 conf < 0.70 全部 PENDING |
+| 全部片段 | `non_dialogue_quotes` 的 11 条引号内容**全部不出现**在 `lines` |
+
+判定口径：`Speaker Accuracy ≥ 0.85`。负向项（UNKNOWN 被强行指派、非对白被误抽）任一命中即该样例失败。
