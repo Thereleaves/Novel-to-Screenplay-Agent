@@ -5,10 +5,22 @@
 1. `agent.md`：Codex/GPT 的执行约束与成员边界。
 2. `gptcontext.md`：稳定、长期的产品和架构上下文。
 3. `project_state.md`：仓库当前真实状态、blocker 与唯一 Next Action。
-4. `小说转剧本Agent_工程设计文档_v1.3.md`：当前 P0 Contract Closure 工程设计基线。
+4. `小说转剧本Agent_工程设计文档_v1.4.md`：当前 P0 Agent Runtime Contract 工程设计基线。
 5. `分工及重要事项.md`：团队分工的补充说明。
-6. `小说转剧本Agent_工程设计文档_v1.2.md`：上一版工程基线，仅用于变更追溯。
-7. `小说转剧本Agent_工程设计文档_v1.1.md`：历史版本，仅用于变更追溯。
+6. `小说转剧本Agent_工程设计文档_v1.3.md`：上一版 P0 Contract Closure 基线，仅用于变更追溯。
+7. `小说转剧本Agent_工程设计文档_v1.2.md`：历史版本，仅用于变更追溯。
+8. `小说转剧本Agent_工程设计文档_v1.1.md`：历史版本，仅用于变更追溯。
 
-不得用 v1.1/v1.2 的旧设计覆盖 v1.3、`gptcontext.md` 或 `project_state.md` 中已经确认的
+不得用 v1.1/v1.2/v1.3 的旧设计覆盖 v1.4、`gptcontext.md` 或 `project_state.md` 中已经确认的
 P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `project_state.md` 中标记完成。
+
+## Supporting records
+
+- `contracts/`：共享契约审查材料。
+- `handoffs/`：跨 owner 临时修改、责任返还与后续事项。
+- `requirements/`：发给各 owner 的交付要求。
+- `reviews/`：只读审计与复审证据；最新状态仍以 `project_state.md` 为准。
+
+当前 runtime handoff：
+
+- [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)
