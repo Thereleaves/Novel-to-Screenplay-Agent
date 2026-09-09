@@ -17,5 +17,10 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 ## Supporting records
 
 - `contracts/`：共享契约审查材料。
+- `handoffs/`：跨 owner 临时修改、责任返还与后续事项。
 - `requirements/`：发给各 owner 的交付要求。
 - `reviews/`：只读审计与复审证据；最新状态仍以 `project_state.md` 为准。
+
+当前 runtime handoff：
+
+- [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)

@@ -621,8 +621,9 @@ CI
 ```
 
 C-owned parser、ProviderAdapter、SQLite/artifact storage、agent_runs skeleton 与 FastAPI skeleton
-已进入 `main` 并通过 runtime/API/storage tests。A2 已在独立 feature branch 实现并测试
-`AgentState` / `RunStatus` 共享边界；C persistence/FastAPI alignment 仍待 review 与实现。
+已进入 `main` 并通过 runtime/API/storage tests。A2 `AgentState` / `RunStatus` 共享边界已合并
+main。C 已在原 runtime-alignment 分支实现 persistence/FastAPI alignment；A 因 C 暂时不可投入
+而临时修复其 SQLite compatibility blocker，最终 merge 状态以 `project_state.md` 为准。
 
 正式 source of truth：
 
@@ -692,9 +693,9 @@ python3 -m venv .venv
 .venv/bin/python -m ruff check .
 ```
 
-最新已验证 `main` 结果：全量 pytest 57 passed；Ruff 0.16.6 与 pip dependency check
-均通过。A2 implementation 的专属 tests 为 38 passed，加入 A2 后的仓库全量回归为
-95 passed；Domain Contract tests 包含在全量回归中。
+加入 A2 后的 main 基线已通过全量回归；A2 专属 tests 为 38 passed，Domain Contract tests
+包含在全量回归中。C runtime-alignment compatibility fix 也已通过 fresh/legacy SQLite、完整
+pytest、Ruff、compileall 和 dependency checks；具体分支与最新计数以 `project_state.md` 为准。
 
 ## 16.4 后续共享契约使用要求
 
@@ -740,7 +741,7 @@ Domain Schema v0.1.2 收敛以下稳定共享决策：
 
 CorrectionRule refinement 与 ScreenplayBlock invariant refinement 已随 Domain Contract v0.1.2 合并到
 `main`。B fixture、C OpenAPI 和 D generated types 仍必须遵守该共享契约。A2 runtime contract
-已经实现并通过专属测试，正在等待 A/C review。
+也已合并 main；C 的 run persistence/API alignment 已实现并进入最终 review gate。
 
 ## 16.7 C Feedback Audit 与并行依赖边界（2026-09-06）
 
@@ -755,10 +756,10 @@ C runtime 已按真实仓库审计：
 - A1.1 不需要新增 Domain 内容，也没有 runtime contract change。
 
 C-owned parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api` skeleton 已集成
-到 `main`。未来 `POST /api/projects/{project_id}/runs/analyze` 和
-`GET /api/runs/{run_id}` 直接返回 `RunStatus`；C 负责将当前 `agent_runs` skeleton 和 FastAPI
-对齐到该契约。B 已逐 task 完成 AI Semantic Contract Matrix，应继续 Golden Chapter、标注、
-Prompt contracts 与 StoryStructure fixture。
+到 `main`。`POST /api/projects/{project_id}/runs/analyze` 和 `GET /api/runs/{run_id}` 已在 C 的
+runtime-alignment 分支实现并直接返回 `RunStatus`。P0 persistence 保留物理 `stage` 兼容已有
+SQLite，完整 Phase/Task state 存在 checkpoint；B 应继续 Golden Chapter、标注、Prompt
+contracts 与 StoryStructure fixture。
 
 A1.1/A1.2 已合并且 main regression 已通过。A2 保持独立范围，没有夹带 A3 validator、
 A4 correction propagation、LangGraph 或 C/D owner code。
@@ -770,12 +771,13 @@ A4 correction propagation、LangGraph 或 C/D owner code。
 
 在与 GPT 商讨下一步时，必须先确认：
 
-1. A/C 是否完成 canonical AgentState / RunStatus review；
-2. C 是否已用 canonical enum/state 对齐 persistence 与两个 run endpoints；
+1. C runtime-alignment PR 是否完成最终人工 review、merge 和 main regression；
+2. runtime persistence 是否继续遵守 ADR-014 的 P0 physical-schema compatibility；
 3. B 是否提交 Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract；
 4. D 的独立 frontend 修复是否通过重新审计，并改用 C 生成的 OpenAPI 类型。
 
-A2 Agent Runtime Contract 已实现并测试。下一步是 A/C contract review；B 的即时交付清单见
+A2 Agent Runtime Contract 已合并 main，C runtime alignment 已完成实现与 compatibility fix。
+下一步是 A 对原 PR 做最终人工 review、merge 和 main regression；B 的即时交付清单见
 `notes/requirements/B_P0_AI_DELIVERABLES.md`。D 已有 partial frontend foundation，但增量复审
 确认 clean install、production build、Vitest、Playwright、Domain mock 和 Agent runtime mock
 仍未达到 merge gate；D 继续独立修复且尚未合并，不阻塞 A2。动态 SHA 与逐项证据见
@@ -797,8 +799,20 @@ A2 的稳定事实：
 - VERIFY 使用显式 `has_repairable_issues` signal 选择 REPAIR 或 EXPORT；
 - EXPORT phase 不自动等于 COMPLETED；completion/failure 是显式 lifecycle；
 - `to_run_status()` 确定性投影 lifecycle、review、result artifact 和 latest error；
-- `POST /api/projects/{project_id}/runs/analyze` 与 `GET /api/runs/{run_id}` 未来直接返回
-  `RunStatus`，StoryStructure 由独立 structure/artifact endpoint 获取；
+- `POST /api/projects/{project_id}/runs/analyze` 与 `GET /api/runs/{run_id}` 在 C runtime
+  alignment 中直接返回 `RunStatus`，StoryStructure 由独立 structure/artifact endpoint 获取；
 - C 负责 persistence/FastAPI adapter；D 后续消费 C 的 OpenAPI generated types；
 - B 的 Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract 是当前
   vertical-slice 输入。
+
+# 19. P0 Runtime Persistence Compatibility
+
+- A2 已合并 main；本次 compatibility fix 不改变 `AgentState`、`RunStatus`、
+  `RunLifecycleStatus` 或 Phase/Task canonical contract。
+- P0 物理 `agent_runs` 表保留 legacy `stage`，其值只映射 `AgentState.phase.value`。
+- 完整状态以 `AgentState` JSON 存在 `checkpoint`，Task 在 P0 只存在 checkpoint 中。
+- P0 不引入 migration framework；未来物理 `phase/task` normalization 属于 C 的独立提案。
+- A 因 C 暂时不可投入且主线被阻断而执行一次 cross-owner emergency fix；完成后 storage/API
+  ownership 返回 C。
+- 跨 owner 原因、技术债和后续责任见
+  `notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md`；持久决策见 ADR-014。
