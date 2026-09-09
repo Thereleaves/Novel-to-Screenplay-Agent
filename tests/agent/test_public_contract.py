@@ -5,8 +5,11 @@ from packages.agent import (
     AgentState,
     RunLifecycleStatus,
     RunStatus,
+    apply_correction,
+    get_affected_artifacts,
     needs_review,
     next_phase,
+    record_correction_resolution,
     to_run_status,
 )
 from packages.domain import Phase, Task, ValidationIssue
@@ -17,8 +20,11 @@ def test_stable_public_imports() -> None:
     assert AgentError.__name__ == "AgentError"
     assert RunStatus.__name__ == "RunStatus"
     assert RunLifecycleStatus.__name__ == "RunLifecycleStatus"
+    assert callable(apply_correction)
+    assert callable(get_affected_artifacts)
     assert callable(needs_review)
     assert callable(next_phase)
+    assert callable(record_correction_resolution)
     assert callable(to_run_status)
 
 
