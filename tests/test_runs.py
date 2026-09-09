@@ -1,9 +1,12 @@
 """agent_runs 持久化、checkpoint 往返与 RunStatus API 契约测试（成员 C）。"""
 from __future__ import annotations
 
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
+from apps.api.deps import get_db
 from apps.api.main import app
 from packages.agent import AgentError, AgentState, RunLifecycleStatus
 from packages.domain import Phase, Task
@@ -39,8 +42,7 @@ def test_persist_and_load_run_round_trip(session):
     persist_run(session, state)
 
     row = session.get(AgentRun, state.run_id)
-    assert row.phase == "ANALYZE"
-    assert row.task == "ATTRIBUTE_DIALOGUE"
+    assert row.stage == "ANALYZE"
     assert row.status == "RUNNING"
     assert row.error == ""
 
@@ -82,6 +84,59 @@ def test_error_column_stores_latest_agent_error_json(session):
 def test_load_missing_run_raises_key_error(session):
     with pytest.raises(KeyError):
         load_run(session, "run:nope")
+
+
+def test_legacy_agent_runs_schema_compatibility(tmp_path):
+    """已有 main 数据库无需 ALTER TABLE 即可保存、读取并投影 canonical state。"""
+    db_path = tmp_path / "legacy.db"
+    with sqlite3.connect(db_path) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE agent_runs (
+                id VARCHAR NOT NULL PRIMARY KEY,
+                project_id VARCHAR NOT NULL,
+                stage VARCHAR NOT NULL,
+                status VARCHAR NOT NULL,
+                checkpoint TEXT NOT NULL,
+                error TEXT NOT NULL,
+                created_at DATETIME NOT NULL,
+                FOREIGN KEY(project_id) REFERENCES projects (id)
+            );
+            CREATE INDEX ix_agent_runs_project_id ON agent_runs (project_id);
+            """
+        )
+
+    init_db(f"sqlite:///{db_path.as_posix()}")
+    with sqlite3.connect(db_path) as connection:
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(agent_runs)")}
+    assert "stage" in columns
+    assert "phase" not in columns
+    assert "task" not in columns
+
+    legacy_session = get_session()
+    state = make_state(
+        run_id="run:legacy:0001",
+        phase=Phase.ANALYZE,
+        task=Task.ATTRIBUTE_DIALOGUE,
+        lifecycle_status=RunLifecycleStatus.RUNNING,
+    )
+    persist_run(legacy_session, state)
+    assert legacy_session.get(AgentRun, state.run_id).stage == "ANALYZE"
+    assert load_run(legacy_session, state.run_id) == state
+
+    def override_db():
+        yield legacy_session
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        with TestClient(app) as client:
+            response = client.get(f"/api/runs/{state.run_id}")
+        assert response.status_code == 200
+        assert response.json()["phase"] == "ANALYZE"
+        assert response.json()["task"] == "ATTRIBUTE_DIALOGUE"
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        legacy_session.close()
 
 
 def test_run_status_api_contract():
