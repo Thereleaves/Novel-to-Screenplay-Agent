@@ -72,13 +72,20 @@ class RawStoryStructure(BaseModel):
 
 1. **模型不得输出任何 canonical ID。** `char:` / `scene:` / `line:` / `block:` 全部由应用层 `packages.domain.ids.*` 分配。
 2. `mention` → `canonical_name`；`aliases` 去重后写入 `Character.aliases`。
-3. `start_span_id`/`end_span_id` 展开为闭区间内全部 `SourceSpan.id`，写入 `Scene.source_span_ids`。
-4. `cast_mentions` 经别名表解析为 `cast_ids`；解析不到则丢弃并生成一条 `unresolved`。
-5. 只有规范化后的结果才允许进入 `StoryStructure.model_validate()`。
+3. **`RawCharacter.confidence` 与 `RawCharacter.evidence_span_ids` 不写入 canonical `Character`**
+   （Domain v0.1.2 的 `Character` 不含这两个字段，且 `extra="forbid"`，塞入即 `ValidationError`）。
+   二者剥离后保留在 raw/review 元数据层（评测日志 + Review 载荷），供评分与人工复核使用。
+   `RawScene.confidence` 可以继续映射到 `Scene.confidence`（该字段存在）。
+4. `start_span_id`/`end_span_id` 展开为闭区间内全部 `SourceSpan.id`，写入 `Scene.source_span_ids`。
+5. `cast_mentions` 经别名表解析为 `cast_ids`；解析不到则丢弃并生成一条 `unresolved`。
+6. 只有规范化后的结果才允许进入 `StoryStructure.model_validate()`。
 
 ## 5. 置信度与 Review
 
-- `confidence < 0.70` 的 `RawCharacter` / `RawScene` 在规范化后写入对应实体的 `confidence`，并由应用层判定是否进入 `AgentState.pending_review_ids`。
+- `confidence ∈ [0,1]`，**阈值 0.70**。
+- `RawScene.confidence`：规范化后写入 `Scene.confidence`，并由应用层判定是否进入 `AgentState.pending_review_ids`。
+- `RawCharacter`：confidence / evidence_span_ids **保留在 raw/review 元数据**，不进 canonical 实体；
+  低置信度角色由应用层据此生成 review candidate。
 - 别名指向多个实体（如本章 `老板娘` 同时指摊贩妇人与当铺老板之妻）**必须**进 `unresolved`，`kind = ALIAS_CONFLICT`，不得任选一个静默归并。
 - **禁止**为了让 JSON 看起来完整而编造角色或场景：没有依据就留空列表。
 
