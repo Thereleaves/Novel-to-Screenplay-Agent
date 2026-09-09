@@ -28,6 +28,7 @@ def test_flush_llm_logs(session):
             stage="extract",
             model="deepseek-chat",
             model_tier="fast",
+            prompt_version="structure_extract@v0.1",
             prompt_tokens=10,
             completion_tokens=5,
             total_tokens=15,
@@ -46,6 +47,7 @@ def test_flush_llm_logs(session):
     assert len(rows) == 2
     assert rows[0].stage == "extract"
     assert rows[0].model_tier == "fast"
+    assert rows[0].prompt_version == "structure_extract@v0.1"
     assert rows[0].prompt_tokens == 10
     assert rows[0].total_tokens == 15
     assert rows[0].run_id == "run1"

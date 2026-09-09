@@ -1,5 +1,6 @@
 """文本解析单测（成员 C）。"""
 from packages.infra.parsing import (
+    count_hanzi,
     detect_chapters,
     normalize_text,
     parse_text,
@@ -77,3 +78,16 @@ def test_source_hash_stable():
     a = parse_text("相同内容。", document_id="x")
     b = parse_text("相同内容。", document_id="x")
     assert a.source_hash == b.source_hash
+
+
+def test_count_hanzi_counts_cjk_only():
+    assert count_hanzi("林澈和苏晚") == 5
+    assert count_hanzi("第一章 初遇。") == 5  # 标点/空格不计
+    assert count_hanzi("abc 123 ——") == 0
+
+
+def test_detect_chapters_numeric_only_is_known_limitation():
+    # 已知限制：纯数字分节（如「1.」「12」）不识别为章节，整体视为单章
+    chapters = detect_chapters(["1. 场景一", "2. 场景二"])
+    assert len(chapters) == 1
+    assert chapters[0].title is None

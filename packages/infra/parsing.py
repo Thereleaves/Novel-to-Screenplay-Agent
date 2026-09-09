@@ -109,8 +109,24 @@ def split_paragraphs(text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
+_HANZI_RE = re.compile(r"[一-鿿]")
+
+
+def count_hanzi(text: str) -> int:
+    """统计汉字数（CJK 基本区，不含标点与空白），作为源文档长度口径。"""
+    return len(_HANZI_RE.findall(text))
+
+
 def detect_chapters(paragraphs: list[str]) -> list[Chapter]:
-    """识别章节标题并返回章节边界。无标题时整个文档视为一章。"""
+    """识别章节标题并返回章节边界。无标题时整个文档视为一章。
+
+    支持的章节标题格式（见 ``_CHAPTER_RE``）：
+    - 「第X章/节/卷/回/部/集」，X 为中文数字或阿拉伯数字
+    - 「Chapter N」
+    - 序章 / 序言 / 楔子 / 引子 / 前言 / 尾声 / 终章 / 番外
+
+    已知限制：不识别纯数字分节（如「1.」「12」），这类素材会被静默视为单章。
+    """
     chapters: list[Chapter] = []
     current_index = 1
     current_title: str | None = None
