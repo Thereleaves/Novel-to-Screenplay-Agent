@@ -1,0 +1,337 @@
+# 小说转剧本 Agent
+
+## v1.4 · P0 Agent Runtime Contract Baseline
+
+| 文档项 | 内容 |
+|---|---|
+| 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
+| 日期 | 2026-09-08 |
+| 最近状态复核 | 2026-09-09 · D frontend PR #5 delta re-audit |
+| 上一基线 | v1.3 · P0 Contract Closure Baseline |
+| 当前里程碑 | A2 implemented/tested；A/C review pending |
+| 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
+
+## 0. 继承与变更边界
+
+本版本基于 v1.3。v1.3 中未被本文件修改的产品目标、P0/P1/P2 范围、Domain v0.1.2、
+Evidence、Correction、评测指标、团队 ownership 和非功能要求继续有效；发生冲突时以 v1.4
+为准。v1.3 保留为历史基线，不回写已经发生的状态变化。
+
+v1.4 的实质变化：
+
+- A1/A1.1/A1.2 Domain Contract v0.1.2 已合并到 `main` 并完成回归验证。
+- C parser、ProviderAdapter、SQLite/artifact、`agent_runs` 和 FastAPI skeleton 已合并验证。
+- D frontend PR #5 仍为 `BLOCKING_CHANGES_REQUIRED / D_FIX_IN_PROGRESS / NOT_MERGED`，
+  不阻塞 A2。
+- A2 已实现严格、可序列化的 `AgentState`、`AgentError`、`RunLifecycleStatus` 和
+  `RunStatus`。
+- REVIEW bypass、VERIFY 分流和外部状态投影已由纯确定性 helper 实现。
+- run API 精确方向冻结为直接返回 `RunStatus`，不引入空壳 `RunEnvelope`。
+- C 的数据库和 FastAPI 适配仍需 C review/实现，不在 A2 跨 owner 修改。
+- B 的即时 P0 AI 交付要求已经单独发出。
+
+## 1. 当前 P0 北极星
+
+```text
+Golden Chapter
+→ SourceSpan
+→ StoryStructure
+→ Human Review
+→ One Canonical Screenplay Scene
+```
+
+当前只构建单章 vertical slice。多章节 Project Memory、Character Knowledge Boundary、通用
+artifact DAG、用户主动局部改写、TipTap、迁移框架和生产级恢复仍为 P1 或 Stretch。
+
+## 2. 分层与所有权
+
+| 层 | Owner | 当前职责 |
+|---|---|---|
+| `packages.domain` | A | 业务 artifact contract；Domain revision v0.1.2 已冻结 |
+| `packages.agent` | A | runtime state、lifecycle、确定性路由、公共投影 |
+| `packages.infra` / `packages.storage` / `apps.api` | C | parser、provider、persistence、FastAPI adapter |
+| AI prompts / fixtures / eval | B | 语义任务、Golden 数据、Prompt Contract、指标 |
+| `apps.web` | D | UI、生成 OpenAPI 类型、Mock、E2E、Demo |
+
+共享类型必须复用：
+
+```python
+from packages.domain import Phase, Task, ValidationIssue
+```
+
+不得在 Agent、API、AI 或前端手写第二套 canonical `Phase`、`Task`、
+`ValidationIssue` 或 Domain model。
+
+## 3. A2 Agent Runtime Contract v0.1
+
+### 3.1 公共入口
+
+消费者只从稳定入口导入：
+
+```python
+from packages.agent import (
+    AgentError,
+    AgentState,
+    RunLifecycleStatus,
+    RunStatus,
+    needs_review,
+    next_phase,
+    to_run_status,
+)
+```
+
+所有模型使用 Pydantic v2、`extra="forbid"`，并可做 JSON dump/roundtrip。列表和字典使用
+`default_factory`。Runtime state 不保存数据库 session、ORM object、HTTP request/response、
+ProviderAdapter、LLM client、function/tool 或 UI state。
+
+### 3.2 `AgentState` 精确字段
+
+| 字段 | 类型 | 语义 |
+|---|---|---|
+| `run_id` | non-empty `str` | 一次运行的逻辑 ID |
+| `project_id` | non-empty `str` | 所属项目 ID |
+| `phase` | `Phase` | 当前工作流阶段；默认 `INGEST` |
+| `task` | `Task \| None` | 当前细粒度任务 |
+| `lifecycle_status` | `RunLifecycleStatus` | 显式生命周期；默认 `PENDING` |
+| `progress` | `float` in `[0, 1]` | UI hint；不参与路由 |
+| `source_artifact_id` | non-empty `str` | 当前 run 的源 artifact |
+| `structure_artifact_id` | `str \| None` | StoryStructure artifact |
+| `screenplay_artifact_id` | `str \| None` | CanonicalScreenplay artifact |
+| `rolebook_artifact_ids` | `list[str]` | 派生角色本 artifacts |
+| `correction_rule_ids` | `list[str]` | 已应用/关联修正规则 |
+| `pending_review_ids` | `list[str]` | 未解决人工确认项；review 唯一来源 |
+| `validation_issues` | `list[ValidationIssue]` | 内容/artifact 校验问题 |
+| `retry_count` | `dict[str, int >= 0]` | 按 task/tool key 的重试计数 |
+| `prompt_versions` | `dict[str, str]` | 本次运行实际使用的 Prompt 版本 |
+| `errors` | `list[AgentError]` | runtime/tool/workflow 错误 |
+
+不增加 `current_artifact_id`。外部结果指针按 screenplay → structure → source 的优先级从现有
+artifact 字段投影，避免第二 source of truth。
+
+### 3.3 `AgentError`
+
+| 字段 | 类型 |
+|---|---|
+| `code` | non-empty `str` |
+| `message` | non-empty `str` |
+| `phase` | `Phase` |
+| `task` | `Task \| None` |
+| `retryable` | `bool` |
+| `detail` | JSON value or `None` |
+
+`ValidationIssue` 表示内容/artifact validation；`AgentError` 表示 runtime、tool 或 workflow
+failure。P0 不建立复杂 Exception hierarchy。
+
+### 3.4 生命周期
+
+```text
+PENDING
+RUNNING
+WAITING_REVIEW
+COMPLETED
+FAILED
+```
+
+不变量：
+
+- `FAILED` 必须至少包含一个 `AgentError`。
+- `WAITING_REVIEW` 必须有非空 `pending_review_ids`。
+- `COMPLETED` 不能仍有待审项。
+- `phase == EXPORT` 不自动表示完成；完成由 `lifecycle_status` 明确表达。
+
+### 3.5 `RunStatus` 精确字段
+
+| 字段 | 类型 | 来源 |
+|---|---|---|
+| `run_id` | non-empty `str` | `AgentState.run_id` |
+| `project_id` | non-empty `str` | `AgentState.project_id` |
+| `phase` | `Phase` | current phase |
+| `task` | `Task \| None` | current task |
+| `status` | `RunLifecycleStatus` | lifecycle + review projection |
+| `progress` | `float` in `[0, 1]` | UI hint |
+| `review_required` | `bool` | `needs_review(state)` |
+| `result_artifact_id` | `str \| None` | most advanced primary artifact |
+| `error` | `AgentError \| None` | latest runtime error |
+
+`RunStatus` 已足以作为 POST/GET response，因此 v0.1 不创建 `RunEnvelope`。
+
+## 4. Deterministic Transition Contract
+
+`next_phase()` 是纯函数，不执行 LLM、tool 或 LangGraph，不修改传入 state。
+
+| 当前 Phase | 条件 | 下一 Phase |
+|---|---|---|
+| `INGEST` | — | `ANALYZE` |
+| `ANALYZE` | pending review 非空 | `REVIEW` |
+| `ANALYZE` | pending review 为空 | `ADAPT` |
+| `REVIEW` | pending review 非空 | `REVIEW` |
+| `REVIEW` | pending review 已清空 | `ADAPT` |
+| `ADAPT` | — | `DERIVE` |
+| `DERIVE` | — | `VERIFY` |
+| `VERIFY` | `has_repairable_issues=True` | `REPAIR` |
+| `VERIFY` | `has_repairable_issues=False` | `EXPORT` |
+| `REPAIR` | — | `VERIFY` |
+| `EXPORT` | terminal/idempotent routing | `EXPORT` |
+
+`ValidationIssue` 当前没有 `repairable` 字段，A2 不修改 Domain。A3/A4 后续计算显式的
+`has_repairable_issues` runtime signal。
+
+## 5. Human Review 与 Projection
+
+唯一 review 规则：
+
+```python
+needs_review(state) == bool(state.pending_review_ids)
+```
+
+`AgentState` 不保存 `review_required`。`to_run_status()` 的确定性优先级：
+
+1. 显式 `FAILED`；
+2. 显式 `COMPLETED`；
+3. 有待审项则 `WAITING_REVIEW`；
+4. 显式 `PENDING`；
+5. 其他状态为 `RUNNING`。
+
+## 6. Run API 方向
+
+```text
+POST /api/projects/{project_id}/runs/analyze
+→ RunStatus
+
+GET /api/runs/{run_id}
+→ RunStatus
+```
+
+`POST .../runs/analyze` 不返回裸 `StoryStructure`。结构是独立 artifact，通过：
+
+```text
+GET /api/projects/{project_id}/structure
+```
+
+或后续 artifact endpoint 获取。A2 只冻结契约，不实现 C-owned endpoint。
+
+## 7. C Runtime Compatibility Audit
+
+### 7.1 当前真实 shape
+
+`packages/storage/models.py.AgentRun` 当前包含：
+
+```text
+id (primary key / logical run_id)
+project_id
+stage (string, default INGEST)
+status (string, default pending)
+checkpoint (Text, JSON comment, default empty)
+error (Text, default empty)
+created_at
+```
+
+当前没有显式 `phase`/`task` 拆分、result/current artifact 字段、typed lifecycle、更新时间/
+完成时间，也没有 provisional `RunStatus` response model 或 `/runs` endpoint。这些字段明确是
+C runtime skeleton；A2 不修改它们。
+
+### 7.2 Alignment matrix
+
+| C Current | A2 Canonical | Required C Follow-up |
+|---|---|---|
+| `AgentRun.id` | `AgentState.run_id` / `RunStatus.run_id` | adapter 将 row `id` 作为逻辑 `run_id` |
+| `AgentRun.project_id` | `project_id` | 保持命名与非空校验一致 |
+| `stage: str` | `phase: Phase` + `task: Task \| None` | 读取时 parse enum；持久化 `.value`；评审是否拆列 |
+| `status: str = "pending"` | `RunLifecycleStatus` uppercase values | adapter 显式映射；不得创建第二套 canonical enum |
+| `checkpoint: Text` | complete `AgentState` JSON | 使用 `model_dump_json()` / `model_validate_json()`；定义空值策略 |
+| `error: Text` | `AgentError` / `RunStatus.error` | JSON adapter；外部投影使用 latest error |
+| no result field | artifact IDs + projected `result_artifact_id` | 从 checkpoint 投影或另提 schema change，不复制 current pointer |
+| `created_at` only | persistence metadata outside A2 | C 保留；若需 updated/finished 时间另行提案 |
+| no response model | `RunStatus` | FastAPI 直接复用 canonical response model |
+| no run endpoint | two frozen run routes | C 实现 endpoint 与 contract/integration tests |
+
+C 可以先通过 checkpoint adapter 兼容当前 schema。是否拆分列或迁移属于 C 的后续提案，不是
+A2 顺手改库表的理由。
+
+## 8. B Immediate Deliverables
+
+AI Semantic Contract Matrix 已完成。B 当前交付：
+
+- Golden Chapter；
+- expected `structure.json`；
+- 10 annotated snippets；
+- `structure_extract@v0.1`；
+- `dialogue_attribute@v0.1`；
+- `screenplay_generate@v0.1`。
+
+全部输出必须通过 Domain v0.1.2，不允许 free-form canonical IDs，必须保留 SourceSpan
+evidence，低置信度必须进入 review。详细边界与验收见
+`notes/requirements/B_P0_AI_DELIVERABLES.md`。
+
+## 9. D Frontend Status
+
+D 的 partial frontend foundation 仍在 `feat/frontend` / PR #5 独立修复，当前未合并。
+2026-09-09 delta re-audit 已确认 conflict marker 与 lint blocker 关闭，但 lockfile/`npm ci`、
+production build、Vitest、Playwright、Domain v0.1.2 mock alignment 和 A2 runtime mock alignment
+仍未通过。当前 synthetic merge 无冲突，D branch 落后 main 两个提交；这不等于 merge-ready。
+D 必须继续修复、同步 main、重跑门禁后再次请求审计；A2 不 checkout、不修改、不合并 D
+分支。完整动态证据见 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
+
+## 10. Stage Dependency
+
+```mermaid
+flowchart TD
+    A1["A1/A1.2 Domain v0.1.2\nmerged + main verified"] --> A2["A2 Runtime Contract\nimplemented + tested"]
+    C0["C Runtime Foundation\nmerged + verified"] --> CR["A/C Runtime Contract Review"]
+    A2 --> CR
+    CR --> CAPI["C aligns persistence + implements RunStatus APIs"]
+    BM["B Semantic Matrix complete"] --> BD["B Golden Chapter + prompts + annotations"]
+    BD --> VS["First Vertical Slice"]
+    CAPI --> VS
+    DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
+    CAPI --> DAPI
+    DAPI --> VS
+```
+
+## 11. A2 Milestone Status
+
+| Item | Status |
+|---|---|
+| AgentState | `IMPLEMENTED_TESTED` |
+| AgentError | `IMPLEMENTED_TESTED` |
+| RunLifecycleStatus | `IMPLEMENTED_TESTED` |
+| RunStatus | `IMPLEMENTED_TESTED` |
+| Phase/Task reuse | `IMPLEMENTED_TESTED` |
+| deterministic transitions | `IMPLEMENTED_TESTED` |
+| REVIEW bypass | `IMPLEMENTED_TESTED` |
+| VERIFY routing | `IMPLEMENTED_TESTED` |
+| public import contract | `IMPLEMENTED_TESTED` |
+| C persistence/API alignment | `PENDING_C_REVIEW` |
+| LangGraph/tools | `OUT_OF_A2_SCOPE` |
+| A3/A4/A5 | `NOT_STARTED` |
+
+## 12. Quality Gates
+
+A2 acceptance requires:
+
+```text
+tests/agent
+tests/domain
+full pytest
+ruff check .
+compileall packages apps
+pip check
+git diff --check
+```
+
+The dynamic command results, branch, commit, PR, and blocker state are recorded only in
+`notes/project_state.md`.
+
+## 13. Architecture Decisions
+
+- ADR-011 freezes P0 Domain Contract closure.
+- ADR-012 freezes the dialogue-block speaker invariant.
+- ADR-013 freezes the Agent Runtime Contract described here. The number is ADR-013 because ADR-012
+  was already occupied; historical ADRs are not overwritten.
+
+## 14. Next Engineering Gate
+
+A/C review the canonical runtime contract. In parallel, B delivers the Golden Chapter, prompt
+fixtures, and annotations; D independently clears PR #5 blockers. After C alignment, the team can
+enter A5 vertical-slice integration. A3 deterministic validation and A4 correction propagation remain
+separate scoped tasks and are not implied by A2 completion.

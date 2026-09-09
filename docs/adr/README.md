@@ -9,3 +9,4 @@ design baselines until a dedicated ADR is added.
 
 - [ADR-011: P0 Contract Closure](ADR-011-p0-contract-closure.md)
 - [ADR-012: Dialogue Block Speaker Invariant](ADR-012-dialogue-block-speaker-invariant.md)
+- [ADR-013: Agent Runtime Contract](ADR-013-agent-runtime-contract.md)
