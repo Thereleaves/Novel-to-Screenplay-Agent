@@ -1,13 +1,13 @@
 import type {
-  Screenplay,
-  ScreenplayBlock,
-  Rolebook,
-  Character,
-  ExportFormat,
-  ExportScope,
-} from '@/types'
+  MockScreenplay,
+  MockScreenplayBlock,
+  MockRolebook,
+  MockCharacter,
+  MockExportFormat,
+  MockExportScope,
+} from '@/mock/types'
 
-function speakerLabel(block: ScreenplayBlock, characters: Character[]): string {
+function speakerLabel(block: MockScreenplayBlock, characters: MockCharacter[]): string {
   if (!block.speaker_id) return ''
   const ch = characters.find((c) => c.id === block.speaker_id)
   return ch ? ch.name : block.speaker_id
@@ -20,8 +20,8 @@ function escapeMd(text: string): string {
 // ============= Markdown =============
 
 export function screenplayToMarkdown(
-  screenplay: Screenplay,
-  characters: Character[],
+  screenplay: MockScreenplay,
+  characters: MockCharacter[],
   options: { includeEvidence?: boolean; includeMetadata?: boolean } = {},
 ): string {
   const lines: string[] = []
@@ -76,7 +76,7 @@ export function screenplayToMarkdown(
 }
 
 export function rolebookToMarkdown(
-  rolebook: Rolebook,
+  rolebook: MockRolebook,
   options: { includeMetadata?: boolean } = {},
 ): string {
   const lines: string[] = []
@@ -122,8 +122,8 @@ export function rolebookToMarkdown(
 // ============= Word (HTML-based, opens in Word) =============
 
 export function screenplayToWord(
-  screenplay: Screenplay,
-  characters: Character[],
+  screenplay: MockScreenplay,
+  characters: MockCharacter[],
   options: { includeEvidence?: boolean; includeMetadata?: boolean } = {},
 ): string {
   const blocks: string[] = []
@@ -183,7 +183,7 @@ export function screenplayToWord(
 }
 
 export function rolebookToWord(
-  rolebook: Rolebook,
+  rolebook: MockRolebook,
   options: { includeMetadata?: boolean } = {},
 ): string {
   const blocks: string[] = []
@@ -232,7 +232,7 @@ export function rolebookToWord(
 // ============= JSON =============
 
 export function exportJSON(
-  data: Screenplay | Rolebook,
+  data: MockScreenplay | MockRolebook,
   metadata?: Record<string, unknown>,
 ): string {
   const payload = {
@@ -247,7 +247,7 @@ export function exportJSON(
 
 // ============= Download =============
 
-function getMimeAndExt(format: ExportFormat): { mime: string; ext: string } {
+function getMimeAndExt(format: MockExportFormat): { mime: string; ext: string } {
   switch (format) {
     case 'docx':
       return { mime: 'application/msword', ext: 'doc' }
@@ -258,7 +258,7 @@ function getMimeAndExt(format: ExportFormat): { mime: string; ext: string } {
   }
 }
 
-export function downloadFile(content: string, filename: string, format: ExportFormat): void {
+export function downloadFile(content: string, filename: string, format: MockExportFormat): void {
   const { mime, ext } = getMimeAndExt(format)
   const fullFilename = filename.endsWith(`.${ext}`) ? filename : `${filename}.${ext}`
   const blob = new Blob([content], { type: `${mime};charset=utf-8` })
@@ -275,12 +275,12 @@ export function downloadFile(content: string, filename: string, format: ExportFo
 // ============= Main entry =============
 
 export function generateExport(
-  format: ExportFormat,
-  scope: ExportScope,
+  format: MockExportFormat,
+  scope: MockExportScope,
   data: {
-    screenplay: Screenplay
-    characters: Character[]
-    rolebook?: Rolebook
+    screenplay: MockScreenplay
+    characters: MockCharacter[]
+    rolebook?: MockRolebook
   },
   options: { includeEvidence?: boolean; includeMetadata?: boolean } = {},
 ): { content: string; filename: string } {

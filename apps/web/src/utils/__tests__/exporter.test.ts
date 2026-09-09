@@ -4,7 +4,7 @@ import {
   mockScreenplay,
   mockCharacters,
   mockRolebookSuwan,
-} from '../mock/data'
+} from '../../mock/data'
 
 describe('exporter 纯函数', () => {
   describe('screenplayToMarkdown', () => {

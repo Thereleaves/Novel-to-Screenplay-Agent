@@ -6,7 +6,7 @@ import {
 } from '@ant-design/icons'
 import { mockRolebooks, mockCharacters } from '@/mock/data'
 import VersionMeta from '@/components/VersionMeta'
-import type { Rolebook } from '@/types'
+import type { MockRolebook } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
@@ -16,7 +16,7 @@ export default function RolebookPage() {
   const [selectedCharId, setSelectedCharId] = useState(availableCharacters[0]?.id ?? '')
   const [filterScene, setFilterScene] = useState<string | null>(null)
 
-  const rolebook: Rolebook | undefined = mockRolebooks[selectedCharId]
+  const rolebook: MockRolebook | undefined = mockRolebooks[selectedCharId]
   const character = mockCharacters.find((c) => c.id === selectedCharId)
 
   if (!rolebook || !character) {

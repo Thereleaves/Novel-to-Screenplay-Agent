@@ -5,15 +5,15 @@ import {
 } from 'antd'
 import {
   ApartmentOutlined, TeamOutlined, MessageOutlined, WarningOutlined,
-  MergeOutlined, SplitOutlined, SaveOutlined, CheckCircleOutlined,
+  MergeOutlined, ForkOutlined, SaveOutlined, CheckCircleOutlined,
   ExclamationCircleOutlined, FilterOutlined,
 } from '@ant-design/icons'
 import { useStore } from '@/store/useStore'
-import { mockStoryStructure, mockSourceSpans } from '@/mock/data'
+import { getStoryStructure, getSourceSpans } from '@/services/structureService'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
 import ImpactPreview from '@/components/ImpactPreview'
-import type { Character, DialogueLine, Scene, StoryStructure } from '@/types'
+import type { MockCharacter, MockDialogueLine, MockScene, MockStoryStructure } from '@/mock/types'
 
 const { Title, Text } = Typography
 
@@ -21,13 +21,13 @@ type TabKey = 'scenes' | 'characters' | 'dialogues' | 'pending'
 
 export default function StructureConfirm() {
   const { storyStructure } = useStore()
-  const structure: StoryStructure = storyStructure ?? mockStoryStructure
-  const spans = mockSourceSpans
+  const structure: MockStoryStructure = storyStructure ?? getStoryStructure()
+  const spans = getSourceSpans()
 
   const [activeTab, setActiveTab] = useState<TabKey>('scenes')
   const [selectedSceneId, setSelectedSceneId] = useState<string>(structure.scenes[0]?.id ?? '')
-  const [characters, setCharacters] = useState<Character[]>(structure.characters)
-  const [dialogues, setDialogues] = useState<DialogueLine[]>(structure.dialogue_lines)
+  const [characters, setCharacters] = useState<MockCharacter[]>(structure.characters)
+  const [dialogues, setDialogues] = useState<MockDialogueLine[]>(structure.dialogues)
   const [editingAlias, setEditingAlias] = useState<Record<string, string[]>>({})
   const [showImpact, setShowImpact] = useState(false)
 
@@ -81,7 +81,7 @@ export default function StructureConfirm() {
       title: '角色名',
       dataIndex: 'name',
       width: 140,
-      render: (name: string, record: Character) => (
+      render: (name: string, record: MockCharacter) => (
         <Input
           value={name}
           size="small"
@@ -93,7 +93,7 @@ export default function StructureConfirm() {
     {
       title: '别名',
       dataIndex: 'aliases',
-      render: (aliases: string[], record: Character) => (
+      render: (aliases: string[], record: MockCharacter) => (
         <Select
           mode="tags"
           value={aliases}
@@ -136,7 +136,7 @@ export default function StructureConfirm() {
       title: '说话人',
       dataIndex: 'speaker_id',
       width: 140,
-      render: (speakerId: string, record: DialogueLine) => (
+      render: (speakerId: string, record: MockDialogueLine) => (
         <Select
           value={speakerId}
           size="small"
@@ -240,7 +240,7 @@ export default function StructureConfirm() {
         <h1 className="page-title" style={{ margin: 0 }}>结构确认</h1>
         <Space>
           <Button icon={<MergeOutlined />}>合并场景</Button>
-          <Button icon={<SplitOutlined />}>拆分场景</Button>
+          <Button icon={<ForkOutlined />}>拆分场景</Button>
           <Button
             type="primary"
             icon={<SaveOutlined />}

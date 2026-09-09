@@ -9,11 +9,11 @@ import { mockScreenplay, mockCharacters, mockSourceSpans } from '@/mock/data'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
-import type { ScreenplayBlock, BlockType } from '@/types'
+import type { MockScreenplayBlock, MockBlockType } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
-const blockStyleMap: Record<BlockType, { fontWeight: string; fontSize: string; padding: string; color: string }> = {
+const blockStyleMap: Record<MockBlockType, { fontWeight: string; fontSize: string; padding: string; color: string }> = {
   heading: { fontWeight: '700', fontSize: '16px', padding: '16px 0 8px', color: '#6c8aff' },
   action: { fontWeight: '400', fontSize: '14px', padding: '4px 0', color: '#9499a8' },
   dialogue: { fontWeight: '400', fontSize: '14px', padding: '4px 0 4px 16px', color: '#e2e4ea' },
@@ -29,7 +29,7 @@ export default function ScreenplayPage() {
   const scene = screenplay.scenes[selectedSceneIdx]
   const sceneCast = scene?.cast_ids.map((id) => mockCharacters.find((c) => c.id === id)).filter(Boolean) ?? []
 
-  const renderBlock = (block: ScreenplayBlock) => {
+  const renderBlock = (block: MockScreenplayBlock) => {
     const style = blockStyleMap[block.block_type]
     const speaker = block.speaker_id ? mockCharacters.find((c) => c.id === block.speaker_id) : null
     const isActive = block.id === selectedBlockId

@@ -3,7 +3,7 @@ import { PlusOutlined, FolderOpenOutlined, DeleteOutlined, FileTextOutlined } fr
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import { useState } from 'react'
-import type { Project } from '@/types'
+import type { MockProject } from '@/mock/types'
 import dayjs from 'dayjs'
 
 const statusConfig: Record<string, { color: string; label: string }> = {
@@ -19,14 +19,14 @@ export default function ProjectList() {
   const [createOpen, setCreateOpen] = useState(false)
   const [form] = Form.useForm()
 
-  const handleOpen = (project: Project) => {
+  const handleOpen = (project: MockProject) => {
     setCurrentProject(project)
     navigate('/structure')
   }
 
   const handleCreate = () => {
     form.validateFields().then((values) => {
-      const newProject: Project = {
+      const newProject: MockProject = {
         id: `proj_${Date.now()}`,
         name: values.name,
         target_format: 'short_drama',

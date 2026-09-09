@@ -37,7 +37,7 @@ export type MockTask =
   | 'REPAIR_ISSUES'
   | 'GENERATE_EXPORT'
 
-export type MockRunStatus = 'PENDING' | 'RUNNING' | 'AWAITING_REVIEW' | 'SUCCEEDED' | 'FAILED'
+export type MockRunStatus = 'PENDING' | 'RUNNING' | 'WAITING_REVIEW' | 'COMPLETED' | 'FAILED'
 
 export type MockConfidenceLevel = 'high' | 'medium' | 'low'
 
@@ -207,12 +207,24 @@ export interface MockRolebook {
   version: number
 }
 
+export interface MockAliasRemapPayload {
+  alias: string
+  from_character_id?: string
+  to_character_id: string
+}
+
+export interface MockReassignSpeakerPayload {
+  dialogue_line_id: string
+  from_character_id?: string
+  to_character_id: string
+}
+
 export interface MockCorrectionRule {
   id: string
   project_id: string
   type: MockCorrectionType
   scope: string
-  payload: Record<string, unknown>
+  payload: MockAliasRemapPayload | MockReassignSpeakerPayload
   affected_ids: string[]
   created_by: string
   version: number
@@ -251,7 +263,7 @@ export interface MockRunEvent {
 }
 
 export interface MockAgentRun {
-  id: string
+  run_id: string
   project_id: string
   phase: MockPhase
   task?: MockTask
@@ -259,6 +271,8 @@ export interface MockAgentRun {
   progress: number
   message: string
   pending_review_count: number
+  review_required: boolean
+  result_artifact_id: string | null
   error: string | null
   started_at: string
   finished_at: string | null

@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons'
 import { useStore } from '@/store/useStore'
 import StageProgress from './StageProgress'
-import { mockValidationReport } from '@/mock/data'
+import { getValidationReport } from '@/services/screenplayService'
 import type { MockIssueSeverity as IssueSeverity } from '@/mock/types'
 
 const { Text, Title } = Typography
@@ -22,7 +22,7 @@ const severityConfig: Record<IssueSeverity, { color: string; icon: React.ReactNo
 
 export default function RunDrawer() {
   const { drawerOpen, setDrawerOpen, currentRun } = useStore()
-  const issues = mockValidationReport.issues
+  const issues = getValidationReport().issues
 
   if (!currentRun) return null
 
@@ -36,8 +36,9 @@ export default function RunDrawer() {
           <ThunderboltOutlined style={{ color: '#6c8aff' }} />
           <span>运行状态</span>
           {currentRun.status === 'RUNNING' && <Badge status="processing" text="运行中" />}
+          {currentRun.status === 'WAITING_REVIEW' && <Badge status="warning" text="待确认" />}
           {currentRun.status === 'FAILED' && <Badge status="error" text="失败" />}
-          {currentRun.status === 'SUCCEEDED' && <Badge status="success" text="成功" />}
+          {currentRun.status === 'COMPLETED' && <Badge status="success" text="成功" />}
         </Space>
       }
       placement="right"

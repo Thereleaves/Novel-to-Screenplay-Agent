@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { MockProject as Project, MockAgentRun as AgentRun, MockStoryStructure as StoryStructure } from '@/mock/types'
+import type { MockProject, MockAgentRun, MockStoryStructure } from '@/mock/types'
 import {
   mockProjects,
   mockAgentRun,
@@ -14,15 +14,15 @@ import {
  * 不代表正式 A2 Agent Contract
  */
 interface AppState {
-  projects: Project[]
-  currentProject: Project | null
-  currentRun: AgentRun | null
-  storyStructure: StoryStructure | null
+  projects: MockProject[]
+  currentProject: MockProject | null
+  currentRun: MockAgentRun | null
+  storyStructure: MockStoryStructure | null
   drawerOpen: boolean
-  setProjects: (projects: Project[]) => void
-  setCurrentProject: (project: Project | null) => void
-  setCurrentRun: (run: AgentRun | null) => void
-  setStoryStructure: (structure: StoryStructure | null) => void
+  setProjects: (projects: MockProject[]) => void
+  setCurrentProject: (project: MockProject | null) => void
+  setCurrentRun: (run: MockAgentRun | null) => void
+  setStoryStructure: (structure: MockStoryStructure | null) => void
   setDrawerOpen: (open: boolean) => void
 }
 

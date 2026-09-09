@@ -1,22 +1,22 @@
 ﻿import type {
-  MockProject as Project,
-  MockSourceSpan as SourceSpan,
-  MockCharacter as Character,
-  MockScene as Scene,
-  MockDialogueLine as DialogueLine,
-  MockScreenplayBlock as ScreenplayBlock,
-  MockScreenplayScene as ScreenplayScene,
-  MockScreenplay as Screenplay,
-  MockRolebook as Rolebook,
-  MockCorrectionRule as CorrectionRule,
-  MockValidationReport as ValidationReport,
-  MockStoryStructure as StoryStructure,
-  MockAgentRun as AgentRun,
+  MockProject,
+  MockSourceSpan,
+  MockCharacter,
+  MockScene,
+  MockDialogueLine,
+  MockScreenplayBlock,
+  MockScreenplayScene,
+  MockScreenplay,
+  MockRolebook,
+  MockCorrectionRule,
+  MockValidationReport,
+  MockStoryStructure,
+  MockAgentRun,
 } from './types'
 
 // ============= Projects =============
 
-export const mockProjects: Project[] = [
+export const mockProjects: MockProject[] = [
   {
     id: 'proj_demo',
     name: '暗巷追踪·第一章',
@@ -39,7 +39,7 @@ export const mockProjects: Project[] = [
 
 // ============= Source Spans =============
 
-export const mockSourceSpans: SourceSpan[] = [
+export const mockSourceSpans: MockSourceSpan[] = [
   { id: 'src:doc_01:001:0038', document_id: 'doc_01', chapter_index: 1, paragraph_index: 38,
     original_text: '夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。',
     normalized_text: '夜幕低垂，林澈拉着苏晚钻进了城中村的一条旧巷。巷子两侧的墙壁斑驳剥落，头顶的电线交错如蛛网。远处传来急促的脚步声，显然追兵已经不远了。',
@@ -79,7 +79,7 @@ export const mockSourceSpans: SourceSpan[] = [
 
 // ============= Characters =============
 
-export const mockCharacters: Character[] = [
+export const mockCharacters: MockCharacter[] = [
   {
     id: 'char_linche',
     canonical_name: '林澈',
@@ -128,7 +128,7 @@ export const mockCharacters: Character[] = [
 
 // ============= Scenes =============
 
-export const mockScenes: Scene[] = [
+export const mockScenes: MockScene[] = [
   {
     id: 'scene_001',
     chapter_id: 'chapter_001',
@@ -179,7 +179,7 @@ export const mockScenes: Scene[] = [
 
 // ============= Dialogue Lines =============
 
-export const mockDialogueLines: DialogueLine[] = [
+export const mockDialogueLines: MockDialogueLine[] = [
   {
     id: 'line_001',
     scene_id: 'scene_001',
@@ -262,7 +262,7 @@ export const mockDialogueLines: DialogueLine[] = [
 
 // ============= Screenplay =============
 
-export const mockScreenplayScenes: ScreenplayScene[] = [
+export const mockScreenplayScenes: MockScreenplayScene[] = [
   {
     id: 'sp_scene_001',
     source_scene_id: 'scene_001',
@@ -454,7 +454,7 @@ export const mockScreenplayScenes: ScreenplayScene[] = [
   },
 ]
 
-export const mockScreenplay: Screenplay = {
+export const mockScreenplay: MockScreenplay = {
   schema_version: '0.1',
   project_id: 'proj_demo',
   version: 3,
@@ -463,7 +463,7 @@ export const mockScreenplay: Screenplay = {
 
 // ============= Rolebook: 苏晚 =============
 
-export const mockRolebookSuwan: Rolebook = {
+export const mockRolebookSuwan: MockRolebook = {
   character_id: 'char_suwan',
   character_name: '苏晚',
   scene_entries: [
@@ -500,7 +500,7 @@ export const mockRolebookSuwan: Rolebook = {
 
 // ============= Rolebook: 林澈 =============
 
-export const mockRolebookLinche: Rolebook = {
+export const mockRolebookLinche: MockRolebook = {
   character_id: 'char_linche',
   character_name: '林澈',
   scene_entries: [
@@ -528,20 +528,20 @@ export const mockRolebookLinche: Rolebook = {
   version: 3,
 }
 
-export const mockRolebooks: Record<string, Rolebook> = {
+export const mockRolebooks: Record<string, MockRolebook> = {
   char_suwan: mockRolebookSuwan,
   char_linche: mockRolebookLinche,
 }
 
 // ============= Correction Rules =============
 
-export const mockCorrectionRules: CorrectionRule[] = [
+export const mockCorrectionRules: MockCorrectionRule[] = [
   {
     id: 'rule_20260902_001',
     project_id: 'proj_demo',
     type: 'ALIAS_REMAP',
     scope: 'PROJECT',
-    payload: { from_alias: '少爷', to_character_id: 'char_linche' },
+    payload: { alias: '少爷', to_character_id: 'char_linche' },
     affected_ids: ['scene_001', 'scene_002', 'scene_003', 'rolebook_char_linche'],
     created_by: 'user',
     version: 1,
@@ -560,7 +560,7 @@ export const mockCorrectionRules: CorrectionRule[] = [
 
 // ============= Validation Report =============
 
-export const mockValidationReport: ValidationReport = {
+export const mockValidationReport: MockValidationReport = {
   project_id: 'proj_demo',
   version: 3,
   issues: [
@@ -569,7 +569,7 @@ export const mockValidationReport: ValidationReport = {
       severity: 'warning',
       message: '剧本块 blk_003_006 无 source_span_ids，已标记为 ADDITION',
       scene_id: 'scene_003',
-      id: 'blk_003_006',
+      block_id: 'blk_003_006',
       suggestion: '确认 AI 补充对白是否合理，或补充原文证据',
     },
     {
@@ -577,7 +577,7 @@ export const mockValidationReport: ValidationReport = {
       severity: 'warning',
       message: 'line_006 说话人置信度 0.65，低于阈值 0.7',
       scene_id: 'scene_003',
-      id: 'blk_003_006',
+      block_id: 'blk_003_006',
       suggestion: '人工确认追兵头目的台词归属',
     },
     {
@@ -585,7 +585,7 @@ export const mockValidationReport: ValidationReport = {
       severity: 'info',
       message: '"林少" 与 "少爷" 均指向 char_linche，建议统一别名',
       scene_id: null,
-      id: null,
+      block_id: null,
       suggestion: '在角色管理中合并别名',
     },
   ],
@@ -593,7 +593,7 @@ export const mockValidationReport: ValidationReport = {
 
 // ============= Story Structure (aggregate) =============
 
-export const mockStoryStructure: StoryStructure = {
+export const mockStoryStructure: MockStoryStructure = {
   schema_version: '0.1',
   project_id: 'proj_demo',
   version: 1,
@@ -605,8 +605,8 @@ export const mockStoryStructure: StoryStructure = {
 
 // ============= Agent Run =============
 
-export const mockAgentRun: AgentRun = {
-  id: 'run_20260902_001',
+export const mockAgentRun: MockAgentRun = {
+  run_id: 'run_20260902_001',
   project_id: 'proj_demo',
   phase: 'ADAPT',
   task: 'ADAPT_SCENE',
@@ -614,6 +614,8 @@ export const mockAgentRun: AgentRun = {
   progress: 0.62,
   message: 'scene 2/3',
   pending_review_count: 1,
+  review_required: false,
+  result_artifact_id: null,
   error: null,
   started_at: '2026-09-03T16:25:00Z',
   finished_at: null,

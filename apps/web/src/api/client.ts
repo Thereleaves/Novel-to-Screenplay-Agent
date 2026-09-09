@@ -60,12 +60,12 @@ export function subscribeRunEvents(
 
 // ============= Export API =============
 
-import type { ExportRequest, ExportResult } from '@/types'
+import type { MockExportRequest, MockExportResult } from '@/mock/types'
 
 export async function requestExport(
-  req: ExportRequest,
-): Promise<ExportResult> {
-  return apiRequest<ExportResult>('/exports', {
+  req: MockExportRequest,
+): Promise<MockExportResult> {
+  return apiRequest<MockExportResult>('/exports', {
     method: 'POST',
     body: JSON.stringify(req),
   })
@@ -73,12 +73,12 @@ export async function requestExport(
 
 export async function getExport(
   exportId: string,
-): Promise<ExportResult> {
-  return apiRequest<ExportResult>(`/exports/${exportId}`)
+): Promise<MockExportResult> {
+  return apiRequest<MockExportResult>(`/exports/${exportId}`)
 }
 
 export async function listExports(
   projectId: string,
-): Promise<ExportResult[]> {
-  return apiRequest<ExportResult[]>(`/projects/${projectId}/exports`)
+): Promise<MockExportResult[]> {
+  return apiRequest<MockExportResult[]>(`/projects/${projectId}/exports`)
 }

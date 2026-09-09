@@ -8,7 +8,7 @@ import {
 import { mockScreenplay, mockSourceSpans, mockValidationReport, mockCharacters, mockRolebookSuwan } from '@/mock/data'
 import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
-import type { ScreenplayBlock } from '@/types'
+import type { MockScreenplayBlock } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
@@ -29,7 +29,7 @@ export default function ComparePage() {
 
   const issues = mockValidationReport.issues
 
-  const renderBlock = (block: ScreenplayBlock) => {
+  const renderBlock = (block: MockScreenplayBlock) => {
     const isHighlighted = selectedSpan && block.source_span_ids.includes(selectedSpan.id)
     const isSelected = block.id === selectedBlockId
     const speaker = block.speaker_id

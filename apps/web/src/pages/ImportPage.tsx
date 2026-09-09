@@ -3,7 +3,7 @@ import { Card, Row, Col, Input, Upload, Button, Space, Statistic, Tag, Typograph
 import { InboxOutlined, FileTextOutlined, PlayCircleOutlined, CopyOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
-import { mockNovelText } from '@/mock/data'
+import { getDemoNovelText } from '@/services/projectService'
 
 const { TextArea } = Input
 const { Title, Text } = Typography
@@ -27,7 +27,7 @@ export default function ImportPage() {
   const inRange = charCount.chinese >= 3000 && charCount.chinese <= 10000
 
   const handlePasteDemo = () => {
-    setText(mockNovelText)
+    setText(getDemoNovelText())
     message.success('已粘贴演示文本')
   }
 

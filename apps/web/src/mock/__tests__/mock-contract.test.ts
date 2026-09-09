@@ -6,7 +6,8 @@ import {
   mockSourceSpans,
   mockDialogueLines,
   mockCorrectionRules,
-} from '../mock/data'
+  mockAgentRun,
+} from '../data'
 
 /**
  * Mock types 与 Domain Contract v0.1.2 对齐验证
@@ -107,6 +108,31 @@ describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
     it('包含 REASSIGN_SPEAKER 类型', () => {
       const reassign = mockCorrectionRules.filter((r) => r.type === 'REASSIGN_SPEAKER')
       expect(reassign.length).toBeGreaterThan(0)
+    })
+
+    it('ALIAS_REMAP payload 有 alias 和 to_character_id', () => {
+      const aliasRemap = mockCorrectionRules.find((r) => r.type === 'ALIAS_REMAP')
+      expect(aliasRemap).toBeDefined()
+      const payload = aliasRemap!.payload as { alias: string; to_character_id: string }
+      expect(payload.alias).toBeDefined()
+      expect(payload.to_character_id).toBeDefined()
+    })
+  })
+
+  describe('AgentRun', () => {
+    it('使用 run_id 而非 id', () => {
+      expect(mockAgentRun.run_id).toBeDefined()
+      expect((mockAgentRun as unknown as Record<string, unknown>).id).toBeUndefined()
+    })
+
+    it('status 使用 A2 lifecycle 值', () => {
+      const validStatuses = ['PENDING', 'RUNNING', 'WAITING_REVIEW', 'COMPLETED', 'FAILED']
+      expect(validStatuses).toContain(mockAgentRun.status)
+    })
+
+    it('有 review_required 和 result_artifact_id 字段', () => {
+      expect(mockAgentRun).toHaveProperty('review_required')
+      expect(mockAgentRun).toHaveProperty('result_artifact_id')
     })
   })
 })

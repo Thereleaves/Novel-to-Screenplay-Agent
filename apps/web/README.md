@@ -6,19 +6,25 @@
 
 | 模块 | 状态 | 说明 |
 |------|------|------|
-| React + TypeScript + Vite | ✅ IMPLEMENTED | 基础框架搭建完成 |
-| Ant Design 5 暗色主题 | ✅ IMPLEMENTED | 主题配置完成 |
-| Zustand 状态管理 | ✅ IMPLEMENTED | 全局状态已接入 |
-| Mock 数据 | ✅ IMPLEMENTED | 所有页面均可 mock 浏览 |
-| 6 个页面 UI | ✅ MOCK | 静态交互可用，未接真实 API |
-| 导出功能 | ✅ MOCK | 浏览器端纯函数实现，未接后端导出 API |
-| Domain Types | ⚠️ PROVISIONAL | 使用 Mock types，对齐 v0.1.2 核心字段 |
-| RunStatus | ⚠️ PROVISIONAL | Phase/Task mock，等 A2 正式 contract |
-| SSE / Idempotency | 🔧 STRETCH | 已预留接口，P0 不承诺可用 |
-| TipTap 编辑器 | 🔌 PLANNED | P1 实现，当前为静态展示 |
-| OpenAPI generated client | ⏳ WAITING_FOR_OPENAPI | 待 C 提供 openapi.json |
-| Vitest 单元测试 | ✅ IMPLEMENTED | exporter + mock contract 纯函数测试 |
-| Playwright E2E | 🧪 MINIMUM | 仅 smoke 测试，完整覆盖待 API 稳定后 |
+| React + TypeScript + Vite | IMPLEMENTED | 基础框架搭建完成 |
+| Ant Design 5 暗色主题 | IMPLEMENTED | 主题配置完成 |
+| Zustand 状态管理 | IMPLEMENTED | 全局状态已接入 |
+| Mock 数据 | IMPLEMENTED / MOCK | 所有页面均可 mock 浏览 |
+| Import / Project 页 | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
+| Structure Review | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
+| Screenplay | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
+| Rolebook | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
+| Evidence / Export | IMPLEMENTED / MOCK | 浏览器端纯函数实现，未接后端导出 API |
+| Domain Types | PROVISIONAL | 使用 Mock types，对齐 v0.1.2 核心字段 |
+| RunStatus | PROVISIONAL / WAITING_FOR_A2_OPENAPI | Phase/Task mock，等 A2 正式 contract |
+| Real backend integration | NOT_IMPLEMENTED | 待 OpenAPI 接入 |
+| Service / Adapter 层 | IMPLEMENTED | Import、Structure、RunStatus 主路径已抽到 service |
+| Vitest 单元测试 | IMPLEMENTED | exporter + mock contract 纯函数测试 |
+| Playwright E2E | PLANNED | smoke 测试已编写，待浏览器环境就绪 |
+| SSE | STRETCH | 已预留接口，P0 不承诺可用 |
+| Idempotency | STRETCH | 已预留接口，P0 不承诺可用 |
+| TipTap 编辑器 | PLANNED | P1 实现，当前为静态展示 |
+| OpenAPI generated client | WAITING_FOR_OPENAPI | 待 C 提供 openapi.json |
 
 ## 技术栈
 
@@ -28,7 +34,7 @@
 - Zustand 状态管理
 - React Router 6
 - Vitest 单元测试
-- Playwright E2E（smoke only）
+- Playwright E2E（PLANNED）
 
 ## 目录结构
 
@@ -39,18 +45,24 @@ apps/web/
 │   ├── components/       # 公共组件
 │   ├── layouts/          # 主布局
 │   ├── mock/             # Mock 数据 + Provisional types
-│   │   ├── types.ts      # ⚠️ Mock/Provisional 类型（非 canonical）
-│   │   └── data.ts       # Mock 数据
+│   │   ├── types.ts      # Mock/Provisional 类型（非 canonical）
+│   │   ├── data.ts       # Mock 数据
+│   │   └── __tests__/    # Mock contract 单元测试
 │   ├── pages/            # 6 个页面
+│   ├── services/         # Service/Adapter 层（当前 → mock，未来 → OpenAPI）
 │   ├── store/            # Zustand 全局状态
-│   ├── types/            # 兼容层，从 mock/types re-export
 │   ├── utils/            # 工具函数（exporter 等）
+│   │   └── __tests__/    # exporter 单元测试
 │   ├── App.tsx           # 路由配置
 │   ├── main.tsx          # 入口文件
 │   └── index.css         # 全局样式
+├── tests/
+│   └── e2e/              # Playwright smoke 测试（PLANNED）
 ├── index.html
 ├── package.json
 ├── vite.config.ts
+├── vitest.config.ts
+├── playwright.config.ts
 ├── tsconfig.json
 ├── .eslintrc.cjs
 └── .gitignore
@@ -76,23 +88,24 @@ npm run lint
 # 单元测试
 npm run test
 
-# E2E 测试（最小 smoke）
+# E2E 测试（需安装 Playwright 浏览器）
+# npx playwright install chromium
 npm run e2e
 ```
 
 > 当前使用 Mock 数据，无需后端即可浏览全部页面交互。
-> 接入真实 API 后，mock 层将被 OpenAPI generated client 替换。
+> 接入真实 API 后，service 层将替换 mock 调用为 OpenAPI client。
 
 ## 页面列表
 
 | 页面 | 路径 | 状态 |
 |------|------|------|
-| 项目首页 | `/` | ✅ MOCK |
-| 导入页 | `/import` | ✅ MOCK |
-| 结构确认页 | `/structure` | ✅ MOCK |
-| 剧本页 | `/screenplay` | ✅ MOCK |
-| 角色本页 | `/rolebook` | ✅ MOCK |
-| 对照页 / 导出 | `/compare` | ✅ MOCK |
+| 项目首页 | `/projects` | IMPLEMENTED / MOCK |
+| 导入页 | `/import` | IMPLEMENTED / MOCK |
+| 结构确认页 | `/structure` | IMPLEMENTED / MOCK |
+| 剧本页 | `/screenplay` | IMPLEMENTED / MOCK |
+| 角色本页 | `/rolebook` | IMPLEMENTED / MOCK |
+| 对照页 / 导出 | `/compare` | IMPLEMENTED / MOCK |
 
 > 路由当前为静态路径，未实现 `:projectId` 参数化路由。
 > 接入真实 API 后将改为参数化路由。
@@ -101,26 +114,36 @@ npm run e2e
 
 | 组件 | 状态 |
 |------|------|
-| RunDrawer | ✅ MOCK（含 Phase/Task 展示） |
-| StageProgress | ✅ MOCK |
-| ConfidenceBadge | ✅ MOCK |
-| EvidenceLevelTag | ✅ MOCK |
-| TransformationBadge | ✅ MOCK |
-| SourceSpanLink | ✅ MOCK |
-| VersionMeta | ✅ MOCK |
-| ImpactPreview | ✅ MOCK |
-| ExportPanel | ✅ MOCK（浏览器端纯函数导出） |
+| RunDrawer | MOCK（含 Phase/Task 展示） |
+| StageProgress | MOCK |
+| ConfidenceBadge | MOCK |
+| EvidenceLevelTag | MOCK |
+| TransformationBadge | MOCK |
+| SourceSpanLink | MOCK |
+| VersionMeta | MOCK |
+| ImpactPreview | MOCK |
+| ExportPanel | MOCK（浏览器端纯函数导出） |
+
+## Service / Adapter 层
+
+| Service | 覆盖页面 | 状态 |
+|---------|----------|------|
+| projectService | Import, ProjectList | IMPLEMENTED → mock |
+| structureService | StructureConfirm | IMPLEMENTED → mock |
+| screenplayService | Screenplay, Rolebook, Compare, RunDrawer | IMPLEMENTED → mock |
+
+> 当前 service 层返回 mock 数据，后续接入 OpenAPI 后替换为 generated client 调用。
 
 ## Mock 类型说明
 
 ### 为什么类型在 `mock/types.ts`？
 
-当前前端类型为 **Mock / Provisional**，不是 canonical Domain Contract。
+当前前端类型为 Mock / Provisional，不是 canonical Domain Contract。
 
 - 正式类型将从后端 OpenAPI 生成（FastAPI → openapi.json → TypeScript）
 - 当前字段尽量与 Domain Contract v0.1.2 对齐
-- 页面通过 mock 层消费数据，后续可直接替换为 OpenAPI client
-- `types/index.ts` 为兼容层，从 `mock/types` re-export
+- 页面通过 service 层消费数据，后续可直接替换为 OpenAPI client
+- 所有 Mock 类型保留 `Mock` 前缀，不伪装为 canonical contract
 
 ### 已对齐 v0.1.2 的核心字段
 
@@ -129,9 +152,19 @@ npm run e2e
 - `StoryStructure.dialogues`（非 dialogue_lines）
 - `ScreenplayBlock.id`（非 block_id）
 - `SourceSpan.original_text / normalized_text`
-- P0 Correction: `ALIAS_REMAP` / `REASSIGN_SPEAKER`
+- P0 Correction: `ALIAS_REMAP` / `REASSIGN_SPEAKER`（typed payload）
+- `CorrectionRule.payload`: `MockAliasRemapPayload | MockReassignSpeakerPayload`
 - DIALOGUE block → `speaker_id` 非空
 - Evidence: `source_span_ids` 或 `ADDITION + rationale`
+- `ValidationIssue.block_id`（非 id）
+
+### 已对齐 A2 canonical runtime contract 的字段
+
+- `MockRunStatus`: `PENDING | RUNNING | WAITING_REVIEW | COMPLETED | FAILED`
+- `MockAgentRun.run_id`（非 id）
+- `MockAgentRun.review_required` / `result_artifact_id`
+- `MockAgentRun.phase` / `task` 分离
+- Phase: `INGEST | ANALYZE | REVIEW | ADAPT | DERIVE | VERIFY | REPAIR | EXPORT`
 
 ### Mock / Provisional 的内容
 
@@ -142,15 +175,15 @@ npm run e2e
 
 ## 导出功能
 
-**当前状态：MOCK（浏览器端纯函数实现）**
+**当前状态：IMPLEMENTED / MOCK（浏览器端纯函数实现）**
 
 支持 3 种格式 × 3 种范围：
 
 | 格式 | 范围 | 状态 |
 |------|------|------|
-| Markdown | 完整剧本 / 角色本 / 全部 | ✅ 浏览器端生成 |
-| Word (.doc) | 完整剧本 / 角色本 | ✅ HTML-based，Word 可打开 |
-| JSON | 全部 | ✅ 完整结构化数据 |
+| Markdown | 完整剧本 / 角色本 / 全部 | 浏览器端生成 |
+| Word (.doc) | 完整剧本 / 角色本 | HTML-based，Word 可打开 |
+| JSON | 全部 | 完整结构化数据 |
 
 后端导出 API 接入后，将切换为服务端生成。
 
@@ -165,7 +198,8 @@ npm run e2e
 ### P0 待接入
 - [ ] C 提供 OpenAPI schema → 生成 TypeScript client
 - [ ] A2 完成 → 正式 Phase/Task 运行状态
-- [ ] 替换 mock 数据为真实 API 调用
+- [ ] 替换 service 层 mock 为真实 API 调用
+- [ ] Playwright 浏览器环境就绪 → smoke test PASS
 
 ### P1
 - [ ] TipTap 富文本编辑器集成

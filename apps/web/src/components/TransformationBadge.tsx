@@ -1,7 +1,7 @@
 import { Tooltip } from 'antd'
-import type { TransformationType } from '@/types'
+import type { MockTransformationType } from '@/mock/types'
 
-const config: Record<TransformationType, { className: string; label: string; desc: string }> = {
+const config: Record<MockTransformationType, { className: string; label: string; desc: string }> = {
   QUOTE: { className: 'tf-QUOTE', label: 'QUOTE', desc: '保留原句' },
   PARAPHRASE: { className: 'tf-PARAPHRASE', label: 'PARAPHRASE', desc: '改写' },
   VISUALIZE: { className: 'tf-VISUALIZE', label: 'VISUALIZE', desc: '视觉化' },
@@ -10,7 +10,7 @@ const config: Record<TransformationType, { className: string; label: string; des
 }
 
 interface Props {
-  type: TransformationType
+  type: MockTransformationType
   rationale?: string | null
 }
 
