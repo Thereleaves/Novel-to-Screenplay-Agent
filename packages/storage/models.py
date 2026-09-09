@@ -80,17 +80,16 @@ class AgentRun(Base):
     """一次 Agent 运行（对齐 A2 Runtime Contract）。
 
     ``checkpoint`` 是权威状态（``AgentState.model_dump_json()``）；
-    ``phase``/``task``/``status``/``error`` 为反规范化查询列，值取对应枚举
-    的 ``.value``（Phase / Task | None / RunLifecycleStatus），``error`` 存最新
-    ``AgentError`` 的 JSON（无错误则为空串）。
+    P0 保留 legacy 物理列 ``stage`` 以兼容已有 SQLite 数据库，其值为
+    ``AgentState.phase.value``。``task`` 只存在完整 checkpoint 中；``status`` 与
+    ``error`` 是反规范化查询/调试字段。
     """
 
     __tablename__ = "agent_runs"
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     project_id: Mapped[str] = mapped_column(String, ForeignKey("projects.id"), index=True)
-    phase: Mapped[str] = mapped_column(String, default="INGEST")  # Phase.value
-    task: Mapped[str | None] = mapped_column(String, nullable=True, default=None)  # Task.value
+    stage: Mapped[str] = mapped_column(String, default="INGEST")  # Phase.value（legacy 列名）
     status: Mapped[str] = mapped_column(String, default="PENDING")  # RunLifecycleStatus.value
     checkpoint: Mapped[str] = mapped_column(Text, default="")  # AgentState JSON
     error: Mapped[str] = mapped_column(Text, default="")  # 最新 AgentError JSON

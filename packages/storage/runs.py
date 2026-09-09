@@ -3,9 +3,9 @@
 对齐 A2 Runtime Contract（ADR-013）：
 - ``checkpoint`` 存 ``AgentState.model_dump_json()``（权威完整状态），
   读取用 ``AgentState.model_validate_json(...)`` 反序列化；
-- ``phase``/``task``/``status``/``error`` 为反规范化查询列，值取枚举
-  ``.value``（Phase / Task / RunLifecycleStatus 均为 str Enum，value 即大写字符串），
-  供按阶段/状态快速查询，不另起第二套状态语义。
+- P0 保留 legacy 物理列 ``stage``，写入 ``AgentState.phase.value``；
+- ``Task`` 只存在完整 checkpoint 中，不要求新增物理列或 migration framework；
+- ``status``/``error`` 是反规范化查询/调试列，不另起第二套状态语义。
 """
 from __future__ import annotations
 
@@ -20,8 +20,7 @@ def persist_run(session: Session, state: AgentState) -> AgentRun:
     row = AgentRun(
         id=state.run_id,
         project_id=state.project_id,
-        phase=state.phase.value,
-        task=state.task.value if state.task is not None else None,
+        stage=state.phase.value,
         status=state.lifecycle_status.value,
         checkpoint=state.model_dump_json(),
         error=state.errors[-1].model_dump_json() if state.errors else "",
