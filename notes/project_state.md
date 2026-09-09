@@ -11,7 +11,7 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-08
+last_updated: 2026-09-09
 status: A2_IMPLEMENTED_TESTED / A_C_REVIEW_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
@@ -64,7 +64,16 @@ b_ai_deliverables: REQUIREMENTS_ISSUED / DELIVERY_PENDING
 d_frontend:
   branch: feat/frontend
   pr: 5
-  status: BLOCKING_CHANGES_REQUIRED / D_FIX_IN_PROGRESS
+  previous_audited_commit: cc1ee5c32e99af2db68598c474838c9bf09d8f5f
+  current_audited_commit: 4829f1f2997ac718d96e5e6818b4dd854b688a0b
+  status: BLOCKING_CHANGES_REQUIRED / DELTA_REAUDIT_COMPLETE / D_FURTHER_FIX_REQUIRED
+  behind_main: 2
+  ahead_main: 4
+  merge_conflict: false
+  closed_blockers: [B1_CONFLICT_MARKERS, B4_LINT]
+  open_blockers: [B2_LOCKFILE, B3_BUILD, B5_VITEST, B6_PLAYWRIGHT, B7_REPRODUCIBLE_INSTALL]
+  partially_fixed: [B8_DOMAIN_MOCK_CONTRACT, B9_AGENT_RUNTIME_MOCK_CONTRACT]
+  review_record: notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md
   merged: false
   blocks_a2: false
 ```
@@ -82,7 +91,8 @@ d_frontend:
 - `main@9d82102` 已验证：Ruff PASS、full pytest 57 passed、
   `pip check` PASS。
 - A2 runtime contract 已在独立 feature branch 实现并通过专属测试；A/C contract review 待进行。
-- D PR #5 的只读审计结论为 blocking，D 正在独立修复且尚未合并；不阻塞 A2。
+- D PR #5 已完成一次 delta re-audit；仅 conflict marker 与 lint blocker 关闭，仍不可合并，
+  且不阻塞 A2。
 - B P0 AI 即时交付要求已发布，Golden Chapter、Prompt/fixture 与标注仍待交付。
 - 下列 `[ ]` 表示尚未验证完成。
 
@@ -401,13 +411,20 @@ AgentState/RunStatus 共享边界，C compatibility matrix 已记录；本分支
 
 ## Waiting from D
 
-- [ ] Clear PR #5 build/lint/Vitest/Playwright gates
-- [ ] Add and use a deterministic npm lockfile
-- [ ] Remove conflict markers and duplicate canonical Domain/run models
+- [x] Complete PR #5 delta re-audit at `4829f1f`
+- [x] Clear conflict-marker blocker
+- [x] Make ESLint runnable with zero lint errors
+- [ ] Add the single npm lockfile and pass clean `npm ci`
+- [ ] Fix production build
+- [ ] Fix Vitest imports and execute real tests
+- [ ] Fix Playwright config/dependency root and execute smoke tests
+- [ ] Complete Domain v0.1.2 mock/adapter alignment
+- [ ] Complete A2 RunStatus/Task/lifecycle mock alignment
 - [ ] Realign mocks after C publishes A2-based OpenAPI
-- [ ] Request a fresh A integration audit before merge
+- [ ] Sync current main and request another A integration audit before merge
 
-状态：`BLOCKING_CHANGES_REQUIRED / D_FIX_IN_PROGRESS / NOT_MERGED`。这些修复不阻塞
+状态：`BLOCKING_CHANGES_REQUIRED / DELTA_REAUDIT_COMPLETE / D_FURTHER_FIX_REQUIRED /
+NOT_MERGED`。复审记录见 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。这些修复不阻塞
 A2；依赖应通过 contract / fixture 并行推进，避免“等别人写完再开始”。
 
 # 7. First Vertical Slice Acceptance
@@ -498,8 +515,9 @@ Evidence Coverage       target ≈ 0.95+
 - C must align the provisional `agent_runs` strings/checkpoint and implement the two `RunStatus`
   endpoints before A5 integration. This follow-up did not require an A2 cross-owner edit.
 - B Golden Chapter/Prompt/annotation delivery remains a vertical-slice dependency.
-- D PR #5 remains blocking for frontend merge and is under independent D repair; it does not block
-  A2 contract review.
+- D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
+  remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
+  must continue independently; this does not block A2 contract review.
 
 已验证的 repository inspection：
 
@@ -517,7 +535,8 @@ Domain tests: 29 passed
 Feature-branch full tests: 95 passed with one upstream Starlette deprecation warning
 Lint: ruff 0.16.6, passed
 Dependency integrity: pip check passed
-Existing teammate code at inspection: C runtime foundation integrated through PR #2–#4; D PR #5 not merged
+Existing teammate code at inspection: C runtime foundation integrated through PR #2–#4; D PR #5
+delta re-audited at 4829f1f and not merged
 Existing conflicting domain models: none
 ```
 
@@ -639,3 +658,21 @@ Existing conflicting domain models: none
   independent frontend gate and does not block A2.
 - Passed all A2 completion gates: agent 38 passed, Domain 29 passed, full pytest 95 passed, Ruff,
   compileall, pip check, and `git diff --check`.
+
+## 2026-09-09
+
+- Refreshed `origin/main` and `origin/feat/frontend`; audited D PR #5 at `4829f1f` from a detached
+  temporary worktree without modifying D, main, or A2.
+- Verified the previous audit SHA is still an ancestor; D added one fix commit and is currently two
+  commits behind and four ahead of main. Synthetic merge inspection found no conflict.
+- Closed B1 conflict markers and B4 lint. Lint passed with 25 warnings.
+- Kept B2/B7 open because no lockfile exists and `npm ci` failed; kept B3 open because production
+  build still fails TypeScript/Vite configuration checks.
+- Kept B5 open because two Vitest suites fail import resolution and execute zero tests; kept B6 open
+  because the Playwright script/config/dependency roots do not produce a runnable smoke test.
+- Marked B8 and B9 partially fixed: provisional labels and some core names improved, but Domain
+  v0.1.2 and A2 lifecycle/Task/RunStatus incompatibilities remain.
+- Verified the dev server and seven SPA routes returned HTTP 200 shells; browser visual/runtime
+  review remains required, and the stale `structure.dialogue_lines` access is a likely runtime error.
+- Recorded the complete evidence and required D fixes in
+  `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`.

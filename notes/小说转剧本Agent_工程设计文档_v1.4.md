@@ -6,6 +6,7 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
+| 最近状态复核 | 2026-09-09 · D frontend PR #5 delta re-audit |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
 | 当前里程碑 | A2 implemented/tested；A/C review pending |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
@@ -265,9 +266,11 @@ evidence，低置信度必须进入 review。详细边界与验收见
 ## 9. D Frontend Status
 
 D 的 partial frontend foundation 仍在 `feat/frontend` / PR #5 独立修复，当前未合并。
-已知 gate 涵盖 build/lint/Vitest/Playwright、lockfile、conflict marker、重复 Domain TS model、
-mock drift 和过早冻结的 RunStatus。D 必须修复后重新请求审计；A2 不 checkout、不修改、
-不合并 D 分支。
+2026-09-09 delta re-audit 已确认 conflict marker 与 lint blocker 关闭，但 lockfile/`npm ci`、
+production build、Vitest、Playwright、Domain v0.1.2 mock alignment 和 A2 runtime mock alignment
+仍未通过。当前 synthetic merge 无冲突，D branch 落后 main 两个提交；这不等于 merge-ready。
+D 必须继续修复、同步 main、重跑门禁后再次请求审计；A2 不 checkout、不修改、不合并 D
+分支。完整动态证据见 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
 
 ## 10. Stage Dependency
 

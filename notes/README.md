@@ -13,3 +13,9 @@
 
 不得用 v1.1/v1.2/v1.3 的旧设计覆盖 v1.4、`gptcontext.md` 或 `project_state.md` 中已经确认的
 P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `project_state.md` 中标记完成。
+
+## Supporting records
+
+- `contracts/`：共享契约审查材料。
+- `requirements/`：发给各 owner 的交付要求。
+- `reviews/`：只读审计与复审证据；最新状态仍以 `project_state.md` 为准。
