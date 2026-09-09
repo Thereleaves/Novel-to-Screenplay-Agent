@@ -3,6 +3,7 @@
 from packages.storage import models
 from packages.storage.artifacts import read_artifact, read_latest_artifact, save_artifact
 from packages.storage.db import Base, get_db, get_session, init_db
+from packages.storage.runs import load_run, persist_run
 from packages.storage.sinks import flush_llm_logs
 
 __all__ = [
@@ -11,7 +12,9 @@ __all__ = [
     "get_db",
     "get_session",
     "init_db",
+    "load_run",
     "models",
+    "persist_run",
     "read_artifact",
     "read_latest_artifact",
     "save_artifact",

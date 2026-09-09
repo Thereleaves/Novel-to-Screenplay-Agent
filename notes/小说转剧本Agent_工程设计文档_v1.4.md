@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-09 · D frontend PR #5 delta re-audit |
+| 最近状态复核 | 2026-09-09 · C runtime compatibility fix + D frontend delta re-audit |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A2 implemented/tested；A/C review pending |
+| 当前里程碑 | A2 merged to main；C runtime alignment fixed/tested；PR #7 review pending |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -21,13 +21,14 @@ v1.4 的实质变化：
 
 - A1/A1.1/A1.2 Domain Contract v0.1.2 已合并到 `main` 并完成回归验证。
 - C parser、ProviderAdapter、SQLite/artifact、`agent_runs` 和 FastAPI skeleton 已合并验证。
-- D frontend PR #5 仍为 `BLOCKING_CHANGES_REQUIRED / D_FIX_IN_PROGRESS / NOT_MERGED`，
+- D frontend PR #5 仍为 `BLOCKING_CHANGES_REQUIRED / D_FURTHER_FIX_REQUIRED / NOT_MERGED`，
   不阻塞 A2。
-- A2 已实现严格、可序列化的 `AgentState`、`AgentError`、`RunLifecycleStatus` 和
-  `RunStatus`。
+- A2 严格、可序列化的 `AgentState`、`AgentError`、`RunLifecycleStatus` 和 `RunStatus`
+  已合并 main。
 - REVIEW bypass、VERIFY 分流和外部状态投影已由纯确定性 helper 实现。
 - run API 精确方向冻结为直接返回 `RunStatus`，不引入空壳 `RunEnvelope`。
-- C 的数据库和 FastAPI 适配仍需 C review/实现，不在 A2 跨 owner 修改。
+- C 的数据库和 FastAPI 适配已实现；A 临时完成 SQLite compatibility blocker 修复，等待
+  PR #7 最终 review/merge。
 - B 的即时 P0 AI 交付要求已经单独发出。
 
 ## 1. 当前 P0 北极星
@@ -248,6 +249,38 @@ C runtime skeleton；A2 不修改它们。
 C 可以先通过 checkpoint adapter 兼容当前 schema。是否拆分列或迁移属于 C 的后续提案，不是
 A2 顺手改库表的理由。
 
+### 7.3 Runtime Persistence Compatibility
+
+P0 保持 canonical runtime 与 physical database 分层：
+
+```text
+AgentState.phase          → agent_runs.stage
+AgentState.lifecycle_status → agent_runs.status
+complete AgentState      → agent_runs.checkpoint JSON
+latest AgentError        → agent_runs.error JSON / empty string
+AgentState.task          → checkpoint only
+```
+
+`AgentState` 仍是完整内部状态，API 仍直接投影 canonical `RunStatus`。为兼容现有 SQLite，物理
+表继续使用 legacy `stage` 列，不要求 `phase` 或 `task` 列。`stage` 只保存 `Phase.value`，不得
+重新混合 Phase 与 Task。P0 不引入 Alembic 或通用 migration framework。
+
+新 canonical row 必须通过 checkpoint 完整往返。没有有效 canonical checkpoint 的旧 run row
+可以被明确拒绝；不得通过伪造 Task、source artifact 或其他必填状态来“恢复”。未来如需按 Task
+查询、长期保留历史 run，或规范化物理列，由 C 单独提出 migration proposal。
+
+该决策由 ADR-014 记录，并有 legacy-schema regression 与真实 SQLite API smoke 证明：只有
+`stage` 的当前 main 数据库可直接运行 POST analyze 和 GET run，不需要 `ALTER TABLE`。
+
+### 7.4 C Handoff / Future Runtime Work
+
+A 因 C 暂时不可投入、PR #7 blocker 阻塞主线而临时修改 C-owned persistence code。PR #7 合并
+后，`packages/storage/`、`apps/api/`、run persistence/API 和未来 migration 工作仍归 C。
+
+完整原因、技术债与 C 后续事项见
+`notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md`。未来数据库 normalization 不得静默修改
+`packages.agent` 的 canonical `AgentState`、`RunStatus`、Phase/Task 或 lifecycle contract。
+
 ## 8. B Immediate Deliverables
 
 AI Semantic Contract Matrix 已完成。B 当前交付：
@@ -301,7 +334,7 @@ flowchart TD
 | REVIEW bypass | `IMPLEMENTED_TESTED` |
 | VERIFY routing | `IMPLEMENTED_TESTED` |
 | public import contract | `IMPLEMENTED_TESTED` |
-| C persistence/API alignment | `PENDING_C_REVIEW` |
+| C persistence/API alignment | `FIXED_TESTED / PR7_REVIEW_PENDING` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3/A4/A5 | `NOT_STARTED` |
 
@@ -328,6 +361,8 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 - ADR-012 freezes the dialogue-block speaker invariant.
 - ADR-013 freezes the Agent Runtime Contract described here. The number is ADR-013 because ADR-012
   was already occupied; historical ADRs are not overwritten.
+- ADR-014 freezes the P0 runtime persistence compatibility decision: physical `stage` is retained,
+  Task remains checkpoint-only, and a migration framework stays deferred.
 
 ## 14. Next Engineering Gate
 

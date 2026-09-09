@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from apps.api.config import settings
-from apps.api.routers import health, projects, sources
+from apps.api.routers import health, projects, runs, sources
 from packages.storage.db import init_db
 
 
@@ -27,3 +27,4 @@ app = FastAPI(
 app.include_router(health.router)
 app.include_router(projects.router)
 app.include_router(sources.router)
+app.include_router(runs.router)

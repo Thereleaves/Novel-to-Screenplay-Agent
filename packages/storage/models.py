@@ -77,14 +77,22 @@ class CorrectionRule(Base):
 
 
 class AgentRun(Base):
+    """一次 Agent 运行（对齐 A2 Runtime Contract）。
+
+    ``checkpoint`` 是权威状态（``AgentState.model_dump_json()``）；
+    P0 保留 legacy 物理列 ``stage`` 以兼容已有 SQLite 数据库，其值为
+    ``AgentState.phase.value``。``task`` 只存在完整 checkpoint 中；``status`` 与
+    ``error`` 是反规范化查询/调试字段。
+    """
+
     __tablename__ = "agent_runs"
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     project_id: Mapped[str] = mapped_column(String, ForeignKey("projects.id"), index=True)
-    stage: Mapped[str] = mapped_column(String, default="INGEST")
-    status: Mapped[str] = mapped_column(String, default="pending")
-    checkpoint: Mapped[str] = mapped_column(Text, default="")  # JSON
-    error: Mapped[str] = mapped_column(Text, default="")
+    stage: Mapped[str] = mapped_column(String, default="INGEST")  # Phase.value（legacy 列名）
+    status: Mapped[str] = mapped_column(String, default="PENDING")  # RunLifecycleStatus.value
+    checkpoint: Mapped[str] = mapped_column(Text, default="")  # AgentState JSON
+    error: Mapped[str] = mapped_column(Text, default="")  # 最新 AgentError JSON
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
 
