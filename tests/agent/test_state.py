@@ -55,6 +55,22 @@ def test_agent_state_json_dump_and_round_trip() -> None:
     assert restored == state
 
 
+def test_extract_structure_task_survives_agent_state_json_round_trip() -> None:
+    state = make_state(
+        phase=Phase.ANALYZE,
+        task=Task.EXTRACT_STRUCTURE,
+        lifecycle_status=RunLifecycleStatus.RUNNING,
+        prompt_versions={"structure_extract": "0.1"},
+    )
+
+    dumped = state.model_dump(mode="json")
+    restored = AgentState.model_validate_json(state.model_dump_json())
+
+    assert dumped["task"] == "EXTRACT_STRUCTURE"
+    assert restored == state
+    assert restored.task is Task.EXTRACT_STRUCTURE
+
+
 def test_agent_state_rejects_extra_field() -> None:
     with pytest.raises(ValidationError):
         make_state(unexpected="value")

@@ -6,14 +6,14 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-11 · PR #13 merged/main verified; VS-0 final gate passed |
+| 最近状态复核 | 2026-09-11 · VS-0 merged/main verified; Issue #10 contract tested |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | PR #13 merged/main verified；VS-0 final review/PR/merge pending |
+| 当前里程碑 | Issue #10 shared-contract patch COMPLETE / MERGE_PENDING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
 
-本版本基于 v1.3。v1.3 中未被本文件修改的产品目标、P0/P1/P2 范围、Domain v0.1.2、
+本版本基于 v1.3。v1.3 中未被本文件修改的产品目标、P0/P1/P2 范围、Domain v0.1.3、
 Evidence、Correction、评测指标、团队 ownership 和非功能要求继续有效；发生冲突时以 v1.4
 为准。v1.3 保留为历史基线，不回写已经发生的状态变化。
 
@@ -34,7 +34,9 @@ v1.4 的实质变化：
 - PR #13 runtime fixes 已合并 main；`MAX_SOURCE_HANZI` 配置、Hanzi 阈值及主线回归已验证。
 - fixture-driven VS-0 已跑通 parser、StoryStructure、Human Review correction/confirmation、
   REVIEW → ADAPT 与 test-only ScreenplayScene evidence validation；同步 PR #13 后 final gate
-  再次通过，真实模型改编仍待 VS-1。
+  再次通过并已由 PR #15 合并 main，真实模型改编仍待 VS-1。
+- Domain Contract v0.1.3 additive extension 增加 `Task.EXTRACT_STRUCTURE`，不改变 artifact
+  `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
 
 ## 1. 当前 P0 北极星
 
@@ -53,7 +55,7 @@ artifact DAG、用户主动局部改写、TipTap、迁移框架和生产级恢�
 
 | 层 | Owner | 当前职责 |
 |---|---|---|
-| `packages.domain` | A | 业务 artifact contract；Domain revision v0.1.2 已冻结 |
+| `packages.domain` | A | 业务 artifact contract；Domain revision v0.1.3 additive patch |
 | `packages.agent` | A | runtime state、lifecycle、确定性路由、公共投影 |
 | `packages.infra` / `packages.storage` / `apps.api` | C | parser、provider、persistence、FastAPI adapter |
 | AI prompts / fixtures / eval | B | 语义任务、Golden 数据、Prompt Contract、指标 |
@@ -298,13 +300,13 @@ AI Semantic Contract Matrix 已完成。B 的首次提交已包含：
 - `screenplay_generate@v0.1`。
 
 修订版 delta re-audit 已证实 C parser 可稳定生成 219 个合法且唯一的 SourceSpan，
-`expected_structure.json` 以 Domain v0.1.2 验证通过，且所有 canonical ID 和引用合法。
+`expected_structure.json` 与 Domain v0.1.3 兼容，且所有 canonical ID 和引用合法。
 RawCharacter mapping、screenplay REVIEW-first 和 annotation metadata 已修复，Batch 1
 已通过 PR #9 合并并在 VS-0 中消费，不再要求 B 提交该批次修改。
 
 Golden/标注数据的 rights-safe 替换仍是公开或课程发布前风险，但不阻塞内部 P0。
 screenplay 在无法解析 speaker 时的 schema-valid pause response 留作 VS-1 follow-up。
-全部输出仍必须通过 Domain v0.1.2，不允许 free-form canonical IDs，必须保留 SourceSpan
+全部输出仍必须通过 Domain v0.1.3，不允许 free-form canonical IDs，必须保留 SourceSpan
 evidence，低置信度必须进入 review。详细边界与验收见
 `notes/requirements/B_P0_AI_DELIVERABLES.md`。
 
@@ -312,7 +314,7 @@ evidence，低置信度必须进入 review。详细边界与验收见
 
 D 的 partial frontend foundation 仍在 `feat/frontend` / PR #5 独立修复，当前未合并。
 2026-09-09 delta re-audit 已确认 conflict marker 与 lint blocker 关闭，但 lockfile/`npm ci`、
-production build、Vitest、Playwright、Domain v0.1.2 mock alignment 和 A2 runtime mock alignment
+production build、Vitest、Playwright、Domain v0.1.3 mock alignment 和 A2 runtime mock alignment
 仍未通过。当前 synthetic merge 无冲突，D branch 落后 main 两个提交；这不等于 merge-ready。
 D 必须继续修复、同步 main、重跑门禁后再次请求审计；A2 不 checkout、不修改、不合并 D
 分支。完整动态证据见 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
@@ -326,8 +328,10 @@ flowchart TD
     A2 --> CR
     CR --> CAPI["C aligns persistence + implements RunStatus APIs"]
     BM["B Semantic Matrix complete"] --> BD["B Batch 1 merged\nmain verified"]
-    BD --> VS0["VS-0 fixture slice\nimplemented + tested"]
-    VS0 --> VS1["VS-1 real-model slice"]
+    BD --> VS0["VS-0 fixture slice\nmerged + main verified"]
+    VS0 --> I10["Issue #10\nEXTRACT_STRUCTURE task"]
+    I10 --> NORM["A5.1 candidate normalization"]
+    NORM --> VS1["VS-1 real-model slice"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
     CAPI --> VS0
@@ -351,7 +355,7 @@ flowchart TD
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3 | `NOT_STARTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
-| A5 | `VS0_FIXTURE_SLICE_IMPLEMENTED_TESTED / REAL_ADAPT_PENDING` |
+| A5 | `VS0_MERGED_MAIN_VERIFIED / ISSUE10_IMPLEMENTED_TESTED / REAL_ADAPT_PENDING` |
 
 ## 12. Quality Gates
 
@@ -381,10 +385,10 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-创建 VS-0 PR并完成人工 final review/merge，再在合并后的最新 main 做回归和状态对账。随后按
-Issue #10 → candidate normalization → Provider/真实 ADAPT → VS-1 推进。D 独立清理 PR #5
-blockers；A3 deterministic validation、full A5 integration 与 stretch correction types 仍是
-独立任务。
+完成 Issue #10 PR 的人工 review/merge，并在最新 main 做回归和状态对账。下一 gate 是
+A5.1 Structure Candidate Normalization，之后进入 VS1A real structure extraction。D 独立清理
+PR #5 blockers；A3 deterministic validation、full A5 integration 与 stretch correction types
+仍是独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -443,9 +447,46 @@ Golden Chapter
 
 在 PR #13 合并后，VS-0 分支已无冲突同步最新 main，并重新通过 semantic、demo、focused、
 full regression、Ruff、compileall、依赖完整性与 diff gate；同步没有引入 Domain、C production、
-D frontend 或 B fixture mutation。VS-0 仍待独立 PR、人工 review 和 merge。
+D frontend 或 B fixture mutation。VS-0 随后通过 PR #15 合并 main，并在主线复现通过。
 
-未验证：真实 LLM/Provider、API/DB orchestration、candidate normalization、Issue #10 alternative
-speakers、真实 `adapt_scene`、模型输出 repair 和 CanonicalScreenplay 生成。test-only
+未验证：真实 LLM/Provider、API/DB orchestration、candidate normalization、真实
+`adapt_scene`、模型输出 repair 和 CanonicalScreenplay 生成。test-only
 ScreenplayScene 明确不是模型输出，因此不得将 VS-0 解释为真实 ADAPT 或完整 First Vertical
 Slice 已完成；这些能力属于后续 VS-1 gate。
+
+## 17. Issue #10 Shared Structure Task Contract
+
+P0 runtime 将 `structure_extract@v0.1` 冻结为一次 monolithic AI structure extraction：
+
+```text
+SourceSpan[]
+  → phase = ANALYZE
+  → task = EXTRACT_STRUCTURE
+  → prompt_version = structure_extract@v0.1
+  → raw semantic structure candidate
+  → A5.1 deterministic normalization（NOT_STARTED）
+  → StoryStructure
+  → REVIEW or ADAPT
+```
+
+同一次 Provider 调用只记录一个 `EXTRACT_STRUCTURE` task。`RESOLVE_CHARACTERS`、
+`SPLIT_SCENES`、`ATTRIBUTE_DIALOGUE` 不删除，保留为 future fine-grained orchestration、
+alternative pipeline 和 debug/eval decomposition；当前 monolithic route 不重复执行或记录这些
+task，避免 latency、token/cost、retry_count 与 AgentState.task 重复计账。
+
+`alternative_speakers` 是 raw/review-only metadata，不是 canonical `DialogueLine` 字段。候选可在
+raw/review/eval 层保留，但必须在 canonical normalization 前剥离；共享层用 `review_status` 和
+pending review workflow 表达歧义。历史 v1.3 原文保留并附 `SUPERSEDED` 注释。
+
+### B/C/D impact
+
+| Owner | Required change | Effect |
+|---|---|---|
+| B | `NO_SHAPE_CHANGE` | `structure_extract@v0.1` 映射 `Task.EXTRACT_STRUCTURE`；当前 Prompt 无需修改 |
+| C | `NO_IMPLEMENTATION_CHANGE / NO_DB_CHANGE` | 未来调用传 task/prompt_version；Task 仍仅在 checkpoint JSON |
+| D | 当前无需修改 | 下次基于 OpenAPI regenerate types 时自动获得 `EXTRACT_STRUCTURE` |
+
+Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"0.1"`，无需 migration。
+A5.1 只定义为 raw candidate + SourceSpan + deterministic ID context → canonical
+`StoryStructure` 的下一阶段，负责剥离 raw metadata、分配 deterministic IDs、解析引用、验证
+SourceSpan、生成 review candidates 和执行 canonical Pydantic validation；本轮未实现。

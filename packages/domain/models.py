@@ -1,4 +1,4 @@
-"""Domain Schema v0.1.2 shared by all P0 application components."""
+"""Domain Schema v0.1.3 shared by all P0 application components."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ class Phase(str, Enum):
 class Task(str, Enum):
     PARSE_SOURCE = "PARSE_SOURCE"
     INDEX_SOURCE_SPANS = "INDEX_SOURCE_SPANS"
+    EXTRACT_STRUCTURE = "EXTRACT_STRUCTURE"
     RESOLVE_CHARACTERS = "RESOLVE_CHARACTERS"
     SPLIT_SCENES = "SPLIT_SCENES"
     ATTRIBUTE_DIALOGUE = "ATTRIBUTE_DIALOGUE"

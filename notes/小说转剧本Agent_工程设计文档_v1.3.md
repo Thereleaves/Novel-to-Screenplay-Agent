@@ -1552,6 +1552,11 @@ Every extracted claim must reference source_span_ids.
 3. The response contains valid JSON only.
 ```
 
+> **SUPERSEDED（Domain Contract v0.1.2+）：**上述第 2 条中的 `alternative_speakers`
+> 仅指 raw/review-only semantic metadata，不是 canonical `DialogueLine` 字段。说话人歧义通过
+> `review_status` 与 pending review workflow 进入人工确认；raw candidates 在 canonical
+> normalization 前剥离。此注释保留 v1.3 的历史上下文，不新增 shared field。
+
 ## B.1 剧本改编约束
 
 - 每次处理一个 scene，输入固定 source spans、cast、beats、canon 和前后摘要。
