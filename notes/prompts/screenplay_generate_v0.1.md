@@ -146,7 +146,7 @@ PENDING / UNKNOWN speaker
 | 样例 | 期望 |
 |---|---|
 | Golden 场景 2（`scene:proj_golden:0002`） | 至少 1 个 `SCENE_HEADING`；松野/中冢/笹垣的台词块均带非空 `speaker_id` |
-| 含未解决 speaker review 的 Scene（如 Golden 中 2 条 UNKNOWN 台词所在场景，或片段集 10 条 PENDING 对应场景） | **不产出任何 block**（暂停 ADAPT，`blocks = []`）；不得转写为 `ACTION` / `PARENTHETICAL`；`REASSIGN_SPEAKER` 清除后重跑才生成 |
+| 含未解决 speaker review 的 Scene（Golden 的 3 条 PENDING 台词所在场景；片段集中 3 条 `UNKNOWN` 台词见 snip-04 / snip-05 / snip-10） | **不产出任何 block**（暂停 ADAPT，`blocks = []`）；不得转写为 `ACTION` / `PARENTHETICAL`；`REASSIGN_SPEAKER` 清除后重跑才生成 |
 | 任一场景新增环境/桥接描写 | `transformation_type = ADDITION` 且 `rationale` 非空 |
 | 引用校验 | 全部 `source_span_ids` 存在于输入；全部 `speaker_id` 存在于输入 cast |
 

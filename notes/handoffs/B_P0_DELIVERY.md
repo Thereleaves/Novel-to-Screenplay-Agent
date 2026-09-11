@@ -32,7 +32,7 @@ notes/eval/
 | SourceSpan                  | 219 条，`src:golden_chapter_txt_c95c85b9:0:{n}`，0-based              |
 | 字符 / 汉字                     | 8,344 / 6,672                                                      |
 | 场景 / 角色                     | 4 / 12（含 1 个文中无名实体）                                                |
-| 对白                          | 173 条，E1 73 / E2 15 / E3 82 / E4 3；UNKNOWN 2 条，PENDING 3 条         |
+| 对白                          | 173 条，E1 74 / E2 17 / E3 82；UNKNOWN 0 条，PENDING 3 条              |
 | 校验                          | `StoryStructure.model_validate` 通过；392 条 span 引用全部可解析；219/219 场景覆盖 |
 
 **复现 span**：用 C 的 `packages.infra.parsing.parse_text` 以 `filename="golden_chapter.txt"` 解析
