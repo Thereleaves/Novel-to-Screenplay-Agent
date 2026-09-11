@@ -1,0 +1,151 @@
+{
+  "_fixture": {
+    "status": "TEST_ONLY",
+    "source": "B expected StoryStructure mechanical DialogueLine mapping",
+    "real_model_output": false,
+    "real_adapt_generation": "PENDING"
+  },
+  "screenplay_scene": {
+    "id": "screenplay-scene:proj_golden:0001",
+    "source_scene_id": "scene:proj_golden:0001",
+    "cast_ids": [
+      "char:proj_golden:0001",
+      "char:proj_golden:0004",
+      "char:proj_golden:0005"
+    ],
+    "blocks": [
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0001",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0001",
+        "speaker_id": "char:proj_golden:0001",
+        "text": "老板娘，给我烤一片。",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:6"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.98,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0002",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0002",
+        "speaker_id": "char:proj_golden:0004",
+        "text": "好，来了来了。",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:7"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.95,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0003",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0003",
+        "speaker_id": "char:proj_golden:0004",
+        "text": "好了",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:12"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.9,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0004",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0004",
+        "speaker_id": "char:proj_golden:0004",
+        "text": "多谢。",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:13"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.97,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0005",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0005",
+        "speaker_id": "char:proj_golden:0005",
+        "text": "那边好像很热闹，是不是出了什么事呀？",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:14"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.9,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0006",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0006",
+        "speaker_id": "char:proj_golden:0004",
+        "text": "好像是，刚才来了好多警车，不知是不是小孩受伤了。",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:15"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.97,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0007",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0007",
+        "speaker_id": "char:proj_golden:0001",
+        "text": "小孩？",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:16"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.98,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0008",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0008",
+        "speaker_id": "char:proj_golden:0001",
+        "text": "大楼里怎么会有小孩？",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:16"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.98,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0009",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0009",
+        "speaker_id": "char:proj_golden:0004",
+        "text": "那栋大楼已经成了小孩的游乐场。我早就担心迟早会有人玩到受伤，结果真的出事了，不是吗？",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:17"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.85,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0010",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0010",
+        "speaker_id": "char:proj_golden:0001",
+        "text": "哦，在那样的大楼里，能玩些什么？",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:18"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.85,
+        "rationale": null
+      },
+      {
+        "id": "block:screenplay-scene:proj_golden:0001:0011",
+        "scene_id": "screenplay-scene:proj_golden:0001",
+        "block_type": "DIALOGUE",
+        "line_id": "line:scene:proj_golden:0001:0011",
+        "speaker_id": "char:proj_golden:0004",
+        "text": "谁知道他们的把戏！反正我早就觉得该把那里整顿一下，太危险了。",
+        "source_span_ids": ["src:golden_chapter_txt_c95c85b9:0:19"],
+        "transformation_type": "QUOTE",
+        "confidence": 0.8,
+        "rationale": null
+      }
+    ]
+  }
+}
