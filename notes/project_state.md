@@ -18,17 +18,17 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: VS0_AND_ISSUE10_MERGED_MAIN_VERIFIED / A5_1_DOCS_LOCAL
+  push_status: VS0_AND_ISSUE10_MERGED_MAIN_VERIFIED / A5_1_DOCS_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: main
   working_branch: feat/a-structure-normalization-v0.1
   inspected_commit: 5719d165eaeb8be685676fc3757b0bade31c063b
-  published_commit: NONE_FOR_A5_1
-  remote_branch: NONE_FOR_A5_1
+  published_commit: A5_1_DOCS_BRANCH_HEAD
+  remote_branch: origin/feat/a-structure-normalization-v0.1
   pr_status: PR_13_MERGED / PR_15_VS0_MERGED / PR_16_ISSUE10_MERGED / PR_5_NOT_MERGED
   pr_query_status: MAIN_HISTORY_VERIFIED / ISSUE10_PR16_MERGED_MAIN_REGRESSION_PASSED
-  pr_creation: NONE_FOR_A5_1
+  pr_creation: A5_1_DOCS_PR_PENDING
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -949,3 +949,5 @@ A5.1 contract audit: RAW_STRUCTURE_CONTRACT_BLOCKER; implementation/tests not st
   contract exists for the requested single A5.1 candidate.
 - Stopped A5.1 code and test work as `RAW_STRUCTURE_CONTRACT_BLOCKER`; no speculative Raw model,
   Domain/C/D production change, B Prompt/Golden change, Provider call or real LLM execution occurred.
+- Published the engineering-plan and blocker documentation branch as
+  `origin/feat/a-structure-normalization-v0.1`; PR creation/review remains manual.
