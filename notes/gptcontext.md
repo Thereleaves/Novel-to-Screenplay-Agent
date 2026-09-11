@@ -587,8 +587,7 @@ One Canonical Screenplay Scene
 
 # 16. 已验证的实现基线（2026-09-04）
 
-正式仓库已接入，A1/A1.1/A1.2 Domain Contract revision v0.1.2 已在正式仓库 feature branch
-实现并重新测试。
+正式仓库已接入，A1/A1.1/A1.2 Domain Contract revision v0.1.2 已合并 main 并持续通过回归。
 动态进度、branch、commit、PR 和 blocker 仍以 `project_state.md` 为唯一来源；本节只记录
 后续 GPT/Codex 必须遵守的稳定实现事实。
 
@@ -741,7 +740,8 @@ Domain Schema v0.1.2 收敛以下稳定共享决策：
 
 CorrectionRule refinement 与 ScreenplayBlock invariant refinement 已随 Domain Contract v0.1.2 合并到
 `main`。B fixture、C OpenAPI 和 D generated types 仍必须遵守该共享契约。A2 runtime contract
-也已合并 main；C 的 run persistence/API alignment 已实现并进入最终 review gate。
+与 C 的 run persistence/API alignment 均已合并 main；A4-min 也已在不改变 Domain contract 的
+前提下合并。
 
 ## 16.7 C Feedback Audit 与并行依赖边界（2026-09-06）
 
@@ -758,10 +758,11 @@ C runtime 已按真实仓库审计：
 C-owned parser、SourceSpan generation、ProviderAdapter、基础 storage 与 `apps/api` skeleton 已集成
 到 `main`。`POST /api/projects/{project_id}/runs/analyze` 和 `GET /api/runs/{run_id}` 已合并并
 直接返回 `RunStatus`。P0 persistence 保留物理 `stage` 兼容已有 SQLite，完整 Phase/Task state
-存在 checkpoint；B 应继续 Golden Chapter、标注、Prompt contracts 与 StoryStructure fixture。
+存在 checkpoint；B 的 Golden Chapter、标注、Prompt contracts 与 StoryStructure fixture 已通过
+PR #9 进入 main。
 
-A1.1/A1.2 已合并且 main regression 已通过。A2 保持独立范围，没有夹带 A3 validator、
-A4 correction propagation、LangGraph 或 C/D owner code。
+A1.1/A1.2 已合并且 main regression 已通过。A2 当时保持独立范围，没有夹带 A3 validator、
+A4 correction propagation、LangGraph 或 C/D owner code；A4-min 后续通过独立 PR #12 合并。
 
 # 17. 下一阶段决策检查点
 
@@ -770,25 +771,26 @@ A4 correction propagation、LangGraph 或 C/D owner code。
 
 在与 GPT 商讨下一步时，必须先确认：
 
-1. A4-min correction 是否完成 review、merge 和 main regression；
+1. A4-min correction 已通过 PR #12 合并；后续工作是否继续复用该 deterministic contract；
 2. runtime persistence 是否继续遵守 ADR-014 的 P0 physical-schema compatibility；
-3. B Batch 1 是否已合并并完成 main fixture validation，VS-1 pause response follow-up 是否已排期；
+3. B Batch 1 已通过 PR #9 合并并被 VS-0 消费；VS-1 pause response 与 candidate normalization
+   是否已排期；
 4. D 的独立 frontend 修复是否通过重新审计，并改用 C 生成的 OpenAPI 类型。
 
-A2 Agent Runtime Contract 与 C runtime alignment 已合并 main 并完成回归。A4-min correction
-runtime 已实现并通过最终契约/回归审计；当前需手工创建 PR，然后由 A 完成 review、
-merge 和 main regression。B 的即时交付清单见
-`notes/requirements/B_P0_AI_DELIVERABLES.md`。B 修订版已通过 delta re-audit：
-RawCharacter mapping、screenplay REVIEW-first 和 annotation metadata 均已修复，Golden、
-parser、Domain 与 reference 验证继续通过，Batch 1 技术上可合并。rights-safe 替换属于
-公开/课程发布前风险，不阻塞内部 P0；schema-valid screenplay pause response 保留为 VS-1
-follow-up。D 已有 partial frontend foundation，但增量复审
+A2 Agent Runtime Contract、C runtime alignment、A4-min correction 和 B Batch 1 均已合并
+main。fixture-driven VS-0 已证明真实 parser、Golden StoryStructure、Human Review
+confirmation/correction 与 REVIEW → ADAPT 的确定性集成；test-only ScreenplayScene 只用于
+验证 Domain/evidence 边界，不等于真实剧本生成。B 的即时交付清单见
+`notes/requirements/B_P0_AI_DELIVERABLES.md`。rights-safe 替换属于公开/课程发布前风险，
+schema-valid screenplay pause response 保留为 VS-1 follow-up。PR #13 已合并 main；
+`MAX_SOURCE_HANZI` 现在是 source Hanzi 上限的唯一环境配置键，并已通过主线回归。D 已有
+partial frontend foundation，但增量复审
 确认 clean install、production build、Vitest、Playwright、Domain mock 和 Agent runtime mock
 仍未达到 merge gate；D 继续独立修复且尚未合并，不阻塞 A2。动态 SHA 与逐项证据见
 `project_state.md` 和 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
 
-不得把 A2 完成自动扩展为 A3 validator、A4 correction propagation、A5 integration、
-FastAPI、Prompt、React 或 P1 工作。
+不得因为 A2、A4-min 或 fixture-driven VS-0 已完成，就自动声称 A3 validator、full A5、真实
+ADAPT、React 或 P1 工作已完成。
 
 # 18. A2 Agent Runtime Contract v0.1
 
@@ -807,8 +809,8 @@ A2 的稳定事实：
   alignment 中直接返回 `RunStatus`，StoryStructure 由独立 structure/artifact endpoint 获取；
 - C 负责 persistence/FastAPI adapter；D 后续消费 C 的 OpenAPI generated types；
 - B Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract 修订版
-  已完成 delta re-audit，且满足 Batch 1 技术 merge gate；合并并完成 main fixture validation
-  后可作为 VS-0 输入。rights-safe 替换和暂停响应契约分别作为发布前风险与 VS-1 follow-up。
+  已通过 PR #9 合并；Golden/StoryStructure 已作为 VS-0 输入重新通过 parser、Domain 与引用验证。
+  rights-safe 替换和暂停响应契约分别作为发布前风险与 VS-1 follow-up。
 
 # 19. P0 Runtime Persistence Compatibility
 
@@ -824,6 +826,7 @@ A2 的稳定事实：
 
 # 20. A4-min Correction Runtime
 
+- A4-min 已通过 PR #12 合并到 main，并在后续主线基线中完成回归验证。
 - P0 correction 直接复用 Domain `CorrectionRule` typed union，只支持 `ALIAS_REMAP` 与
   `REASSIGN_SPEAKER`。
 - `apply_correction()` 以 deep-copy 方式返回新的 `StoryStructure`；不调用 LLM、数据库、API、
@@ -838,3 +841,46 @@ A2 的稳定事实：
 - `get_affected_artifacts()` 使用固定 P0 mapping，只返回已物化的 screenplay 和 rolebooks，顺序
   稳定且去重；它不删除或重写 storage。
 - 通用 artifact dependency DAG、实际 invalidation/re-run 和 A5 integration 继续 deferred。
+
+# 21. VS-0 Fixture-driven Vertical Slice
+
+VS-0 是确定性的 fixture integration milestone，不是生产级或真实模型 vertical slice：
+
+```text
+Golden Chapter
+  → real C parse_text() / exact 219 SourceSpans
+  → B expected StoryStructure (12 Characters / 4 Scenes / 173 Dialogues)
+  → AgentState REVIEW / ATTRIBUTE_DIALOGUE
+  → 3 actual PENDING reviews
+  → 1 confirmation + 2 REASSIGN_SPEAKER corrections
+  → pending reviews cleared
+  → REVIEW → ADAPT
+  → test-only ScreenplayScene Domain/evidence validation
+```
+
+稳定事实：
+
+- parser 输出与 Golden `source_spans.json` 精确匹配，ID 唯一；
+- StoryStructure 由现有 Domain model 校验，fixture 内引用合法；
+- pending review 从 fixture 动态发现，不把 review IDs 写死为运行前提；
+- confirmation 不伪造内容 mutation，两条 speaker correction 复用 A4-min
+  `ReassignSpeakerCorrectionRule`、`apply_correction()` 与 `record_correction_resolution()`；
+- 最后一个 review 清空后，既有 `next_phase()` 返回 `ADAPT`；
+- test-only `ScreenplayScene` 含 11 个 block，仅验证 Domain shape、speaker invariant 与
+  SourceSpan evidence；它明确标记 `real_model_output=false` 和
+  `real_adapt_generation=PENDING`；
+- VS-0 不调用 LLM、Provider API、业务 API 或数据库，也不修改 B Golden/Prompt/Eval fixture、
+  Domain、C production 或 D frontend；
+- candidate normalization、Issue #10 alternative speakers、真实 `adapt_scene`、模型输出修复与
+  VS-1 仍未实现，后续不得依据 VS-0 将这些能力标记为完成。
+
+# 22. PR #13 Runtime Fixes
+
+PR #13 已合并 main 并完成 post-merge regression。稳定事实：
+
+- prompt template 的 `prompt_version` 必须沿 provider/request boundary 传递并持久化；
+- provider 返回的 `extra_forbidden` 只在 adapter 局部剥离，不修改 Domain contract；
+- source 长度配置只使用 `MAX_SOURCE_HANZI`，映射 `Settings.max_source_hanzi`，限制逻辑按
+  `count_hanzi()` 计数；不得恢复旧环境键 fallback；
+- 纯数字标题的 parser 行为是已记录、已测试的当前限制，不在 PR #13 或 VS-0 中扩展；
+- VS-0 已在包含这些修复的最新 main 上重新通过 final gate，但仍须独立 PR/review/merge。

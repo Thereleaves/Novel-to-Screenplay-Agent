@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-11 · B revision delta audit passed |
+| 最近状态复核 | 2026-09-11 · PR #13 merged/main verified; VS-0 final gate passed |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A4-min final-audited / PR manual creation required；B Batch 1 merge-ready |
+| 当前里程碑 | PR #13 merged/main verified；VS-0 final review/PR/merge pending |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -29,7 +29,12 @@ v1.4 的实质变化：
 - run API 精确方向冻结为直接返回 `RunStatus`，不引入空壳 `RunEnvelope`。
 - C 的数据库和 FastAPI 适配及 SQLite compatibility fix 已通过 PR #7 合并 main；长期
   storage/API ownership 已返回 C。
-- B 的即时 P0 AI 交付要求已经单独发出。
+- A4-min correction runtime 已通过 PR #12 合并并在 main 回归验证。
+- B Batch 1 已通过 PR #9 合并，Golden/StoryStructure 已被 VS-0 重新消费验证。
+- PR #13 runtime fixes 已合并 main；`MAX_SOURCE_HANZI` 配置、Hanzi 阈值及主线回归已验证。
+- fixture-driven VS-0 已跑通 parser、StoryStructure、Human Review correction/confirmation、
+  REVIEW → ADAPT 与 test-only ScreenplayScene evidence validation；同步 PR #13 后 final gate
+  再次通过，真实模型改编仍待 VS-1。
 
 ## 1. 当前 P0 北极星
 
@@ -295,7 +300,7 @@ AI Semantic Contract Matrix 已完成。B 的首次提交已包含：
 修订版 delta re-audit 已证实 C parser 可稳定生成 219 个合法且唯一的 SourceSpan，
 `expected_structure.json` 以 Domain v0.1.2 验证通过，且所有 canonical ID 和引用合法。
 RawCharacter mapping、screenplay REVIEW-first 和 annotation metadata 已修复，Batch 1
-技术上可合并，不再要求 B 提交 merge 前修改。
+已通过 PR #9 合并并在 VS-0 中消费，不再要求 B 提交该批次修改。
 
 Golden/标注数据的 rights-safe 替换仍是公开或课程发布前风险，但不阻塞内部 P0。
 screenplay 在无法解析 speaker 时的 schema-valid pause response 留作 VS-1 follow-up。
@@ -320,12 +325,13 @@ flowchart TD
     C0["C Runtime Foundation\nmerged + verified"] --> CR["A/C Runtime Contract Review"]
     A2 --> CR
     CR --> CAPI["C aligns persistence + implements RunStatus APIs"]
-    BM["B Semantic Matrix complete"] --> BD["B Batch 1 merge-ready"]
-    BD --> VS["First Vertical Slice"]
-    CAPI --> VS
+    BM["B Semantic Matrix complete"] --> BD["B Batch 1 merged\nmain verified"]
+    BD --> VS0["VS-0 fixture slice\nimplemented + tested"]
+    VS0 --> VS1["VS-1 real-model slice"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
-    DAPI --> VS
+    CAPI --> VS0
+    DAPI --> VS1
 ```
 
 ## 11. A2 Milestone Status
@@ -343,8 +349,9 @@ flowchart TD
 | public import contract | `IMPLEMENTED_TESTED` |
 | C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
-| A3/A5 | `NOT_STARTED` |
-| A4-min correction runtime | `IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED` |
+| A3 | `NOT_STARTED` |
+| A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
+| A5 | `VS0_FIXTURE_SLICE_IMPLEMENTED_TESTED / REAL_ADAPT_PENDING` |
 
 ## 12. Quality Gates
 
@@ -374,10 +381,10 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-A manually creates, reviews and merges the A4-min PR, then merges B Batch 1 and runs main regression
-plus fixture validation. D independently clears PR #5 blockers. VS-0 can begin after the required
-inputs are integrated into main; schema-valid screenplay pause response remains a VS-1 follow-up. A3
-deterministic validation, full A5 integration and stretch correction types remain separate tasks.
+创建 VS-0 PR并完成人工 final review/merge，再在合并后的最新 main 做回归和状态对账。随后按
+Issue #10 → candidate normalization → Provider/真实 ADAPT → VS-1 推进。D 独立清理 PR #5
+blockers；A3 deterministic validation、full A5 integration 与 stretch correction types 仍是
+独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -411,3 +418,34 @@ P0 使用固定 mapping，不建立 generic DAG：source 与当前 structure 不
 若已物化，则按 screenplay → rolebooks 原顺序返回并去重。`get_affected_artifacts()` 只识别 ID，
 不删除数据库记录、不重写 artifact、不调用 C API。真正 invalidation/re-run 由 A5 integration
 消费这些 stale IDs。
+
+## 16. VS-0 Fixture-driven Vertical Slice
+
+VS-0 使用合并到 main 的真实 C parser、B Golden fixture 和 A4-min correction runtime，建立
+可重复的确定性联调路径：
+
+```text
+Golden Chapter
+  → parse_text()
+  → exact Golden SourceSpans (219 unique)
+  → expected StoryStructure (12 Characters / 4 Scenes / 173 Dialogues)
+  → AgentState(REVIEW, ATTRIBUTE_DIALOGUE)
+  → 3 fixture PENDING reviews
+  → 1 confirmation + 2 REASSIGN_SPEAKER corrections
+  → pending_review_ids cleared
+  → next_phase() == ADAPT
+  → test-only ScreenplayScene validation
+```
+
+已验证：parser 输出精确匹配、Domain schema、fixture 内 ID 引用、A4 correction 的保护字段、
+逐条 review bookkeeping、REVIEW → ADAPT，以及 11 个 test-only screenplay blocks 的 speaker
+和 SourceSpan evidence 不变量。
+
+在 PR #13 合并后，VS-0 分支已无冲突同步最新 main，并重新通过 semantic、demo、focused、
+full regression、Ruff、compileall、依赖完整性与 diff gate；同步没有引入 Domain、C production、
+D frontend 或 B fixture mutation。VS-0 仍待独立 PR、人工 review 和 merge。
+
+未验证：真实 LLM/Provider、API/DB orchestration、candidate normalization、Issue #10 alternative
+speakers、真实 `adapt_scene`、模型输出 repair 和 CanonicalScreenplay 生成。test-only
+ScreenplayScene 明确不是模型输出，因此不得将 VS-0 解释为真实 ADAPT 或完整 First Vertical
+Slice 已完成；这些能力属于后续 VS-1 gate。
