@@ -121,6 +121,7 @@ EXPORT
 ```text
 PARSE_SOURCE
 INDEX_SOURCE_SPANS
+EXTRACT_STRUCTURE
 RESOLVE_CHARACTERS
 SPLIT_SCENES
 ATTRIBUTE_DIALOGUE
@@ -587,14 +588,15 @@ One Canonical Screenplay Scene
 
 # 16. 已验证的实现基线（2026-09-04）
 
-正式仓库已接入，A1/A1.1/A1.2 Domain Contract revision v0.1.2 已合并 main 并持续通过回归。
+正式仓库已接入，A1/A1.1/A1.2 Domain Contract revision v0.1.2 已合并 main 并持续通过回归；
+additive v0.1.3 增加 canonical `Task.EXTRACT_STRUCTURE`，不改变 artifact JSON shape。
 动态进度、branch、commit、PR 和 blocker 仍以 `project_state.md` 为唯一来源；本节只记录
 后续 GPT/Codex 必须遵守的稳定实现事实。
 
 ## 16.1 当前仓库结构
 
 ```text
-packages/domain/       # Domain Contract revision v0.1.2
+packages/domain/       # Domain Contract revision v0.1.3
 packages/agent/        # A2 Agent Runtime Contract v0.1
 packages/infra/        # C-owned parser and ProviderAdapter runtime foundation
 packages/storage/      # C-owned SQLite and versioned artifact storage foundation
@@ -635,7 +637,7 @@ Default branch: main
 临时目录 `/labmount/users/202400390026/projects/novel_to_srceenplay` 只保留迁移前成果，
 不再作为正式开发仓库，也不得在其中执行 `git init`。
 
-## 16.2 Domain Schema v0.1.2
+## 16.2 Domain Schema v0.1.3
 
 共享 Python contract 从以下入口导入：
 
@@ -649,7 +651,12 @@ from packages.domain import SourceSpan, StoryStructure, CanonicalScreenplay
 pydantic >=2.10,<3
 ```
 
-从 v0.1 延续且在 v0.1.2 保持的决策：
+v0.1.3 保留 v0.1.2 的全部 artifact contract，并增加一个 additive runtime Task：
+
+- `Task.EXTRACT_STRUCTURE = "EXTRACT_STRUCTURE"` 表示 P0 单次 monolithic structure extraction；
+- 该枚举扩展不增加 Phase，不改变任何 Pydantic artifact 字段。
+
+从 v0.1 延续且在 v0.1.3 保持的决策：
 
 - `SourceSpan` 只有 `id` 一个主键，并校验
   `src:{document_id}:{chapter_index}:{paragraph_index}`；
@@ -671,7 +678,7 @@ pydantic >=2.10,<3
 版本语义必须区分：
 
 ```text
-Domain Contract revision = v0.1.2
+Domain Contract revision = v0.1.3
 Artifact JSON schema_version = "0.1"
 Artifact revision = version
 ```
@@ -701,7 +708,7 @@ pytest、Ruff、compileall 和 dependency checks；具体分支与最新计数�
 - B 的 Prompt output 与 golden fixture 必须通过 `packages.domain` validation；
 - C 的 FastAPI request/response 应直接复用这些 Pydantic models，不复制第二套定义；
 - D 应通过 C 的 OpenAPI 生成 TypeScript 类型，不手写第二套 Domain models；
-- v0.1.2 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
+- v0.1.3 后续 breaking change 必须同步列出 B/C/D 影响，并更新 fixture、API contract 与前端类型；
 - 在 A3 前，不得把 Rolebook 跨产物 coverage 声明为已实现。
 
 ## 16.5 Notes 文档治理
@@ -713,9 +720,10 @@ pytest、Ruff、compileall 和 dependency checks；具体分支与最新计数�
 - 文档若与仓库实现不一致，以 `project_state.md` 中经过验证的事实为准，并安排后续修正；
 - 更新历史设计文件时保留版本，不直接覆盖或伪装为已实现状态。
 
-## 16.6 A1.1/A1.2 P0 Contract Closure
+## 16.6 A1.1/A1.2 P0 Contract Closure 与 v0.1.3 Additive Task
 
-Domain Schema v0.1.2 收敛以下稳定共享决策：
+Domain Schema v0.1.2 收敛以下稳定共享决策，v0.1.3 只追加
+`Task.EXTRACT_STRUCTURE` 并保持这些决策不变：
 
 - `SourceSpan.id` 仍由 C parser 按 `src:{document_id}:{chapter_index}:{paragraph_index}`
   确定性生成；
@@ -777,8 +785,8 @@ A4 correction propagation、LangGraph 或 C/D owner code；A4-min 后续通过�
    是否已排期；
 4. D 的独立 frontend 修复是否通过重新审计，并改用 C 生成的 OpenAPI 类型。
 
-A2 Agent Runtime Contract、C runtime alignment、A4-min correction 和 B Batch 1 均已合并
-main。fixture-driven VS-0 已证明真实 parser、Golden StoryStructure、Human Review
+A2 Agent Runtime Contract、C runtime alignment、A4-min correction、B Batch 1 和 fixture-driven
+VS-0 均已合并 main。VS-0 已证明真实 parser、Golden StoryStructure、Human Review
 confirmation/correction 与 REVIEW → ADAPT 的确定性集成；test-only ScreenplayScene 只用于
 验证 Domain/evidence 边界，不等于真实剧本生成。B 的即时交付清单见
 `notes/requirements/B_P0_AI_DELIVERABLES.md`。rights-safe 替换属于公开/课程发布前风险，
@@ -801,6 +809,8 @@ A2 的稳定事实：
 - canonical lifecycle 是 `PENDING / RUNNING / WAITING_REVIEW / COMPLETED / FAILED`；
 - `RunStatus` 是 external API projection，包含 progress hint，不增加 `RunEnvelope`；
 - `Phase`、`Task`、`ValidationIssue` 直接复用 `packages.domain`；
+- P0 `structure_extract@v0.1` 映射为 `Phase.ANALYZE / Task.EXTRACT_STRUCTURE`，一次模型调用只
+  计一个 task；细粒度 structure tasks 保留但不得对同一次调用重复计账；
 - review 唯一由 `bool(pending_review_ids)` 决定，REVIEW 可在清空后 bypass 到 ADAPT；
 - VERIFY 使用显式 `has_repairable_issues` signal 选择 REPAIR 或 EXPORT；
 - EXPORT phase 不自动等于 COMPLETED；completion/failure 是显式 lifecycle；
@@ -871,8 +881,9 @@ Golden Chapter
   `real_adapt_generation=PENDING`；
 - VS-0 不调用 LLM、Provider API、业务 API 或数据库，也不修改 B Golden/Prompt/Eval fixture、
   Domain、C production 或 D frontend；
-- candidate normalization、Issue #10 alternative speakers、真实 `adapt_scene`、模型输出修复与
-  VS-1 仍未实现，后续不得依据 VS-0 将这些能力标记为完成。
+- `alternative_speakers` 只属于 raw/review metadata，不是 canonical `DialogueLine` 字段；
+- candidate normalization、真实 `adapt_scene`、模型输出修复与 VS-1 仍未实现，后续不得依据
+  VS-0 或 Issue #10 将这些能力标记为完成。
 
 # 22. PR #13 Runtime Fixes
 
@@ -883,4 +894,33 @@ PR #13 已合并 main 并完成 post-merge regression。稳定事实：
 - source 长度配置只使用 `MAX_SOURCE_HANZI`，映射 `Settings.max_source_hanzi`，限制逻辑按
   `count_hanzi()` 计数；不得恢复旧环境键 fallback；
 - 纯数字标题的 parser 行为是已记录、已测试的当前限制，不在 PR #13 或 VS-0 中扩展；
-- VS-0 已在包含这些修复的最新 main 上重新通过 final gate，但仍须独立 PR/review/merge。
+- VS-0 已在包含这些修复的 main 上通过 final gate，并已合并 main。
+
+# 23. Issue #10 Shared Task Contract
+
+P0 structure extraction 的稳定 runtime 语义：
+
+```text
+SourceSpan[]
+  → structure_extract@v0.1
+  → phase = ANALYZE
+  → task = EXTRACT_STRUCTURE
+  → raw semantic structure candidate
+  → deterministic normalization（A5.1，未实现）
+  → StoryStructure
+  → REVIEW or ADAPT
+```
+
+- 一次 Provider 调用只记录一个 `EXTRACT_STRUCTURE` task，并使用
+  `prompt_version = structure_extract@v0.1`；本轮不实现 Provider 调用；
+- `RESOLVE_CHARACTERS`、`SPLIT_SCENES`、`ATTRIBUTE_DIALOGUE` 继续作为 fine-grained、future 或
+  alternative pipeline tasks，不删除，也不与同一次 monolithic 调用重复记录 latency、token、
+  cost 或 retry；
+- `Task` 继续由 `packages.domain` 单点定义；AgentState、RunStatus、checkpoint JSON 与 OpenAPI
+  直接复用该 enum，不维护第二套 API 枚举，不增加数据库列；
+- `alternative_speakers` 是 raw/review-only metadata，规范化前可供 review/eval 使用，进入
+  canonical `DialogueLine` 前必须剥离；canonical ambiguity 由 review status 与 pending review
+  workflow 表达；
+- Domain Contract revision 为 v0.1.3；`StoryStructure`、`CanonicalScreenplay`、`Rolebook` 和
+  `ValidationReport` 的 artifact `schema_version` 继续是 `"0.1"`，无需 migration；
+- A5.1 Structure Candidate Normalization 与 VS1A Real Structure Extraction 均未实现。

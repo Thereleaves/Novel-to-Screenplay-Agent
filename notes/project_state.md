@@ -12,23 +12,23 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-11
-status: VS0_FIXTURE_SLICE_IMPLEMENTED_TESTED / FINAL_MERGE_GATE_PASSED / PR_PENDING
+status: ISSUE10_SHARED_CONTRACT_PATCH_IMPLEMENTED_TESTED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR13_MERGED_MAIN_VERIFIED / VS0_BRANCH_PUSHED
+  push_status: VS0_MERGED_MAIN_VERIFIED / ISSUE10_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: main
-  working_branch: feat/a-vs0-fixture-integration
-  inspected_commit: fb9014e8b5f47b5debdd4359ae24e959d3302031
-  published_commit: VS0_BRANCH_HEAD
-  remote_branch: origin/feat/a-vs0-fixture-integration
-  pr_status: PR_9_B_MERGED / PR_12_A4_MERGED / PR_13_MERGED_MAIN_VERIFIED / VS0_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: MAIN_HISTORY_VERIFIED / PR13_MERGED_MAIN_REGRESSION_PASSED / VS0_PR_MANUAL_CREATION_REQUIRED
-  pr_creation: VS0_PR_MANUAL_CREATION_REQUIRED
+  working_branch: feat/a-extract-structure-contract
+  inspected_commit: 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
+  published_commit: ISSUE10_BRANCH_HEAD
+  remote_branch: origin/feat/a-extract-structure-contract
+  pr_status: PR_13_MERGED / PR_15_VS0_MERGED / ISSUE10_PR_PENDING / PR_5_NOT_MERGED
+  pr_query_status: MAIN_HISTORY_VERIFIED / VS0_PR15_MERGED_MAIN_REGRESSION_PASSED / ISSUE10_PR_PENDING
+  pr_creation: ISSUE10_PR_PENDING
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -106,7 +106,7 @@ b_ai_audit:
   merge: MERGED_MAIN_VIA_PR_9
   vs0_input: INTEGRATED_MAIN / CONSUMED_BY_VS0_FIXTURE
   vs1_followup: RAW_SCREENPLAY_PAUSE_RESPONSE_CONTRACT
-  issue_10_alternative_speakers: DEFERRED_TO_A / NO_B_ACTION
+  issue_10_alternative_speakers: RESOLVED_BY_A / SUPERSEDED_DOCUMENTED
   public_release_risk: RIGHTS_SAFE_REPLACEMENT_REQUIRED_BEFORE_PUBLIC_OR_COURSE_RELEASE
 pr13:
   branch: fix/b-issues-c1-c4
@@ -123,7 +123,8 @@ pr13:
 vs0:
   branch: feat/a-vs0-fixture-integration
   base: fb9014e8b5f47b5debdd4359ae24e959d3302031
-  status: IMPLEMENTED_TESTED / FINAL_MERGE_GATE_PASSED / PR_PENDING
+  merge_commit: 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
+  status: MERGED_MAIN_VERIFIED
   main_sync: MERGED_ORIGIN_MAIN / CLEAN
   mode: FIXTURE_DRIVEN
   parser: PASSED
@@ -140,8 +141,22 @@ vs0:
   candidate_normalization: NOT_IMPLEMENTED
   focused_tests: 3_PASSED
   full_tests: 140_PASSED
-  pr: MANUAL_CREATION_REQUIRED
-  merge: PENDING
+  pr: 15
+  merge: COMPLETE
+issue10:
+  branch: feat/a-extract-structure-contract
+  status: IMPLEMENTED_TESTED / PR_PENDING
+  extract_structure_task: IMPLEMENTED_TESTED
+  alternative_speakers: SUPERSEDED_DOCUMENTED
+  openapi_impact: VERIFIED
+  artifact_schema_version_changed: false
+  domain_contract_revision: v0.1.3
+  persistence_change: false
+  c_production_change: false
+  focused_tests: 5_PASSED
+  full_tests: 144_PASSED
+a5_1_structure_candidate_normalization: NOT_STARTED
+vs1a_real_structure_extraction: NOT_STARTED
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -178,9 +193,11 @@ d_frontend:
   fixture slice 中重新消费。rights-safe 替换仍是公开/课程发布前风险，VS-1 仍需明确
   screenplay 暂停响应契约。
 - PR #13 已通过 `fb9014e` 合并到 main；`MAX_SOURCE_HANZI` 配置与 Hanzi 阈值回归已验证。
-- fixture-driven VS-0 已实现并通过测试；它验证真实 parser、Golden StoryStructure、三条
-  review 的确认/修正流程与 test-only ScreenplayScene；合入最新 main 后 final gate 通过，
-  但尚未创建/合并 PR，也不代表真实 LLM 改编已完成。
+- fixture-driven VS-0 已通过 PR #15 合并到 main 并完成主线回归；它验证真实 parser、Golden
+  StoryStructure、三条 review 的确认/修正流程与 test-only ScreenplayScene，但不代表真实
+  LLM 改编已完成。
+- Issue #10 已在独立分支实现并测试：新增 additive `Task.EXTRACT_STRUCTURE`，冻结 P0
+  monolithic structure task 语义并标注 `alternative_speakers` 的 raw/review-only 边界；当前待 PR。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -265,7 +282,7 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 
 | Contract | Owner | Status | Current version | Notes |
 |---|---|---|---|---|
-| Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.2 | PR #1 merged; latest main baseline verified |
+| Domain Schema | A | IMPLEMENTED_TESTED / ISSUE10_PR_PENDING | v0.1.3 | Additive `Task.EXTRACT_STRUCTURE`; artifact schema stays `0.1` |
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
 | Golden Fixtures | B | MERGED_MAIN_VERIFIED / PUBLIC_RELEASE_RISK | 0.1 candidate | Consumed by VS-0; replace/prove rights-safe data before public/course release |
 | OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
@@ -520,7 +537,7 @@ production code。
 - [ ] Fix production build
 - [ ] Fix Vitest imports and execute real tests
 - [ ] Fix Playwright config/dependency root and execute smoke tests
-- [ ] Complete Domain v0.1.2 mock/adapter alignment
+- [ ] Complete Domain v0.1.3 mock/adapter alignment
 - [ ] Complete A2 RunStatus/Task/lifecycle mock alignment
 - [ ] Realign mocks after C publishes A2-based OpenAPI
 - [ ] Sync current main and request another A integration audit before merge
@@ -544,7 +561,7 @@ A2；依赖应通过 contract / fixture 并行推进，避免“等别人写完�
 - [x] test-only ScreenplayScene 的 block 具有合法 `source_span_ids`
 - [x] 运行过程可看到 REVIEW/ATTRIBUTE_DIALOGUE → ADAPT
 - [x] 相关集成测试与 smoke runner 通过
-- [ ] 主分支可以复现
+- [x] 主分支可以复现
 
 # 8. P0 System Invariants
 
@@ -620,9 +637,10 @@ Evidence Coverage       target ≈ 0.95+
   发布前仍需替换或证明数据 rights-safe，VS-1 仍需解决 schema-valid pause response。
 - PR #13 已通过 `fb9014e` 合并到 main；配置键、真实 Settings 读取、Hanzi 阈值和主线回归
   均已通过，没有遗留 PR #13 blocker。
-- VS-0 fixture slice 已在 `feat/a-vs0-fixture-integration` 实现并通过回归，当前等待 PR/review/
-  merge。分支已无冲突合入 `origin/main@fb9014e` 并通过 final gate；它未调用真实 LLM/API/DB，
-  未实现 candidate normalization、Issue #10 或真实 ADAPT。
+- VS-0 fixture slice 已通过 PR #15 合并到 `main@5972ce7` 并完成回归；它未调用真实 LLM/API/DB，
+  未实现 candidate normalization 或真实 ADAPT。
+- Issue #10 shared-contract patch 已实现并通过回归，当前等待 PR/review/merge；A5.1 candidate
+  normalization 与 VS1A real structure extraction 均保持 `NOT_STARTED`。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -632,18 +650,18 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: main @ fb9014e8b5f47b5debdd4359ae24e959d3302031
-Working branch: feat/a-vs0-fixture-integration
+Base: main @ 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
+Working branch: feat/a-extract-structure-contract
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
-Baseline full tests: 137 passed on main after PR #13
+Baseline full tests: 140 passed on main after PR #15
 A4-min focused tests: 23 passed
-A2 + A4-min agent tests: 61 passed
-Domain tests: 29 passed
-Run API tests: 9 passed
+A2 + A4-min + Issue #10 agent tests: 63 passed
+Domain tests: 30 passed
+Run API tests: 10 passed
 VS-0 focused integration tests: 3 passed
-VS-0 feature-branch full tests: 140 passed with one upstream Starlette deprecation warning
+VS-0 main full tests: 140 passed with one upstream Starlette deprecation warning
 VS-0 smoke runner: PASS
 Lint: ruff 0.16.6, passed
 Dependency integrity: pip check passed
@@ -660,13 +678,16 @@ PR #13: merged through fb9014e; 35 focused / 137 full post-merge tests passed
 VS-0: real parser 219/219 spans; StoryStructure 12/4/173; 3 reviews resolved; REVIEW → ADAPT
 VS-0 screenplay evidence: TEST_ONLY ScreenplayScene with 11 blocks passed; real generation pending
 VS-0 main sync: clean merge from origin/main; relation changed from behind/ahead 3/3 to 0/4
+VS-0 merge: PR #15 / main@5972ce7 / post-merge regression passed
+Issue #10: Task count 13 → 14; EXTRACT_STRUCTURE serialization/state/projection/checkpoint/OpenAPI passed
+Issue #10 branch tests: 5 focused / 30 Domain / 63 Agent / 10 run API / 144 full passed
 ```
 
 # 13. Next Action
 
-> **创建 VS-0 PR，完成人工 final review/merge，并在合并后的最新 main 重跑回归和状态对账；
-> 随后再处理 Issue #10、candidate normalization、Provider 与真实 VS-1 adaptation。D 独立
-> 继续 PR #5 修复。**
+> **完成 Issue #10 PR 的人工 review/merge，并在最新 main 重跑回归和状态对账；随后从独立
+> 分支实现 A5.1 Structure Candidate Normalization，再进入 VS1A real structure extraction。D
+> 独立继续 PR #5 修复。**
 
 # 14. Update Log
 
@@ -871,3 +892,15 @@ VS-0 main sync: clean merge from origin/main; relation changed from behind/ahead
   tests after the main sync, plus the smoke runner, Ruff, compileall, pip check and diff checks.
 - No existing VS-0 PR was discoverable and `gh` is unavailable, so PR creation remains a manual
   action. VS-0 itself remains unmerged.
+- Verified VS-0 merged through PR #15 into `main@5972ce7`; the main baseline passed its 3 focused
+  integration tests, smoke runner, 29 Domain tests, 61 Agent tests, 9 run API tests and 140 full tests.
+- Created `feat/a-extract-structure-contract` from the clean verified main baseline and added the
+  additive `Task.EXTRACT_STRUCTURE` value without adding a Phase, field, API enum or database column.
+- Verified Task serialization/parsing, AgentState and checkpoint JSON roundtrips, RunStatus
+  projection and generated OpenAPI enum impact. Existing Task values remain unchanged.
+- Documented `structure_extract@v0.1` as one P0 monolithic `ANALYZE / EXTRACT_STRUCTURE` call;
+  fine-grained structure tasks remain reserved and are not double-counted.
+- Marked the v1.3 `alternative_speakers` requirement as superseded: it remains raw/review-only
+  metadata and is not a canonical `DialogueLine` field. Artifact `schema_version` remains `"0.1"`.
+- Issue #10 passed 5 focused, 30 Domain, 63 Agent, 10 run API and 144 full tests, plus Ruff,
+  compileall, pip check and diff checks before final documentation reconciliation.
