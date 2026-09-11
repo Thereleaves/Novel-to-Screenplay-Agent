@@ -782,8 +782,9 @@ main。fixture-driven VS-0 已证明真实 parser、Golden StoryStructure、Huma
 confirmation/correction 与 REVIEW → ADAPT 的确定性集成；test-only ScreenplayScene 只用于
 验证 Domain/evidence 边界，不等于真实剧本生成。B 的即时交付清单见
 `notes/requirements/B_P0_AI_DELIVERABLES.md`。rights-safe 替换属于公开/课程发布前风险，
-schema-valid screenplay pause response 保留为 VS-1 follow-up。PR #13 的 `MAX_SOURCE_HANZI`
-配置修复等待 delta review/merge，不能视为已进入 main。D 已有 partial frontend foundation，但增量复审
+schema-valid screenplay pause response 保留为 VS-1 follow-up。PR #13 已合并 main；
+`MAX_SOURCE_HANZI` 现在是 source Hanzi 上限的唯一环境配置键，并已通过主线回归。D 已有
+partial frontend foundation，但增量复审
 确认 clean install、production build、Vitest、Playwright、Domain mock 和 Agent runtime mock
 仍未达到 merge gate；D 继续独立修复且尚未合并，不阻塞 A2。动态 SHA 与逐项证据见
 `project_state.md` 和 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
@@ -872,3 +873,14 @@ Golden Chapter
   Domain、C production 或 D frontend；
 - candidate normalization、Issue #10 alternative speakers、真实 `adapt_scene`、模型输出修复与
   VS-1 仍未实现，后续不得依据 VS-0 将这些能力标记为完成。
+
+# 22. PR #13 Runtime Fixes
+
+PR #13 已合并 main 并完成 post-merge regression。稳定事实：
+
+- prompt template 的 `prompt_version` 必须沿 provider/request boundary 传递并持久化；
+- provider 返回的 `extra_forbidden` 只在 adapter 局部剥离，不修改 Domain contract；
+- source 长度配置只使用 `MAX_SOURCE_HANZI`，映射 `Settings.max_source_hanzi`，限制逻辑按
+  `count_hanzi()` 计数；不得恢复旧环境键 fallback；
+- 纯数字标题的 parser 行为是已记录、已测试的当前限制，不在 PR #13 或 VS-0 中扩展；
+- VS-0 已在包含这些修复的最新 main 上重新通过 final gate，但仍须独立 PR/review/merge。

@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-11 · VS-0 fixture slice implemented and tested |
+| 最近状态复核 | 2026-09-11 · PR #13 merged/main verified; VS-0 final gate passed |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A4-min + B Batch 1 merged/main verified；VS-0 fixture slice PR pending |
+| 当前里程碑 | PR #13 merged/main verified；VS-0 final review/PR/merge pending |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -31,8 +31,10 @@ v1.4 的实质变化：
   storage/API ownership 已返回 C。
 - A4-min correction runtime 已通过 PR #12 合并并在 main 回归验证。
 - B Batch 1 已通过 PR #9 合并，Golden/StoryStructure 已被 VS-0 重新消费验证。
+- PR #13 runtime fixes 已合并 main；`MAX_SOURCE_HANZI` 配置、Hanzi 阈值及主线回归已验证。
 - fixture-driven VS-0 已跑通 parser、StoryStructure、Human Review correction/confirmation、
-  REVIEW → ADAPT 与 test-only ScreenplayScene evidence validation；真实模型改编仍待 VS-1。
+  REVIEW → ADAPT 与 test-only ScreenplayScene evidence validation；同步 PR #13 后 final gate
+  再次通过，真实模型改编仍待 VS-1。
 
 ## 1. 当前 P0 北极星
 
@@ -379,10 +381,10 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-先完成 PR #13 的 delta review/merge，以及 VS-0 feature branch 的 final audit、PR、merge 和
-最新 main 回归。随后按 Issue #10 → candidate normalization → Provider/真实 ADAPT → VS-1
-推进。D 独立清理 PR #5 blockers；A3 deterministic validation、full A5 integration 与 stretch
-correction types 仍是独立任务。
+创建 VS-0 PR并完成人工 final review/merge，再在合并后的最新 main 做回归和状态对账。随后按
+Issue #10 → candidate normalization → Provider/真实 ADAPT → VS-1 推进。D 独立清理 PR #5
+blockers；A3 deterministic validation、full A5 integration 与 stretch correction types 仍是
+独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -438,6 +440,10 @@ Golden Chapter
 已验证：parser 输出精确匹配、Domain schema、fixture 内 ID 引用、A4 correction 的保护字段、
 逐条 review bookkeeping、REVIEW → ADAPT，以及 11 个 test-only screenplay blocks 的 speaker
 和 SourceSpan evidence 不变量。
+
+在 PR #13 合并后，VS-0 分支已无冲突同步最新 main，并重新通过 semantic、demo、focused、
+full regression、Ruff、compileall、依赖完整性与 diff gate；同步没有引入 Domain、C production、
+D frontend 或 B fixture mutation。VS-0 仍待独立 PR、人工 review 和 merge。
 
 未验证：真实 LLM/Provider、API/DB orchestration、candidate normalization、Issue #10 alternative
 speakers、真实 `adapt_scene`、模型输出 repair 和 CanonicalScreenplay 生成。test-only
