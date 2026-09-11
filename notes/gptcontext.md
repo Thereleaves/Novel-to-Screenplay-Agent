@@ -772,15 +772,17 @@ A4 correction propagation、LangGraph 或 C/D owner code。
 
 1. A4-min correction 是否完成 review、merge 和 main regression；
 2. runtime persistence 是否继续遵守 ADR-014 的 P0 physical-schema compatibility；
-3. B 修订后的 rights-safe Golden、expected structure 和 `structure_extract` mapping 是否通过 delta re-audit；
+3. B Batch 1 是否已合并并完成 main fixture validation，VS-1 pause response follow-up 是否已排期；
 4. D 的独立 frontend 修复是否通过重新审计，并改用 C 生成的 OpenAPI 类型。
 
 A2 Agent Runtime Contract 与 C runtime alignment 已合并 main 并完成回归。A4-min correction
 runtime 已实现并通过最终契约/回归审计；当前需手工创建 PR，然后由 A 完成 review、
 merge 和 main regression。B 的即时交付清单见
-`notes/requirements/B_P0_AI_DELIVERABLES.md`。B 首次提交的 parser/Domain/reference 技术验证已通过，
-但 rights-safe 数据依据与 `RawCharacter` 到 Domain 的映射说明仍需修正，所以尚未进入
-Batch 1 merge gate。D 已有 partial frontend foundation，但增量复审
+`notes/requirements/B_P0_AI_DELIVERABLES.md`。B 修订版已通过 delta re-audit：
+RawCharacter mapping、screenplay REVIEW-first 和 annotation metadata 均已修复，Golden、
+parser、Domain 与 reference 验证继续通过，Batch 1 技术上可合并。rights-safe 替换属于
+公开/课程发布前风险，不阻塞内部 P0；schema-valid screenplay pause response 保留为 VS-1
+follow-up。D 已有 partial frontend foundation，但增量复审
 确认 clean install、production build、Vitest、Playwright、Domain mock 和 Agent runtime mock
 仍未达到 merge gate；D 继续独立修复且尚未合并，不阻塞 A2。动态 SHA 与逐项证据见
 `project_state.md` 和 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
@@ -804,9 +806,9 @@ A2 的稳定事实：
 - `POST /api/projects/{project_id}/runs/analyze` 与 `GET /api/runs/{run_id}` 在 C runtime
   alignment 中直接返回 `RunStatus`，StoryStructure 由独立 structure/artifact endpoint 获取；
 - C 负责 persistence/FastAPI adapter；D 后续消费 C 的 OpenAPI generated types；
-- B 首次 Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract
-  已完成审计，但必须先关闭 rights-safe 和 `RawCharacter` mapping blocker；修订版通过
-  delta re-audit 后才能成为 vertical-slice 输入。
+- B Golden Chapter、expected structure、10 个标注和三份 v0.1 Prompt Contract 修订版
+  已完成 delta re-audit，且满足 Batch 1 技术 merge gate；合并并完成 main fixture validation
+  后可作为 VS-0 输入。rights-safe 替换和暂停响应契约分别作为发布前风险与 VS-1 follow-up。
 
 # 19. P0 Runtime Persistence Compatibility
 

@@ -11,7 +11,7 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-09
+last_updated: 2026-09-11
 status: A4_MIN_FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
@@ -87,15 +87,27 @@ a4_min:
   affected_artifacts: IMPLEMENTED_TESTED
   review_to_adapt: IMPLEMENTED_TESTED
   full_a4_complete: false
-b_ai_deliverables: FIRST_SUBMISSION_AUDITED / BLOCKING_CHANGES_REQUIRED / REVISION_IN_PROGRESS
+b_ai_deliverables: REVISION_DELTA_AUDITED / BATCH1_MERGE_READY_WITH_VS1_FOLLOWUP
 b_ai_audit:
   branch: B
-  audited_commit: 1f4581eb35f0b1ccf2123d3f51bdc7c1ff828c93
-  golden_domain_validation: PASSED
+  previous_audited_commit: 1f4581eb35f0b1ccf2123d3f51bdc7c1ff828c93
+  audited_commit: 864bf32c95c6b77fe1b42c221957cfb286d6dfae
+  previous_commit_ancestor: true
+  behind_main: 0
+  ahead_main: 2
+  golden_changed: false
+  golden_domain_validation: PASSED_INHERITED_REVALIDATED
   source_span_validation: 219_VALID_UNIQUE / 0_INVALID
   expected_structure: 12_CHARACTERS / 4_SCENES / 173_DIALOGUES / 0_INVALID_REFERENCES
-  blockers: [RIGHTS_SAFE_DATA_NOT_ESTABLISHED, RAW_CHARACTER_DOMAIN_MAPPING_MISMATCH]
-  merge: BLOCKED_PENDING_REVISION
+  raw_character_mapping: FIXED
+  screenplay_review_first: FIXED
+  annotation_metadata: FIXED
+  technical_blockers: []
+  merge: READY_FOR_BATCH1_MERGE
+  vs0_input: TECHNICALLY_READY_AFTER_MERGE
+  vs1_followup: RAW_SCREENPLAY_PAUSE_RESPONSE_CONTRACT
+  issue_10_alternative_speakers: DEFERRED_TO_A / NO_B_ACTION
+  public_release_risk: RIGHTS_SAFE_REPLACEMENT_REQUIRED_BEFORE_PUBLIC_OR_COURSE_RELEASE
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -128,8 +140,9 @@ d_frontend:
   缺少 `gh`，独立 PR 需手工创建，之后仍需 review/merge。
 - D PR #5 已完成一次 delta re-audit；仅 conflict marker 与 lint blocker 关闭，仍不可合并，
   且不阻塞 A2。
-- B P0 AI 首次交付已审计，技术 fixture 验证通过，但 rights-safe 数据与
-  `structure_extract` mapping 仍需独立修订和 delta re-audit。
+- B P0 AI 修订版已完成 delta re-audit，RawCharacter mapping、screenplay REVIEW-first 和
+  annotation metadata 均已修复；Batch 1 技术上可合并。rights-safe 替换是公开/课程发布前
+  风险，VS-1 还需明确 screenplay 暂停响应契约，二者不阻塞内部 P0 Batch 1 merge。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -216,9 +229,9 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 |---|---|---|---|---|
 | Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.2 | PR #1 merged; latest main baseline verified |
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
-| Golden Fixtures | B | FIRST_SUBMISSION_AUDITED / REVISION_REQUIRED | 0.1 candidate | Domain validation passed; rights-safe replacement/proof required |
+| Golden Fixtures | B | BATCH1_MERGE_READY / PUBLIC_RELEASE_RISK | 0.1 candidate | Technical validation passed; replace/prove rights-safe data before public/course release |
 | OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
-| Prompt Contract | B | FIRST_SUBMISSION_AUDITED / REVISION_REQUIRED | v0.1 candidate | `structure_extract` RawCharacter mapping must be corrected |
+| Prompt Contract | B | BATCH1_MERGE_READY / VS1_FOLLOWUP | v0.1 candidate | RawCharacter mapping and REVIEW-first fixed; pause response contract remains VS-1 follow-up |
 
 任何 shared contract breaking change：
 
@@ -435,9 +448,10 @@ Stretch:
 - [x] Receive `dialogue_attribute@v0.1`
 - [x] Receive `screenplay_generate@v0.1`
 - [x] Validate the first expected `structure.json` against Domain v0.1.2
-- [ ] Replace/prove rights-safe Golden and annotation sources, then regenerate dependent fixtures
-- [ ] Correct the `RawCharacter.confidence/evidence_span_ids` to Domain mapping statement
-- [ ] Request B delta re-audit and satisfy the Batch 1 merge gate
+- [x] Correct the `RawCharacter.confidence/evidence_span_ids` to Domain mapping statement
+- [x] Complete B delta re-audit and satisfy the Batch 1 technical merge gate
+- [ ] Replace/prove rights-safe Golden and annotation sources before public/course release
+- [ ] Define a schema-valid screenplay pause response contract in VS-1
 
 ## Dependencies on C
 
@@ -563,10 +577,10 @@ Evidence Coverage       target ≈ 0.95+
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
 - A4-min 已实现、通过最终审计并推送 feature branch。当前环境缺少 `gh`，
   需手工创建 PR，然后完成 review、merge 和 main regression。
-- B first submission was audited at `origin/B@1f4581e`. Its Golden/StoryStructure technical checks
-  passed, but rights-safe data was not established and `structure_extract` contains an invalid
-  RawCharacter-to-Domain mapping statement. B is revising independently; merge and VS-0 input
-  acceptance remain blocked pending delta re-audit.
+- B revision delta was audited at `origin/B@864bf32`. RawCharacter mapping, REVIEW-first behavior
+  and annotation metadata are fixed; Golden/StoryStructure checks remain valid and no Batch 1
+  technical blocker remains. Merge is still pending. Replace/prove rights-safe data before public
+  or course release, and resolve the schema-valid pause response contract in VS-1.
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -593,15 +607,18 @@ Run compatibility: fresh DB and legacy physical stage-schema DB passed; POST/GET
 Existing teammate code at inspection: C runtime alignment merged through PR #7; D PR #5 delta
 re-audited at 4829f1f and not merged
 Existing conflicting domain models: none
-B first-submission audit: origin/B @ 1f4581e, behind 0 / ahead 1 at audit time
+B revision delta audit: origin/B @ 864bf32, previous audited 1f4581e is an ancestor
+B branch relation at audit time: behind main 0 / ahead main 2 / synthetic merge conflict none
 B Golden validation: 219 parser spans, 12 characters, 4 scenes, 173 dialogues, 0 invalid refs
-B audit decision: BLOCKING_CHANGES_REQUIRED / independent revision in progress
+B fixed items: RawCharacter mapping / screenplay REVIEW-first / annotation metadata
+B audit decision: BATCH1_MERGE_READY_WITH_VS1_FOLLOWUP / no required B changes before merge
 ```
 
 # 13. Next Action
 
-> **A manually creates, reviews and merges the A4-min PR, runs main regression, then starts VS-0
-> when B Golden Chapter / expected structure are ready; D independently continues PR #5 fixes.**
+> **A manually creates, reviews and merges the A4-min PR, then merges B Batch 1 and runs main
+> regression plus fixture validation before creating the VS-0 branch; D independently continues
+> PR #5 fixes.**
 
 # 14. Update Log
 
@@ -767,3 +784,18 @@ B audit decision: BLOCKING_CHANGES_REQUIRED / independent revision in progress
 - Synchronized the completed read-only B first-submission audit into project context without
   modifying branch B: its Golden parser/Domain/reference checks passed, while rights-safe data and
   the `RawCharacter` mapping statement remain merge blockers pending B's independent revision.
+
+## 2026-09-11
+
+- Completed the read-only B revision delta audit from `1f4581e` to `864bf32`; the previous audited
+  commit is an ancestor, and B is behind main by zero and ahead by two commits with no synthetic
+  merge conflict.
+- Confirmed only the three reviewed prompt/annotation files changed; Golden, source spans and
+  expected structure remained unchanged and their parser, Domain, reference and deterministic-ID
+  checks were revalidated.
+- Closed the RawCharacter-to-Domain mapping, screenplay REVIEW-first and annotation metadata
+  blockers. The decision is `BATCH1_MERGE_READY_WITH_VS1_FOLLOWUP`, with no required B change
+  before Batch 1 merge.
+- Reclassified rights-safe replacement as a public/course release risk rather than an internal P0
+  technical blocker. Kept the schema-valid screenplay pause response as a VS-1 follow-up and
+  deferred Issue #10 alternative-speaker handling to A without requesting B changes.
