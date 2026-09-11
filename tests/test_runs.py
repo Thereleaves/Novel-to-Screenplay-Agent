@@ -52,18 +52,21 @@ def test_persist_and_load_run_round_trip(session):
 
 def test_checkpoint_json_round_trip_preserves_state(session):
     state = make_state(
-        phase=Phase.VERIFY,
+        phase=Phase.ANALYZE,
+        task=Task.EXTRACT_STRUCTURE,
         lifecycle_status=RunLifecycleStatus.RUNNING,
-        retry_count={"adapt_scene": 1},
-        prompt_versions={"adapt_scene": "0.1.0"},
+        retry_count={"extract_structure": 1},
+        prompt_versions={"structure_extract": "0.1"},
         pending_review_ids=["review:1"],
     )
     persist_run(session, state)
 
     restored = load_run(session, state.run_id)
     assert restored == state
-    assert restored.retry_count == {"adapt_scene": 1}
-    assert restored.prompt_versions == {"adapt_scene": "0.1.0"}
+    assert restored.task is Task.EXTRACT_STRUCTURE
+    assert restored.retry_count == {"extract_structure": 1}
+    assert restored.prompt_versions == {"structure_extract": "0.1"}
+    assert session.get(AgentRun, state.run_id).stage == "ANALYZE"
 
 
 def test_error_column_stores_latest_agent_error_json(session):
@@ -176,6 +179,13 @@ def test_run_status_api_contract():
         got = client.get(f"/api/runs/{body['run_id']}")
         assert got.status_code == 200
         assert got.json() == body
+
+
+def test_openapi_task_enum_includes_extract_structure():
+    task_values = set(app.openapi()["components"]["schemas"]["Task"]["enum"])
+
+    assert "EXTRACT_STRUCTURE" in task_values
+    assert "ADAPT_SCENE" in task_values
 
 
 def test_analyze_run_requires_source():

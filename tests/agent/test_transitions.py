@@ -107,6 +107,21 @@ def test_running_projection() -> None:
     assert status.progress == 0.4
 
 
+def test_extract_structure_task_projects_to_run_status() -> None:
+    status = to_run_status(
+        make_state(
+            phase=Phase.ANALYZE,
+            task=Task.EXTRACT_STRUCTURE,
+            progress=0.2,
+        )
+    )
+
+    assert status.phase is Phase.ANALYZE
+    assert status.task is Task.EXTRACT_STRUCTURE
+    assert status.status is RunLifecycleStatus.RUNNING
+    assert status.review_required is False
+
+
 def test_pending_review_projection() -> None:
     status = to_run_status(
         make_state(phase=Phase.REVIEW, pending_review_ids=["review:1"])

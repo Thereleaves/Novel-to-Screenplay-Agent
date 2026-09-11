@@ -1,7 +1,10 @@
-# Domain Schema v0.1.2
+# Domain Schema v0.1.3
 
 Import the shared contract from `packages.domain`. Models reject unknown fields and emit
 JSON-compatible enum values with `model_dump(mode="json")`.
+
+`Task.EXTRACT_STRUCTURE` is the additive v0.1.3 task extension for one monolithic P0
+structure-extraction call. Artifact JSON models keep `schema_version = "0.1"`.
 
 Valid source span:
 
