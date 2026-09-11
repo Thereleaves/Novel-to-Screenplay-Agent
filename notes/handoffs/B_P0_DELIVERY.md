@@ -1,6 +1,6 @@
 # B 的 P0 交付物（AI / Evaluation）
 
-> Owner: B · Domain Contract v0.1.2 · 2026-09-09
+> Owner: B · Domain Contract v0.1.3 · 2026-09-09
 > 目录与文件名严格按组长《B 当前阶段需求清单（P0 Vertical Slice）》§7 建议，可直接拷入仓库根目录。
 > 交付范围 = 第一批（B0-1/B0-2/B0-3，已齐）+ 第二批（B1-1/B1-2/B1-3/B1-4）。
 

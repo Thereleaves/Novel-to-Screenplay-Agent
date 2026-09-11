@@ -1,6 +1,6 @@
 # screenplay_generate@v0.1
 
-> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.2 · 依赖 fixture: `notes/fixtures/golden`
+> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 
 | 项 | 值 |
 |---|---|
@@ -66,7 +66,7 @@ class RawScreenplayScene(BaseModel):
 
 ## 4. REVIEW-first 门禁（P0 硬性行为）
 
-Domain v0.1.2：**`block_type = DIALOGUE` → `speaker_id` 必须非空。**
+Domain v0.1.3：**`block_type = DIALOGUE` → `speaker_id` 必须非空。**
 而 `DialogueLine` 允许 `speaker_type = UNKNOWN` 且 `speaker_id = null`（Golden 有 2 条）。
 
 P0 流程是 **REVIEW-first**：

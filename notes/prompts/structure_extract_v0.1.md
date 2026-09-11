@@ -1,20 +1,33 @@
 # structure_extract@v0.1
 
-> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.2 · 依赖 fixture: `notes/fixtures/golden`
+> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `structure_extract` |
 | `prompt_version` | `0.1` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawStoryStructure, model_tier="fast")` |
-| `stage` | `EXTRACT_STRUCTURE`（见文末「待确认」） |
+| `stage` | `EXTRACT_STRUCTURE`（与 `packages.domain.Task.EXTRACT_STRUCTURE` 一致，Domain v0.1.3 已补入） |
 | `model_tier` | `fast` |
 | `temperature` | 0.1 |
 | 单次输入上限 | 不超过 provider 上下文的 60%；超过则按场景分批，批间只传前一批的 `scene_id + summary` |
 
-## 1. 职责
+## 1. 职责（A5.1 contract freeze：structure-only）
 
-从 `SourceSpan[]` 抽取**语义候选**：角色与别名、场景边界与节拍。不输出台词，不做说话人归属（那是 `dialogue_attribute@v0.1`）。
+从 `SourceSpan[]` 抽取**语义候选**：角色与别名、场景边界与节拍。**不输出台词，不做说话人归属。**
+
+冻结边界（A5.1 Decision 1）：
+
+```text
+SourceSpan[]
+→ RawStoryStructure
+  ├── characters   （Character candidate：mention / aliases / role_type / traits）
+  └── scenes       （Scene candidate：边界 / 地点 / 时段 / summary / beats / cast_mentions）
+```
+
+- 本 prompt 为 **structure-only**：Dialogue 与 Speaker Attribution 一律不在本环节产出；
+- 下游按 canonical Scene 逐场调用 `dialogue_attribute@v0.1` 处理台词与归属；
+- 不设计 aggregate raw wrapper——Dialogue 与 Scene 的关联由下游调用上下文确定（A5.1 Decision 4）。
 
 ## 2. 输入
 
@@ -72,10 +85,27 @@ class RawStoryStructure(BaseModel):
 
 1. **模型不得输出任何 canonical ID。** `char:` / `scene:` / `line:` / `block:` 全部由应用层 `packages.domain.ids.*` 分配。
 2. `mention` → `canonical_name`；`aliases` 去重后写入 `Character.aliases`。
-3. **`RawCharacter.confidence` 与 `RawCharacter.evidence_span_ids` 不写入 canonical `Character`**
-   （Domain v0.1.2 的 `Character` 不含这两个字段，且 `extra="forbid"`，塞入即 `ValidationError`）。
-   二者剥离后保留在 raw/review 元数据层（评测日志 + Review 载荷），供评分与人工复核使用。
-   `RawScene.confidence` 可以继续映射到 `Scene.confidence`（该字段存在）。
+3. **raw-only 字段剥离**（以下字段在 Domain v0.1.3 的 canonical 实体中不存在，直接映射会
+   `ValidationError`，必须在确定化层剥离，仅保留在 raw / review 元数据层）：
+
+   | raw 字段 | canonical 目标 | 处理 |
+   |---|---|---|
+   | `RawCharacter.confidence` | `Character` 无此字段 | 剥离，留 raw/review |
+   | `RawCharacter.evidence_span_ids` | `Character` 无此字段 | 剥离，留 raw/review |
+   | `RawScene.evidence_span_ids` | `Scene` **无此字段**（易漏） | 剥离，留 raw/review |
+
+   `RawScene.confidence` 是例外——`Scene.confidence` 存在，可正常映射。
+
+   **注意区分：以下 4 个字段既不在 canonical 同名存在，也**不属于剥离**——它们是改名 / 展开映射，
+   分别由第 2、4 条与本条后半段处理：**
+
+   | raw 字段 | 去向 | 类型 |
+   |---|---|---|
+   | `RawCharacter.mention` | → `Character.canonical_name` | 改名 |
+   | `RawScene.cast_mentions` | → 经别名表解析为 `Scene.cast_ids`（解析不到则丢并入 `unresolved`） | 改名 + 解析 |
+   | `RawScene.start_span_id` / `end_span_id` | → 展开为闭区间内全部 `Scene.source_span_ids` | 展开 |
+
+   即：raw 字段与 canonical 字段的关系是"**剥离 + 改名 + 展开**"三类，不可只按同名匹配理解。
 4. `start_span_id`/`end_span_id` 展开为闭区间内全部 `SourceSpan.id`，写入 `Scene.source_span_ids`。
 5. `cast_mentions` 经别名表解析为 `cast_ids`；解析不到则丢弃并生成一条 `unresolved`。
 6. 只有规范化后的结果才允许进入 `StoryStructure.model_validate()`。
@@ -141,6 +171,13 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
 
 判定口径：`Character F1 ≥ 0.85`、`Alias F1 ≥ 0.85`、`Scene Boundary F1 ≥ 0.75`（允许 ±1 段容差）。
 
-## 10. 待确认
+## 10. 运行时映射（已闭环）
 
-`stage` 取值 `EXTRACT_STRUCTURE` 不在 `packages.domain.Task` 枚举内。当前 `stage` 是自由字符串，不影响调用；已列入给 A 的修改意见，建议补进 Task 枚举。
+`stage = EXTRACT_STRUCTURE` 已对应 `packages.domain.Task.EXTRACT_STRUCTURE`（Domain v0.1.3）。
+
+P0 采用 **monolithic 单次抽取**（工程文档 v1.4 §17）：一次 Provider 调用只记录一个
+`EXTRACT_STRUCTURE` task；`RESOLVE_CHARACTERS` / `SPLIT_SCENES` / `ATTRIBUTE_DIALOGUE`
+保留为 future fine-grained orchestration 与 debug/eval 分解，当前 route 不重复执行或记录，
+以免 latency / token / retry_count / `AgentState.task` 重复计账。
+
+B 侧对该 task 契约的影响为 **`NO_SHAPE_CHANGE`**——本 Prompt 的输入输出形状无需调整。
