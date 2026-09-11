@@ -12,23 +12,23 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-11
-status: A4_MIN_FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
+status: VS0_FIXTURE_SLICE_IMPLEMENTED_TESTED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A4_MIN_BRANCH_PUSHED
+  push_status: PR13_C3_FIX_PUSHED / VS0_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: main
-  working_branch: feat/a-corrections-v0.1
-  inspected_commit: 595fb6da18fe5064e6cfe293f1fb1b7ea0fb7c4f
-  published_commit: A4_MIN_BRANCH_HEAD
-  remote_branch: origin/feat/a-corrections-v0.1
-  pr_status: PR_7_MERGED_MAIN_VERIFIED / A4_MIN_PR_MANUAL_CREATION_REQUIRED / PR_5_NOT_MERGED
-  pr_query_status: PR7_VERIFIED_FROM_MAIN_HISTORY / A4_GH_CLI_UNAVAILABLE
-  pr_creation: A4_MIN_PR_MANUAL_CREATION_REQUIRED
+  working_branch: feat/a-vs0-fixture-integration
+  inspected_commit: 33e11edb40d3746de79b74fae8704860eebe6ba5
+  published_commit: VS0_BRANCH_HEAD
+  remote_branch: origin/feat/a-vs0-fixture-integration
+  pr_status: PR_9_B_MERGED / PR_12_A4_MERGED / PR_13_DELTA_REVIEW_PENDING / VS0_PR_PENDING / PR_5_NOT_MERGED
+  pr_query_status: MAIN_HISTORY_VERIFIED / PR13_HEAD_PUSHED / VS0_PR_PENDING
+  pr_creation: VS0_PR_PENDING
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -76,10 +76,10 @@ cross_owner_fix:
   handoff: notes/handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md
   status: COMPLETE
 a4_min:
-  status: IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED
+  status: MERGED_MAIN_VERIFIED
   final_audit: PASSED
-  pr: MANUAL_CREATION_REQUIRED
-  merge: PENDING
+  pr: 12
+  merge: COMPLETE
   alias_remap: IMPLEMENTED_TESTED
   reassign_speaker: IMPLEMENTED_TESTED
   apply_correction: IMPLEMENTED_TESTED
@@ -87,7 +87,7 @@ a4_min:
   affected_artifacts: IMPLEMENTED_TESTED
   review_to_adapt: IMPLEMENTED_TESTED
   full_a4_complete: false
-b_ai_deliverables: REVISION_DELTA_AUDITED / BATCH1_MERGE_READY_WITH_VS1_FOLLOWUP
+b_ai_deliverables: MERGED_MAIN_VERIFIED / VS0_FIXTURE_CONSUMED
 b_ai_audit:
   branch: B
   previous_audited_commit: 1f4581eb35f0b1ccf2123d3f51bdc7c1ff828c93
@@ -103,11 +103,40 @@ b_ai_audit:
   screenplay_review_first: FIXED
   annotation_metadata: FIXED
   technical_blockers: []
-  merge: READY_FOR_BATCH1_MERGE
-  vs0_input: TECHNICALLY_READY_AFTER_MERGE
+  merge: MERGED_MAIN_VIA_PR_9
+  vs0_input: INTEGRATED_MAIN / CONSUMED_BY_VS0_FIXTURE
   vs1_followup: RAW_SCREENPLAY_PAUSE_RESPONSE_CONTRACT
   issue_10_alternative_speakers: DEFERRED_TO_A / NO_B_ACTION
   public_release_risk: RIGHTS_SAFE_REPLACEMENT_REQUIRED_BEFORE_PUBLIC_OR_COURSE_RELEASE
+pr13:
+  branch: fix/b-issues-c1-c4
+  previous_audited_commit: 0e18d2a27d20761bf758de3e2fa32af79553bfad
+  current_commit: 9a284ba15b4a5bbd5db5d084236d6eab7493177e
+  status: C3_FIXED_TESTED / READY_FOR_DELTA_REVIEW / MERGE_PENDING
+  config_key: MAX_SOURCE_HANZI
+  legacy_fallback: false
+  focused_tests: 35_PASSED
+  full_tests: 137_PASSED
+  merge: PENDING
+vs0:
+  branch: feat/a-vs0-fixture-integration
+  base: 33e11edb40d3746de79b74fae8704860eebe6ba5
+  status: IMPLEMENTED_TESTED / PR_PENDING
+  mode: FIXTURE_DRIVEN
+  parser: PASSED
+  source_span_count: 219
+  source_span_match: PASSED
+  story_structure: 12_CHARACTERS / 4_SCENES / 173_DIALOGUES / PASSED
+  review_count: 3
+  correction_flow: PASSED
+  review_to_adapt: PASSED
+  screenplay_fixture: TEST_ONLY_VALIDATED / REAL_ADAPT_GENERATION_PENDING
+  screenplay_blocks: 11
+  evidence: PASSED
+  real_llm: NOT_USED
+  candidate_normalization: NOT_IMPLEMENTED
+  pr: PENDING
+  merge: PENDING
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -136,13 +165,16 @@ d_frontend:
 - `notes/README.md` 已建立文档索引；工程设计 v1.4 为当前 P0 Agent Runtime Contract 基线。
 - 2026-09-09 已验证 `main@595fb6d` 包含 PR #7 runtime alignment 与 PR #8 A2 contract。
 - PR #7 post-merge regression 全部通过，C storage/API ownership 已返回 C。
-- A4-min correction runtime 已实现并通过最终范围、契约与全量回归审计；由于当前环境
-  缺少 `gh`，独立 PR 需手工创建，之后仍需 review/merge。
+- A4-min correction runtime 已通过 PR #12 合并；后续状态同步通过 PR #14 进入
+  `main@33e11ed`，主线回归已验证。
 - D PR #5 已完成一次 delta re-audit；仅 conflict marker 与 lint blocker 关闭，仍不可合并，
   且不阻塞 A2。
-- B P0 AI 修订版已完成 delta re-audit，RawCharacter mapping、screenplay REVIEW-first 和
-  annotation metadata 均已修复；Batch 1 技术上可合并。rights-safe 替换是公开/课程发布前
-  风险，VS-1 还需明确 screenplay 暂停响应契约，二者不阻塞内部 P0 Batch 1 merge。
+- B P0 AI 修订版已通过 PR #9 合并，Golden、parser、Domain 与引用验证结果已在 VS-0
+  fixture slice 中重新消费。rights-safe 替换仍是公开/课程发布前风险，VS-1 仍需明确
+  screenplay 暂停响应契约。
+- PR #13 的 C3 配置键漂移已在 `9a284ba` 修复并推送，等待 delta review/merge。
+- fixture-driven VS-0 已实现并通过测试；它验证真实 parser、Golden StoryStructure、三条
+  review 的确认/修正流程与 test-only ScreenplayScene，不代表真实 LLM 改编已完成。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -229,9 +261,9 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 |---|---|---|---|---|
 | Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.2 | PR #1 merged; latest main baseline verified |
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
-| Golden Fixtures | B | BATCH1_MERGE_READY / PUBLIC_RELEASE_RISK | 0.1 candidate | Technical validation passed; replace/prove rights-safe data before public/course release |
+| Golden Fixtures | B | MERGED_MAIN_VERIFIED / PUBLIC_RELEASE_RISK | 0.1 candidate | Consumed by VS-0; replace/prove rights-safe data before public/course release |
 | OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
-| Prompt Contract | B | BATCH1_MERGE_READY / VS1_FOLLOWUP | v0.1 candidate | RawCharacter mapping and REVIEW-first fixed; pause response contract remains VS-1 follow-up |
+| Prompt Contract | B | MERGED_MAIN_VERIFIED / VS1_FOLLOWUP | v0.1 candidate | RawCharacter mapping and REVIEW-first fixed; pause response contract remains VS-1 follow-up |
 
 任何 shared contract breaking change：
 
@@ -417,7 +449,7 @@ P0 priority:
 - [x] REVIEW → ADAPT acceptance test
 - [x] deterministic propagation tests
 
-状态：`A4_MIN_IMPLEMENTED_TESTED / FINAL_AUDIT_PASSED / PR_MANUAL_CREATION_REQUIRED`。
+状态：`A4_MIN_MERGED_MAIN_VERIFIED`（PR #12；状态同步通过 PR #14 进入 main）。
 这不表示 full A4 完成；以下 stretch 仍未实现。
 
 Stretch:
@@ -427,14 +459,15 @@ Stretch:
 
 ## A5 — Integration
 
-- [ ] Consume B golden fixture
-- [ ] Integrate C parser output
+- [x] Consume B golden fixture
+- [x] Integrate C parser output
 - [ ] Integrate C provider/runtime entry
-- [ ] Integrate B StoryStructure output
-- [ ] Integrate Human Review correction
+- [x] Integrate B StoryStructure output
+- [x] Integrate Human Review correction
 - [ ] Integrate one `adapt_scene`
-- [ ] Run one vertical slice
-- [ ] Add smoke test / demo script
+- [x] Run fixture-driven VS-0 deterministic integration
+- [ ] Run real-model VS-1 vertical slice
+- [x] Add fixture smoke test / demo script
 - [ ] Update architecture screenshot / logs for course materials
 
 # 6. Dependencies on B / C / D
@@ -450,6 +483,7 @@ Stretch:
 - [x] Validate the first expected `structure.json` against Domain v0.1.2
 - [x] Correct the `RawCharacter.confidence/evidence_span_ids` to Domain mapping statement
 - [x] Complete B delta re-audit and satisfy the Batch 1 technical merge gate
+- [x] Merge B Batch 1 through PR #9 and consume it from main in VS-0
 - [ ] Replace/prove rights-safe Golden and annotation sources before public/course release
 - [ ] Define a schema-valid screenplay pause response contract in VS-1
 
@@ -493,30 +527,30 @@ A2；依赖应通过 contract / fixture 并行推进，避免“等别人写完�
 
 必须满足：
 
-- [ ] 固定一章可导入
-- [ ] 输出稳定 SourceSpan IDs
-- [ ] StoryStructure 通过 Pydantic
-- [ ] 至少包含 Character / Scene / Dialogue
-- [ ] 至少一个低置信度 review item
-- [ ] 用户修正一条 Alias 或 Speaker
-- [ ] correction 被 AgentState 接收
-- [ ] 一场 Canonical Screenplay 生成
-- [ ] screenplay block 有 `source_span_ids` 或 `ADDITION`
-- [ ] 运行过程可看到 phase/task
-- [ ] 相关单元测试通过
+- [x] 固定一章可由真实 C parser 导入
+- [x] 输出 219 个稳定且唯一的 SourceSpan IDs
+- [x] StoryStructure 通过 Pydantic
+- [x] 包含 Character / Scene / Dialogue（12 / 4 / 173）
+- [x] 动态发现 3 个低置信度 review item
+- [x] 确认一条既有 speaker，并修正两条 Speaker
+- [x] correction / confirmation 被 AgentState review bookkeeping 接收
+- [ ] 一场 Canonical Screenplay 由真实 ADAPT/LLM 生成（`REAL_ADAPT_GENERATION_PENDING`）
+- [x] test-only ScreenplayScene 的 block 具有合法 `source_span_ids`
+- [x] 运行过程可看到 REVIEW/ATTRIBUTE_DIALOGUE → ADAPT
+- [x] 相关集成测试与 smoke runner 通过
 - [ ] 主分支可以复现
 
 # 8. P0 System Invariants
 
 这些属于“必须通过”，不作为平均质量指标：
 
-- [ ] 所有 ID 引用合法
-- [ ] `SourceSpan.id` 唯一
+- [x] VS-0 fixture 范围内所有 ID 引用合法
+- [x] VS-0 fixture 的 `SourceSpan.id` 唯一
 - [ ] Rolebook line coverage = 100%
 - [ ] Rolebook same-line text consistency = 100%
-- [ ] Evidence references valid = 100%
+- [x] VS-0 test-only ScreenplayScene Evidence references valid = 100%
 - [x] ADDITION block 有 rationale
-- [ ] Correction propagation tests = 100%
+- [x] VS-0 review correction/confirmation flow tests = 100%
 
 # 9. P0 AI Metrics
 
@@ -575,12 +609,13 @@ Evidence Coverage       target ≈ 0.95+
 
 - A2 已合并 main，没有已知 contract blocker。
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
-- A4-min 已实现、通过最终审计并推送 feature branch。当前环境缺少 `gh`，
-  需手工创建 PR，然后完成 review、merge 和 main regression。
-- B revision delta was audited at `origin/B@864bf32`. RawCharacter mapping, REVIEW-first behavior
-  and annotation metadata are fixed; Golden/StoryStructure checks remain valid and no Batch 1
-  technical blocker remains. Merge is still pending. Replace/prove rights-safe data before public
-  or course release, and resolve the schema-valid pause response contract in VS-1.
+- A4-min 已通过 PR #12 合并并在 `main@33e11ed` 验证；没有已知 A4-min blocker。
+- B Batch 1 已通过 PR #9 合并，Golden/StoryStructure 已由 VS-0 fixture slice 消费。公开/课程
+  发布前仍需替换或证明数据 rights-safe，VS-1 仍需解决 schema-valid pause response。
+- PR #13 的唯一 C3 配置 blocker 已在 `fix/b-issues-c1-c4@9a284ba` 修复并推送；当前等待
+  delta review 和 merge，不应把它误记为已合并。
+- VS-0 fixture slice 已在 `feat/a-vs0-fixture-integration` 实现并通过回归，当前等待 PR/review/
+  merge。它未调用真实 LLM/API/DB，未实现 candidate normalization、Issue #10 或真实 ADAPT。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -590,35 +625,40 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: main @ 595fb6da18fe5064e6cfe293f1fb1b7ea0fb7c4f
-Working branch: feat/a-corrections-v0.1
+Base: main @ 33e11edb40d3746de79b74fae8704860eebe6ba5
+Working branch: feat/a-vs0-fixture-integration
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
-Baseline full tests: 108 passed on main after PR #7
+Baseline full tests: 131 passed on main after PR #9, PR #12 and PR #14
 A4-min focused tests: 23 passed
 A2 + A4-min agent tests: 61 passed
 Domain tests: 29 passed
 Run API tests: 9 passed
-Feature-branch full tests: 131 passed with one upstream Starlette deprecation warning
+VS-0 focused integration tests: 3 passed
+VS-0 feature-branch full tests: 134 passed with one upstream Starlette deprecation warning
+VS-0 smoke runner: PASS
 Lint: ruff 0.16.6, passed
 Dependency integrity: pip check passed
 Run compatibility: fresh DB and legacy physical stage-schema DB passed; POST/GET SQLite smoke passed
-Existing teammate code at inspection: C runtime alignment merged through PR #7; D PR #5 delta
-re-audited at 4829f1f and not merged
+Existing teammate code at inspection: C runtime alignment merged through PR #7; B Batch 1 merged
+through PR #9; A4-min merged through PR #12; D PR #5 not merged
 Existing conflicting domain models: none
 B revision delta audit: origin/B @ 864bf32, previous audited 1f4581e is an ancestor
 B branch relation at audit time: behind main 0 / ahead main 2 / synthetic merge conflict none
 B Golden validation: 219 parser spans, 12 characters, 4 scenes, 173 dialogues, 0 invalid refs
 B fixed items: RawCharacter mapping / screenplay REVIEW-first / annotation metadata
-B audit decision: BATCH1_MERGE_READY_WITH_VS1_FOLLOWUP / no required B changes before merge
+B integration: merged through PR #9 and consumed by VS-0 from main
+PR #13 C3 fix: 9a284ba, 35 focused / 137 full passed, delta review and merge pending
+VS-0: real parser 219/219 spans; StoryStructure 12/4/173; 3 reviews resolved; REVIEW → ADAPT
+VS-0 screenplay evidence: TEST_ONLY ScreenplayScene with 11 blocks passed; real generation pending
 ```
 
 # 13. Next Action
 
-> **A manually creates, reviews and merges the A4-min PR, then merges B Batch 1 and runs main
-> regression plus fixture validation before creating the VS-0 branch; D independently continues
-> PR #5 fixes.**
+> **先完成 PR #13 delta review/merge 与 VS-0 feature branch 的 final audit/PR/merge，并在最新
+> main 重跑回归；随后再处理 Issue #10、candidate normalization、Provider 与真实 VS-1
+> adaptation。D 独立继续 PR #5 修复。**
 
 # 14. Update Log
 
@@ -799,3 +839,16 @@ B audit decision: BATCH1_MERGE_READY_WITH_VS1_FOLLOWUP / no required B changes b
 - Reclassified rights-safe replacement as a public/course release risk rather than an internal P0
   technical blocker. Kept the schema-valid screenplay pause response as a VS-1 follow-up and
   deferred Issue #10 alternative-speaker handling to A without requesting B changes.
+- Verified B Batch 1 merged through PR #9, A4-min merged through PR #12, and the subsequent A4/B
+  state reconciliation merged through PR #14 into `main@33e11ed`.
+- Temporarily took over PR #13 and fixed its C3 environment-key drift by documenting
+  `MAX_SOURCE_HANZI`; added config parsing and API Hanzi-threshold coverage. The branch head
+  `9a284ba` passed 35 focused and 137 full tests and is awaiting delta review/merge.
+- Created `feat/a-vs0-fixture-integration` from `main@33e11ed` and implemented a deterministic,
+  fixture-driven VS-0: real C parser → exact 219 Golden spans → Domain-valid StoryStructure → three
+  actual pending reviews → confirmation/two speaker corrections → REVIEW to ADAPT.
+- Added a test-only 11-block `ScreenplayScene` fixture with valid evidence/reference checks and a
+  concise smoke runner. No real LLM/API/DB, candidate normalization, Issue #10 handling or real
+  ADAPT generation was implemented or claimed.
+- VS-0 passed 3 focused integration tests, 61 Agent tests, 29 Domain tests, 9 run API tests and 134
+  full tests, plus Ruff, compileall, pip check and diff checks before documentation reconciliation.
