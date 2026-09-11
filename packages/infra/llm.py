@@ -29,6 +29,7 @@ class LLMProvider(Protocol):
         messages: list[dict[str, str]],
         response_model: type[BaseModel],
         model_tier: ModelTier = "fast",
+        prompt_version: str = "",
         trace: Any = None,
     ) -> BaseModel: ...
 
@@ -38,17 +39,23 @@ class LLMProvider(Protocol):
         stage: str,
         messages: list[dict[str, str]],
         model_tier: ModelTier = "fast",
+        prompt_version: str = "",
         trace: Any = None,
     ) -> str: ...
 
 
 @dataclass
 class LLMCallRecord:
-    """一次模型调用的记录（对应数据库 llm_calls 表）。"""
+    """一次模型调用的记录（对应数据库 llm_calls 表）。
+
+    ``prompt_version`` 形如 ``{prompt_id}@{version}``（如 ``structure_extract@v0.1``），
+    用于评测按版本分组统计。
+    """
 
     stage: str
     model: str
     model_tier: str
+    prompt_version: str = ""
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
@@ -117,6 +124,7 @@ class DeepSeekProvider:
         stage: str,
         messages: list[dict[str, str]],
         model_tier: ModelTier = "fast",
+        prompt_version: str = "",
         trace: Any = None,
     ) -> str:
         model = self._model_for(model_tier)
@@ -132,6 +140,7 @@ class DeepSeekProvider:
                     stage=stage,
                     model=model,
                     model_tier=model_tier,
+                    prompt_version=prompt_version,
                     latency_ms=int((time.monotonic() - t0) * 1000),
                     ok=False,
                     error=str(exc),
@@ -149,6 +158,7 @@ class DeepSeekProvider:
                 stage=stage,
                 model=model,
                 model_tier=model_tier,
+                prompt_version=prompt_version,
                 prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens,
                 total_tokens=prompt_tokens + completion_tokens,
@@ -165,17 +175,32 @@ class DeepSeekProvider:
         messages: list[dict[str, str]],
         response_model: type[BaseModel],
         model_tier: ModelTier = "fast",
+        prompt_version: str = "",
         trace: Any = None,
     ) -> BaseModel:
-        """带 schema 注入、Pydantic 校验与一次 repair 的结构化输出。"""
+        """带 schema 注入、Pydantic 校验与一次 repair 的结构化输出。
+
+        校验失败时优先本地剥离 ``extra_forbidden`` 字段（不消耗模型调用）；
+        仅结构/类型错误才回喂模型做一次 repair。
+        """
         schema = json.dumps(response_model.model_json_schema(), ensure_ascii=False)
         msgs = self._with_schema(messages, schema)
 
-        content = await self.generate_text(stage=stage, messages=msgs, model_tier=model_tier, trace=trace)
+        content = await self.generate_text(
+            stage=stage,
+            messages=msgs,
+            model_tier=model_tier,
+            prompt_version=prompt_version,
+            trace=trace,
+        )
         try:
             return response_model.model_validate_json(content)
         except ValidationError as exc:
-            # 一次 repair：把错误回喂给模型（工程文档 11.3）
+            # 本地剥离 extra 字段（Domain/Agent 模型为 extra="forbid"）
+            stripped = self._strip_extra_fields(content, exc)
+            if stripped is not None:
+                return response_model.model_validate(stripped)
+            # 结构/类型错误：一次 repair 回喂模型（工程文档 11.3）
             repair_msgs = msgs + [
                 {"role": "assistant", "content": content},
                 {
@@ -186,11 +211,40 @@ class DeepSeekProvider:
                     ),
                 },
             ]
-            repaired = await self.generate_text(stage=f"{stage}:repair", messages=repair_msgs, model_tier=model_tier, trace=trace)
+            repaired = await self.generate_text(
+                stage=f"{stage}:repair",
+                messages=repair_msgs,
+                model_tier=model_tier,
+                prompt_version=prompt_version,
+                trace=trace,
+            )
             try:
                 return response_model.model_validate_json(repaired)
             except ValidationError:
                 raise ValueError(f"结构化输出经一次 repair 后仍未通过校验: {exc}") from exc
+
+    @staticmethod
+    def _strip_extra_fields(content: str, exc: ValidationError) -> dict[str, Any] | None:
+        """若校验失败全部源于 extra_forbidden，本地剥离额外字段后返回 dict；否则 None。"""
+        errors = exc.errors()
+        if not errors or any(e["type"] != "extra_forbidden" for e in errors):
+            return None
+        try:
+            data = json.loads(content)
+        except ValueError:
+            return None
+        for e in errors:
+            loc = e["loc"]
+            target: Any = data
+            for key in loc[:-1]:
+                if isinstance(target, dict) or (isinstance(target, list) and isinstance(key, int)):
+                    target = target[key]
+                else:
+                    return None  # 路径无法定位，交回模型 repair
+            last = loc[-1]
+            if isinstance(target, dict) and isinstance(last, str):
+                target.pop(last, None)
+        return data
 
     @staticmethod
     def _with_schema(messages: list[dict[str, str]], schema: str) -> list[dict[str, str]]:
@@ -222,6 +276,7 @@ class MockProvider:
         stage: str,
         messages: list[dict[str, str]],
         model_tier: ModelTier = "fast",
+        prompt_version: str = "",
         trace: Any = None,
     ) -> str:
         for prefix, value in self.handlers.items():
@@ -236,6 +291,7 @@ class MockProvider:
         messages: list[dict[str, str]],
         response_model: type[BaseModel],
         model_tier: ModelTier = "fast",
+        prompt_version: str = "",
         trace: Any = None,
     ) -> BaseModel:
         for prefix, value in self.handlers.items():

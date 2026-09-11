@@ -66,20 +66,62 @@ def test_llm_call_logger():
     assert len(logger.records) == 1
 
 
-class _RepairProbeProvider(DeepSeekProvider):
-    """离线伪造 generate_text，验证 generate_json 的 schema 注入 + 一次 repair。"""
+class StrictSample(BaseModel):
+    model_config = {"extra": "forbid"}
+    name: str
+    count: int
+
+
+class _ProbeProvider(DeepSeekProvider):
+    """离线伪造 generate_text，验证 generate_json 的本地剥离 / repair 行为。"""
 
     def __init__(self, responses: list[str]) -> None:
         self._responses = list(responses)
+        self.calls = 0
         self.captured: list[list[dict[str, str]]] = []
 
-    async def generate_text(self, *, stage, messages, model_tier="fast", trace=None):
+    async def generate_text(self, *, stage, messages, model_tier="fast", prompt_version="", trace=None):
+        self.calls += 1
         self.captured.append(messages)
         return self._responses.pop(0)
 
 
+class _FakeUsage:
+    prompt_tokens = 10
+    completion_tokens = 5
+
+
+class _FakeMessage:
+    content = '{"name": "苏晚", "count": 3}'
+
+
+class _FakeChoice:
+    message = _FakeMessage()
+
+
+class _FakeResponse:
+    def __init__(self) -> None:
+        self.usage = _FakeUsage()
+        self.choices = [_FakeChoice()]
+
+
+class _FakeCompletions:
+    async def create(self, **kwargs):
+        return _FakeResponse()
+
+
+class _FakeChat:
+    def __init__(self) -> None:
+        self.completions = _FakeCompletions()
+
+
+class _FakeClient:
+    def __init__(self) -> None:
+        self.chat = _FakeChat()
+
+
 async def test_generate_json_schema_injection_and_repair():
-    provider = _RepairProbeProvider(
+    provider = _ProbeProvider(
         ["{ 这不是合法 JSON", '{"name": "苏晚", "count": 3}']
     )
     result = await provider.generate_json(
@@ -96,3 +138,29 @@ async def test_generate_json_schema_injection_and_repair():
     assert repair[0]["role"] == "system"
     assert repair[-2]["role"] == "assistant"
     assert "未通过校验" in repair[-1]["content"]
+
+
+async def test_generate_json_strips_extra_forbidden_locally():
+    provider = _ProbeProvider(['{"name": "苏晚", "count": 3, "extra": 1}'])
+    result = await provider.generate_json(
+        stage="extract", messages=[], response_model=StrictSample
+    )
+
+    assert isinstance(result, StrictSample)
+    assert result.name == "苏晚"
+    assert result.count == 3
+    assert provider.calls == 1  # 本地剥离额外字段，未触发模型 repair
+
+
+async def test_generate_text_logs_prompt_version():
+    provider = DeepSeekProvider(api_key="x")
+    provider._client = _FakeClient()
+
+    await provider.generate_text(
+        stage="extract", messages=[], prompt_version="structure_extract@v0.1"
+    )
+
+    record = provider.logger.records[0]
+    assert record.prompt_version == "structure_extract@v0.1"
+    assert record.stage == "extract"
+    assert record.ok is True

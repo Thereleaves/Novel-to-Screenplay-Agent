@@ -23,6 +23,7 @@ def flush_llm_logs(session: Session, logger: LLMCallLogger, *, run_id: str = "")
             stage=r.stage,
             model=r.model,
             model_tier=r.model_tier,
+            prompt_version=r.prompt_version,
             prompt_tokens=r.prompt_tokens,
             completion_tokens=r.completion_tokens,
             total_tokens=r.total_tokens,
