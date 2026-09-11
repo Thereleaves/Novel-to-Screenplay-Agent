@@ -12,23 +12,23 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-11
-status: ISSUE10_SHARED_CONTRACT_PATCH_IMPLEMENTED_TESTED / PR_PENDING
+status: A5_1_RAW_STRUCTURE_CONTRACT_BLOCKER / PLAN_UPDATED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: VS0_MERGED_MAIN_VERIFIED / ISSUE10_BRANCH_PUSHED
+  push_status: VS0_AND_ISSUE10_MERGED_MAIN_VERIFIED / A5_1_DOCS_LOCAL
   inspected: true
   default_branch: main
   inspected_branch: main
-  working_branch: feat/a-extract-structure-contract
-  inspected_commit: 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
-  published_commit: ISSUE10_BRANCH_HEAD
-  remote_branch: origin/feat/a-extract-structure-contract
-  pr_status: PR_13_MERGED / PR_15_VS0_MERGED / ISSUE10_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: MAIN_HISTORY_VERIFIED / VS0_PR15_MERGED_MAIN_REGRESSION_PASSED / ISSUE10_PR_PENDING
-  pr_creation: ISSUE10_PR_PENDING
+  working_branch: feat/a-structure-normalization-v0.1
+  inspected_commit: 5719d165eaeb8be685676fc3757b0bade31c063b
+  published_commit: NONE_FOR_A5_1
+  remote_branch: NONE_FOR_A5_1
+  pr_status: PR_13_MERGED / PR_15_VS0_MERGED / PR_16_ISSUE10_MERGED / PR_5_NOT_MERGED
+  pr_query_status: MAIN_HISTORY_VERIFIED / ISSUE10_PR16_MERGED_MAIN_REGRESSION_PASSED
+  pr_creation: NONE_FOR_A5_1
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -145,7 +145,10 @@ vs0:
   merge: COMPLETE
 issue10:
   branch: feat/a-extract-structure-contract
-  status: IMPLEMENTED_TESTED / PR_PENDING
+  status: MERGED_MAIN_VERIFIED
+  pr: 16
+  merge_commit: 5719d165eaeb8be685676fc3757b0bade31c063b
+  merge: COMPLETE
   extract_structure_task: IMPLEMENTED_TESTED
   alternative_speakers: SUPERSEDED_DOCUMENTED
   openapi_impact: VERIFIED
@@ -155,8 +158,26 @@ issue10:
   c_production_change: false
   focused_tests: 5_PASSED
   full_tests: 144_PASSED
-a5_1_structure_candidate_normalization: NOT_STARTED
-vs1a_real_structure_extraction: NOT_STARTED
+a5_1_structure_candidate_normalization:
+  status: RAW_STRUCTURE_CONTRACT_BLOCKER
+  branch: feat/a-structure-normalization-v0.1
+  engineering_plan: UPDATED
+  raw_models: NOT_IMPLEMENTED
+  deterministic_ids: NOT_IMPLEMENTED
+  source_span_validation: NOT_IMPLEMENTED
+  speaker_resolution: BLOCKED_BY_RAW_CONTRACT
+  pending_review_routing: NOT_IMPLEMENTED
+  a4_integration: NOT_IMPLEMENTED
+  real_llm: NOT_USED
+  blocker:
+    structure_extract_dialogues: ABSENT_BY_CONTRACT
+    dialogue_scene_association: UNDEFINED_FOR_AGGREGATE_CANDIDATE
+    dialogue_speaker_reference: CANONICAL_ID_IN_B_CONTRACT_VS_SEMANTIC_REF_IN_A5_1_REQUIREMENT
+    owner_followup: B_RAW_CONTRACT_CLARIFICATION_REQUIRED
+vs1a_real_structure_extraction:
+  status: NOT_STARTED
+vs1b_real_adaptation:
+  status: NOT_STARTED
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -196,8 +217,13 @@ d_frontend:
 - fixture-driven VS-0 已通过 PR #15 合并到 main 并完成主线回归；它验证真实 parser、Golden
   StoryStructure、三条 review 的确认/修正流程与 test-only ScreenplayScene，但不代表真实
   LLM 改编已完成。
-- Issue #10 已在独立分支实现并测试：新增 additive `Task.EXTRACT_STRUCTURE`，冻结 P0
-  monolithic structure task 语义并标注 `alternative_speakers` 的 raw/review-only 边界；当前待 PR。
+- Issue #10 已通过 PR #16 合并到 `main@5719d16`：新增 additive
+  `Task.EXTRACT_STRUCTURE`，冻结 P0 monolithic structure task 语义并标注
+  `alternative_speakers` 的 raw/review-only 边界；最新 main 全量回归已通过。
+- A5.1 已完成 raw contract 审计和 v1.4 主线计划更新，但 B 当前分别定义
+  “无 dialogue 的 `RawStoryStructure`”与“逐场、使用 canonical speaker ID 的
+  `RawDialogueSet`”；两者缺少唯一的 aggregate/scene-link/speaker-reference 契约，
+  因此按规则停在 `RAW_STRUCTURE_CONTRACT_BLOCKER`，未实现猜测性 Raw models。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -639,8 +665,13 @@ Evidence Coverage       target ≈ 0.95+
   均已通过，没有遗留 PR #13 blocker。
 - VS-0 fixture slice 已通过 PR #15 合并到 `main@5972ce7` 并完成回归；它未调用真实 LLM/API/DB，
   未实现 candidate normalization 或真实 ADAPT。
-- Issue #10 shared-contract patch 已实现并通过回归，当前等待 PR/review/merge；A5.1 candidate
-  normalization 与 VS1A real structure extraction 均保持 `NOT_STARTED`。
+- Issue #10 已通过 PR #16 合并并在 `main@5719d16` 完成 post-merge regression；
+  没有遗留 Issue #10 blocker。
+- A5.1 当前为 `RAW_STRUCTURE_CONTRACT_BLOCKER`：`structure_extract@v0.1` 明确不输出
+  Dialogue，`dialogue_attribute@v0.1` 则要求输入已 canonicalized Scene/cast 并输出
+  canonical `speaker_id`。B 需先冻结 A5.1 是 structure-only 还是 aggregate raw boundary；
+  若为 aggregate，还需明确 scene association 和 speaker reference 语义。VS1A/VS1B 保持
+  `NOT_STARTED`。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -650,18 +681,18 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: main @ 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
-Working branch: feat/a-extract-structure-contract
+Base: main @ 5719d165eaeb8be685676fc3757b0bade31c063b
+Working branch: feat/a-structure-normalization-v0.1
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
-Baseline full tests: 140 passed on main after PR #15
+Baseline full tests: 144 passed on main after PR #16
 A4-min focused tests: 23 passed
 A2 + A4-min + Issue #10 agent tests: 63 passed
 Domain tests: 30 passed
 Run API tests: 10 passed
 VS-0 focused integration tests: 3 passed
-VS-0 main full tests: 140 passed with one upstream Starlette deprecation warning
+Post-Issue10 main full tests: 144 passed with one upstream Starlette deprecation warning
 VS-0 smoke runner: PASS
 Lint: ruff 0.16.6, passed
 Dependency integrity: pip check passed
@@ -679,15 +710,18 @@ VS-0: real parser 219/219 spans; StoryStructure 12/4/173; 3 reviews resolved; RE
 VS-0 screenplay evidence: TEST_ONLY ScreenplayScene with 11 blocks passed; real generation pending
 VS-0 main sync: clean merge from origin/main; relation changed from behind/ahead 3/3 to 0/4
 VS-0 merge: PR #15 / main@5972ce7 / post-merge regression passed
-Issue #10: Task count 13 → 14; EXTRACT_STRUCTURE serialization/state/projection/checkpoint/OpenAPI passed
-Issue #10 branch tests: 5 focused / 30 Domain / 63 Agent / 10 run API / 144 full passed
+Issue #10: PR #16 merged; Task count 13 → 14; EXTRACT_STRUCTURE serialization/state/projection/checkpoint/OpenAPI passed
+Issue #10 post-merge tests: 30 Domain / 63 Agent / 10 run API / 144 full passed
+A5.1 contract audit: RAW_STRUCTURE_CONTRACT_BLOCKER; implementation/tests not started
 ```
 
 # 13. Next Action
 
-> **完成 Issue #10 PR 的人工 review/merge，并在最新 main 重跑回归和状态对账；随后从独立
-> 分支实现 A5.1 Structure Candidate Normalization，再进入 VS1A real structure extraction。D
-> 独立继续 PR #5 修复。**
+> **B 先冻结 A5.1 的 raw input boundary：确认 normalization 是否只处理
+> `RawStoryStructure`；若同时处理 `RawDialogueSet`，则定义聚合结构、Dialogue 到
+> Scene 的关联，并统一 `speaker_id` 是 canonical ID 还是 semantic name/alias ref。
+> B/A review 通过后解除 `RAW_STRUCTURE_CONTRACT_BLOCKER`，实现 A5.1 并重跑全量门禁，
+> 再进入 VS1A。D 独立继续 PR #5 修复。**
 
 # 14. Update Log
 
@@ -904,3 +938,14 @@ Issue #10 branch tests: 5 focused / 30 Domain / 63 Agent / 10 run API / 144 full
   metadata and is not a canonical `DialogueLine` field. Artifact `schema_version` remains `"0.1"`.
 - Issue #10 passed 5 focused, 30 Domain, 63 Agent, 10 run API and 144 full tests, plus Ruff,
   compileall, pip check and diff checks before final documentation reconciliation.
+- Verified Issue #10 merged through PR #16 into `main@5719d16`; the post-merge baseline passed
+  30 Domain, 63 Agent, 10 run API and 144 full tests plus Ruff, compileall, pip check and diff checks.
+- Created `feat/a-structure-normalization-v0.1` from that clean main and updated engineering baseline
+  v1.4 with the A5.1 → VS1A → Human Review/A4 → VS1B → P0-MVP → A3 → P0-RC roadmap,
+  responsibilities and gates.
+- Audited the B raw contracts before implementation. `structure_extract@v0.1` explicitly excludes
+  dialogues, while `dialogue_attribute@v0.1` is a separate per-canonical-scene result whose
+  `speaker_id` is already a cast Character ID. No aggregate scene-link or semantic speaker-reference
+  contract exists for the requested single A5.1 candidate.
+- Stopped A5.1 code and test work as `RAW_STRUCTURE_CONTRACT_BLOCKER`; no speculative Raw model,
+  Domain/C/D production change, B Prompt/Golden change, Provider call or real LLM execution occurred.

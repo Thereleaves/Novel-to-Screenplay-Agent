@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-11 · VS-0 merged/main verified; Issue #10 contract tested |
+| 最近状态复核 | 2026-09-11 · VS-0 与 Issue #10 merged/main verified; A5.1 raw contract blocked |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | Issue #10 shared-contract patch COMPLETE / MERGE_PENDING |
+| 当前里程碑 | A5.1 `RAW_STRUCTURE_CONTRACT_BLOCKER` / 等待 B 冻结可规范化的 raw 边界 |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -37,6 +37,11 @@ v1.4 的实质变化：
   再次通过并已由 PR #15 合并 main，真实模型改编仍待 VS-1。
 - Domain Contract v0.1.3 additive extension 增加 `Task.EXTRACT_STRUCTURE`，不改变 artifact
   `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
+- Issue #10 已通过 PR #16 合并并在最新 main 完成全量回归。
+- A5.1 实现前审计确认：`structure_extract@v0.1` 不输出 dialogue，而
+  `dialogue_attribute@v0.1` 是独立逐场 contract，且 `speaker_id` 已要求为输入 cast 中的
+  canonical ID。在 B 冻结两类 raw 结果的组合/场景关联及 speaker reference 语义前，
+  A 不猜测新 raw shape，A5.1 状态为 `RAW_STRUCTURE_CONTRACT_BLOCKER`。
 
 ## 1. 当前 P0 北极星
 
@@ -331,11 +336,13 @@ flowchart TD
     BD --> VS0["VS-0 fixture slice\nmerged + main verified"]
     VS0 --> I10["Issue #10\nEXTRACT_STRUCTURE task"]
     I10 --> NORM["A5.1 candidate normalization"]
-    NORM --> VS1["VS-1 real-model slice"]
+    NORM --> VS1A["VS1A real structure extraction"]
+    VS1A --> HR["Human Review + A4 correction"]
+    HR --> VS1B["VS1B real screenplay adaptation"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
     CAPI --> VS0
-    DAPI --> VS1
+    DAPI --> VS1B
 ```
 
 ## 11. A2 Milestone Status
@@ -355,7 +362,7 @@ flowchart TD
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3 | `NOT_STARTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
-| A5 | `VS0_MERGED_MAIN_VERIFIED / ISSUE10_IMPLEMENTED_TESTED / REAL_ADAPT_PENDING` |
+| A5 | `VS0_MERGED_MAIN_VERIFIED / ISSUE10_MERGED_MAIN_VERIFIED / A5.1_RAW_CONTRACT_BLOCKED` |
 
 ## 12. Quality Gates
 
@@ -385,10 +392,11 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-完成 Issue #10 PR 的人工 review/merge，并在最新 main 做回归和状态对账。下一 gate 是
-A5.1 Structure Candidate Normalization，之后进入 VS1A real structure extraction。D 独立清理
-PR #5 blockers；A3 deterministic validation、full A5 integration 与 stretch correction types
-仍是独立任务。
+Issue #10 已合并且 main regression 已通过。下一 gate 是由 B 冻结 A5.1 可消费的
+raw contract：明确 structure/dialogue 组合与场景关联，并统一 speaker reference 是
+canonical ID 还是待解析的语义称呼。解除 `RAW_STRUCTURE_CONTRACT_BLOCKER` 后再实现
+A5.1，随后依次进入 VS1A、Human Review/A4 和 VS1B。D 独立清理 PR #5 blockers，
+不阻塞 A5.1/VS1A；A3 只在 VS1B 成功后启动。
 
 ## 15. A4-min Correction Runtime
 
@@ -490,3 +498,147 @@ Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"
 A5.1 只定义为 raw candidate + SourceSpan + deterministic ID context → canonical
 `StoryStructure` 的下一阶段，负责剥离 raw metadata、分配 deterministic IDs、解析引用、验证
 SourceSpan、生成 review candidates 和执行 canonical Pydantic validation；本轮未实现。
+
+## 18. P0 Model-driven Mainline Plan
+
+P0 模型驱动主线固定为：
+
+```text
+VS-0
+MERGED_MAIN_VERIFIED
+  ↓
+Issue #10
+MERGED_MAIN_VERIFIED
+  ↓
+A5.1
+Structure Candidate Normalization
+  ↓
+VS1A
+Real Structure Extraction
+  ↓
+Human Review + A4 Correction
+  ↓
+VS1B
+Real Screenplay Adaptation
+  ↓
+P0-MVP
+  ↓
+A3
+Rolebook / Deterministic Validator
+  ↓
+Repair / Export / Evaluation
+  ↓
+P0-RC
+```
+
+### 18.1 A5.1 Structure Candidate Normalization
+
+Input：
+
+- B 冻结的 `RawStoryStructure` candidate；
+- `list[SourceSpan]`；
+- `project_id` / deterministic ID context。
+
+Output：canonical `StoryStructure` 与可从最终 canonical entity ID 定位的 review routing
+information。review 信息不升级为 shared Domain artifact，也不成为第二个 canonical source
+of truth。
+
+Responsibilities：
+
+- 使用严格 Pydantic v2 `Raw*` adapter model 验证 raw semantic shape；
+- 拒绝模型提供或控制 canonical Character/Scene/DialogueLine ID；
+- 剥离 raw-only confidence/evidence/reasoning/alternative metadata；
+- 使用 `packages.domain.ids` 确定性分配 Character、Scene 和 DialogueLine ID；
+- 建立 exact normalized-whitespace canonical-name / alias lookup，不做拼音、fuzzy 或
+  embedding merge；
+- 按首个有效 evidence SourceSpan 的 `(chapter_index, paragraph_index)` 排序 Character，
+  raw input order 作 tie-break；
+- 按最早 scene SourceSpan 的原文顺序排序 Scene，raw input order 作 tie-break；
+- 解析 scene cast 和 dialogue speaker reference，且不得从歧义候选中任意选一个；
+- 对输入 SourceSpan ID 去重检查，并拒绝所有未知 provenance reference；
+- 以最终 canonical DialogueLine ID 路由 speaker ambiguity/unresolved review；
+- 构建 `schema_version = "0.1"` 的 `StoryStructure` 并执行 canonical Pydantic 与
+  normalization-local cross-reference validation。
+
+Non-goals：real LLM execution、Prompt tuning、screenplay generation、semantic repair loop、A3
+validator、DB/API orchestration、LangGraph 和 P1 能力。
+
+#### Raw contract gate
+
+2026-09-11 审计发现当前 B contracts 不能唯一确定上述 input：
+
+- `structure_extract@v0.1` 的 `RawStoryStructure` 仅有 `characters / scenes / unresolved`，
+  且明确不输出台词或说话人归属；
+- `dialogue_attribute@v0.1` 单独输出 `RawDialogueSet.lines`，每次只处理一个已有
+  canonical `scene_id` 的 Scene，输出中没有 scene association 字段；
+- 其 `RawDialogueLine.speaker_id` 必须是输入 cast 中的 canonical Character ID 或
+  `null`，与“按 canonical name / alias 解析 semantic speaker ref”不是同一语义。
+
+因此 A 不得自行发明 aggregate wrapper、scene linkage 或改写 `speaker_id` 语义。B 需要在不
+修改 shared Domain 的前提下冻结唯一 raw adapter boundary，包括：
+
+1. A5.1 是否只处理 structure raw，dialogue 继续作为后续逐场任务；或
+2. 如 A5.1 同时处理 dialogue，则必须定义 structure/dialogue 的聚合方式、场景关联和
+   speaker reference 语义。
+
+本 gate 状态为 `RAW_STRUCTURE_CONTRACT_BLOCKER`；解除前不实现 Raw models 或
+normalization code。
+
+### 18.2 VS1A Real Structure Extraction
+
+```text
+Golden Chapter
+→ parse_text()
+→ SourceSpan[]
+→ ANALYZE / EXTRACT_STRUCTURE
+→ ProviderAdapter.generate_json()
+→ structure_extract@v0.1
+→ RawStoryStructure
+→ A5.1 normalization
+→ StoryStructure
+→ REVIEW or ADAPT
+```
+
+Acceptance：real provider executed，`prompt_version` 与 token/latency 实际记录，raw output
+通过严格 adapter validation，canonical output 通过 `StoryStructure` validation，模型不能控制
+final IDs，SourceSpan references 全部合法，review items 可观测。VS1A 只产出真实
+canonical structure，**不生成 screenplay**。
+
+### 18.3 VS1B Real Screenplay Adaptation
+
+```text
+StoryStructure
+→ Human Review
+→ A4 corrections
+→ pending_review_ids == []
+→ ADAPT
+→ screenplay_generate@v0.1
+→ raw screenplay candidate
+→ canonical ScreenplayScene
+→ Evidence validation
+```
+
+Review-first 是必须的 workflow gate：只要 `pending_review_ids != []`，Agent 就保持
+`REVIEW` 且 **DO NOT CALL screenplay model**。`pause_reason`、`reasoning` 或其他 model
+text 不承担 workflow control。全部 review 通过 A4 修正/确认并清空后，才能进入
+ADAPT。
+
+### 18.4 A5 / VS1 Team Handoff
+
+| Owner | 负责 | 不负责 / 边界 |
+|---|---|---|
+| A | A5.1 normalization、deterministic IDs、reference resolution、AgentState integration、review routing、VS1 orchestration 与 integration gate | 不调 Prompt，不实现 Provider 运输 |
+| B | `structure_extract` / `screenplay_generate` Prompt 维护、raw semantic contract、failure cases、quality evaluation 与 first error analysis | 不分配 canonical IDs，不实现 normalization infrastructure |
+| C | ProviderAdapter、`generate_json`、prompt-version 日志、token/latency/cost 和 runtime Provider integration | 不定义 semantic normalization policy |
+| D | OpenAPI/runtime 稳定后 regenerate types，对接 Human Review 与 artifact UI | 当前 frontend blocker 不阻塞 A5.1/VS1A |
+
+### 18.5 Mainline Gates
+
+| Gate | 通过条件 |
+|---|---|
+| A5.1 | Raw fixture → canonical `StoryStructure`；deterministic，0 invalid refs，0 raw-only leakage，no model-owned final IDs |
+| VS1A | real Provider → Raw → normalization → canonical `StoryStructure`；记录 prompt/model telemetry |
+| VS1B | reviews cleared → real adaptation → canonical `ScreenplayScene` → valid Evidence |
+| P0-MVP | VS1B 真实单场改编通过，且 review-first 与 evidence gate 可重现 |
+| A3 | 只在 VS1B 成功后启动 Rolebook deterministic core 与 deterministic validator |
+| P0-RC | A3 后再完成 Repair / Export / Evaluation 与 release-candidate 回归 |

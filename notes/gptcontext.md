@@ -923,4 +923,36 @@ SourceSpan[]
   workflow 表达；
 - Domain Contract revision 为 v0.1.3；`StoryStructure`、`CanonicalScreenplay`、`Rolebook` 和
   `ValidationReport` 的 artifact `schema_version` 继续是 `"0.1"`，无需 migration；
+- Issue #10 已通过 PR #16 合并且完成 main regression。
 - A5.1 Structure Candidate Normalization 与 VS1A Real Structure Extraction 均未实现。
+
+# 24. P0 Model-driven Mainline 与 A5.1 边界
+
+稳定主线顺序为：
+
+```text
+VS-0 / Issue #10 merged
+→ A5.1 Structure Candidate Normalization
+→ VS1A Real Structure Extraction
+→ Human Review / A4 correction
+→ VS1B Real Screenplay Adaptation
+→ P0-MVP
+→ A3 Rolebook / Deterministic Validator
+→ Repair / Export / Evaluation
+→ P0-RC
+```
+
+A5.1 的长期责任边界是 raw semantic candidate → deterministic canonical
+`StoryStructure`：模型不拥有 canonical ID authority，Character/Scene/DialogueLine ID
+只能使用 `packages.domain.ids` 确定性分配；未知 SourceSpan reference 必须 hard
+fail；speaker semantic reference 只有在 exact canonical-name/alias 唯一命中时才能归属，
+歧义或无法解析时必须用 Domain 已有 `UNKNOWN + None + PENDING` 表示并进入 A4
+review，不得猜测候选。Raw-only metadata 在 canonical validation 前剥离。
+
+当前 B raw contracts 存在一个必须先澄清的边界：`structure_extract@v0.1` 明确只
+输出角色/场景，不输出 dialogue；`dialogue_attribute@v0.1` 是独立逐场调用，输入
+已 canonicalized Scene/cast，且 raw `speaker_id` 必须是输入 cast ID 或 `null`。两者
+没有定义 A5.1 所需的 aggregate scene linkage，也不支持把该 `speaker_id` 同时解读为
+name/alias semantic ref。在 B 冻结 structure-only 或 aggregate raw adapter contract 之前，
+A5.1 保持 `RAW_STRUCTURE_CONTRACT_BLOCKER`，不猜测新 raw shape，不改 Domain/B Prompt/C
+Provider。VS1A 和 VS1B 保持 `NOT_STARTED`。
