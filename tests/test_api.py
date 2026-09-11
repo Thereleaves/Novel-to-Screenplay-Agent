@@ -1,7 +1,10 @@
 """API 集成测试（成员 C）：用 TestClient 覆盖 建项目 → 上传解析 全链路。"""
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from apps.api.main import app
+from apps.api.routers import sources as sources_router
 
 
 def test_health():
@@ -48,6 +51,30 @@ def test_upload_source_file():
         )
         assert resp.status_code == 200
         assert resp.json()["span_count"] == 2
+
+
+def test_upload_source_limit_counts_hanzi_only(monkeypatch):
+    monkeypatch.setattr(
+        sources_router,
+        "settings",
+        replace(sources_router.settings, max_source_hanzi=7),
+    )
+
+    with TestClient(app) as client:
+        pid = client.post("/api/projects", json={"name": "汉字上限"}).json()["id"]
+
+        too_long = client.post(
+            f"/api/projects/{pid}/sources",
+            data={"text": "一二三四五六七八", "filename": "too-long.txt"},
+        )
+        assert too_long.status_code == 413
+        assert "8 汉字" in too_long.json()["detail"]
+
+        accepted = client.post(
+            f"/api/projects/{pid}/sources",
+            data={"text": "一二三四五六七 abc 123！？", "filename": "accepted.txt"},
+        )
+        assert accepted.status_code == 200
 
 
 def test_upload_source_missing_returns_400():
