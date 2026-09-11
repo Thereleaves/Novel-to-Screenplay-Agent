@@ -43,7 +43,7 @@ notes/eval/
 | 组长条目 | 状态 |
 |---|---|
 | B0-1 Golden Chapter | ✅ 已交。⚠ 6,672 汉字超出建议区间 4,000–6,000 约 11%：改文本会使 document_id 与全部 span id 作废，建议豁免并保持固化 |
-| B0-2 expected_structure.json | ✅ schema_version="0.1"，Character/Scene/Dialogue 齐全，含 3 个 review candidate，span 引用完整 |
+| B0-2 expected_structure.json | ✅ schema_version="0.1"，Character/Scene/Dialogue 齐全，含 3 个 review candidate（人工复核后仍为 3 条），span 引用完整 |
 | B0-3 structure_extract@v0.1 | ✅ `notes/prompts/structure_extract_v0.1.md` |
 | B1-1 10 annotated snippets | ✅ 10 类建议覆盖 9 类，第 7 类（narration→visualizable action）无专设片段，已在 failure_cases 文档登记取舍建议 |
 | B1-2 dialogue_attribute@v0.1 | ✅ |
@@ -52,7 +52,8 @@ notes/eval/
 
 ## 校验结果
 
-- Golden：Domain 校验通过、span 引用 392/392 可解析、场景覆盖 219/219、alias 无冲突
+- Golden：Domain 校验通过、span 引用 392/392 可解析、场景覆盖 219/219；含 **1 处有意的别名冲突**
+  （`老板娘` → 桐原弥生子 / 烤乌贼饼摊老板娘，见 `annotation_errata.md` ERRATA-002）
 - 片段集：493 条对白 span 引用全部可解析、说话人全部在角色表内、场景区间合法、0 错误
 - 负样本：11 条非对白引号登记在 `non_dialogue_quotes`（评测精确率用，误抽计 FP）
 
