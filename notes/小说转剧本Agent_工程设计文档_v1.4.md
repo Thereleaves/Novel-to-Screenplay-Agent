@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-11 · VS-0 merged/main verified; Issue #10 contract tested |
+| 最近状态复核 | 2026-09-12 · PR #17 merged/main verified; A5.1a implemented/tested |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | Issue #10 shared-contract patch COMPLETE / MERGE_PENDING |
+| 当前里程碑 | A5.1a deterministic structure-core normalization COMPLETE / PR_PENDING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -37,6 +37,10 @@ v1.4 的实质变化：
   再次通过并已由 PR #15 合并 main，真实模型改编仍待 VS-1。
 - Domain Contract v0.1.3 additive extension 增加 `Task.EXTRACT_STRUCTURE`，不改变 artifact
   `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
+- Issue #10 已通过 PR #16 合并；B structure/dialogue/cast/alias contract closure 已通过 PR #17
+  合并并验证。
+- A5.1a 已在 `packages.agent` 实现 strict raw adapter 与 deterministic structure-core
+  normalization；A5.1b、真实 LLM/runtime orchestration 仍未实现。
 
 ## 1. 当前 P0 北极星
 
@@ -329,9 +333,11 @@ flowchart TD
     CR --> CAPI["C aligns persistence + implements RunStatus APIs"]
     BM["B Semantic Matrix complete"] --> BD["B Batch 1 merged\nmain verified"]
     BD --> VS0["VS-0 fixture slice\nmerged + main verified"]
-    VS0 --> I10["Issue #10\nEXTRACT_STRUCTURE task"]
-    I10 --> NORM["A5.1 candidate normalization"]
-    NORM --> VS1["VS-1 real-model slice"]
+    VS0 --> I10["Issue #10 / PR #16\nEXTRACT_STRUCTURE merged"]
+    I10 --> BC["PR #17\nB contract complete"]
+    BC --> NORM["A5.1a structure core\nimplemented + tested"]
+    NORM --> DLG["A5.1b dialogue normalization\nnot implemented"]
+    DLG --> VS1["VS-1 real-model slice"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
     CAPI --> VS0
@@ -355,7 +361,7 @@ flowchart TD
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3 | `NOT_STARTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
-| A5 | `VS0_MERGED_MAIN_VERIFIED / ISSUE10_IMPLEMENTED_TESTED / REAL_ADAPT_PENDING` |
+| A5 | `A5_1A_IMPLEMENTED_TESTED / PR_PENDING / A5_1B_NOT_IMPLEMENTED` |
 
 ## 12. Quality Gates
 
@@ -385,10 +391,10 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-完成 Issue #10 PR 的人工 review/merge，并在最新 main 做回归和状态对账。下一 gate 是
-A5.1 Structure Candidate Normalization，之后进入 VS1A real structure extraction。D 独立清理
-PR #5 blockers；A3 deterministic validation、full A5 integration 与 stretch correction types
-仍是独立任务。
+完成人工 review 并合并 A5.1a PR，随后在最新 main 做回归和状态对账。下一 gate 只规划
+A5.1b：`RawDialogueSet → deterministic DialogueLine normalization → StoryStructure assembly`；
+完成后再进入 VS1A real structure extraction。D 独立清理 PR #5 blockers；A3 deterministic
+validation、full A5 integration 与 stretch correction types 仍是独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -464,7 +470,8 @@ SourceSpan[]
   → task = EXTRACT_STRUCTURE
   → prompt_version = structure_extract@v0.1
   → raw semantic structure candidate
-  → A5.1 deterministic normalization（NOT_STARTED）
+  → A5.1a deterministic structure-core normalization（IMPLEMENTED_TESTED / PR_PENDING）
+  → A5.1b deterministic dialogue normalization / assembly（NOT_IMPLEMENTED）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -487,6 +494,43 @@ pending review workflow 表达歧义。历史 v1.3 原文保留并附 `SUPERSEDE
 | D | 当前无需修改 | 下次基于 OpenAPI regenerate types 时自动获得 `EXTRACT_STRUCTURE` |
 
 Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"0.1"`，无需 migration。
-A5.1 只定义为 raw candidate + SourceSpan + deterministic ID context → canonical
-`StoryStructure` 的下一阶段，负责剥离 raw metadata、分配 deterministic IDs、解析引用、验证
-SourceSpan、生成 review candidates 和执行 canonical Pydantic validation；本轮未实现。
+PR #16 已合并 Issue #10，PR #17 已合并 B contract closure。A5.1a 已实现 raw structure
+candidate + SourceSpan + deterministic ID context → canonical structure core；DialogueLine 与完整
+assembly 留在 A5.1b。
+
+## 18. A5.1a Deterministic Structure-Core Adapter
+
+公共入口位于 `packages.agent`：严格的 `RawCharacter`、`RawScene`、`RawUnresolved`、
+`RawStoryStructure` 以及 `normalize_structure_core()`。Raw 类型是 B prompt 与应用层之间的
+adapter contract，不是第二套 shared Domain schema。
+
+确定性流水线冻结为：
+
+```text
+RawStoryStructure + SourceSpan[] + project/chapter context
+  → strict raw validation
+  → exact SourceSpan reference and scene-coverage validation
+  → RawCharacter grouping
+  → normalized-whitespace alias ownership scan
+  → ALIAS_CONFLICT detection
+  → conflict alias filtering
+  → canonical Character materialization
+  → normalized exact cast resolution
+  → canonical Scene materialization
+  → StoryStructure(dialogues=[])
+```
+
+所有 Character/Scene ID 复用 `packages.domain.ids`。alias normalization 只执行首尾 whitespace
+移除与内部连续 whitespace 折叠；multi-owner 或显式 conflict alias 在人工/Local Canon 明确解决
+前不得进入任何 `Character.aliases`。unknown cast 被丢弃并生成 `ENTITY_UNSURE` diagnostic；
+conflict cast 不任意选择 owner。低置信度实体及受歧义影响的 canonical artifacts 进入
+`pending_review_ids`，normalizer 本身不推进 lifecycle。
+
+场景边界必须引用已提供的 SourceSpan，连续、互不重叠并完整覆盖输入；unknown/stale span
+hard fail。Raw-only metadata 在 materialization 时剥离，输入保持不变，结果可重复。fixture
+regression 机械消费现有 B Golden，验证 12 Characters、4 Scenes、canonical IDs/cast_ids、
+`老板娘` canonical alias owners = 0 与 invalid refs = 0，未修改 Golden。
+
+明确不在 A5.1a：RawDialogueSet、DialogueLine、ATTRIBUTE_DIALOGUE runtime、真实 Provider/LLM、
+repair、storage/DB/API/frontend、LangGraph、通用 entity resolution。A5.1b 仍为
+`RawDialogueSet → DialogueLine[] → StoryStructure assembly`。
