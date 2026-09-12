@@ -882,8 +882,8 @@ Golden Chapter
 - VS-0 不调用 LLM、Provider API、业务 API 或数据库，也不修改 B Golden/Prompt/Eval fixture、
   Domain、C production 或 D frontend；
 - `alternative_speakers` 只属于 raw/review metadata，不是 canonical `DialogueLine` 字段；
-- candidate normalization、真实 `adapt_scene`、模型输出修复与 VS-1 仍未实现，后续不得依据
-  VS-0 或 Issue #10 将这些能力标记为完成。
+- VS-0 当时未实现 candidate normalization；A5.1a 现已在独立 PR 分支实现并由新增 Golden
+  core regression 验证。A5.1b、真实 `adapt_scene`、模型输出修复与 VS-1 仍未实现。
 
 # 22. PR #13 Runtime Fixes
 
@@ -906,7 +906,8 @@ SourceSpan[]
   → phase = ANALYZE
   → task = EXTRACT_STRUCTURE
   → raw semantic structure candidate
-  → deterministic normalization（A5.1，未实现）
+  → deterministic structure-core normalization（A5.1a，已实现测试、待 PR）
+  → deterministic dialogue normalization / assembly（A5.1b，未实现）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -923,4 +924,39 @@ SourceSpan[]
   workflow 表达；
 - Domain Contract revision 为 v0.1.3；`StoryStructure`、`CanonicalScreenplay`、`Rolebook` 和
   `ValidationReport` 的 artifact `schema_version` 继续是 `"0.1"`，无需 migration；
-- A5.1 Structure Candidate Normalization 与 VS1A Real Structure Extraction 均未实现。
+- PR #16 已合并 Issue #10；PR #17 已合并 B structure/dialogue/cast/alias contract closure，
+  状态为 `PR17_MERGED_MAIN_VERIFIED / B_CONTRACT_COMPLETE`。
+- A5.1a Structure Core Normalization 已实现测试并等待 PR；A5.1b 与 VS1A Real Structure
+  Extraction 均未实现。
+
+# 24. A5.1a Deterministic Structure-Core Normalization
+
+A5.1a 的稳定边界：
+
+```text
+strict RawStoryStructure + exact SourceSpan[] + project/chapter context
+  → validate raw shape and SourceSpan references
+  → normalized-whitespace alias ownership scan
+  → ALIAS_CONFLICT detection and filtering
+  → deterministic Character / Scene IDs
+  → exact cast lookup
+  → StoryStructure(characters, scenes, dialogues=[])
+  + unresolved / pending_review_ids
+```
+
+- raw models 属于 `packages.agent` adapter boundary，不增加或修改 shared Domain schema；所有
+  canonical ID 复用 `packages.domain.ids`，相同输入与 context 产生相同顺序和 ID。
+- whitespace normalization 仅为 `" ".join(value.split())`；不做大小写、拼音、编辑距离、
+  embedding、Unicode fuzzy 或 LLM merge。
+- alias ownership scan 和 conflict filter 必须发生在 canonical `Character.aliases`
+  materialization 前。multi-owner 或显式 `ALIAS_CONFLICT` alias 不进入任何 canonical aliases，
+  冲突事实保留用于 review。
+- RawCharacter confidence/evidence 与 RawScene evidence 被剥离；Scene confidence 保留。场景边界
+  必须连续、互不重叠并覆盖全部输入 span；unknown/stale span hard fail。
+- cast 只按 canonical name 或过滤后的 unique alias 做 normalized exact lookup；unknown mention
+  被丢弃并形成 `ENTITY_UNSURE`，conflict mention 不任意绑定，相关 Scene 进入 pending review。
+- normalizer 不修改 raw input、不推进 AgentState lifecycle、不访问 storage/API/network、不调用
+  Provider/LLM，也不创建 DialogueLine。
+- 现有 B Golden 的 structure core 验证为 12 Characters、4 Scenes、canonical IDs/cast_ids 精确
+  一致、`老板娘` canonical alias owners = 0、invalid refs = 0；Golden 文件未修改。
+- A5.1b 仍严格为下一阶段：`RawDialogueSet → DialogueLine[] → StoryStructure assembly`。

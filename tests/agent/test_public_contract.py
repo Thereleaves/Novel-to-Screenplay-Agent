@@ -3,12 +3,18 @@ from typing import get_args
 from packages.agent import (
     AgentError,
     AgentState,
+    RawCharacter,
+    RawScene,
+    RawStoryStructure,
+    RawUnresolved,
     RunLifecycleStatus,
     RunStatus,
+    StructureCoreNormalizationResult,
     apply_correction,
     get_affected_artifacts,
     needs_review,
     next_phase,
+    normalize_structure_core,
     record_correction_resolution,
     to_run_status,
 )
@@ -20,10 +26,16 @@ def test_stable_public_imports() -> None:
     assert AgentError.__name__ == "AgentError"
     assert RunStatus.__name__ == "RunStatus"
     assert RunLifecycleStatus.__name__ == "RunLifecycleStatus"
+    assert RawCharacter.__name__ == "RawCharacter"
+    assert RawScene.__name__ == "RawScene"
+    assert RawStoryStructure.__name__ == "RawStoryStructure"
+    assert RawUnresolved.__name__ == "RawUnresolved"
+    assert StructureCoreNormalizationResult.__name__ == "StructureCoreNormalizationResult"
     assert callable(apply_correction)
     assert callable(get_affected_artifacts)
     assert callable(needs_review)
     assert callable(next_phase)
+    assert callable(normalize_structure_core)
     assert callable(record_correction_resolution)
     assert callable(to_run_status)
 

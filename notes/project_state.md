@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-11
-status: ISSUE10_SHARED_CONTRACT_PATCH_IMPLEMENTED_TESTED / PR_PENDING
+last_updated: 2026-09-12
+status: A5_1A_IMPLEMENTED_TESTED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: VS0_MERGED_MAIN_VERIFIED / ISSUE10_BRANCH_PUSHED
+  push_status: PR17_MERGED_MAIN_VERIFIED / A5_1A_BRANCH_PUSHED
   inspected: true
   default_branch: main
-  inspected_branch: main
-  working_branch: feat/a-extract-structure-contract
-  inspected_commit: 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
-  published_commit: ISSUE10_BRANCH_HEAD
-  remote_branch: origin/feat/a-extract-structure-contract
-  pr_status: PR_13_MERGED / PR_15_VS0_MERGED / ISSUE10_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: MAIN_HISTORY_VERIFIED / VS0_PR15_MERGED_MAIN_REGRESSION_PASSED / ISSUE10_PR_PENDING
-  pr_creation: ISSUE10_PR_PENDING
+  inspected_branch: origin/main
+  working_branch: feat/a-structure-core-normalizer-v0.1
+  inspected_commit: 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
+  published_commit: A5_1A_BRANCH_HEAD
+  remote_branch: origin/feat/a-structure-core-normalizer-v0.1
+  pr_status: PR_16_ISSUE10_MERGED / PR_17_B_CONTRACT_MERGED / A5_1A_PR_PENDING / PR_5_NOT_MERGED
+  pr_query_status: PR17_ANCESTRY_VERIFIED / A5_1A_BRANCH_REGRESSION_PASSED
+  pr_creation: A5_1A_PR_PENDING
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -145,7 +145,9 @@ vs0:
   merge: COMPLETE
 issue10:
   branch: feat/a-extract-structure-contract
-  status: IMPLEMENTED_TESTED / PR_PENDING
+  status: MERGED_MAIN_VERIFIED
+  pr: 16
+  merge_commit: 5719d165eaeb8be685676fc3757b0bade31c063b
   extract_structure_task: IMPLEMENTED_TESTED
   alternative_speakers: SUPERSEDED_DOCUMENTED
   openapi_impact: VERIFIED
@@ -155,7 +157,24 @@ issue10:
   c_production_change: false
   focused_tests: 5_PASSED
   full_tests: 144_PASSED
-a5_1_structure_candidate_normalization: NOT_STARTED
+pr17_b_contract:
+  status: MERGED_MAIN_VERIFIED / B_CONTRACT_COMPLETE
+  pr: 17
+  head: 8aa4d11285e0084dd7f837cefc30d466934ec980
+  merge_commit: 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
+a5_1_structure_candidate_normalization:
+  a5_1a: IMPLEMENTED_TESTED / PR_PENDING
+  branch: feat/a-structure-core-normalizer-v0.1
+  base: 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
+  input: STRICT_RAW_STORY_STRUCTURE / SOURCE_SPANS / PROJECT_CONTEXT
+  output: CANONICAL_CHARACTERS / SCENES / CAST_IDS / REVIEW_FACTS
+  alias_contract: NORMALIZED_WHITESPACE_SCAN / CONFLICT_FILTER_BEFORE_MATERIALIZATION
+  source_span_contract: KNOWN / ORDERED / GAPLESS / NONOVERLAPPING / FULL_COVERAGE
+  deterministic_ids: PACKAGES_DOMAIN_IDS
+  golden_core: 12_CHARACTERS / 4_SCENES / 0_BOSS_LADY_ALIAS_OWNERS / 0_INVALID_REFS
+  focused_tests: 19_PASSED
+  full_tests: 170_PASSED
+  a5_1b: NOT_IMPLEMENTED
 vs1a_real_structure_extraction: NOT_STARTED
 d_frontend:
   branch: feat/frontend
@@ -196,8 +215,11 @@ d_frontend:
 - fixture-driven VS-0 已通过 PR #15 合并到 main 并完成主线回归；它验证真实 parser、Golden
   StoryStructure、三条 review 的确认/修正流程与 test-only ScreenplayScene，但不代表真实
   LLM 改编已完成。
-- Issue #10 已在独立分支实现并测试：新增 additive `Task.EXTRACT_STRUCTURE`，冻结 P0
-  monolithic structure task 语义并标注 `alternative_speakers` 的 raw/review-only 边界；当前待 PR。
+- Issue #10 已通过 PR #16 合并；新增 additive `Task.EXTRACT_STRUCTURE`，冻结 P0 structure
+  task 语义并标注 `alternative_speakers` 的 raw/review-only 边界。
+- B 的 structure/dialogue/cast/alias 最终 contract 修订已通过 PR #17 合并到
+  `main@9547d7c`，`B_CONTRACT_COMPLETE`。
+- A5.1a 已在独立分支实现并通过 fixture/full gates；A5.1b 与真实模型运行仍未实现。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -639,8 +661,9 @@ Evidence Coverage       target ≈ 0.95+
   均已通过，没有遗留 PR #13 blocker。
 - VS-0 fixture slice 已通过 PR #15 合并到 `main@5972ce7` 并完成回归；它未调用真实 LLM/API/DB，
   未实现 candidate normalization 或真实 ADAPT。
-- Issue #10 shared-contract patch 已实现并通过回归，当前等待 PR/review/merge；A5.1 candidate
-  normalization 与 VS1A real structure extraction 均保持 `NOT_STARTED`。
+- Issue #10 已通过 PR #16 合并，B contract closure 已通过 PR #17 合并并完成 main 回归。
+- A5.1a deterministic structure-core normalization 已实现并测试，当前等待 PR/review/merge；
+  A5.1b dialogue normalization 与 VS1A real structure extraction 保持 `NOT_IMPLEMENTED`。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -650,8 +673,8 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: main @ 5972ce77dc123ebe9f12285865d90a3ec4fefdc2
-Working branch: feat/a-extract-structure-contract
+Base: origin/main @ 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
+Working branch: feat/a-structure-core-normalizer-v0.1
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
@@ -681,15 +704,35 @@ VS-0 main sync: clean merge from origin/main; relation changed from behind/ahead
 VS-0 merge: PR #15 / main@5972ce7 / post-merge regression passed
 Issue #10: Task count 13 → 14; EXTRACT_STRUCTURE serialization/state/projection/checkpoint/OpenAPI passed
 Issue #10 branch tests: 5 focused / 30 Domain / 63 Agent / 10 run API / 144 full passed
+PR #16: Issue #10 merged through 5719d16
+PR #17: B contract closure merged through 9547d7c; head 8aa4d11 is an ancestor
+A5.1a: 19 focused / 9 B contract / 3 VS-0 / 30 Domain / 170 full tests passed
+A5.1a Golden core: 12 Characters / 4 Scenes / 0 老板娘 canonical alias owners / 0 invalid refs
+A5.1a scope: packages.agent + tests + state docs; Domain/C/D/DB/API unchanged; A5.1b not implemented
 ```
 
 # 13. Next Action
 
-> **完成 Issue #10 PR 的人工 review/merge，并在最新 main 重跑回归和状态对账；随后从独立
-> 分支实现 A5.1 Structure Candidate Normalization，再进入 VS1A real structure extraction。D
-> 独立继续 PR #5 修复。**
+> **完成人工 review 并合并 A5.1a PR；合并后从最新 main 验证回归。下一步只规划 A5.1b：
+> `RawDialogueSet → deterministic DialogueLine normalization → StoryStructure assembly`，随后再进入
+> VS1A real-model slice。D 独立继续 PR #5 修复。**
 
 # 14. Update Log
+
+## 2026-09-12
+
+- 验证 PR #17 head `8aa4d11` 已通过 merge commit `9547d7c` 进入 `origin/main`；B focused、
+  VS-0、Domain、full regression、Ruff、compileall 与 pip check 全部通过，状态记为
+  `PR17_MERGED_MAIN_VERIFIED / B_CONTRACT_COMPLETE`。
+- 从该 main 在独立 clean worktree 创建 `feat/a-structure-core-normalizer-v0.1`，未 stash、reset、
+  clean 或修改原 A 工作区的未提交文件。
+- 在 `packages.agent` 增加 strict B raw models 与纯确定性的 A5.1a structure-core normalizer：
+  复用 Domain ID helper，严格验证 SourceSpan，先扫描/filter alias conflict，再 materialize
+  Character/Scene/cast_ids，并保留 unresolved/pending-review facts；不生成 DialogueLine。
+- 新增 raw shape、deterministic ID、输入不可变、SourceSpan、cast 与 alias A-E focused regression，
+  并机械投影现有 B Golden 做 fixture-driven core 验证；Golden 文件未修改。
+- A5.1a 通过 19 focused、9 B contract、3 VS-0、30 Domain、170 full tests，以及 Ruff、
+  compileall、pip check、diff check；A5.1b、LLM、C/D、DB/API、Domain 均未实现或修改。
 
 ## 2026-09-04
 
