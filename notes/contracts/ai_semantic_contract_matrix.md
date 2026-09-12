@@ -1,6 +1,6 @@
 # AI Semantic Contract Matrix
 
-> 状态：`BLOCKING_CHANGE_REQUIRED`
+> 状态：`SUPERSEDED_BY_DOMAIN_V0.1.2`（历史 A1.1 review；原 blocker 已通过 PR #1 修复）
 > Owner：B（AI / Evaluation）；A 维护 shared Domain Schema。
 > 本次审查基于 A1.1 Domain Schema v0.1.1 PR 的实际模型定义；仅审查 B 的 AI Semantic Contract / Evaluation 职责。
 

@@ -173,11 +173,20 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
 
 ## 10. 运行时映射（已闭环）
 
-`stage = EXTRACT_STRUCTURE` 已对应 `packages.domain.Task.EXTRACT_STRUCTURE`（Domain v0.1.3）。
+本 prompt 的一次 Provider 调用固定映射为：
 
-P0 采用 **monolithic 单次抽取**（工程文档 v1.4 §17）：一次 Provider 调用只记录一个
-`EXTRACT_STRUCTURE` task；`RESOLVE_CHARACTERS` / `SPLIT_SCENES` / `ATTRIBUTE_DIALOGUE`
-保留为 future fine-grained orchestration 与 debug/eval 分解，当前 route 不重复执行或记录，
-以免 latency / token / retry_count / `AgentState.task` 重复计账。
+```text
+phase = ANALYZE
+task = EXTRACT_STRUCTURE
+prompt_version = structure_extract@v0.1
+```
+
+该调用只记录一个 `EXTRACT_STRUCTURE` task，不得把**同一次调用**重复计为
+`RESOLVE_CHARACTERS`、`SPLIT_SCENES` 或 `ATTRIBUTE_DIALOGUE`。
+
+A5.1a 生成 canonical Scene / cast 后，运行期再按 Scene 发起独立的
+`dialogue_attribute@v0.1` Provider 调用。每个 dialogue 调用分别记录
+`Task.ATTRIBUTE_DIALOGUE` 及自己的 latency / tokens / cost / retry_count；它不是本次
+`EXTRACT_STRUCTURE` 调用的重复计账，也不是 future-only task。
 
 B 侧对该 task 契约的影响为 **`NO_SHAPE_CHANGE`**——本 Prompt 的输入输出形状无需调整。

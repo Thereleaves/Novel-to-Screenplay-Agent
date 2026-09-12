@@ -55,8 +55,8 @@ B 侧同时冻结的 raw-only 剥离清单（A5.1 需剥离，否则 `extra="for
 | 文件 | 位置 | 澄清内容 |
 |---|---|---|
 | `structure_extract_v0.1.md` | §1 | 显式写明 structure-only 冻结边界与"不设计 aggregate raw wrapper"（Decision 1 / 4） |
-| `structure_extract_v0.1.md` | 头部 + §10 | `stage = EXTRACT_STRUCTURE` 已对应 Domain v0.1.3 的 `Task.EXTRACT_STRUCTURE`（原「待确认」关闭）；记录 P0 monolithic 单次抽取与 B 侧 `NO_SHAPE_CHANGE`（工程文档 v1.4 §17） |
-| `dialogue_attribute_v0.1.md` | §3.1（新增） | `speaker_id` 成员判定三段策略：in cast_ids → accept；null → PENDING；非空但不在 cast_ids → hard normalization error（Decision 3）；输出不携带 scene linkage 字段（Decision 4） |
+| `structure_extract_v0.1.md` | 头部 + §10 | `stage = EXTRACT_STRUCTURE` 已对应 Domain v0.1.3 的 `Task.EXTRACT_STRUCTURE`；同一次 structure call 不重复计账，后续逐 Scene dialogue calls 独立记录 `Task.ATTRIBUTE_DIALOGUE`；B 侧 `NO_SHAPE_CHANGE` |
+| `dialogue_attribute_v0.1.md` | §3.1（新增） | `speaker_id` 按 `speaker_type` 判定：CHARACTER 必须为 cast ID；UNKNOWN + null → PENDING；NARRATOR/INNER_VOICE + null → NOT_REQUIRED；非法组合 hard normalization error（Decision 3）；输出不携带 scene linkage 字段（Decision 4） |
 | `dialogue_attribute_v0.1.md` | §5 硬性要求 2 | 补充"非空但不在 cast 内视为输出失败" |
 | 三份契约 + README + eval JSON | 头部/元数据 | Domain Contract 版本引用由 v0.1.2 统一为 **v0.1.3** |
 

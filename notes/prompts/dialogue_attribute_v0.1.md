@@ -72,12 +72,21 @@ class RawDialogueSet(BaseModel):
 
 **`speaker_id` 语义唯一（Decision 3）**：只能取 `scene.cast_ids` 中出现的 canonical
 Character ID，或 `null`。它**不是**人物名字，**不是** alias。A5.1b 不对非空 `speaker_id`
-再做 name / alias 语义解析，直接按集合成员判定：
+再做 name / alias 语义解析。`null` 本身不决定是否进入 Review；必须结合
+`speaker_type` 按以下唯一规则判定：
 
 ```text
-speaker_id 在 scene.cast_ids 内   → accept
-speaker_id == null                → unresolved / PENDING Human Review
-speaker_id 非空但不在 cast_ids 内 → hard normalization error（本次输出视为失败）
+speaker_type == CHARACTER
+  + speaker_id 非空且在 scene.cast_ids 内 → accept；再按 confidence 判定 Review
+  + speaker_id 为空或不在 scene.cast_ids 内 → hard normalization error
+
+speaker_type == UNKNOWN
+  + speaker_id == null → unresolved / PENDING Human Review
+  + speaker_id 非空 → hard normalization error
+
+speaker_type == NARRATOR 或 INNER_VOICE
+  + speaker_id == null → explicit non-character attribution / NOT_REQUIRED
+  + speaker_id 非空 → hard normalization error
 ```
 
 **Scene 关联来自调用上下文（Decision 4）**：`RawDialogueSet` 归属哪个 Scene 由调用时传入的
@@ -114,9 +123,13 @@ speaker_id 非空但不在 cast_ids 内 → hard normalization error（本次输
 三条硬性要求：
 
 1. **不猜人。** 无法判定就 `UNKNOWN` + `null` + 低置信度。宁可进 Review，不可为提高"完整率"指派一个错误 speaker。
-2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；`UNKNOWN` 时必须为 `null`。（Domain v0.1.3 强制）
-   非空但不在 `cast_ids` 内 → 本次输出视为失败（A5.1b hard normalization error，见 §3.1）。
-3. `confidence < 0.70` 一律进 Review；`reasoning` 必填，否则视为输出不完整。
+2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；无法给出合法
+   cast Character 时必须改为 `UNKNOWN + null + PENDING`，不得输出 `CHARACTER + null`。
+3. `UNKNOWN` 时必须为 `null` 并进入 PENDING；`NARRATOR` / `INNER_VOICE` 仅在语义明确为
+   非人物对白时使用，必须为 `null` 且不因 null 进入 Review。任何不符合该组合的输出均视为
+   A5.1b hard normalization error。
+4. CHARACTER attribution 的 `confidence < 0.70` 进入 Review；`reasoning` 必填，否则视为
+   输出不完整。
 
 ## 6. 证据行为
 
@@ -148,13 +161,15 @@ repair 提示固定追加：
 3. 双人或多轮连续对白靠交替推断 → E3；问答方向（反驳/追问/应答）优先于机械轮换；
 4. 多人同场且无法判定说话个体 → speaker_type=UNKNOWN，speaker_id=null，confidence<0.70，
    并给出 alternative_speakers；禁止在候选里强行挑一个；
-5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null。
+5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null；这是明确的非人物归属，
+   下游标记 NOT_REQUIRED，不因 null 进入 Review。
 
 硬性规则：
 1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
    一律不得输出为台词。
 2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
-   speaker_type=CHARACTER 时 speaker_id 必须非空，UNKNOWN 时必须为 null。
+   CHARACTER 时必须非空且属于 cast；UNKNOWN 时必须为 null 并进入 PENDING；
+   NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。
 3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
 4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
 5. 一句台词跨段时 span_ids 按段落顺序列全。
