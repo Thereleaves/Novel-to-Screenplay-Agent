@@ -6,17 +6,31 @@ from packages.agent.corrections import (
     record_correction_resolution,
 )
 from packages.agent.state import AgentError, AgentState, RunLifecycleStatus, RunStatus
+from packages.agent.structure_normalization import (
+    RawCharacter,
+    RawScene,
+    RawStoryStructure,
+    RawUnresolved,
+    StructureCoreNormalizationResult,
+    normalize_structure_core,
+)
 from packages.agent.transitions import needs_review, next_phase, to_run_status
 
 __all__ = [
     "AgentError",
     "AgentState",
+    "RawCharacter",
+    "RawScene",
+    "RawStoryStructure",
+    "RawUnresolved",
     "RunLifecycleStatus",
     "RunStatus",
+    "StructureCoreNormalizationResult",
     "apply_correction",
     "get_affected_artifacts",
     "needs_review",
     "next_phase",
+    "normalize_structure_core",
     "record_correction_resolution",
     "to_run_status",
 ]
