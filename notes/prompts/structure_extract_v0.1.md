@@ -84,7 +84,47 @@ class RawStoryStructure(BaseModel):
 ## 4. 规范化契约（B 的确定化层负责，不由模型负责）
 
 1. **模型不得输出任何 canonical ID。** `char:` / `scene:` / `line:` / `block:` 全部由应用层 `packages.domain.ids.*` 分配。
-2. `mention` → `canonical_name`；`aliases` 去重后写入 `Character.aliases`。
+2. `mention` → `canonical_name`；无冲突的 `aliases` 去重后写入 `Character.aliases`。在去重与
+   canonical materialization 之前，必须先执行以下 alias ownership scan 与 conflict filter。
+
+   **normalized-whitespace** 在本契约中只表示：去除首尾 whitespace，并将内部连续
+   whitespace 折叠成一个空格（等价于 `" ".join(value.split())`）。本轮不增加 Unicode
+   normalization 或 case folding 规则。
+
+   ```text
+   Raw mentions
+   → RawCharacter grouping
+   → normalized alias ownership scan
+   → ALIAS_CONFLICT detection
+   → conflict alias filtering
+   → canonical Character materialization
+   → Human Review / Local Canon resolution
+   → optional canonical alias insertion
+   ```
+
+   **ALIAS_CONFLICT filtering precedes canonical Character.aliases materialization.** 对任意
+   alias `a`，只要满足以下任一条件：
+
+   - `normalize_ws(a)` 已出现在 `ALIAS_CONFLICT` 中；
+   - normalized-whitespace ownership scan 得到 `owner_count(normalize_ws(a)) > 1`；
+   - 该 alias 的 ownership 已被标记为待解决，且 Human Review / Local Canon 尚未明确其
+     唯一 ownership；
+
+   则在 canonical materialization 时：
+
+   ```text
+   a MUST NOT appear in Character.aliases for any Character.
+   a MUST remain unresolved/conflict evidence UNTIL RESOLVED.
+   RawCharacter grouping MUST NOT assign a to one canonical Character by default.
+   ```
+
+   只有 Human Review / Local Canon 明确解决 ownership 后，才允许把该 alias 写入且只写入一个
+   canonical `Character.aliases`。实现必须保持以下 invariant：
+
+   ```text
+   owner_count(normalize_ws(a)) > 1 OR a ∈ ALIAS_CONFLICT
+   → a ∉ Character.aliases for all Characters
+   ```
 3. **raw-only 字段剥离**（以下字段在 Domain v0.1.3 的 canonical 实体中不存在，直接映射会
    `ValidationError`，必须在确定化层剥离，仅保留在 raw / review 元数据层）：
 
@@ -162,12 +202,16 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
 | 样例 | 输入 | 期望 |
 |---|---|---|
 | R1 | Golden Chapter 烤乌贼饼店场景 | 角色表中出现 `笹垣润三`，`aliases` 含 `笹垣` |
-| R2 | Golden Chapter 全章 | `中年妇人 / 妇人 / 老板娘` 归并为同一 `RawCharacter` |
+| R2 | Golden Chapter 烤乌贼饼摊局部上下文（段 6–20） | `中年妇人 / 妇人 / 老板娘` 只在该局部 mention clustering 中归入同一 `RawCharacter`；不得据此直接固化全章 canonical alias ownership |
 | R3 | Golden Chapter 车站→废楼转场 | 边界切在 `…:0:19` 与 `…:0:20` 之间 |
 | R4 | Golden Chapter 跨场景称谓 | 产出 `unresolved[].kind = ALIAS_CONFLICT`，mention = `老板娘` |
 | R5 | `notes/eval/snippets/` 的 snip-01/04/05/07/10 | `月亮兔 / 鱼松 / 浪矢杂货店 / 富士川 / 车钥匙` 等 11 条非对白引号**不进入** characters |
 | R6 | `snip-05 / snip-06` | `雄治 / 爸爸 / 我父亲` 归并为 `浪矢雄治`，`unresolved` 为空 |
 | R7 | `snip-08` | 全文仅以「男人」指称的已知角色建立独立实体（不并入其他角色），confidence 相应降低 |
+
+R2 只验证局部 mention clustering；当全章 extraction 发现相同 normalized alias 跨场景指向
+多个实体时，R4 优先。此时必须先产生 `ALIAS_CONFLICT` 并过滤 conflict alias，再 materialize
+canonical `Character.aliases`；不得把「老板娘」无条件绑定给任一实体。
 
 判定口径：`Character F1 ≥ 0.85`、`Alias F1 ≥ 0.85`、`Scene Boundary F1 ≥ 0.75`（允许 ±1 段容差）。
 
