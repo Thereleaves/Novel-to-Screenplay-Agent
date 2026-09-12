@@ -1,6 +1,6 @@
 # dialogue_attribute@v0.1
 
-> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.2 · 依赖 fixture: `notes/fixtures/golden`
+> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 
 | 项 | 值 |
 |---|---|
@@ -53,7 +53,7 @@ class RawDialogueLine(BaseModel):
     confidence: float
     cue_before: str | None = None
     emotion: str | None = None
-    reasoning: str                      # 必填，一句话说明判据
+    reasoning: str                      # 必填，一句话判据；raw-only，规范化前剥离
     alternative_speakers: list[AlternativeSpeaker] = []   # raw-only，见 §4
     review_reason: str | None = None                      # raw-only，见 §4
 
@@ -68,16 +68,44 @@ class RawDialogueSet(BaseModel):
     lines: list[RawDialogueLine]
 ```
 
-## 4. `alternative_speakers` / `review_reason` 的处理（重要）
+### 3.1 A5.1 contract freeze 对齐（Decision 3 / 4）
 
-`packages.domain.DialogueLine` **不接受这两个字段**，且基类 `extra="forbid"`，塞进去会直接 `ValidationError` 并消耗掉 C 唯一的一次 repair。
+**`speaker_id` 语义唯一（Decision 3）**：只能取 `scene.cast_ids` 中出现的 canonical
+Character ID，或 `null`。它**不是**人物名字，**不是** alias。A5.1b 不对非空 `speaker_id`
+再做 name / alias 语义解析。`null` 本身不决定是否进入 Review；必须结合
+`speaker_type` 按以下唯一规则判定：
+
+```text
+speaker_type == CHARACTER
+  + speaker_id 非空且在 scene.cast_ids 内 → accept；再按 confidence 判定 Review
+  + speaker_id 为空或不在 scene.cast_ids 内 → hard normalization error
+
+speaker_type == UNKNOWN
+  + speaker_id == null → unresolved / PENDING Human Review
+  + speaker_id 非空 → hard normalization error
+
+speaker_type == NARRATOR 或 INNER_VOICE
+  + speaker_id == null → explicit non-character attribution / NOT_REQUIRED
+  + speaker_id 非空 → hard normalization error
+```
+
+**Scene 关联来自调用上下文（Decision 4）**：`RawDialogueSet` 归属哪个 Scene 由调用时传入的
+`scene_id` 决定，**输出不携带 `scene_id` / `scene_link_id` / `dialogue_scene_ref`**，
+也无需 aggregate raw schema。
+
+## 4. `alternative_speakers` / `review_reason` / `reasoning` 的处理（重要）
+
+`packages.domain.DialogueLine` **不接受这三个字段**，且基类 `extra="forbid"`，塞进去会直接 `ValidationError` 并消耗掉 C 唯一的一次 repair。
 
 因此：
 
-- 这两个字段**只存在于 `RawDialogueLine`**，允许模型输出；
+- 这三个字段**只存在于 `RawDialogueLine`**，允许模型输出（`reasoning` 为必填）；
 - B 的确定化层在转成 `DialogueLine` 前**必须剥掉**；
-- 剥离前把它们写入 B 自己的评测日志与 Review 队列载荷（`{line_id, alternatives, review_reason}`），供结构确认页展示候选、供 `Speaker Accuracy` 误差分析；
-- 这条口径与 AI Semantic Contract Matrix 中 B 的判定一致：`alternative_speakers` / `review_reason` 均为 `P0_OPTIONAL`，不进 shared Domain Model。
+- 剥离前把它们写入 B 自己的评测日志与 Review 队列载荷（`{line_id, alternatives, review_reason, reasoning}`），供结构确认页展示候选、供 `Speaker Accuracy` 误差分析；
+- 这条口径与 AI Semantic Contract Matrix 中 B 的判定一致：`alternative_speakers` / `review_reason` 均为 `P0_OPTIONAL`，`reasoning` 为评测元数据，三者均不进 shared Domain Model。
+
+> 注意：`emotion` / `cue_before` / `evidence_level` / `confidence` 是 canonical `DialogueLine` 的既有字段，**正常映射**，不在剥离之列。
+> 另：`RawDialogueLine.span_ids` 也不是剥离项——它经**改名**映射为 canonical 的 `source_span_ids`。
 
 > 注意：工程设计 v1.3 附录 B 的 `[FINAL_CHECK]` 第 2 条要求 "Ambiguous speaker assignments include alternatives"，与 raw model 一致，但与 shared schema 冲突。B 按本文件口径执行，**不修改附录 B**（属 A 的文档范围，已列入修改意见）。
 
@@ -95,8 +123,13 @@ class RawDialogueSet(BaseModel):
 三条硬性要求：
 
 1. **不猜人。** 无法判定就 `UNKNOWN` + `null` + 低置信度。宁可进 Review，不可为提高"完整率"指派一个错误 speaker。
-2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；`UNKNOWN` 时必须为 `null`。（Domain v0.1.2 强制）
-3. `confidence < 0.70` 一律进 Review；`reasoning` 必填，否则视为输出不完整。
+2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；无法给出合法
+   cast Character 时必须改为 `UNKNOWN + null + PENDING`，不得输出 `CHARACTER + null`。
+3. `UNKNOWN` 时必须为 `null` 并进入 PENDING；`NARRATOR` / `INNER_VOICE` 仅在语义明确为
+   非人物对白时使用，必须为 `null` 且不因 null 进入 Review。任何不符合该组合的输出均视为
+   A5.1b hard normalization error。
+4. CHARACTER attribution 的 `confidence < 0.70` 进入 Review；`reasoning` 必填，否则视为
+   输出不完整。
 
 ## 6. 证据行为
 
@@ -128,13 +161,15 @@ repair 提示固定追加：
 3. 双人或多轮连续对白靠交替推断 → E3；问答方向（反驳/追问/应答）优先于机械轮换；
 4. 多人同场且无法判定说话个体 → speaker_type=UNKNOWN，speaker_id=null，confidence<0.70，
    并给出 alternative_speakers；禁止在候选里强行挑一个；
-5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null。
+5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null；这是明确的非人物归属，
+   下游标记 NOT_REQUIRED，不因 null 进入 Review。
 
 硬性规则：
 1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
    一律不得输出为台词。
 2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
-   speaker_type=CHARACTER 时 speaker_id 必须非空，UNKNOWN 时必须为 null。
+   CHARACTER 时必须非空且属于 cast；UNKNOWN 时必须为 null 并进入 PENDING；
+   NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。
 3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
 4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
 5. 一句台词跨段时 span_ids 按段落顺序列全。
@@ -151,7 +186,7 @@ repair 提示固定追加：
 | `snip-07`（原书段 2446） | 「少骗人了」→ E5 内心独白，归属 `浩介`；**不得**当作说出口的台词处理 |
 | `snip-01`（原书段 216） | 一段双引号（翔太＋幸平）→ 拆成两条 line、speaker 各自正确，不得同归一人 |
 | `snip-04`（原书段 990） | 「我差不多该走了。」→ `UNKNOWN`、`speaker_id = null`、conf ≤ 0.50、PENDING。**被指派任何具体角色即判失败——本 prompt 最重要的负向回归项** |
-| `snip-10`（全段） | 男子A/B/C 三个未具名实体不得合并；8 条 conf < 0.70 全部 PENDING |
+| `snip-10`（全段） | 男子A/B/C 三个未具名实体不得合并；6 条 conf < 0.70 仍为 PENDING（另 2 条经人工回读确认：段13 发令者 = 男子A、段16「那个带头的男人」= 显式归属） |
 | 全部片段 | `non_dialogue_quotes` 的 11 条引号内容**全部不出现**在 `lines` |
 
 判定口径：`Speaker Accuracy ≥ 0.85`。负向项（UNKNOWN 被强行指派、非对白被误抽）任一命中即该样例失败。

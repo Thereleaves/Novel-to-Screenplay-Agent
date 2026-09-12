@@ -35,3 +35,9 @@ htmlcov/
 # Lint / 类型检查
 .ruff_cache/
 .mypy_cache/
+
+# 本地参考资料（含受版权保护的源小说，禁止入库、禁止随 PR 同步）
+小说转剧本（b 相关资料收集）/
+
+# 本地工作区数据（WorkBuddy 项目记忆等，仅本地保留）
+.workbuddy/

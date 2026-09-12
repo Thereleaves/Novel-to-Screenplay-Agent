@@ -55,7 +55,6 @@
       "id": "char:proj_golden:0004",
       "canonical_name": "烤乌贼饼摊老板娘",
       "aliases": [
-        "老板娘",
         "中年妇人",
         "妇人",
         "胖女人"
@@ -315,6 +314,7 @@
         "char:proj_golden:0007",
         "char:proj_golden:0006",
         "char:proj_golden:0008",
+        "char:proj_golden:0009",
         "char:proj_golden:0002"
       ],
       "summary": "发现尸体、法医初检、确认身份",
@@ -673,7 +673,7 @@
       "source_span_ids": [
         "src:golden_chapter_txt_c95c85b9:0:26"
       ],
-      "evidence_level": "E4",
+      "evidence_level": "E1",
       "confidence": 0.65,
       "review_status": "PENDING"
     },
@@ -1010,16 +1010,16 @@
     {
       "id": "line:scene:proj_golden:0002:0024",
       "scene_id": "scene:proj_golden:0002",
-      "speaker_id": null,
-      "speaker_type": "UNKNOWN",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
       "text": "死者身上有驾照和名片，是这附近当铺的老板。",
       "emotion": null,
       "cue_before": null,
       "source_span_ids": [
         "src:golden_chapter_txt_c95c85b9:0:60"
       ],
-      "evidence_level": "E4",
-      "confidence": 0.35,
+      "evidence_level": "E2",
+      "confidence": 0.65,
       "review_status": "PENDING"
     },
     {
@@ -1040,16 +1040,16 @@
     {
       "id": "line:scene:proj_golden:0002:0026",
       "scene_id": "scene:proj_golden:0002",
-      "speaker_id": null,
-      "speaker_type": "UNKNOWN",
+      "speaker_id": "char:proj_golden:0009",
+      "speaker_type": "CHARACTER",
       "text": "不知道，但是没有找到钱包。",
       "emotion": null,
       "cue_before": null,
       "source_span_ids": [
         "src:golden_chapter_txt_c95c85b9:0:62"
       ],
-      "evidence_level": "E4",
-      "confidence": 0.35,
+      "evidence_level": "E2",
+      "confidence": 0.65,
       "review_status": "PENDING"
     },
     {
