@@ -42,8 +42,7 @@
         "桐原太太",
         "太太",
         "他老婆",
-        "被害人妻子",
-        "老板娘"
+        "被害人妻子"
       ],
       "role_type": "遗孀",
       "traits": [
@@ -56,7 +55,6 @@
       "id": "char:proj_golden:0004",
       "canonical_name": "烤乌贼饼摊老板娘",
       "aliases": [
-        "老板娘",
         "中年妇人",
         "妇人",
         "胖女人"
@@ -316,6 +314,7 @@
         "char:proj_golden:0007",
         "char:proj_golden:0006",
         "char:proj_golden:0008",
+        "char:proj_golden:0009",
         "char:proj_golden:0002"
       ],
       "summary": "发现尸体、法医初检、确认身份",

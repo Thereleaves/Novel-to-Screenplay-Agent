@@ -57,7 +57,7 @@
 
 两条均属"靠轮换/身份推断"的归属，经人工回读原文后确认，置信度维持不变。
 
-### 别名遗漏修正（新增）
+### 别名遗漏修正（历史记录；canonical 处理由 ERRATA-005 supersede）
 
 原文段 189 松浦勇语：「是的。我和**老板娘**都觉得很奇怪……」——此处「老板娘」指
 **桐原弥生子**（当铺老板娘）；而段 6–20 的「老板娘」指**烤乌贼饼摊老板娘**。
@@ -66,8 +66,8 @@
 - 结果：形成一处**真实别名冲突** —— `老板娘 → [桐原弥生子, 烤乌贼饼摊老板娘]`，
   即组长 B0-1 要求的"同一称呼指向两个实体"样本
 - 注意：v1.3 §8.2 要求 alias 在项目版本内唯一指向一个角色，因此该冲突**应在 raw 层以
-  `unresolved.kind = ALIAS_CONFLICT` 表达**，由 A 的 normalization 决策如何归并；
-  canonical fixture 保留两处引用是**有意为之的样本**，不是遗漏
+  `unresolved.kind = ALIAS_CONFLICT` 表达**。本节曾将冲突同时写入 canonical aliases；该处理
+  已由 ERRATA-005 supersede。
 
 ### 验证
 
@@ -130,3 +130,30 @@
 上一提交（`7581b2b`）的 message 声明了标注修改，但因文件同步方向错误，**JSON 实际未被改**；
 本提交补齐 ERRATA-003 与 ERRATA-004 的全部标注修改，并已核对：说话人全部在角色表内、
 Domain 校验通过、96 项测试通过。
+
+## ERRATA-005 · PR #17 canonical cast / alias contract closure
+
+### Scene 2 漏记小林
+
+Golden 段 59 明确写「笹垣小声地问身边的**后进刑警**」，段 60 与 62 是该刑警的连续回答；
+`char:proj_golden:0009` 小林的既有 aliases 包含「后进刑警 / 后进」。因此两条 Dialogue 的
+speaker attribution 正确，错误在 `scene:proj_golden:0002.cast_ids` 漏掉小林。
+
+- 修正：在 Scene 2 cast 中加入 `char:proj_golden:0009`；
+- 保持：Character ID、Scene ID、DialogueLine ID、SourceSpan ID 与两条 PENDING 状态不变；
+- 顺序：小林首次在段 59 出现，放在段 56 首次出现的古贺之后、无台词的死者桐原洋介之前。
+
+### 「老板娘」是 raw alias conflict，不是 canonical global alias
+
+段 6–19 的「老板娘」指烤乌贼饼摊老板娘，段 189 的「老板娘」指桐原弥生子。同一 normalized
+string 在本章跨场景指向两个实体，无法作为全局 canonical alias 唯一归属给其中任一人。
+
+- 修正：从两个 Character 的 canonical `aliases` 中都移除 `老板娘`；
+- raw/eval 行为不变：模型必须输出 `unresolved.kind = ALIAS_CONFLICT`，候选为两个实体；
+- Human Review / Local Canon 可在带场景和证据上下文时决定具体 mention，不新增 Domain 字段。
+
+### 验证目标
+
+- 所有 CHARACTER Dialogue speaker 均属于 owning Scene cast；
+- canonical aliases 经 normalized-whitespace 后全局唯一；
+- Golden 保持 219 spans、12 Characters、4 Scenes、173 Dialogues，所有 canonical ID 不变。

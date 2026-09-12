@@ -52,8 +52,9 @@ notes/eval/
 
 ## 校验结果
 
-- Golden：Domain 校验通过、span 引用 392/392 可解析、场景覆盖 219/219；含 **1 处有意的别名冲突**
-  （`老板娘` → 桐原弥生子 / 烤乌贼饼摊老板娘，见 `annotation_errata.md` ERRATA-002）
+- Golden：Domain 校验通过、span 引用 392/392 可解析、场景覆盖 219/219；canonical aliases
+  唯一。跨场景称呼 `老板娘` 保留为 raw `ALIAS_CONFLICT` 回归样本，不固化给任一 canonical
+  Character（见 `annotation_errata.md` ERRATA-005）
 - 片段集：493 条对白 span 引用全部可解析、说话人全部在角色表内、场景区间合法、0 错误
 - 负样本：11 条非对白引号登记在 `non_dialogue_quotes`（评测精确率用，误抽计 FP）
 

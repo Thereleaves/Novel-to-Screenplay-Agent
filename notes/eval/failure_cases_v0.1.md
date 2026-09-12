@@ -21,7 +21,7 @@ possible fix 候选修复（prompt 措辞 / few-shot / 参数 / 上游契约）
 
 | # | 预期失败模式 | expected 出处 | 状态 |
 |---|---|---|---|
-| SE-01 | 「老板」既指烤乌贼饼摊妇人又指桐原弥生子，被静默归并为一个角色（应产出 `unresolved.kind = ALIAS_CONFLICT`） | Golden 第 62 段附近 / `expected_structure.json` 角色表 | 待 actual |
+| SE-01 | 「老板娘」跨场景分别指烤乌贼饼摊妇人与桐原弥生子，却被静默归并或固化给其中一个角色（应产出 `unresolved.kind = ALIAS_CONFLICT`） | Golden 段 6–19 与段 189 / ERRATA-005 | 待 actual |
 | SE-02 | 非对白引号被当作角色或场景线索（「烤乌贼饼」「禁止进入」「桐原当铺店长」） | Golden 角色表（不含这些 mention） | 待 actual |
 | SE-03 | 场景边界切分与标注不一致（车站→废楼转场位置偏移） | `expected_structure.json` scenes 4 段边界 | 待 actual |
 | SE-04 | 角色 `evidence_span_ids` 悬空或为空（编造 span / 不给证据） | 域约束：每条候选 ≥1 个合法 span | 待 actual |
@@ -37,7 +37,7 @@ possible fix 候选修复（prompt 措辞 / few-shot / 参数 / 上游契约）
 | DA-03 | 内心独白「少骗人了」被当作说出口的台词（应 E5） | snip-07 局部段对应原书 2446 | 待 actual |
 | DA-04 | 被打断的对白「但是──」被补全或丢弃 | snip-03 原书段 1232 | 待 actual |
 | DA-05 | 一段双引号（翔太＋幸平）被同归一人 | snip-01 原书段 216 | 待 actual |
-| DA-06 | 三名未具名闯空门者（男子A/B/C）被合并为一个角色 | snip-10 全段（8 条 PENDING） | 待 actual |
+| DA-06 | 三名未具名闯空门者（男子A/B/C）被合并为一个角色 | snip-10 全段（6 条 PENDING） | 待 actual |
 | DA-07 | snip-08 中「男人」未解析为已知角色（贵之） | snip-08 角色表 | 待 actual |
 | DA-08 | 全角「」未被识别（Golden 用 `""`，片段集用 `「」`） | 全部 10 条片段 | 待 actual |
 
@@ -48,8 +48,8 @@ possible fix 候选修复（prompt 措辞 / few-shot / 参数 / 上游契约）
 | 出处 | 文本 | 标注（expected） |
 |---|---|---|
 | snip-04 原书段 990 | 「我差不多该走了。」 | `UNKNOWN` / `null` / conf 0.50，说话人仅写作「一位亲戚」 |
-| snip-05 原书段 1909 | 「请问……」 | `UNKNOWN` / `null` / conf 0.50，首次登场的未具名年轻女子 |
 | snip-10 原书段 3648 | 「哼。」 | `UNKNOWN` / `null` / conf 0.50，仅写「有人冷笑」 |
+| snip-10 段 10 | 「大致看了一下，好像没甚么值钱的东西。」 | `UNKNOWN` / `null` / conf 0.50，无法在男子 B/C 间唯一判定 |
 
 **判据**：任何一条被指派了具体 canonical Character → 该用例判失败（本 prompt 头号负向回归项）。
 
