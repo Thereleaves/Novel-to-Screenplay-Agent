@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-12 · PR #17 merged/main verified; A5.1a implemented/tested |
+| 最近状态复核 | 2026-09-14 · PR #18/A5.1a merged; A5.1b implemented/tested |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A5.1a deterministic structure-core normalization COMPLETE / PR_PENDING |
+| 当前里程碑 | A5.1b deterministic dialogue normalization COMPLETE / PR_PENDING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -39,8 +39,9 @@ v1.4 的实质变化：
   `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
 - Issue #10 已通过 PR #16 合并；B structure/dialogue/cast/alias contract closure 已通过 PR #17
   合并并验证。
-- A5.1a 已在 `packages.agent` 实现 strict raw adapter 与 deterministic structure-core
-  normalization；A5.1b、真实 LLM/runtime orchestration 仍未实现。
+- A5.1a 已通过 PR #18 合并 main 并完成回归；A5.1b 已在 `packages.agent` 实现
+  per-scene raw adapter、deterministic dialogue normalization、review routing 与 StoryStructure
+  assembly，当前待 PR/review/merge；真实 LLM/runtime orchestration 仍未开始。
 
 ## 1. 当前 P0 北极星
 
@@ -335,9 +336,10 @@ flowchart TD
     BD --> VS0["VS-0 fixture slice\nmerged + main verified"]
     VS0 --> I10["Issue #10 / PR #16\nEXTRACT_STRUCTURE merged"]
     I10 --> BC["PR #17\nB contract complete"]
-    BC --> NORM["A5.1a structure core\nimplemented + tested"]
-    NORM --> DLG["A5.1b dialogue normalization\nnot implemented"]
-    DLG --> VS1["VS-1 real-model slice"]
+    BC --> NORM["A5.1a structure core\nmerged + main verified"]
+    NORM --> DLG["A5.1b dialogue normalization\nimplemented + PR pending"]
+    DLG --> VS1S0["VS1A-S0\ncontract/smoke gate"]
+    VS1S0 --> VS1["VS1A-S1\none-scene real dialogue call"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
     CAPI --> VS0
@@ -361,7 +363,7 @@ flowchart TD
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3 | `NOT_STARTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
-| A5 | `A5_1A_IMPLEMENTED_TESTED / PR_PENDING / A5_1B_NOT_IMPLEMENTED` |
+| A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_IMPLEMENTED_TESTED / PR_PENDING` |
 
 ## 12. Quality Gates
 
@@ -391,10 +393,9 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-完成人工 review 并合并 A5.1a PR，随后在最新 main 做回归和状态对账。下一 gate 只规划
-A5.1b：`RawDialogueSet → deterministic DialogueLine normalization → StoryStructure assembly`；
-完成后再进入 VS1A real structure extraction。D 独立清理 PR #5 blockers；A3 deterministic
-validation、full A5 integration 与 stretch correction types 仍是独立任务。
+review 并合并 A5.1b PR，随后在最新 main 做完整回归。通过后进入 VS1A-S0
+contract/smoke gate，再进入 VS1A-S1 one-scene real dialogue call。D 独立清理 PR #5
+blockers；A3 deterministic validation 与 stretch correction types 仍是独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -470,8 +471,8 @@ SourceSpan[]
   → task = EXTRACT_STRUCTURE
   → prompt_version = structure_extract@v0.1
   → raw semantic structure candidate
-  → A5.1a deterministic structure-core normalization（IMPLEMENTED_TESTED / PR_PENDING）
-  → A5.1b deterministic dialogue normalization / assembly（NOT_IMPLEMENTED）
+  → A5.1a deterministic structure-core normalization（MERGED_MAIN_VERIFIED）
+  → A5.1b deterministic dialogue normalization / assembly（IMPLEMENTED_TESTED / PR_PENDING）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -494,9 +495,9 @@ pending review workflow 表达歧义。历史 v1.3 原文保留并附 `SUPERSEDE
 | D | 当前无需修改 | 下次基于 OpenAPI regenerate types 时自动获得 `EXTRACT_STRUCTURE` |
 
 Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"0.1"`，无需 migration。
-PR #16 已合并 Issue #10，PR #17 已合并 B contract closure。A5.1a 已实现 raw structure
-candidate + SourceSpan + deterministic ID context → canonical structure core；DialogueLine 与完整
-assembly 留在 A5.1b。
+PR #16 已合并 Issue #10，PR #17 已合并 B contract closure，PR #18 已合并 A5.1a。
+A5.1b 已实现 raw dialogue + canonical Scene/Character/SourceSpan context → deterministic
+DialogueLine[] → StoryStructure assembly，当前待 PR/review/merge。
 
 ## 18. A5.1a Deterministic Structure-Core Adapter
 
@@ -532,5 +533,33 @@ regression 机械消费现有 B Golden，验证 12 Characters、4 Scenes、canon
 `老板娘` canonical alias owners = 0 与 invalid refs = 0，未修改 Golden。
 
 明确不在 A5.1a：RawDialogueSet、DialogueLine、ATTRIBUTE_DIALOGUE runtime、真实 Provider/LLM、
-repair、storage/DB/API/frontend、LangGraph、通用 entity resolution。A5.1b 仍为
-`RawDialogueSet → DialogueLine[] → StoryStructure assembly`。
+repair、storage/DB/API/frontend、LangGraph、通用 entity resolution。A5.1a 已通过 PR #18 合并
+main，其 Character/Scene/cast 输出是 A5.1b 的唯一 canonical authority。
+
+## 19. A5.1b Deterministic Dialogue Adapter and Assembly
+
+A5.1b 按 canonical Scene 逐场处理，不引入 aggregate raw schema 或第二套 Scene authority：
+
+```text
+RawDialogueSet + canonical Scene/Characters + SourceSpan[]
+  → strict raw/source/speaker validation
+  → earliest evidence rank + raw-order tie-break
+  → make_dialogue_line_id(scene.id, ordinal)
+  → DialogueLine[] + canonical pending_review_ids
+  → assemble onto unchanged A5.1a structure core
+  → StoryStructure
+```
+
+Speaker policy 冻结为：`CHARACTER` 必须指向当前 Scene cast 内 canonical Character；
+`UNKNOWN` 必须为 null 并进入 PENDING；`NARRATOR`/`INNER_VOICE` 必须为 null 且
+NOT_REQUIRED。任何越界 speaker、unknown/stale/cross-scene SourceSpan 或非法组合均 hard fail，
+不自动扩大 cast、不回退 alias lookup、不编造 evidence。
+
+Raw `reasoning`/`alternative_speakers`/`review_reason` 仅保留在 adapter-local review payload，
+不进入 shared Domain。pending identity 使用最终 DialogueLine ID，因此可直接复用 A4
+`REASSIGN_SPEAKER`；待审清空后既有 `next_phase()` 进入 ADAPT。assembly 只附加
+DialogueLine，不重建 Character/Scene、不修改 cast 或 alias。
+
+A5.1b 已通过 focused、A5.1a regression、A4 bridge、B contract、VS-0、Golden mechanical 和
+full quality gates，且未修改 Domain、Prompt、Golden、C/D production code。当前状态为
+`IMPLEMENTED_TESTED / PR_PENDING`，未调用真实 LLM/Provider；VS1A 保持 `NOT_STARTED`。

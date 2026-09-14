@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-12
-status: A5_1A_IMPLEMENTED_TESTED / PR_PENDING
+last_updated: 2026-09-14
+status: A5_1B_IMPLEMENTED_TESTED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR17_MERGED_MAIN_VERIFIED / A5_1A_BRANCH_PUSHED
+  push_status: PR18_A5_1A_MERGED_MAIN_VERIFIED / A5_1B_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: feat/a-structure-core-normalizer-v0.1
-  inspected_commit: 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
-  published_commit: A5_1A_BRANCH_HEAD
-  remote_branch: origin/feat/a-structure-core-normalizer-v0.1
-  pr_status: PR_16_ISSUE10_MERGED / PR_17_B_CONTRACT_MERGED / A5_1A_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: PR17_ANCESTRY_VERIFIED / A5_1A_BRANCH_REGRESSION_PASSED
-  pr_creation: A5_1A_PR_PENDING
+  working_branch: feat/a-dialogue-normalizer-v0.1
+  inspected_commit: 16eb9326d7494cace3f8acb7e41293896edec823
+  published_commit: A5_1B_BRANCH_HEAD
+  remote_branch: origin/feat/a-dialogue-normalizer-v0.1
+  pr_status: PR_17_B_CONTRACT_MERGED / PR_18_A5_1A_MERGED / A5_1B_PR_PENDING / PR_5_NOT_MERGED
+  pr_query_status: PR18_ANCESTRY_VERIFIED / A5_1B_BRANCH_REGRESSION_PASSED
+  pr_creation: A5_1B_PR_PENDING
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -163,18 +163,29 @@ pr17_b_contract:
   head: 8aa4d11285e0084dd7f837cefc30d466934ec980
   merge_commit: 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
 a5_1_structure_candidate_normalization:
-  a5_1a: IMPLEMENTED_TESTED / PR_PENDING
-  branch: feat/a-structure-core-normalizer-v0.1
-  base: 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
+  a5_1a: MERGED_MAIN_VERIFIED
+  a5_1a_pr: 18
+  a5_1a_merge_commit: 16eb9326d7494cace3f8acb7e41293896edec823
+  branch: feat/a-dialogue-normalizer-v0.1
+  base: 16eb9326d7494cace3f8acb7e41293896edec823
   input: STRICT_RAW_STORY_STRUCTURE / SOURCE_SPANS / PROJECT_CONTEXT
   output: CANONICAL_CHARACTERS / SCENES / CAST_IDS / REVIEW_FACTS
   alias_contract: NORMALIZED_WHITESPACE_SCAN / CONFLICT_FILTER_BEFORE_MATERIALIZATION
   source_span_contract: KNOWN / ORDERED / GAPLESS / NONOVERLAPPING / FULL_COVERAGE
   deterministic_ids: PACKAGES_DOMAIN_IDS
   golden_core: 12_CHARACTERS / 4_SCENES / 0_BOSS_LADY_ALIAS_OWNERS / 0_INVALID_REFS
-  focused_tests: 19_PASSED
-  full_tests: 170_PASSED
-  a5_1b: NOT_IMPLEMENTED
+  a5_1a_post_merge_regression: PASSED
+  a5_1b: IMPLEMENTED_TESTED / PR_PENDING
+  speaker_resolution: IMPLEMENTED
+  dialogue_deterministic_ids: IMPLEMENTED
+  dialogue_source_span_validation: IMPLEMENTED
+  pending_review_routing: IMPLEMENTED
+  story_structure_assembly: IMPLEMENTED
+  a4_integration: PASSED
+  golden_dialogue_mechanics: 4_SCENES / 173_DIALOGUES / 0_SPEAKER_CAST_VIOLATIONS / 0_INVALID_REFS
+  focused_tests: PASSED
+  full_tests: 192_PASSED
+  real_llm: NOT_USED
 vs1a_real_structure_extraction: NOT_STARTED
 d_frontend:
   branch: feat/frontend
@@ -219,7 +230,8 @@ d_frontend:
   task 语义并标注 `alternative_speakers` 的 raw/review-only 边界。
 - B 的 structure/dialogue/cast/alias 最终 contract 修订已通过 PR #17 合并到
   `main@9547d7c`，`B_CONTRACT_COMPLETE`。
-- A5.1a 已在独立分支实现并通过 fixture/full gates；A5.1b 与真实模型运行仍未实现。
+- A5.1a 已通过 PR #18 合并并完成 main 回归；A5.1b 已在独立分支实现、测试并发布，等待
+  PR/review/merge；真实模型运行仍未开始。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -304,7 +316,7 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 
 | Contract | Owner | Status | Current version | Notes |
 |---|---|---|---|---|
-| Domain Schema | A | IMPLEMENTED_TESTED / ISSUE10_PR_PENDING | v0.1.3 | Additive `Task.EXTRACT_STRUCTURE`; artifact schema stays `0.1` |
+| Domain Schema | A | MERGED_MAIN_VERIFIED | v0.1.3 | Additive `Task.EXTRACT_STRUCTURE`; artifact schema stays `0.1` |
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
 | Golden Fixtures | B | MERGED_MAIN_VERIFIED / PUBLIC_RELEASE_RISK | 0.1 candidate | Consumed by VS-0; replace/prove rights-safe data before public/course release |
 | OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
@@ -662,8 +674,9 @@ Evidence Coverage       target ≈ 0.95+
 - VS-0 fixture slice 已通过 PR #15 合并到 `main@5972ce7` 并完成回归；它未调用真实 LLM/API/DB，
   未实现 candidate normalization 或真实 ADAPT。
 - Issue #10 已通过 PR #16 合并，B contract closure 已通过 PR #17 合并并完成 main 回归。
-- A5.1a deterministic structure-core normalization 已实现并测试，当前等待 PR/review/merge；
-  A5.1b dialogue normalization 与 VS1A real structure extraction 保持 `NOT_IMPLEMENTED`。
+- A5.1a deterministic structure-core normalization 已通过 PR #18 合并并完成 main regression。
+  A5.1b dialogue normalization、review routing 与 StoryStructure assembly 已实现、测试并发布到
+  feature branch，当前等待 PR/review/merge；VS1A 保持 `NOT_STARTED`。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -673,8 +686,8 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: origin/main @ 9547d7c09b12c1e0f7a9d3ec0a76c154dcbcfbac
-Working branch: feat/a-structure-core-normalizer-v0.1
+Base: origin/main @ 16eb9326d7494cace3f8acb7e41293896edec823
+Working branch: feat/a-dialogue-normalizer-v0.1
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
@@ -706,18 +719,35 @@ Issue #10: Task count 13 → 14; EXTRACT_STRUCTURE serialization/state/projectio
 Issue #10 branch tests: 5 focused / 30 Domain / 63 Agent / 10 run API / 144 full passed
 PR #16: Issue #10 merged through 5719d16
 PR #17: B contract closure merged through 9547d7c; head 8aa4d11 is an ancestor
-A5.1a: 19 focused / 9 B contract / 3 VS-0 / 30 Domain / 170 full tests passed
-A5.1a Golden core: 12 Characters / 4 Scenes / 0 老板娘 canonical alias owners / 0 invalid refs
-A5.1a scope: packages.agent + tests + state docs; Domain/C/D/DB/API unchanged; A5.1b not implemented
+A5.1a: PR #18 merged at 16eb932; post-merge 19 focused / 9 B contract / 3 VS-0 /
+30 Domain / 170 full tests passed
+A5.1b: focused, A5.1a regression, A4 bridge, B contract and VS-0 regressions passed;
+99 Agent / 30 Domain / 15 integration / 192 full tests passed
+A5.1b Golden mechanics: 4 Scenes / 173 Dialogues / exact IDs / 3 dynamic pending reviews /
+0 speaker-cast violations / 0 invalid SourceSpan refs
+A5.1b scope: packages.agent + tests + three state/design docs; Domain/C/D/DB/API/Prompt/Golden unchanged
 ```
 
 # 13. Next Action
 
-> **完成人工 review 并合并 A5.1a PR；合并后从最新 main 验证回归。下一步只规划 A5.1b：
-> `RawDialogueSet → deterministic DialogueLine normalization → StoryStructure assembly`，随后再进入
-> VS1A real-model slice。D 独立继续 PR #5 修复。**
+> **review 并合并 A5.1b PR；合并后在最新 main 做完整回归。通过后进入 VS1A-S0
+> contract/smoke gate，再进入 VS1A-S1 one-scene real dialogue call。D 独立继续 PR #5 修复。**
 
 # 14. Update Log
+
+## 2026-09-14
+
+- 确认 A5.1a head 已通过 PR #18 合入 `origin/main@16eb932`；在独立 clean worktree 完成
+  post-merge focused/full regression，未触碰原 A 工作区的未提交 notes。
+- 从该 main 创建并发布 `feat/a-dialogue-normalizer-v0.1`。新增 strict per-scene
+  `RawDialogueSet` adapter、speaker/cast policy、当前 Scene SourceSpan 边界验证、稳定排序、
+  canonical DialogueLine ID、pending review routing 与 StoryStructure assembly。
+- raw `reasoning`、`alternative_speakers`、`review_reason` 只保留为 adapter-local review payload，
+  canonical `DialogueLine` 无 metadata leakage；Character、Scene、cast 与 shared Domain 未修改。
+- A5.1b → A4 `REASSIGN_SPEAKER` → pending 归零 → `ADAPT` bridge 通过；Golden mechanical
+  regression 精确复现 4 Scenes / 173 Dialogues / existing IDs 和动态 pending review。
+- 通过 99 Agent、30 Domain、15 integration、192 full tests，以及 Ruff、compileall、pip check、
+  diff check；未调用 LLM/Provider，VS1A 保持 `NOT_STARTED`。
 
 ## 2026-09-12
 
