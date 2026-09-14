@@ -882,8 +882,9 @@ Golden Chapter
 - VS-0 不调用 LLM、Provider API、业务 API 或数据库，也不修改 B Golden/Prompt/Eval fixture、
   Domain、C production 或 D frontend；
 - `alternative_speakers` 只属于 raw/review metadata，不是 canonical `DialogueLine` 字段；
-- VS-0 当时未实现 candidate normalization；A5.1a 现已在独立 PR 分支实现并由新增 Golden
-  core regression 验证。A5.1b、真实 `adapt_scene`、模型输出修复与 VS-1 仍未实现。
+- VS-0 当时未实现 candidate normalization；A5.1a 后续已合并 main，A5.1b 已在独立 PR 分支
+  实现并由 Golden mechanics 与 A4 bridge 验证。真实 `adapt_scene`、模型输出 repair 与 VS-1
+  仍未实现。
 
 # 22. PR #13 Runtime Fixes
 
@@ -906,8 +907,8 @@ SourceSpan[]
   → phase = ANALYZE
   → task = EXTRACT_STRUCTURE
   → raw semantic structure candidate
-  → deterministic structure-core normalization（A5.1a，已实现测试、待 PR）
-  → deterministic dialogue normalization / assembly（A5.1b，未实现）
+  → deterministic structure-core normalization（A5.1a，已合并 main）
+  → deterministic dialogue normalization / assembly（A5.1b，已实现测试、待 PR）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -926,8 +927,8 @@ SourceSpan[]
   `ValidationReport` 的 artifact `schema_version` 继续是 `"0.1"`，无需 migration；
 - PR #16 已合并 Issue #10；PR #17 已合并 B structure/dialogue/cast/alias contract closure，
   状态为 `PR17_MERGED_MAIN_VERIFIED / B_CONTRACT_COMPLETE`。
-- A5.1a Structure Core Normalization 已实现测试并等待 PR；A5.1b 与 VS1A Real Structure
-  Extraction 均未实现。
+- A5.1a Structure Core Normalization 已合并 main 并完成回归；A5.1b 已实现测试并等待 PR；
+  VS1A Real Structure Extraction 仍未开始。
 
 # 24. A5.1a Deterministic Structure-Core Normalization
 
@@ -959,4 +960,35 @@ strict RawStoryStructure + exact SourceSpan[] + project/chapter context
   Provider/LLM，也不创建 DialogueLine。
 - 现有 B Golden 的 structure core 验证为 12 Characters、4 Scenes、canonical IDs/cast_ids 精确
   一致、`老板娘` canonical alias owners = 0、invalid refs = 0；Golden 文件未修改。
-- A5.1b 仍严格为下一阶段：`RawDialogueSet → DialogueLine[] → StoryStructure assembly`。
+- A5.1a 已合并 main；其输出的 Character、Scene 与 cast 是 A5.1b 唯一 canonical authority。
+
+# 25. A5.1b Deterministic Dialogue Normalization
+
+A5.1b 的稳定边界：
+
+```text
+per-scene RawDialogueSet + canonical Scene/Characters + exact SourceSpan[]
+  → strict raw validation
+  → current-Scene SourceSpan boundary validation
+  → speaker/cast policy validation
+  → earliest SourceSpan rank + raw-order tie-break
+  → deterministic DialogueLine IDs
+  → canonical DialogueLine[] + final-ID pending_review_ids
+  → assemble onto unchanged A5.1a Character/Scene core
+  → StoryStructure
+```
+
+- Scene 关联只来自调用上下文；raw 不携带 canonical line ID、scene ID 或第二套 Scene authority。
+- `CHARACTER` 必须使用当前 `Scene.cast_ids` 中的 canonical Character ID；`UNKNOWN` 必须为
+  `speaker_id=null` 并进入 PENDING；`NARRATOR`/`INNER_VOICE` 必须为 null 且 NOT_REQUIRED。
+- 所有 dialogue evidence 必须存在、按 source 顺序排列，且属于当前 Scene；unknown、stale 或
+  cross-scene SourceSpan 都 hard fail，不静默修复或扩大 evidence。
+- Dialogue ID 复用 `packages.domain.ids.make_dialogue_line_id()`；pending review identity 始终是
+  最终 canonical line ID，可直接交给 A4 `REASSIGN_SPEAKER`。
+- `reasoning`、`alternative_speakers`、`review_reason` 只保留在 adapter-local review payload，
+  不进入 shared Domain `DialogueLine`；emotion、cue、evidence level、confidence 按同义字段映射。
+- assembly 只附加 DialogueLine，不重建 Character/Scene、不改 cast、不解析 alias；A5.1b → A4
+  speaker correction → pending 清空 → ADAPT 的纯确定性 bridge 已验证。
+- 全流程无 LLM、Provider、HTTP、DB、filesystem mutation、时间或随机数；相同输入产生相同 JSON。
+- A5.1b 当前为 `IMPLEMENTED_TESTED / PR_PENDING`；VS1A 保持 `NOT_STARTED`。下一 gate 是
+  review/merge A5.1b、main regression、VS1A-S0，再进入 VS1A-S1 one-scene real dialogue call。
