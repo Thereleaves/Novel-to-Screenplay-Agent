@@ -882,9 +882,9 @@ Golden Chapter
 - VS-0 不调用 LLM、Provider API、业务 API 或数据库，也不修改 B Golden/Prompt/Eval fixture、
   Domain、C production 或 D frontend；
 - `alternative_speakers` 只属于 raw/review metadata，不是 canonical `DialogueLine` 字段；
-- VS-0 当时未实现 candidate normalization；A5.1a 后续已合并 main，A5.1b 已在独立 PR 分支
-  实现并由 Golden mechanics 与 A4 bridge 验证。真实 `adapt_scene`、模型输出 repair 与 VS-1
-  仍未实现。
+- VS-0 当时未实现 candidate normalization；A5.1a 与 A5.1b 后续已合并 main，并由 Golden
+  mechanics 与 A4 bridge 验证。VS1A Provider orchestration 已实现并通过 recording-fake 回归，
+  但真实 Provider 因凭据缺失尚未验证；真实 `adapt_scene`、VS1B 与 A3 仍未实现。
 
 # 22. PR #13 Runtime Fixes
 
@@ -908,7 +908,7 @@ SourceSpan[]
   → task = EXTRACT_STRUCTURE
   → raw semantic structure candidate
   → deterministic structure-core normalization（A5.1a，已合并 main）
-  → deterministic dialogue normalization / assembly（A5.1b，已实现测试、待 PR）
+  → deterministic dialogue normalization / assembly（A5.1b，已合并 main）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -927,8 +927,11 @@ SourceSpan[]
   `ValidationReport` 的 artifact `schema_version` 继续是 `"0.1"`，无需 migration；
 - PR #16 已合并 Issue #10；PR #17 已合并 B structure/dialogue/cast/alias contract closure，
   状态为 `PR17_MERGED_MAIN_VERIFIED / B_CONTRACT_COMPLETE`。
-- A5.1a Structure Core Normalization 已合并 main 并完成回归；A5.1b 已实现测试并等待 PR；
-  VS1A Real Structure Extraction 仍未开始。
+- A5.1a 与 A5.1b 已合并 main 并完成回归；B 的 `structure_extract@v0.1` 与
+  `dialogue_attribute@v0.1` runtime assets 已合并 main 且为 `APPROVED_FOR_RUNTIME`，
+  `PROMPT_RUNTIME_ASSET_MISSING` 已解除。
+- VS1A 已实现最小 Provider orchestration、S0/S1/FULL recording-fake 验证、失败传播、完整
+  Scene spans/cast hard gate、call trace 和 REVIEW/ADAPT 路由；真实 Provider 因凭据缺失尚未验证。
 
 # 24. A5.1a Deterministic Structure-Core Normalization
 
@@ -990,5 +993,38 @@ per-scene RawDialogueSet + canonical Scene/Characters + exact SourceSpan[]
 - assembly 只附加 DialogueLine，不重建 Character/Scene、不改 cast、不解析 alias；A5.1b → A4
   speaker correction → pending 清空 → ADAPT 的纯确定性 bridge 已验证。
 - 全流程无 LLM、Provider、HTTP、DB、filesystem mutation、时间或随机数；相同输入产生相同 JSON。
-- A5.1b 当前为 `IMPLEMENTED_TESTED / PR_PENDING`；VS1A 保持 `NOT_STARTED`。下一 gate 是
-  review/merge A5.1b、main regression、VS1A-S0，再进入 VS1A-S1 one-scene real dialogue call。
+- A5.1b 当前为 `MERGED_MAIN_VERIFIED`，A5.1 deterministic normalization 已完成。其后最小
+  VS1A orchestration 复用 `LLMProvider`、B runtime builders、A5.1a/A5.1b 和既有 transition
+  helpers；不引入第二套 Prompt、Domain 或 workflow framework。
+
+# 26. VS1A Real Structure Pipeline
+
+VS1A 的稳定边界：
+
+```text
+SourceSpan[]
+  → structure_extract runtime → Provider.generate_json(EXTRACT_STRUCTURE)
+  → RawStoryStructure → A5.1a
+  → for each canonical Scene:
+      full Scene cast + full Scene SourceSpans
+      → dialogue_attribute runtime → Provider.generate_json(ATTRIBUTE_DIALOGUE)
+      → RawDialogueSet → A5.1b
+  → assemble_story_structure
+  → stable pending_review_ids
+  → needs_review / next_phase → REVIEW or ADAPT
+```
+
+- 核心入口接受 `LLMProvider` dependency injection，不硬编码 DeepSeek；测试使用只存在于 test
+  module 的 recording fake，runtime runner 使用 C 的现有 `DeepSeekProvider` 与 `Settings`。
+- 模式冻结为 structure、one-scene、full；one-scene 稳定选择第一个 `cast_ids >= 2` 的 Scene，
+  否则第一个 Scene；full 的调用数为一次 structure 加实际 Scene 数量次 dialogue，不写死 4。
+- A orchestration 按 `Scene.source_span_ids` 精确恢复完整 spans，并要求 cast 与
+  `Scene.cast_ids` 一一对应；缺失、重复或未知引用 hard fail，不做 fuzzy/fallback/silent repair。
+- Provider/raw/A5.1a/A5.1b 任一失败均 fail-fast；坏 Scene 后续调用不会继续，也不会跳过坏 Scene
+  拼装 StoryStructure。
+- call trace 只消费 Provider 实际日志；未暴露的 model/latency/token/repaired/retry 数据记为
+  `None`，不估算。raw model response、完整原文和 API key 不写日志或提交。
+- structure pending 先于按 Scene 顺序产生的 dialogue pending，稳定去重后写入 AgentState；最终
+  路由只复用 `needs_review()` 与 `next_phase()`。VS1A 到 ADAPT gate 即停止，不调用 ADAPT_SCENE。
+- 当前状态为 `IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING`。这不等于
+  real S0/S1/FULL PASS；VS1B、真实 screenplay generation 与 A3 均保持 `NOT_STARTED`。

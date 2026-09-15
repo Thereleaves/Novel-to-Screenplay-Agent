@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-14 · PR #18/A5.1a merged; A5.1b implemented/tested |
+| 最近状态复核 | 2026-09-15 · PR #18/#19/#20 merged; VS1A implemented/tested |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A5.1b deterministic dialogue normalization COMPLETE / PR_PENDING |
+| 当前里程碑 | VS1A IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -39,9 +39,12 @@ v1.4 的实质变化：
   `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
 - Issue #10 已通过 PR #16 合并；B structure/dialogue/cast/alias contract closure 已通过 PR #17
   合并并验证。
-- A5.1a 已通过 PR #18 合并 main 并完成回归；A5.1b 已在 `packages.agent` 实现
-  per-scene raw adapter、deterministic dialogue normalization、review routing 与 StoryStructure
-  assembly，当前待 PR/review/merge；真实 LLM/runtime orchestration 仍未开始。
+- A5.1a 与 A5.1b 已分别通过 PR #18、PR #19 合并 main；B Prompt Runtime 已通过 PR #20
+  合并，`structure_extract@v0.1` 与 `dialogue_attribute@v0.1` 均为
+  `APPROVED_FOR_RUNTIME`，`PROMPT_RUNTIME_ASSET_MISSING` 已解除。
+- VS1A 已实现 `LLMProvider` dependency-injected orchestration、recording-fake S0/S1/FULL、
+  完整 Scene spans/cast guard、失败传播、call trace 和 REVIEW/ADAPT routing；真实 Provider
+  因 `DEEPSEEK_API_KEY` 缺失尚未验证，VS1B 与 A3 未开始。
 
 ## 1. 当前 P0 北极星
 
@@ -337,13 +340,14 @@ flowchart TD
     VS0 --> I10["Issue #10 / PR #16\nEXTRACT_STRUCTURE merged"]
     I10 --> BC["PR #17\nB contract complete"]
     BC --> NORM["A5.1a structure core\nmerged + main verified"]
-    NORM --> DLG["A5.1b dialogue normalization\nimplemented + PR pending"]
-    DLG --> VS1S0["VS1A-S0\ncontract/smoke gate"]
-    VS1S0 --> VS1["VS1A-S1\none-scene real dialogue call"]
+    NORM --> DLG["A5.1b dialogue normalization\nmerged + main verified"]
+    DLG --> PR20["PR #20 Prompt Runtime\nmerged + approved"]
+    PR20 --> VS1A["VS1A fake S0/S1/FULL\nimplemented + tested"]
+    VS1A --> VS1REAL["VS1A real S0 → S1 → FULL\ncredential gated"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
     CAPI --> VS0
-    DAPI --> VS1
+    DAPI --> VS1REAL
 ```
 
 ## 11. A2 Milestone Status
@@ -363,7 +367,10 @@ flowchart TD
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3 | `NOT_STARTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
-| A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_IMPLEMENTED_TESTED / PR_PENDING` |
+| A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / NORMALIZATION_COMPLETE` |
+| Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / APPROVED_FOR_RUNTIME` |
+| VS1A | `IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING` |
+| VS1B | `NOT_STARTED` |
 
 ## 12. Quality Gates
 
@@ -393,9 +400,9 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-review 并合并 A5.1b PR，随后在最新 main 做完整回归。通过后进入 VS1A-S0
-contract/smoke gate，再进入 VS1A-S1 one-scene real dialogue call。D 独立清理 PR #5
-blockers；A3 deterministic validation 与 stretch correction types 仍是独立任务。
+review 并合并 VS1A PR。提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 执行；
+FULL 通过后才消费 real pending reviews、进入 Human Review/A4。VS1B one-scene adaptation、
+A3 deterministic validation 与 stretch correction types 仍是后续独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -472,7 +479,7 @@ SourceSpan[]
   → prompt_version = structure_extract@v0.1
   → raw semantic structure candidate
   → A5.1a deterministic structure-core normalization（MERGED_MAIN_VERIFIED）
-  → A5.1b deterministic dialogue normalization / assembly（IMPLEMENTED_TESTED / PR_PENDING）
+  → A5.1b deterministic dialogue normalization / assembly（MERGED_MAIN_VERIFIED）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -495,9 +502,8 @@ pending review workflow 表达歧义。历史 v1.3 原文保留并附 `SUPERSEDE
 | D | 当前无需修改 | 下次基于 OpenAPI regenerate types 时自动获得 `EXTRACT_STRUCTURE` |
 
 Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"0.1"`，无需 migration。
-PR #16 已合并 Issue #10，PR #17 已合并 B contract closure，PR #18 已合并 A5.1a。
-A5.1b 已实现 raw dialogue + canonical Scene/Character/SourceSpan context → deterministic
-DialogueLine[] → StoryStructure assembly，当前待 PR/review/merge。
+PR #16 已合并 Issue #10，PR #17 已合并 B contract closure，PR #18 已合并 A5.1a，PR #19
+已合并 A5.1b，PR #20 已合并 B Prompt Runtime。A5.1 deterministic normalization 已完成。
 
 ## 18. A5.1a Deterministic Structure-Core Adapter
 
@@ -561,5 +567,46 @@ Raw `reasoning`/`alternative_speakers`/`review_reason` 仅保留在 adapter-loca
 DialogueLine，不重建 Character/Scene、不修改 cast 或 alias。
 
 A5.1b 已通过 focused、A5.1a regression、A4 bridge、B contract、VS-0、Golden mechanical 和
-full quality gates，且未修改 Domain、Prompt、Golden、C/D production code。当前状态为
-`IMPLEMENTED_TESTED / PR_PENDING`，未调用真实 LLM/Provider；VS1A 保持 `NOT_STARTED`。
+full quality gates，且未修改 Domain、Prompt、Golden、C/D production code；当前状态为
+`MERGED_MAIN_VERIFIED`。
+
+## 20. VS1A Provider Orchestration
+
+VS1A 只贯通真实 structure pipeline 所需的最小 A-owned orchestration，不实现通用 pipeline
+engine、LangGraph、storage/API run orchestration 或 screenplay generation：
+
+```text
+SourceSpan[]
+  → B structure_extract runtime
+  → LLMProvider.generate_json(EXTRACT_STRUCTURE)
+  → RawStoryStructure → A5.1a
+  → canonical Characters / Scenes / cast_ids
+  → per canonical Scene:
+      full cast + full Scene SourceSpans
+      → B dialogue_attribute runtime
+      → LLMProvider.generate_json(ATTRIBUTE_DIALOGUE)
+      → RawDialogueSet → A5.1b
+  → assemble_story_structure
+  → pending_review_ids → REVIEW or ADAPT
+```
+
+公共入口与 VS1A-local result/trace types 位于 `packages.agent`。structure、one-scene、full 三种
+checkpoint 模式复用同一实现；one-scene 稳定选择第一个至少有两个 cast 的 Scene，否则选择
+第一个 Scene。full 的 dialogue 调用数来自实际 canonical Scene 数量，不写死 Golden 4。
+
+A orchestration 主动确保每次 dialogue builder 收到 `Scene.source_span_ids` 对应的完整、有序
+SourceSpan 和与 `Scene.cast_ids` 一一对应的完整 canonical Character；任何 duplicate、missing、
+unknown 或 cross-scene 引用 hard fail。speaker name/alias fallback、fuzzy matching、cast expansion、
+evidence invention 与坏 Scene 跳过均禁止。structure pending 后接 Scene 顺序 dialogue pending，
+稳定去重并写入 AgentState；路由复用既有 `needs_review()`/`next_phase()`。
+
+测试使用 test-only recording fake 实现当前 `LLMProvider` Protocol，覆盖 S0/S1/FULL、动态
+`1 + N` 调用、完整上下文、六类 fail-fast、pending merge、REVIEW/ADAPT 与 no-screenplay gate。
+runner 只打印 counts、phase 和 Provider 已提供 telemetry，不打印 API key、完整原文或 raw
+response；未暴露的 telemetry 保持 `None`，不估算。
+
+当前实现与全量 regression 均通过，但 credential gate 未发现 `DEEPSEEK_API_KEY`，所以真实
+S0/S1/FULL 尚未执行，也没有生成或提交真实 raw response。当前状态为
+`IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING`；下一步是 review/merge
+VS1A PR，凭据可用后按 S0 → S1 → FULL 验证，成功后才进入 Human Review/A4，VS1B 与 A3
+继续保持 `NOT_STARTED`。
