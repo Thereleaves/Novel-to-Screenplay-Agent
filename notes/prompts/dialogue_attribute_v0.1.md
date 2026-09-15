@@ -1,6 +1,7 @@
 # dialogue_attribute@v0.1
 
-> Owner: B · Status: `DRAFT_FOR_REVIEW` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
+> Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
+> Runtime asset: `packages/prompts/dialogue_attribute_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
 
 | 项 | 值 |
 |---|---|
@@ -9,7 +10,7 @@
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
 | `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
 | `model_tier` | `fast` |
-| `temperature` | 0.1 |
+| `temperature` | 0.1 ⚠️ 声明值 —— 当前 `packages/infra/llm.py` 未透传任何采样参数，实际走 API 默认值；见 `notes/handoffs/B_PROMPT_RUNTIME_HANDOFF.md` §5 G-1（C 侧） |
 | 调用粒度 | **一次一个场景**，逐场调用 |
 
 ## 1. 职责

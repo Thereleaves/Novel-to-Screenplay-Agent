@@ -1,0 +1,171 @@
+"""``structure_extract@v0.1`` runtime asset 的 message builder contract tests。
+
+对应交付清单 §6。断言范围仅限 B 侧的运行时封装：不含 Provider 调用、
+不涉 Domain 变更、不碰 A5.1。
+"""
+
+from __future__ import annotations
+
+import inspect
+import json
+import socket
+from typing import get_args
+
+import pytest
+
+from packages.domain import SourceSpan
+from packages.infra.llm import ModelTier
+from packages.prompts import structure_extract_v0_1 as asset
+
+DOC = "proj_golden"
+
+
+def make_span(paragraph: int, text: str, chapter: int = 0) -> SourceSpan:
+    return SourceSpan(
+        id=f"src:{DOC}:{chapter}:{paragraph}",
+        document_id=DOC,
+        chapter_index=chapter,
+        paragraph_index=paragraph,
+        original_text=text,
+        normalized_text=text,
+    )
+
+
+@pytest.fixture
+def spans() -> list[SourceSpan]:
+    return [make_span(0, "第一段"), make_span(1, "第二段"), make_span(2, "第三段")]
+
+
+def user_payload(messages: list[dict[str, str]]) -> dict:
+    return json.loads(messages[1]["content"])
+
+
+# --- §6 消息构造契约 -------------------------------------------------------
+
+
+def test_same_input_produces_exact_same_messages(spans: list[SourceSpan]) -> None:
+    assert asset.build_messages(spans) == asset.build_messages(spans)
+
+
+def test_message_shape(spans: list[SourceSpan]) -> None:
+    messages = asset.build_messages(spans)
+    assert [m["role"] for m in messages] == ["system", "user"]
+    assert messages[0]["content"] == asset.SYSTEM_MESSAGE
+
+
+def test_includes_every_required_source_span_id(spans: list[SourceSpan]) -> None:
+    payload = user_payload(asset.build_messages(spans))
+    assert [s["id"] for s in payload["source_spans"]] == [s.id for s in spans]
+
+
+def test_span_projection_matches_frozen_contract(spans: list[SourceSpan]) -> None:
+    payload = user_payload(asset.build_messages(spans))
+    assert set(payload) == {"schema_version", "document_id", "source_spans", "local_canon"}
+    assert payload["schema_version"] == "0.1"
+    assert payload["document_id"] == DOC
+    assert payload["local_canon"] == {"alias_remaps": [], "characters": []}
+    first = payload["source_spans"][0]
+    assert set(first) == {"id", "chapter_index", "paragraph_index", "normalized_text"}
+
+
+def test_does_not_require_dialogue_input(spans: list[SourceSpan]) -> None:
+    """structure-only：签名只收 SourceSpan[]，payload 不含任何 Dialogue 字段。"""
+    parameters = inspect.signature(asset.build_messages).parameters
+    assert list(parameters) == ["source_spans"]
+
+    payload = user_payload(asset.build_messages(spans))
+    for key in ("dialogues", "lines", "dialogue", "speaker_id", "cast"):
+        assert key not in json.dumps(payload, ensure_ascii=False)
+
+
+def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
+    """输出只由 span 自身的 (chapter_index, paragraph_index) 决定，与入参排列无关。"""
+    shuffled = [spans[2], spans[0], spans[1]]
+    assert asset.build_messages(shuffled) == asset.build_messages(spans)
+
+
+# --- §6 元数据契约 ---------------------------------------------------------
+
+
+def test_metadata() -> None:
+    assert asset.PROMPT_ID == "structure_extract"
+    assert asset.PROMPT_VERSION == "v0.1"
+    assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
+    assert asset.PHASE == "ANALYZE"
+    assert asset.TASK == "EXTRACT_STRUCTURE"
+
+
+def test_model_tier_is_a_real_provider_tier() -> None:
+    assert asset.MODEL_TIER in get_args(ModelTier)
+
+
+def test_prompt_version_string_matches_record_convention() -> None:
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1"
+
+
+# --- §6 边界：不生成 canonical ID、不触网、不读 key -------------------------
+
+
+def test_payload_contains_no_canonical_ids(spans: list[SourceSpan]) -> None:
+    payload_text = json.dumps(user_payload(asset.build_messages(spans)), ensure_ascii=False)
+    for prefix in ("char:", "scene:", "line:", "block:"):
+        assert prefix not in payload_text
+
+
+def test_no_network_no_api_key_no_provider(
+    spans: list[SourceSpan], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def _forbid_socket(*args: object, **kwargs: object) -> None:
+        raise AssertionError("build_messages 不得发起网络请求")
+
+    monkeypatch.setattr(socket, "socket", _forbid_socket)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_FAST_MODEL", raising=False)
+
+    assert asset.build_messages(spans)  # 不抛错即通过
+
+
+def test_module_has_no_transport_imports() -> None:
+    source = inspect.getsource(asset)
+    for forbidden in ("import openai", "urllib", "requests", "httpx", "socket"):
+        assert forbidden not in source
+
+
+def test_no_timestamps_or_random_fields(spans: list[SourceSpan]) -> None:
+    first = asset.build_messages(spans)[1]["content"]
+    second = asset.build_messages(spans)[1]["content"]
+    assert first == second
+    for marker in ("timestamp", "created_at", "uuid", "nonce"):
+        assert marker not in first
+
+
+# --- 输入护栏 --------------------------------------------------------------
+
+
+def test_rejects_empty_input() -> None:
+    with pytest.raises(ValueError):
+        asset.build_messages([])
+
+
+def test_rejects_mixed_document_ids(spans: list[SourceSpan]) -> None:
+    other = SourceSpan(
+        id="src:proj_other:0:9",
+        document_id="proj_other",
+        chapter_index=0,
+        paragraph_index=9,
+        original_text="x",
+        normalized_text="x",
+    )
+    with pytest.raises(ValueError):
+        asset.build_messages([*spans, other])
+
+
+def test_rejects_duplicate_span_ids(spans: list[SourceSpan]) -> None:
+    with pytest.raises(ValueError):
+        asset.build_messages([*spans, spans[0]])
+
+
+def test_orders_spans_across_chapters() -> None:
+    spans = [make_span(1, "b", chapter=1), make_span(0, "a", chapter=0)]
+    payload = user_payload(asset.build_messages(spans))
+    assert [s["chapter_index"] for s in payload["source_spans"]] == [0, 1]
