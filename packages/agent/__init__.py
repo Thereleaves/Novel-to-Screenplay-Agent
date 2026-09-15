@@ -20,6 +20,13 @@ from packages.agent.structure_normalization import (
     normalize_structure_core,
 )
 from packages.agent.transitions import needs_review, next_phase, to_run_status
+from packages.agent.vs1a import (
+    VS1ACallTrace,
+    VS1AExecutionError,
+    VS1AMode,
+    VS1AResult,
+    run_vs1a,
+)
 
 __all__ = [
     "AgentError",
@@ -32,6 +39,10 @@ __all__ = [
     "RunLifecycleStatus",
     "RunStatus",
     "StructureCoreNormalizationResult",
+    "VS1ACallTrace",
+    "VS1AExecutionError",
+    "VS1AMode",
+    "VS1AResult",
     "apply_correction",
     "assemble_story_structure",
     "get_affected_artifacts",
@@ -40,5 +51,6 @@ __all__ = [
     "normalize_dialogue_set",
     "normalize_structure_core",
     "record_correction_resolution",
+    "run_vs1a",
     "to_run_status",
 ]
