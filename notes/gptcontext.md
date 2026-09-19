@@ -930,8 +930,11 @@ SourceSpan[]
 - A5.1a 与 A5.1b 已合并 main 并完成回归；B 的 `structure_extract@v0.1` 与
   `dialogue_attribute@v0.1` runtime assets 已合并 main 且为 `APPROVED_FOR_RUNTIME`，
   `PROMPT_RUNTIME_ASSET_MISSING` 已解除。
-- VS1A 已实现最小 Provider orchestration、S0/S1/FULL recording-fake 验证、失败传播、完整
-  Scene spans/cast hard gate、call trace 和 REVIEW/ADAPT 路由；真实 Provider 因凭据缺失尚未验证。
+- VS1A 已通过 PR #21 合并到 main（merge commit `8001ad4`），实现最小 Provider orchestration、
+  STRUCTURE/ONE_SCENE/FULL recording-fake 验证、失败传播、完整 Scene spans/cast hard gate、call
+  trace 和 REVIEW/ADAPT 路由；post-merge regression 已通过。credential gate 未发现
+  `DEEPSEEK_API_KEY`，因此三个真实模式均未运行，状态为
+  `REAL_PROVIDER_BLOCKED_CREDENTIALS_MISSING`。
 
 # 24. A5.1a Deterministic Structure-Core Normalization
 
@@ -1030,5 +1033,7 @@ SourceSpan[]
   驱动的动态 `1 + N` 调用、完整 Scene spans/cast、fail-fast、canonical transition routing 与
   no-screenplay boundary 均验证通过；focused、Agent、integration、full regression 及 synthetic
   merge 均通过。
-- 当前稳定实现状态为 `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING`。这不等于
-  real S0/S1/FULL PASS；VS1B、真实 screenplay generation 与 A3 均保持 `NOT_STARTED`。
+- 当前稳定实现状态为 `PR21_MERGED_MAIN_VERIFIED / REAL_PROVIDER_BLOCKED_CREDENTIALS_MISSING`。
+  当前 SDU target 为 OpenAI-compatible `https://xplt.sdu.edu.cn:4000/v1` 与 `ds_v4_flash`；因凭据
+  缺失，PRECHECK、STRUCTURE、ONE_SCENE、FULL 均为 `NOT_RUN`，不等于 real Provider PASS；
+  VS1B、真实 screenplay generation 与 A3 均保持 `NOT_STARTED`。

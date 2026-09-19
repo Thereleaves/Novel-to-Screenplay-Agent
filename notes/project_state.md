@@ -12,23 +12,23 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-19
-status: VS1A_AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
+status: PR21_VS1A_MERGED_MAIN_VERIFIED / REAL_PROVIDER_BLOCKED_CREDENTIALS_MISSING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / VS1A_BRANCH_PUSHED
+  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / PR21_VS1A_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: feat/a-vs1a-real-structure-v0.1
-  inspected_commit: ba96c6402195711008f540df36a6873155f0155e
-  published_commit: VS1A_BRANCH_HEAD
-  remote_branch: origin/feat/a-vs1a-real-structure-v0.1
-  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / VS1A_PR_NOT_DETECTED / PR_5_NOT_MERGED
-  pr_query_status: PR18_PR19_PR20_ANCESTRY_VERIFIED / VS1A_INDEPENDENT_AUDIT_PASS / SYNTHETIC_MERGE_PASS
-  pr_creation: VS1A_PR_NOT_CREATED
+  working_branch: docs/a-vs1a-real-provider-gate
+  inspected_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
+  published_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
+  remote_branch: origin/main
+  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / PR_21_VS1A_MERGED / PR_5_NOT_MERGED
+  pr_query_status: PR21_MERGE_COMMIT_AND_MAIN_ANCESTRY_VERIFIED / GH_NOT_AVAILABLE
+  pr_creation: PR21_MERGED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -196,7 +196,9 @@ prompt_runtime:
   dialogue_attribute: APPROVED_FOR_RUNTIME
   prompt_runtime_asset_missing: RESOLVED
 vs1a_real_structure_extraction:
-  status: AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
+  status: MERGED_MAIN_VERIFIED / REAL_PROVIDER_BLOCKED_CREDENTIALS_MISSING
+  pr: 21
+  merge_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
   branch: feat/a-vs1a-real-structure-v0.1
   provider_interface: LLMProvider_DEPENDENCY_INJECTION
   modes: STRUCTURE / ONE_SCENE / FULL
@@ -215,6 +217,16 @@ vs1a_real_structure_extraction:
   synthetic_merge: PASSED
   cross_owner_diff: ZERO
   real_provider: NOT_VERIFIED_CREDENTIALS_MISSING
+  provider_target: SDU_OPENAI_COMPATIBLE
+  provider_base_url: https://xplt.sdu.edu.cn:4000/v1
+  provider_model: ds_v4_flash
+  provider_precheck: SDU_PROVIDER_PRECHECK_NOT_RUN_CREDENTIALS_MISSING
+  real_gate: PRECHECK_NOT_RUN / STRUCTURE_REAL_NOT_RUN / ONE_SCENE_REAL_NOT_RUN / FULL_REAL_NOT_RUN / VS1A_REAL_PROVIDER_BLOCKED
+  structure_real: NOT_RUN_CREDENTIALS_MISSING
+  one_scene_real: NOT_RUN_CREDENTIALS_MISSING
+  full_real: NOT_RUN_CREDENTIALS_MISSING
+  post_merge_regression: 11_FOCUSED / 110_AGENT / 15_INTEGRATION / 242_FULL / PASSED
+  post_merge_quality: RUFF / COMPILEALL / PIP_CHECK / DIFF_CHECK / PASSED
   vs1b: NOT_STARTED
 d_frontend:
   branch: feat/frontend
@@ -763,20 +775,36 @@ PR #20: Prompt Runtime merged through ba96c64; both assets APPROVED_FOR_RUNTIME
 VS1A baseline: 39 Prompt / 9 B contract / 17 A5.1a / 21 A5.1b / 1 A4 bridge /
 3 VS-0 / 30 Domain / 231 full passed
 VS1A branch: 11 focused / 110 Agent / 15 integration / 242 full passed
-VS1A audit: 9 focused review items passed / synthetic merge passed / merge-ready / PR not detected
+VS1A audit: 9 focused review items passed / synthetic merge passed
+PR #21: VS1A merged through 8001ad4 and verified as current origin/main
 VS1A quality: Ruff / compileall / pip check / diff check passed
-VS1A real smoke: not run because DEEPSEEK_API_KEY is absent; no raw model output persisted
+VS1A post-merge: 11 focused / 110 Agent / 15 integration / 242 full passed; 1 existing warning
+VS1A SDU target: OpenAI-compatible https://xplt.sdu.edu.cn:4000/v1 / ds_v4_flash
+VS1A real gate: PRECHECK / STRUCTURE / ONE_SCENE / FULL all NOT_RUN because DEEPSEEK_API_KEY is absent;
+REAL_PROVIDER_BLOCKED_CREDENTIALS_MISSING; no Provider call or raw model output occurred
 VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Prompt/C/D/Golden unchanged
 ```
 
 # 13. Next Action
 
-> **创建 VS1A PR 并合并；提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 运行。
+> **提供现有 `DEEPSEEK_API_KEY` 后，使用 SDU OpenAI-compatible endpoint 与 `ds_v4_flash`，严格按
+> PRECHECK → STRUCTURE → ONE_SCENE → FULL 运行。
 > real FULL 通过后才消费 pending reviews、进入 Human Review/A4；VS1B 与 A3 仍未开始。**
 
 # 14. Update Log
 
 ## 2026-09-19
+
+- 复核学校平台 API 文档：Chat Completions endpoint 为
+  `https://xplt.sdu.edu.cn:4000/v1/chat/completions`，兼容 OpenAI SDK；本轮目标模型冻结为
+  `ds_v4_flash`。本地 `.env` 不存在且进程环境无 `DEEPSEEK_API_KEY`，因此最低成本 PRECHECK
+  未运行，后续三个真实阶段也全部未运行；未自动更换模型、未产生 token 使用量。
+- 核验 PR #21 已通过 merge commit `8001ad4` 进入 `origin/main`；在该提交的独立干净工作树完成
+  post-merge regression：11 VS1A focused、110 Agent、15 integration、242 full tests 通过，Ruff、
+  compileall、pip check、diff check 通过（full pytest 仅 1 条既有 Starlette deprecation warning）。
+- credential gate 未发现 `DEEPSEEK_API_KEY`，因此真实 STRUCTURE、ONE_SCENE、FULL 均未运行；
+  状态为 `REAL_PROVIDER_BLOCKED_CREDENTIALS_MISSING`，未发起 Provider 或 screenplay 调用，未保存
+  Prompt、原文或 raw response；VS1B 仍为 `NOT_STARTED`。
 
 - 在独立 detached worktree 对 `origin/feat/a-vs1a-real-structure-v0.1@adf04ce` 完成只读审计；
   `origin/main@ba96c64` 是其直接基线，分支 ahead 4 / behind 0，synthetic merge 无冲突。
