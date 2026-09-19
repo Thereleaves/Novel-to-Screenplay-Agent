@@ -18,14 +18,14 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / PR21_VS1A_MERGED
+  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / PR21_VS1A_MERGED / VS1A_GATE_DOCS_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
   working_branch: docs/a-vs1a-real-provider-gate
   inspected_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
-  published_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
-  remote_branch: origin/main
+  published_commit: DOCS_BRANCH_HEAD
+  remote_branch: origin/docs/a-vs1a-real-provider-gate
   pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / PR_21_VS1A_MERGED / PR_5_NOT_MERGED
   pr_query_status: PR21_MERGE_COMMIT_AND_MAIN_ANCESTRY_VERIFIED / GH_NOT_AVAILABLE
   pr_creation: PR21_MERGED
@@ -221,6 +221,7 @@ vs1a_real_structure_extraction:
   provider_base_url: https://xplt.sdu.edu.cn:4000/v1
   provider_model: ds_v4_flash
   provider_precheck: SDU_PROVIDER_PRECHECK_NOT_RUN_CREDENTIALS_MISSING
+  credential_gate_checkpoint: 5daaf71
   real_gate: PRECHECK_NOT_RUN / STRUCTURE_REAL_NOT_RUN / ONE_SCENE_REAL_NOT_RUN / FULL_REAL_NOT_RUN / VS1A_REAL_PROVIDER_BLOCKED
   structure_real: NOT_RUN_CREDENTIALS_MISSING
   one_scene_real: NOT_RUN_CREDENTIALS_MISSING
@@ -795,6 +796,10 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 ## 2026-09-19
 
+- 已将 credential-gate 文档检查点 `5daaf71` 推送至
+  `origin/docs/a-vs1a-real-provider-gate`；secret pattern 扫描无命中，未创建或合并 PR。随后再次
+  只检查当前进程环境，`DEEPSEEK_API_KEY` 仍为空，因此未发起 PRECHECK 或任何真实 Provider
+  调用。
 - 复核学校平台 API 文档：Chat Completions endpoint 为
   `https://xplt.sdu.edu.cn:4000/v1/chat/completions`，兼容 OpenAI SDK；本轮目标模型冻结为
   `ds_v4_flash`。本地 `.env` 不存在且进程环境无 `DEEPSEEK_API_KEY`，因此最低成本 PRECHECK
