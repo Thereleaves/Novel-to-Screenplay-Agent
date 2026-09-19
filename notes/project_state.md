@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-15
-status: VS1A_IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING
+last_updated: 2026-09-19
+status: VS1A_AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -26,9 +26,9 @@ repository:
   inspected_commit: ba96c6402195711008f540df36a6873155f0155e
   published_commit: VS1A_BRANCH_HEAD
   remote_branch: origin/feat/a-vs1a-real-structure-v0.1
-  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / VS1A_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: PR18_PR19_PR20_ANCESTRY_VERIFIED / VS1A_BRANCH_REGRESSION_PASSED
-  pr_creation: VS1A_PR_PENDING
+  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / VS1A_PR_NOT_DETECTED / PR_5_NOT_MERGED
+  pr_query_status: PR18_PR19_PR20_ANCESTRY_VERIFIED / VS1A_INDEPENDENT_AUDIT_PASS / SYNTHETIC_MERGE_PASS
+  pr_creation: VS1A_PR_NOT_CREATED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -196,7 +196,7 @@ prompt_runtime:
   dialogue_attribute: APPROVED_FOR_RUNTIME
   prompt_runtime_asset_missing: RESOLVED
 vs1a_real_structure_extraction:
-  status: IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING
+  status: AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
   branch: feat/a-vs1a-real-structure-v0.1
   provider_interface: LLMProvider_DEPENDENCY_INJECTION
   modes: STRUCTURE / ONE_SCENE / FULL
@@ -210,6 +210,10 @@ vs1a_real_structure_extraction:
   agent_tests: 110_PASSED
   integration_tests: 15_PASSED
   full_tests: 242_PASSED
+  independent_audit: PASSED
+  audit_scope: SMALL_ORCHESTRATION / TEST_ONLY_FAKE / DYNAMIC_1_PLUS_N / FULL_SCENE_CONTEXT / FAIL_FAST / CANONICAL_ROUTING / NO_SCREENPLAY
+  synthetic_merge: PASSED
+  cross_owner_diff: ZERO
   real_provider: NOT_VERIFIED_CREDENTIALS_MISSING
   vs1b: NOT_STARTED
 d_frontend:
@@ -759,6 +763,7 @@ PR #20: Prompt Runtime merged through ba96c64; both assets APPROVED_FOR_RUNTIME
 VS1A baseline: 39 Prompt / 9 B contract / 17 A5.1a / 21 A5.1b / 1 A4 bridge /
 3 VS-0 / 30 Domain / 231 full passed
 VS1A branch: 11 focused / 110 Agent / 15 integration / 242 full passed
+VS1A audit: 9 focused review items passed / synthetic merge passed / merge-ready / PR not detected
 VS1A quality: Ruff / compileall / pip check / diff check passed
 VS1A real smoke: not run because DEEPSEEK_API_KEY is absent; no raw model output persisted
 VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Prompt/C/D/Golden unchanged
@@ -766,10 +771,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **review 并合并 VS1A PR；提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 运行。
+> **创建 VS1A PR 并合并；提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 运行。
 > real FULL 通过后才消费 pending reviews、进入 Human Review/A4；VS1B 与 A3 仍未开始。**
 
 # 14. Update Log
+
+## 2026-09-19
+
+- 在独立 detached worktree 对 `origin/feat/a-vs1a-real-structure-v0.1@adf04ce` 完成只读审计；
+  `origin/main@ba96c64` 是其直接基线，分支 ahead 4 / behind 0，synthetic merge 无冲突。
+- 九项重点全部通过：`run_vs1a()` 保持最小 orchestration；Recording Fake 仅存在 tests；FULL
+  动态执行 `1 + N` 次调用且 N 来自 canonical Scenes；完整 Scene spans/cast 精确传入并拒绝
+  duplicate/missing；失败 fail-fast；pending 复用 `needs_review()`/`next_phase()`；production 无
+  screenplay dependency。
+- 复验 11 VS1A focused、110 Agent、15 integration、242 full tests 全部通过；Ruff、compileall、
+  pip check、diff check 与 cross-owner scope audit 全部通过。唯一 warning 为上游 Starlette/AnyIO
+  deprecation warning。
+- 远端分支已发布，但 `refs/pull/*/head` 未检测到该 HEAD，因此状态为
+  `VS1A_AUDIT_PASS / MERGE_READY / PR_NOT_CREATED`；本轮未修改或合并 main。
 
 ## 2026-09-15
 

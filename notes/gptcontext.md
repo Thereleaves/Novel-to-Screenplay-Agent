@@ -1026,5 +1026,9 @@ SourceSpan[]
   `None`，不估算。raw model response、完整原文和 API key 不写日志或提交。
 - structure pending 先于按 Scene 顺序产生的 dialogue pending，稳定去重后写入 AgentState；最终
   路由只复用 `needs_review()` 与 `next_phase()`。VS1A 到 ADAPT gate 即停止，不调用 ADAPT_SCENE。
-- 当前状态为 `IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING`。这不等于
+- VS1A 已通过独立只读审计：最小 orchestration、test-only Recording Fake、canonical Scene
+  驱动的动态 `1 + N` 调用、完整 Scene spans/cast、fail-fast、canonical transition routing 与
+  no-screenplay boundary 均验证通过；focused、Agent、integration、full regression 及 synthetic
+  merge 均通过。
+- 当前稳定实现状态为 `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING`。这不等于
   real S0/S1/FULL PASS；VS1B、真实 screenplay generation 与 A3 均保持 `NOT_STARTED`。

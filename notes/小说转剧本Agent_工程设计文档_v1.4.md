@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-15 · PR #18/#19/#20 merged; VS1A implemented/tested |
+| 最近状态复核 | 2026-09-19 · VS1A independent audit passed; merge-ready |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | VS1A IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING |
+| 当前里程碑 | VS1A AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -369,7 +369,7 @@ flowchart TD
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
 | A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / NORMALIZATION_COMPLETE` |
 | Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / APPROVED_FOR_RUNTIME` |
-| VS1A | `IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING` |
+| VS1A | `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING` |
 | VS1B | `NOT_STARTED` |
 
 ## 12. Quality Gates
@@ -400,7 +400,7 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-review 并合并 VS1A PR。提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 执行；
+创建并合并 VS1A PR。提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 执行；
 FULL 通过后才消费 real pending reviews、进入 Human Review/A4。VS1B one-scene adaptation、
 A3 deterministic validation 与 stretch correction types 仍是后续独立任务。
 
@@ -605,8 +605,11 @@ evidence invention 与坏 Scene 跳过均禁止。structure pending 后接 Scene
 runner 只打印 counts、phase 和 Provider 已提供 telemetry，不打印 API key、完整原文或 raw
 response；未暴露的 telemetry 保持 `None`，不估算。
 
-当前实现与全量 regression 均通过，但 credential gate 未发现 `DEEPSEEK_API_KEY`，所以真实
-S0/S1/FULL 尚未执行，也没有生成或提交真实 raw response。当前状态为
-`IMPLEMENTED_TESTED / REAL_PROVIDER_CREDENTIALS_MISSING / PR_PENDING`；下一步是 review/merge
-VS1A PR，凭据可用后按 S0 → S1 → FULL 验证，成功后才进入 Human Review/A4，VS1B 与 A3
-继续保持 `NOT_STARTED`。
+当前实现与全量 regression 均通过。独立只读审计进一步确认：orchestration scope、test-only
+Recording Fake、canonical Scene 驱动的动态 `1 + N`、完整 Scene spans/cast、fail-fast、既有
+transition helper routing 与 no-screenplay boundary 全部满足；synthetic merge 与 cross-owner
+scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
+
+credential gate 未发现 `DEEPSEEK_API_KEY`，所以真实 S0/S1/FULL 尚未执行，也没有生成或提交
+真实 raw response。下一步是创建并合并 VS1A PR；凭据可用后按 S0 → S1 → FULL 验证，成功后
+才进入 Human Review/A4，VS1B 与 A3 继续保持 `NOT_STARTED`。
