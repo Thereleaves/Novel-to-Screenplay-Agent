@@ -11,6 +11,7 @@ from packages.agent import (
     RunLifecycleStatus,
     RunStatus,
     StructureCoreNormalizationResult,
+    VS1AS0Result,
     apply_correction,
     assemble_story_structure,
     get_affected_artifacts,
@@ -19,6 +20,7 @@ from packages.agent import (
     normalize_dialogue_set,
     normalize_structure_core,
     record_correction_resolution,
+    run_vs1a_s0,
     to_run_status,
 )
 from packages.domain import Phase, Task, ValidationIssue
@@ -35,6 +37,7 @@ def test_stable_public_imports() -> None:
     assert RawStoryStructure.__name__ == "RawStoryStructure"
     assert RawUnresolved.__name__ == "RawUnresolved"
     assert StructureCoreNormalizationResult.__name__ == "StructureCoreNormalizationResult"
+    assert VS1AS0Result.__name__ == "VS1AS0Result"
     assert callable(apply_correction)
     assert callable(assemble_story_structure)
     assert callable(get_affected_artifacts)
@@ -43,6 +46,7 @@ def test_stable_public_imports() -> None:
     assert callable(normalize_dialogue_set)
     assert callable(normalize_structure_core)
     assert callable(record_correction_resolution)
+    assert callable(run_vs1a_s0)
     assert callable(to_run_status)
 
 

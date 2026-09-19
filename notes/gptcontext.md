@@ -882,9 +882,9 @@ Golden Chapter
 - VS-0 不调用 LLM、Provider API、业务 API 或数据库，也不修改 B Golden/Prompt/Eval fixture、
   Domain、C production 或 D frontend；
 - `alternative_speakers` 只属于 raw/review metadata，不是 canonical `DialogueLine` 字段；
-- VS-0 当时未实现 candidate normalization；A5.1a 后续已合并 main，A5.1b 已在独立 PR 分支
-  实现并由 Golden mechanics 与 A4 bridge 验证。真实 `adapt_scene`、模型输出 repair 与 VS-1
-  仍未实现。
+- VS-0 当时未实现 candidate normalization；A5.1a 与 A5.1b 后续已合并 main，并由 Golden
+  mechanics 与 A4 bridge 验证。VS1A-S0 离线 orchestration seam 已实现测试；真实 DeepSeek、
+  `adapt_scene`、VS1A-S1、VS1B 与 A3 仍未实现。
 
 # 22. PR #13 Runtime Fixes
 
@@ -908,7 +908,7 @@ SourceSpan[]
   → task = EXTRACT_STRUCTURE
   → raw semantic structure candidate
   → deterministic structure-core normalization（A5.1a，已合并 main）
-  → deterministic dialogue normalization / assembly（A5.1b，已实现测试、待 PR）
+  → deterministic dialogue normalization / assembly（A5.1b，已合并 main）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -927,8 +927,8 @@ SourceSpan[]
   `ValidationReport` 的 artifact `schema_version` 继续是 `"0.1"`，无需 migration；
 - PR #16 已合并 Issue #10；PR #17 已合并 B structure/dialogue/cast/alias contract closure，
   状态为 `PR17_MERGED_MAIN_VERIFIED / B_CONTRACT_COMPLETE`。
-- A5.1a Structure Core Normalization 已合并 main 并完成回归；A5.1b 已实现测试并等待 PR；
-  VS1A Real Structure Extraction 仍未开始。
+- A5.1a 与 A5.1b 已合并 main 并完成回归；B 的 `structure_extract@v0.1` 与
+  `dialogue_attribute@v0.1` runtime assets 已通过 PR #20 合并并可用。
 
 # 24. A5.1a Deterministic Structure-Core Normalization
 
@@ -990,5 +990,36 @@ per-scene RawDialogueSet + canonical Scene/Characters + exact SourceSpan[]
 - assembly 只附加 DialogueLine，不重建 Character/Scene、不改 cast、不解析 alias；A5.1b → A4
   speaker correction → pending 清空 → ADAPT 的纯确定性 bridge 已验证。
 - 全流程无 LLM、Provider、HTTP、DB、filesystem mutation、时间或随机数；相同输入产生相同 JSON。
-- A5.1b 当前为 `IMPLEMENTED_TESTED / PR_PENDING`；VS1A 保持 `NOT_STARTED`。下一 gate 是
-  review/merge A5.1b、main regression、VS1A-S0，再进入 VS1A-S1 one-scene real dialogue call。
+- A5.1b 当前为 `MERGED_MAIN_VERIFIED`，A5.1 deterministic normalization 已完成。
+
+# 26. VS1A-S0 Offline Orchestration Smoke
+
+VS1A-S0 的稳定调用链：
+
+```text
+SourceSpan[]
+  → structure_extract.build_messages
+  → LLMProvider.generate_json(RawStoryStructure)
+  → normalize_structure_core
+  → for each canonical Scene:
+      exact Scene spans + exact cast Characters
+      → dialogue_attribute.build_messages
+      → LLMProvider.generate_json(RawDialogueSet)
+      → normalize_dialogue_set
+  → assemble_story_structure
+  → stable pending_review_ids
+  → needs_review / next_phase → REVIEW or ADAPT
+```
+
+- production seam 只依赖 `LLMProvider` Protocol；Recording Fake 仅存在 tests，真实网络/API key
+  读取为 0。
+- structure 固定一次 `ANALYZE / EXTRACT_STRUCTURE / structure_extract@v0.1 / fast`；dialogue
+  调用数严格等于 canonical Scene 数，逐场使用 `ATTRIBUTE_DIALOGUE / dialogue_attribute@v0.1 / fast`。
+- Scene spans/cast 均按 canonical ID 精确恢复；missing、duplicate 或 unknown 引用 hard fail，
+  不做 alias/speaker guessing、fuzzy matching、cast expansion、SourceSpan repair 或 Prompt tuning。
+- pending 顺序为 A5.1a structure pending 后接 Scene 顺序 A5.1b canonical DialogueLine IDs，稳定
+  去重；最终路由只复用 `needs_review()` 与 `next_phase()`。
+- 同输入的 StoryStructure、IDs、pending 和 Provider call order 完全一致。Domain、Raw schema、
+  Prompt semantics、Provider Protocol、OpenAPI、DB schema 与 Golden 均未变化。
+- 状态为 `VS1A_S0_IMPLEMENTED_TESTED / PR_PENDING`；真实 DeepSeek、VS1A-S1、VS1B、LangGraph、
+  screenplay generation 与 A3 均保持未开始。

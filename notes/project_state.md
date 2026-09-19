@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-14
-status: A5_1B_IMPLEMENTED_TESTED / PR_PENDING
+last_updated: 2026-09-19
+status: VS1A_S0_IMPLEMENTED_TESTED / PR_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_A5_1A_MERGED_MAIN_VERIFIED / A5_1B_BRANCH_PUSHED
+  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / VS1A_S0_BRANCH_PUSHED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: feat/a-dialogue-normalizer-v0.1
-  inspected_commit: 16eb9326d7494cace3f8acb7e41293896edec823
-  published_commit: A5_1B_BRANCH_HEAD
-  remote_branch: origin/feat/a-dialogue-normalizer-v0.1
-  pr_status: PR_17_B_CONTRACT_MERGED / PR_18_A5_1A_MERGED / A5_1B_PR_PENDING / PR_5_NOT_MERGED
-  pr_query_status: PR18_ANCESTRY_VERIFIED / A5_1B_BRANCH_REGRESSION_PASSED
-  pr_creation: A5_1B_PR_PENDING
+  working_branch: feat/a-vs1a-s0-runtime-smoke
+  inspected_commit: ba96c6402195711008f540df36a6873155f0155e
+  published_commit: VS1A_S0_BRANCH_HEAD
+  remote_branch: origin/feat/a-vs1a-s0-runtime-smoke
+  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / VS1A_S0_PR_PENDING / PR_5_NOT_MERGED
+  pr_query_status: PR19_PR20_ANCESTRY_VERIFIED / VS1A_S0_REGRESSION_PASSED
+  pr_creation: VS1A_S0_PR_PENDING
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -166,8 +166,8 @@ a5_1_structure_candidate_normalization:
   a5_1a: MERGED_MAIN_VERIFIED
   a5_1a_pr: 18
   a5_1a_merge_commit: 16eb9326d7494cace3f8acb7e41293896edec823
-  branch: feat/a-dialogue-normalizer-v0.1
-  base: 16eb9326d7494cace3f8acb7e41293896edec823
+  branch: feat/a-vs1a-s0-runtime-smoke
+  base: ba96c6402195711008f540df36a6873155f0155e
   input: STRICT_RAW_STORY_STRUCTURE / SOURCE_SPANS / PROJECT_CONTEXT
   output: CANONICAL_CHARACTERS / SCENES / CAST_IDS / REVIEW_FACTS
   alias_contract: NORMALIZED_WHITESPACE_SCAN / CONFLICT_FILTER_BEFORE_MATERIALIZATION
@@ -175,7 +175,9 @@ a5_1_structure_candidate_normalization:
   deterministic_ids: PACKAGES_DOMAIN_IDS
   golden_core: 12_CHARACTERS / 4_SCENES / 0_BOSS_LADY_ALIAS_OWNERS / 0_INVALID_REFS
   a5_1a_post_merge_regression: PASSED
-  a5_1b: IMPLEMENTED_TESTED / PR_PENDING
+  a5_1b: MERGED_MAIN_VERIFIED
+  a5_1b_pr: 19
+  a5_1b_merge_commit: 39b15eb21c5f038bfeea2cb2de21e1712b2a8ae2
   speaker_resolution: IMPLEMENTED
   dialogue_deterministic_ids: IMPLEMENTED
   dialogue_source_span_validation: IMPLEMENTED
@@ -184,9 +186,34 @@ a5_1_structure_candidate_normalization:
   a4_integration: PASSED
   golden_dialogue_mechanics: 4_SCENES / 173_DIALOGUES / 0_SPEAKER_CAST_VIOLATIONS / 0_INVALID_REFS
   focused_tests: PASSED
-  full_tests: 192_PASSED
+  full_tests: 231_PASSED_ON_POST_MERGE_BASELINE
   real_llm: NOT_USED
-vs1a_real_structure_extraction: NOT_STARTED
+prompt_runtime:
+  status: MERGED_MAIN_VERIFIED / ASSETS_READY
+  pr: 20
+  merge_commit: ba96c6402195711008f540df36a6873155f0155e
+  structure_extract: APPROVED_FOR_RUNTIME
+  dialogue_attribute: APPROVED_FOR_RUNTIME
+vs1a_s0:
+  status: IMPLEMENTED_TESTED / PR_PENDING
+  branch: feat/a-vs1a-s0-runtime-smoke
+  scope: OFFLINE_PROMPT_PROVIDER_NORMALIZER_STORY_STRUCTURE_SMOKE
+  provider: RECORDING_FAKE_ONLY
+  structure_calls: ONE
+  dialogue_calls: CANONICAL_SCENE_COUNT
+  scene_context: EXACT_SPANS / EXACT_CAST / HARD_FAIL_MISSING
+  pending: STRUCTURE_THEN_CANONICAL_DIALOGUE_IDS / STABLE_DEDUP
+  routing: NEEDS_REVIEW / NEXT_PHASE
+  deterministic: PASSED
+  focused_tests: 8_PASSED
+  prompt_tests: 39_PASSED
+  agent_tests: 105_PASSED
+  integration_tests: 15_PASSED
+  domain_tests: 30_PASSED
+  full_tests: 237_PASSED
+  real_network: ZERO
+  real_llm: NOT_USED
+  vs1a_s1: NOT_STARTED
 d_frontend:
   branch: feat/frontend
   pr: 5
@@ -230,8 +257,10 @@ d_frontend:
   task 语义并标注 `alternative_speakers` 的 raw/review-only 边界。
 - B 的 structure/dialogue/cast/alias 最终 contract 修订已通过 PR #17 合并到
   `main@9547d7c`，`B_CONTRACT_COMPLETE`。
-- A5.1a 已通过 PR #18 合并并完成 main 回归；A5.1b 已在独立分支实现、测试并发布，等待
-  PR/review/merge；真实模型运行仍未开始。
+- A5.1a、A5.1b 已分别通过 PR #18、PR #19 合并并完成 main 回归；B Prompt Runtime 已通过
+  PR #20 合并，两个 runtime assets 均可用。
+- VS1A-S0 离线 Prompt → Provider → Normalizer → StoryStructure seam 已实现测试；真实网络与
+  真实 LLM 均未使用，VS1A-S1 尚未开始。
 - 下列 `[ ]` 表示尚未验证完成。
 
 # 1. Current North Star
@@ -674,9 +703,10 @@ Evidence Coverage       target ≈ 0.95+
 - VS-0 fixture slice 已通过 PR #15 合并到 `main@5972ce7` 并完成回归；它未调用真实 LLM/API/DB，
   未实现 candidate normalization 或真实 ADAPT。
 - Issue #10 已通过 PR #16 合并，B contract closure 已通过 PR #17 合并并完成 main 回归。
-- A5.1a deterministic structure-core normalization 已通过 PR #18 合并并完成 main regression。
-  A5.1b dialogue normalization、review routing 与 StoryStructure assembly 已实现、测试并发布到
-  feature branch，当前等待 PR/review/merge；VS1A 保持 `NOT_STARTED`。
+- A5.1a 与 A5.1b 已分别通过 PR #18、PR #19 合并并完成 main regression；B Prompt Runtime
+  已通过 PR #20 合并。
+- VS1A-S0 offline orchestration smoke 已通过完整质量门禁；它只使用 recording fake，不代表
+  真实 DeepSeek、VS1A-S1 或 screenplay adaptation 已完成。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -726,14 +756,34 @@ A5.1b: focused, A5.1a regression, A4 bridge, B contract and VS-0 regressions pas
 A5.1b Golden mechanics: 4 Scenes / 173 Dialogues / exact IDs / 3 dynamic pending reviews /
 0 speaker-cast violations / 0 invalid SourceSpan refs
 A5.1b scope: packages.agent + tests + three state/design docs; Domain/C/D/DB/API/Prompt/Golden unchanged
+PR #19: A5.1b merged through 39b15eb and verified as current-main ancestor
+PR #20: B Prompt Runtime merged through ba96c64; runtime assets ready
+VS1A-S0 baseline: 39 Prompt / 99 Agent / 15 integration / 30 Domain / 231 full passed
+VS1A-S0 branch: 8 focused / 39 Prompt / 105 Agent / 15 integration / 30 Domain / 237 full passed
+VS1A-S0 quality: Ruff / compileall / pip check / diff check passed
+VS1A-S0 network: 0; real LLM not used; VS1A-S1 not started
 ```
 
 # 13. Next Action
 
-> **review 并合并 A5.1b PR；合并后在最新 main 做完整回归。通过后进入 VS1A-S0
-> contract/smoke gate，再进入 VS1A-S1 one-scene real dialogue call。D 独立继续 PR #5 修复。**
+> **review 并合并 VS1A-S0 PR；合并后再规划 VS1A-S1 one-scene controlled real dialogue call。
+> 未提供明确授权和凭据前，不调用真实 DeepSeek。**
 
 # 14. Update Log
+
+## 2026-09-19
+
+- 验证 PR #19/A5.1b 与 PR #20/B Prompt Runtime 已进入 `origin/main@ba96c64`；在独立 clean
+  worktree 从该 main 创建 `feat/a-vs1a-s0-runtime-smoke`，未触碰原脏工作区。
+- 新增薄 `run_vs1a_s0()` seam：一次 structure Prompt/Provider/A5.1a，随后按 canonical Scene
+  数量逐场执行 exact spans/cast 的 dialogue Prompt/Provider/A5.1b，最终 assembly、pending 合并
+  与既有 `needs_review()`/`next_phase()` 路由。
+- Recording Fake 仅存在测试；验证 `1 + N` 调用、task/prompt version/model tier、Scene 输入隔离、
+  canonical pending IDs、REVIEW/ADAPT、重复执行一致和 missing span/Character hard fail。
+- 通过 8 focused、39 Prompt、105 Agent、15 integration、30 Domain、237 full tests，以及 Ruff、
+  compileall、pip check 和 diff check；唯一 warning 为上游 Starlette/AnyIO deprecation warning。
+- Domain、Raw schema、Prompt semantics、Provider Protocol、OpenAPI、DB、Golden 均未修改；真实
+  network/LLM 调用为 0，VS1A-S1、VS1B、A3 均未开始。
 
 ## 2026-09-14
 

@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-14 · PR #18/A5.1a merged; A5.1b implemented/tested |
+| 最近状态复核 | 2026-09-19 · PR #19/#20 merged; VS1A-S0 implemented/tested |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A5.1b deterministic dialogue normalization COMPLETE / PR_PENDING |
+| 当前里程碑 | VS1A-S0 OFFLINE ORCHESTRATION COMPLETE / PR_PENDING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -39,9 +39,10 @@ v1.4 的实质变化：
   `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
 - Issue #10 已通过 PR #16 合并；B structure/dialogue/cast/alias contract closure 已通过 PR #17
   合并并验证。
-- A5.1a 已通过 PR #18 合并 main 并完成回归；A5.1b 已在 `packages.agent` 实现
-  per-scene raw adapter、deterministic dialogue normalization、review routing 与 StoryStructure
-  assembly，当前待 PR/review/merge；真实 LLM/runtime orchestration 仍未开始。
+- A5.1a、A5.1b 已分别通过 PR #18、PR #19 合并 main；B Prompt Runtime 已通过 PR #20
+  合并，两个 runtime assets 可直接消费。
+- VS1A-S0 已实现离线 Prompt → Provider abstraction → A5.1a/A5.1b → StoryStructure seam；
+  真实网络/LLM 未使用，VS1A-S1、VS1B、A3 未开始。
 
 ## 1. 当前 P0 北极星
 
@@ -337,8 +338,9 @@ flowchart TD
     VS0 --> I10["Issue #10 / PR #16\nEXTRACT_STRUCTURE merged"]
     I10 --> BC["PR #17\nB contract complete"]
     BC --> NORM["A5.1a structure core\nmerged + main verified"]
-    NORM --> DLG["A5.1b dialogue normalization\nimplemented + PR pending"]
-    DLG --> VS1S0["VS1A-S0\ncontract/smoke gate"]
+    NORM --> DLG["A5.1b dialogue normalization\nmerged + main verified"]
+    DLG --> PR20["PR #20 Prompt Runtime\nmerged + assets ready"]
+    PR20 --> VS1S0["VS1A-S0 offline orchestration\nimplemented + tested"]
     VS1S0 --> VS1["VS1A-S1\none-scene real dialogue call"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
@@ -363,7 +365,10 @@ flowchart TD
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
 | A3 | `NOT_STARTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
-| A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_IMPLEMENTED_TESTED / PR_PENDING` |
+| A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / COMPLETE` |
+| Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / ASSETS_READY` |
+| VS1A-S0 | `IMPLEMENTED_TESTED / PR_PENDING / REAL_LLM_NOT_USED` |
+| VS1A-S1 | `NOT_STARTED` |
 
 ## 12. Quality Gates
 
@@ -393,9 +398,9 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-review 并合并 A5.1b PR，随后在最新 main 做完整回归。通过后进入 VS1A-S0
-contract/smoke gate，再进入 VS1A-S1 one-scene real dialogue call。D 独立清理 PR #5
-blockers；A3 deterministic validation 与 stretch correction types 仍是独立任务。
+review 并合并 VS1A-S0 PR；合并后再规划 VS1A-S1 one-scene controlled real dialogue call。
+未获得明确授权和凭据前不调用真实 DeepSeek。VS1B、A3 deterministic validation 与 stretch
+correction types 仍是后续独立任务。
 
 ## 15. A4-min Correction Runtime
 
@@ -472,7 +477,7 @@ SourceSpan[]
   → prompt_version = structure_extract@v0.1
   → raw semantic structure candidate
   → A5.1a deterministic structure-core normalization（MERGED_MAIN_VERIFIED）
-  → A5.1b deterministic dialogue normalization / assembly（IMPLEMENTED_TESTED / PR_PENDING）
+  → A5.1b deterministic dialogue normalization / assembly（MERGED_MAIN_VERIFIED）
   → StoryStructure
   → REVIEW or ADAPT
 ```
@@ -495,9 +500,8 @@ pending review workflow 表达歧义。历史 v1.3 原文保留并附 `SUPERSEDE
 | D | 当前无需修改 | 下次基于 OpenAPI regenerate types 时自动获得 `EXTRACT_STRUCTURE` |
 
 Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"0.1"`，无需 migration。
-PR #16 已合并 Issue #10，PR #17 已合并 B contract closure，PR #18 已合并 A5.1a。
-A5.1b 已实现 raw dialogue + canonical Scene/Character/SourceSpan context → deterministic
-DialogueLine[] → StoryStructure assembly，当前待 PR/review/merge。
+PR #16 已合并 Issue #10，PR #17 已合并 B contract closure，PR #18 已合并 A5.1a，PR #19
+已合并 A5.1b，PR #20 已合并 B Prompt Runtime。A5.1 deterministic normalization 已完成。
 
 ## 18. A5.1a Deterministic Structure-Core Adapter
 
@@ -561,5 +565,31 @@ Raw `reasoning`/`alternative_speakers`/`review_reason` 仅保留在 adapter-loca
 DialogueLine，不重建 Character/Scene、不修改 cast 或 alias。
 
 A5.1b 已通过 focused、A5.1a regression、A4 bridge、B contract、VS-0、Golden mechanical 和
-full quality gates，且未修改 Domain、Prompt、Golden、C/D production code。当前状态为
-`IMPLEMENTED_TESTED / PR_PENDING`，未调用真实 LLM/Provider；VS1A 保持 `NOT_STARTED`。
+full quality gates，且未修改 Domain、Prompt、Golden、C/D production code；当前状态为
+`MERGED_MAIN_VERIFIED`。
+
+## 20. VS1A-S0 Offline Orchestration Smoke
+
+本阶段只增加薄 orchestration seam：
+
+```text
+SourceSpan[]
+  → structure_extract runtime → LLMProvider → RawStoryStructure → A5.1a
+  → canonical Scenes
+  → each Scene exact spans/cast
+  → dialogue_attribute runtime → LLMProvider → RawDialogueSet → A5.1b
+  → assemble_story_structure → pending → REVIEW / ADAPT
+```
+
+structure 调用固定一次；dialogue 调用数来自 canonical Scene 数。Scene spans/cast 按 canonical
+ID 精确恢复，missing/duplicate/unknown 引用 hard fail；不执行 alias/speaker guessing、fuzzy
+matching、cast expansion、SourceSpan repair 或 Prompt tuning。pending 以 structure first、Scene
+order dialogue canonical IDs 的顺序稳定去重，路由复用 `needs_review()`/`next_phase()`。
+
+测试只使用 test-only Recording Fake，验证完整 happy path、task/prompt mapping、Scene 输入隔离、
+pending 与 REVIEW/ADAPT、同输入完全 deterministic、缺失引用 hard fail。生产 seam 不读取 API
+key、不实例化 DeepSeek、不访问网络，也不进入 screenplay、VS1A-S1、VS1B、LangGraph 或 A3。
+
+当前状态为 `VS1A_S0_IMPLEMENTED_TESTED / PR_PENDING`；Domain、Raw schema、Prompt semantics、
+Provider Protocol、OpenAPI、DB schema 与 Golden 均未变化。下一 gate 是 review/merge S0 PR，
+随后才规划 VS1A-S1 one-scene controlled real dialogue call。
