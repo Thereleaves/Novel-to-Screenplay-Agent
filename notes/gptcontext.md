@@ -1030,5 +1030,44 @@ SourceSpan[]
   驱动的动态 `1 + N` 调用、完整 Scene spans/cast、fail-fast、canonical transition routing 与
   no-screenplay boundary 均验证通过；focused、Agent、integration、full regression 及 synthetic
   merge 均通过。
-- 当前稳定实现状态为 `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING`。这不等于
-  real S0/S1/FULL PASS；VS1B、真实 screenplay generation 与 A3 均保持 `NOT_STARTED`。
+- VS1A 已通过 PR #21 合并到 `main@8001ad4`。SDU 直连、凭据和正式模型
+  `SDU-AI/DeepSeek-V4-Flash` 的最小请求均已验证，但完整 STRUCTURE 在 300 秒内超时；因此 real
+  gate 为 `PRECHECK_PASS / STRUCTURE_FAIL / ONE_SCENE_NOT_RUN / FULL_NOT_RUN`，尚未进入 Human
+  Review/A4。
+- DeepSeek Official 对相同真实 STRUCTURE 输入可完成 Raw validation 与 normalization，但 v0.1
+  单样本的 Character/Alias/Scene 三项冻结质量 gate 全部失败。`structure_extract@v0.2` 仅是本地
+  Prompt 实验，改善 Alias/Scene、Character 退化，三项 gate 仍未通过，未接入 VS1A。
+- 安全、可重复、固定参数的 Prompt A/B 评估器已完成离线实现与验证；Official 同参数 v0.1/v0.2
+  各三次 A/B 已执行。v0.1 quality runs=0/3；v0.2 quality runs=2/3，Character/Alias gate 失败、
+  Scene gate 通过，且 normalization 不稳定。evaluator 已增加固定 allowlist failure code 与截断聚合
+  统计；历史 raw response 已丢弃，不能追溯历史 ValueError。后续单次 v0.1 受控诊断已得到
+  `ALIAS_CONFLICT_CANDIDATE_INVALID`，安全子分类为 unique=1、zero-match=1、multi-match=0。
+  离线契约审计确认：Raw schema/v0.1 Prompt 未完整表达 candidate 必须唯一对应已输出
+  RawCharacter，而 normalizer 把它作为 hard gate。隔离的 v0.2 Prompt 已补充 exact
+  `characters[].mention` grounding 与输出前唯一 owner/不同实体自检。其单次 Official diagnostic
+  Raw VALID、normalization PASS，但 alias conflicts=0，故 candidate 路径未覆盖、结论不确定。
+  evaluator 随后改为对所有 Raw VALID 结果输出纯计数，并增加 `diagnostic-only` allowlist stdout。
+  conflict-recall guard 的下一次单次诊断输出 1 个 conflict、2 个 candidates，但以 unique=1、
+  multi-match=1 触发 `ALIAS_CONFLICT_CANDIDATE_INVALID`。因此 v0.2 已离线加入与 normalizer 等价的
+  mention+aliases owner-table 预检，要求每个 candidate 的 `owner_count == 1`。该版本的单次 Official
+  diagnostic 使用 SHA-256 `bd68892a48d5c2f75429b9c4125fe3e1c82142d930112cb93bc8629a21d97469`：
+  Raw VALID、normalization PASS，但 conflicts=0，按预设规则判定 `CONFLICT_RECALL_FAIL` 和 gate
+  FAIL。v0.2 已冻结，不再追加 Prompt 规则、Provider 调用或三次质量复测；唯一下一步是离线评估
+  Prompt-only 路线是否仍可行。v0.1、schema/normalizer 未变，也没有创建 v0.3；质量 gate 稳定通过
+  前不得推进 ONE_SCENE/FULL 或 VS1B；A3 deterministic core 与该 Prompt gate 解耦，可在独立
+  worktree 从最新 main 并行推进。
+
+# 27. 当前并行推进策略（2026-09-20）
+
+structure Prompt v0.2 已冻结，但其 Prompt-only 可行性结论不再阻塞其他工程路径。当前工作拆为四条
+相互隔离的工作流：
+
+- A：从最新 main 实现 A3 deterministic core，并担任 shared contract 与最终集成 owner；
+- B：离线评估 Prompt-only 路线，输出明确继续/停止决策，不创建 v0.3；
+- C：稳定 Provider/runtime 的输出上限、thinking/response format、streaming 和安全观测；
+- D：恢复前端 lockfile、install、build、Vitest、Playwright 和 OpenAPI 类型链。
+
+长期治理规则：开发使用独立 branch/worktree；只有 A 修改 `project_state.md` 与 `gptcontext.md`，
+B/C/D 通过各自 `notes/handoffs/` 文件交付结果。Domain、OpenAPI、Prompt input/output schema、核心
+对象外部表示和 Provider public interface 的任何变更都先进入 A contract review。完整执行细则见
+`notes/PARALLEL_WORKSTREAM_PLAN.md`。

@@ -3,13 +3,14 @@
 本目录用于保存团队协作约束、动态进度和工程设计基线。发生冲突时按以下顺序判断：
 
 1. `agent.md`：Codex/GPT 的执行约束与成员边界。
-2. `gptcontext.md`：稳定、长期的产品和架构上下文。
-3. `project_state.md`：仓库当前真实状态、blocker 与唯一 Next Action。
-4. `小说转剧本Agent_工程设计文档_v1.4.md`：当前 P0 Agent Runtime Contract 工程设计基线。
-5. `分工及重要事项.md`：团队分工的补充说明。
-6. `小说转剧本Agent_工程设计文档_v1.3.md`：上一版 P0 Contract Closure 基线，仅用于变更追溯。
-7. `小说转剧本Agent_工程设计文档_v1.2.md`：历史版本，仅用于变更追溯。
-8. `小说转剧本Agent_工程设计文档_v1.1.md`：历史版本，仅用于变更追溯。
+2. `PARALLEL_WORKSTREAM_PLAN.md`：当前 A/B/C/D 并行阶段的分支、边界、交付与集成规则。
+3. `gptcontext.md`：稳定、长期的产品和架构上下文。
+4. `project_state.md`：仓库当前真实状态、blocker 与唯一 Next Action。
+5. `小说转剧本Agent_工程设计文档_v1.4.md`：当前 P0 Agent Runtime Contract 工程设计基线。
+6. `分工及重要事项.md`：团队长期分工的补充说明。
+7. `小说转剧本Agent_工程设计文档_v1.3.md`：上一版 P0 Contract Closure 基线，仅用于变更追溯。
+8. `小说转剧本Agent_工程设计文档_v1.2.md`：历史版本，仅用于变更追溯。
+9. `小说转剧本Agent_工程设计文档_v1.1.md`：历史版本，仅用于变更追溯。
 
 不得用 v1.1/v1.2/v1.3 的旧设计覆盖 v1.4、`gptcontext.md` 或 `project_state.md` 中已经确认的
 P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `project_state.md` 中标记完成。
@@ -20,6 +21,9 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 - `handoffs/`：跨 owner 临时修改、责任返还与后续事项。
 - `requirements/`：发给各 owner 的交付要求。
 - `reviews/`：只读审计与复审证据；最新状态仍以 `project_state.md` 为准。
+- `eval/structure_extract_v0.2_experiment.md`：真实 Provider 与 Prompt v0.1/v0.2 的安全实验记录。
+- `AI_HANDOFF.md`：若后续恢复该文件，可作为 Remote SSH → GitHub → ChatGPT 的精简交接入口；
+  当前仓库不存在该文件，不把它作为必读前置。
 
 当前 runtime handoff：
 

@@ -446,6 +446,11 @@ P0 不需要 GPU。
    - 未解决问题；
    - 是否发生 shared contract change。
 
+持续推进规则：完成当前任务后，如果 `project_state.md` 已给出唯一 Next Action，且该动作属于当前
+授权范围、可安全回退、不产生新的外部费用或共享契约变更，则 Codex 直接继续执行，不为每个常规
+步骤重复询问。遇到新的 Provider/API 调用、凭据边界、破坏性操作、生产 Prompt/共享契约升级，或
+会实质改变项目方向的选择时，才停止并请求明确授权。
+
 禁止在未检查仓库的情况下假设文件已经存在。
 
 # 12. Git / PR 规则
@@ -456,7 +461,7 @@ P0 不需要 GPU。
 - 一个 PR 尽量解决一个功能。
 - 每个任务一个唯一 Owner，至少一个 Reviewer。
 - shared contract breaking change 当天同步全员。
-- API key 只在 `.env`，永远不提交。
+- API key 只通过当前进程环境注入，不写入项目文件或提交。
 - `main` 必须保持可启动。
 
 A 的分支示例：
@@ -586,3 +591,22 @@ Golden Chapter
 - `project_state.md` 与仓库真实状态一致。
 
 任何“代码写了但没有 contract/test/integration”的任务仍视为未完成。
+
+# 16. 当前并行工作阶段
+
+当前 A/B/C/D 并行执行规则以 `notes/PARALLEL_WORKSTREAM_PLAN.md` 为准。核心约束：
+
+- 当前 `codex/structure-extract-v02-experiment` 已冻结，只允许整理、离线验证、提交和推送可复现
+  快照；不得继续改 Prompt、创建 v0.3、追加 Provider 调用或接入 runtime。
+- A、C、D 从最新 `origin/main` 使用独立 worktree/branch；B 也从 main 开始，只读取冻结实验作为
+  证据，不在实验分支继续调参。
+- A 负责 A3 deterministic core、共享契约审查、合并排序与最终集成；B 只做 Prompt-only 可行性
+  决策；C 只做 Provider/runtime 稳定性；D 只恢复前端工程链。
+- 并行阶段只有 A 修改 `notes/project_state.md` 与 `notes/gptcontext.md`。B/C/D 分别把结果写入
+  `notes/handoffs/b-prompt-feasibility.md`、`notes/handoffs/c-provider-runtime.md`、
+  `notes/handoffs/d-frontend-recovery.md`，由 A 审查后吸收稳定结论。
+- Domain、OpenAPI、Prompt I/O schema、核心对象外部表示和 Provider public interface 均属于 shared
+  contract；任何变更必须先由 A 审查影响、兼容性、迁移和测试。
+- 开发可以并行，合并必须受控。各分支只解决自己的风险，不借机跨 owner 重构。
+- API key 只从当前进程环境读取，禁止进入 Git、文档、fixture、日志或 shell history。Provider
+  自动测试默认使用 mock/fake；真实调用必须单独授权。

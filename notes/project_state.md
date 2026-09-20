@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-19
-status: VS1A_AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
+last_updated: 2026-09-20
+status: PR21_MERGED_MAIN_VERIFIED / PARALLEL_WORKSTREAMS_PLANNED / STAGE_0_VALIDATED / SNAPSHOT_PUBLICATION_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / VS1A_BRANCH_PUSHED
+  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / PR21_VS1A_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: feat/a-vs1a-real-structure-v0.1
-  inspected_commit: ba96c6402195711008f540df36a6873155f0155e
-  published_commit: VS1A_BRANCH_HEAD
-  remote_branch: origin/feat/a-vs1a-real-structure-v0.1
-  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / VS1A_PR_NOT_DETECTED / PR_5_NOT_MERGED
-  pr_query_status: PR18_PR19_PR20_ANCESTRY_VERIFIED / VS1A_INDEPENDENT_AUDIT_PASS / SYNTHETIC_MERGE_PASS
-  pr_creation: VS1A_PR_NOT_CREATED
+  working_branch: codex/structure-extract-v02-experiment
+  inspected_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
+  published_commit: NONE_LOCAL_EXPERIMENT
+  remote_branch: NONE_LOCAL_EXPERIMENT
+  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / PR_21_VS1A_MERGED / PR_5_NOT_MERGED
+  pr_query_status: PR21_MERGE_COMMIT_AND_MAIN_ANCESTRY_VERIFIED
+  pr_creation: EXPERIMENT_NOT_COMMITTED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -195,8 +195,114 @@ prompt_runtime:
   structure_extract: APPROVED_FOR_RUNTIME
   dialogue_attribute: APPROVED_FOR_RUNTIME
   prompt_runtime_asset_missing: RESOLVED
+  structure_extract_v0_2: LOCAL_EXPERIMENTAL / NOT_WIRED_TO_VS1A
+structure_prompt_experiment:
+  baseline: ORIGIN_MAIN_8001AD4
+  provider_primary: SDU_OPENAI_COMPATIBLE
+  sdu_model: SDU-AI/DeepSeek-V4-Flash
+  sdu_network: DIRECT_PASS / PROXY_TIMEOUT / RUN_WITH_PROXY_VARS_UNSET
+  sdu_minimal_request: HTTP_200_PASS
+  sdu_structure: FAIL_APITIMEOUT_300_SECONDS / PROVIDER_CALLS_1
+  provider_comparison: DEEPSEEK_OFFICIAL
+  official_model: deepseek-v4-flash
+  v0_1_raw_validation: PASS
+  v0_1_normalization: PASS
+  v0_1_quality: CHARACTER_F1_0_667 / ALIAS_F1_0_186 / SCENE_F1_0_333 / ALL_GATES_FAIL
+  v0_2_status: LOCAL_EXPERIMENTAL / RAW_PASS / NORMALIZATION_PASS / NOT_RUNTIME_APPROVED
+  v0_2_quality: CHARACTER_F1_0_609 / ALIAS_F1_0_529 / SCENE_F1_0_667 / ALL_GATES_FAIL
+  v0_2_provider: TTFT_1_938S / WALL_11_542S / TOKENS_16495_3231_19726
+  comparison_limit: SINGLE_SAMPLES / V0_1_AND_V0_2_NOT_YET_FAIR_MULTI_RUN_AB
+  evaluator: IMPLEMENTED_OFFLINE_TESTED / FAIL_CLOSED_EXPLICIT_EXECUTE
+  evaluator_path: scripts/eval_structure_prompt.py
+  evaluator_provider_calls_this_step: 0
+  evaluator_tests: 72_TARGETED_PASSED / 259_FULL_PASSED / RUFF_PASSED / DRY_RUN_V0_1_V0_2_PASSED
+  evaluator_failure_classifier: 12_FIXED_ALLOWLIST_CODES / EXCEPTION_MESSAGE_NOT_EXPOSED
+  evaluator_alias_conflict_diagnostics: IMPLEMENTED_OFFLINE / ALWAYS_ON_RAW_VALID / ZERO_MATCH_MULTI_MATCH_COUNTS / RAW_VALUES_EXCLUDED
+  evaluator_diagnostic_only_output: IMPLEMENTED_TESTED / QUALITY_LABELS_AND_RAW_VALUES_EXCLUDED
+  evaluator_quality_summary_output: IMPLEMENTED_TESTED / NUMERIC_METRICS_ONLY / SEMANTIC_LABELS_EXCLUDED
+  evaluator_prompt_fingerprint: SHA256_OF_SCHEMA_INJECTED_SYSTEM_MESSAGE / DRY_RUN_AND_EXECUTE
+  evaluator_length_diagnostics: FIELD_COUNTS / SPAN_TOTAL_UNIQUE / JSON_RESTARTS / TOKEN_SATURATION
+  evaluator_diagnostic_provider_calls: 2
+  historical_failure_detail: UNRECOVERABLE_RAW_DISCARDED / HISTORICAL_VALUEERROR_CODE_UNKNOWN
+  controlled_v0_1_diagnostic: STOP / RAW_VALID / NORMALIZATION_FAIL / ALIAS_CONFLICT_CANDIDATE_INVALID
+  controlled_v0_1_diagnostic_provider: CALLS_1 / NO_TIMEOUT / TTFT_1_153S / WALL_21_743S
+  controlled_v0_1_diagnostic_tokens: PROMPT_16064 / COMPLETION_8103 / TOTAL_24167
+  controlled_v0_1_diagnostic_scope: FAILURE_DIAGNOSTIC_ONLY / NOT_QUALITY_RETEST
+  alias_subclass_credential_prechecks: 2_CREDENTIALS_MISSING / PROVIDER_CALLS_0
+  alias_subclass_preflight: 12_TESTS_PASSED / RUFF_PASSED / COMPILEALL_PASSED
+  alias_subclass_diagnostic: STOP / RAW_VALID / NORMALIZATION_FAIL / ALIAS_CONFLICT_CANDIDATE_INVALID
+  alias_subclass_diagnostic_provider: CALLS_1 / TTFT_9_017S / WALL_29_138S / NO_TIMEOUT
+  alias_subclass_diagnostic_tokens: PROMPT_16064 / COMPLETION_7816 / TOTAL_23880
+  alias_subclass_counts: CONFLICTS_1 / CANDIDATES_2 / UNIQUE_1 / ZERO_MATCH_1 / MULTI_MATCH_0
+  alias_subclass_conclusion: INVALID_CANDIDATES_ZERO_MATCH_DOMINANT_100_PERCENT / MULTI_MATCH_ABSENT
+  candidate_grounding_audit: PROMPT_AND_SCHEMA_UNDERSPECIFIED / NORMALIZER_REQUIRES_EXACT_UNIQUE_OWNER
+  candidate_grounding_plan: V0_2_PROMPT_ONLY_HARDENING / IMPLEMENTED_OFFLINE / NO_V0_3
+  candidate_grounding_provider_calls: 3
+  candidate_grounding_scope: SYSTEM_PROMPT_AND_SYNC_DOC_TESTS_ONLY / V0_1_SCHEMA_NORMALIZER_UNCHANGED
+  candidate_grounding_validation: 34_TARGETED_PASSED / 260_FULL_PASSED / RUFF_COMPILEALL_PIP_CHECK_PASSED
+  candidate_grounding_diagnostic: STOP / RAW_VALID / NORMALIZATION_PASS / NO_FAILURE_CODE / PATH_NOT_EXERCISED
+  candidate_grounding_diagnostic_provider: CALLS_1 / TTFT_0_797S / WALL_10_915S / NO_TIMEOUT
+  candidate_grounding_diagnostic_tokens: PROMPT_16559 / COMPLETION_3534 / TOTAL_20093
+  candidate_grounding_diagnostic_counts: CONFLICTS_0 / CANDIDATES_0 / UNIQUE_0 / ZERO_MATCH_0 / MULTI_MATCH_0
+  conflict_recall_guard: PROVIDER_TESTED / RAW_VALID / CANDIDATE_MULTI_MATCH_FAIL
+  conflict_recall_diagnostic: STOP / RAW_VALID / NORMALIZATION_FAIL / ALIAS_CONFLICT_CANDIDATE_INVALID
+  conflict_recall_diagnostic_provider: CALLS_1 / TTFT_0_660S / WALL_12_920S / NO_TIMEOUT
+  conflict_recall_diagnostic_tokens: PROMPT_16626 / COMPLETION_4171 / TOTAL_20797
+  conflict_recall_diagnostic_counts: CONFLICTS_1 / CANDIDATES_2 / UNIQUE_1 / ZERO_MATCH_0 / MULTI_MATCH_1
+  owner_table_guard: PROVIDER_TESTED / CONFLICT_RECALL_FAIL / V0_2_FROZEN
+  owner_table_guard_validation: 38_TARGETED_PASSED / 264_FULL_PASSED / DRY_RUN_V0_1_V0_2_PASSED / RUFF_COMPILEALL_PIP_CHECK_PASSED
+  owner_table_prompt_sha256: bd68892a48d5c2f75429b9c4125fe3e1c82142d930112cb93bc8629a21d97469
+  owner_table_diagnostic: STOP / RAW_VALID / NORMALIZATION_PASS / CONFLICT_RECALL_FAIL
+  owner_table_diagnostic_provider: CALLS_1 / TTFT_13_694S / WALL_25_876S / NO_TIMEOUT
+  owner_table_diagnostic_tokens: PROMPT_16734 / COMPLETION_4171 / TOTAL_20905
+  owner_table_diagnostic_counts: CONFLICTS_0 / CANDIDATES_0 / UNIQUE_0 / ZERO_MATCH_0 / MULTI_MATCH_0
+  owner_table_gate: FAIL
+  v0_2_decision: FROZEN / NO_MORE_PROMPT_RULES_OR_PROVIDER_CALLS / NOT_RUNTIME_APPROVED
+  fair_ab_attempt: 3_RUNS_EACH / IDENTICAL_OFFICIAL_PARAMETERS / PROVIDER_CALLS_6
+  fair_ab_v0_1: QUALITY_RUNS_0_OF_3 / NORMALIZATION_FAIL_1 / LENGTH_2
+  fair_ab_v0_2: QUALITY_RUNS_2_OF_3 / NORMALIZATION_FAIL_1 / ALL_FINISH_STOP
+  fair_ab_v0_2_character_f1: MEAN_0_549 / MIN_0_538 / MAX_0_560 / GATE_FAIL
+  fair_ab_v0_2_alias_f1: MEAN_0_507 / MIN_0_500 / MAX_0_514 / GATE_FAIL
+  fair_ab_v0_2_scene_f1: MEAN_1_000 / MIN_1_000 / MAX_1_000 / GATE_PASS
+  fair_ab_decision: INCONCLUSIVE_AB / V0_2_NOT_RUNTIME_APPROVED / ALL_GATES_NOT_STABLY_PASSING
+  safe_record: notes/eval/structure_extract_v0.2_experiment.md
+parallel_workstreams:
+  plan: notes/PARALLEL_WORKSTREAM_PLAN.md
+  status: PLANNED / NOT_STARTED
+  integration_owner: A
+  state_docs_owner: A
+  shared_contract_gate: A_REVIEW_REQUIRED
+  experiment_snapshot:
+    branch: codex/structure-extract-v02-experiment
+    state: FROZEN_VALIDATED / COMMIT_PUSH_PENDING
+    validation: 59_TARGETED_PASSED / 264_FULL_PASSED / DRY_RUN_V0_1_V0_2_PASSED / RUFF_COMPILEALL_PIP_CHECK_DIFF_CHECK_PASSED
+    credential_scan: PASSED_NO_SECRET_PATTERN
+    allowed: DOCUMENT_RECONCILIATION / OFFLINE_VALIDATION / COMMIT / PUSH
+    forbidden: PROMPT_CHANGE / PROVIDER_CALL / EXPERIMENT_EXPANSION / RUNTIME_INTEGRATION
+  a_deterministic_core:
+    branch: codex/a3-deterministic-core
+    base: LATEST_ORIGIN_MAIN
+    status: PLANNED_NOT_STARTED
+    handoff: PROJECT_STATE_BY_A
+  b_prompt_feasibility:
+    base: LATEST_ORIGIN_MAIN
+    status: PLANNED_NOT_STARTED
+    handoff: notes/handoffs/b-prompt-feasibility.md
+    decision_required: CONTINUE_PROMPT_ONLY_OR_STOP_PROMPT_ONLY
+  c_provider_runtime:
+    branch: codex/c-provider-runtime
+    base: LATEST_ORIGIN_MAIN
+    status: PLANNED_NOT_STARTED
+    handoff: notes/handoffs/c-provider-runtime.md
+  d_frontend_recovery:
+    branch: codex/d-frontend-recovery
+    base: LATEST_ORIGIN_MAIN_OR_EXPLICIT_FEAT_FRONTEND_SYNC
+    status: PLANNED_NOT_STARTED
+    main_apps_web: ABSENT_AT_8001AD4
+    source_branch: feat/frontend / READ_ONLY_AUDIT_BEFORE_PORT
+    handoff: notes/handoffs/d-frontend-recovery.md
 vs1a_real_structure_extraction:
-  status: AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
+  status: MERGED_MAIN_VERIFIED / REAL_STRUCTURE_NOT_PASSING
   branch: feat/a-vs1a-real-structure-v0.1
   provider_interface: LLMProvider_DEPENDENCY_INJECTION
   modes: STRUCTURE / ONE_SCENE / FULL
@@ -214,7 +320,16 @@ vs1a_real_structure_extraction:
   audit_scope: SMALL_ORCHESTRATION / TEST_ONLY_FAKE / DYNAMIC_1_PLUS_N / FULL_SCENE_CONTEXT / FAIL_FAST / CANONICAL_ROUTING / NO_SCREENPLAY
   synthetic_merge: PASSED
   cross_owner_diff: ZERO
-  real_provider: NOT_VERIFIED_CREDENTIALS_MISSING
+  real_provider: NETWORK_AUTH_MODEL_PRECHECK_PASS / SDU_STRUCTURE_TIMEOUT
+  provider_target: SDU_OPENAI_COMPATIBLE
+  provider_base_url: https://xplt.sdu.edu.cn:4000/v1
+  provider_model: SDU-AI/DeepSeek-V4-Flash
+  provider_precheck: PASS_HTTP_200_WITH_DIRECT_NO_PROXY_PATH
+  real_gate: PRECHECK_PASS / STRUCTURE_FAIL_TIMEOUT / ONE_SCENE_NOT_RUN / FULL_NOT_RUN
+  structure_real: FAIL_VS1A_STRUCTURE_PROVIDER_FAILED / EXTRACT_STRUCTURE / APITimeoutError
+  one_scene_real: NOT_RUN_FAIL_FAST
+  full_real: NOT_RUN_FAIL_FAST
+  human_review_a4_gate: NOT_SATISFIED
   vs1b: NOT_STARTED
 d_frontend:
   branch: feat/frontend
@@ -707,8 +822,9 @@ Evidence Coverage       target ≈ 0.95+
 - Issue #10 已通过 PR #16 合并，B contract closure 已通过 PR #17 合并并完成 main 回归。
 - A5.1a 与 A5.1b 已分别通过 PR #18、PR #19 合并并完成 main regression；B Prompt Runtime
   已通过 PR #20 合并，`PROMPT_RUNTIME_ASSET_MISSING` 已解除。
-- VS1A fake-provider orchestration 与 smoke runner 已完成并通过全量回归；当前唯一 real smoke
-  gate 是缺少 `DEEPSEEK_API_KEY`，因此未声称 real S0/S1/FULL PASS，也未进入 VS1B。
+- VS1A fake-provider orchestration 与 smoke runner 已通过 PR #21 合并并完成全量回归。真实凭据、
+  直连网络与正式 SDU 模型均已验证；当前 real gate 阻塞于完整 STRUCTURE 在 300 秒内超时，
+  ONE_SCENE/FULL 按 fail-fast 未运行，尚未进入 Human Review/A4 或 VS1B。
 - D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
   remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
   must continue independently; this does not block A2 contract review.
@@ -718,8 +834,8 @@ Evidence Coverage       target ≈ 0.95+
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: origin/main @ ba96c6402195711008f540df36a6873155f0155e
-Working branch: feat/a-vs1a-real-structure-v0.1
+Base: origin/main @ 8001ad4ab1eb6b8093da355afe8feeeec496be8f
+Working branch: codex/structure-extract-v02-experiment
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
@@ -763,18 +879,137 @@ PR #20: Prompt Runtime merged through ba96c64; both assets APPROVED_FOR_RUNTIME
 VS1A baseline: 39 Prompt / 9 B contract / 17 A5.1a / 21 A5.1b / 1 A4 bridge /
 3 VS-0 / 30 Domain / 231 full passed
 VS1A branch: 11 focused / 110 Agent / 15 integration / 242 full passed
-VS1A audit: 9 focused review items passed / synthetic merge passed / merge-ready / PR not detected
+VS1A audit: 9 focused review items passed / synthetic merge passed
 VS1A quality: Ruff / compileall / pip check / diff check passed
-VS1A real smoke: not run because DEEPSEEK_API_KEY is absent; no raw model output persisted
+PR #21: VS1A merged through 8001ad4 and verified as current origin/main
+VS1A SDU precheck: direct network / credential / official model request passed; proxy path timed out
+VS1A SDU structure: one Provider call timed out with LLM_TIMEOUT_SECONDS=300; no raw output persisted
+VS1A real gate: PRECHECK PASS / STRUCTURE FAIL / ONE_SCENE NOT_RUN / FULL NOT_RUN
+Official DeepSeek comparison: v0.1 and local experimental v0.2 both passed raw validation and normalization,
+but neither passed frozen Character/Alias/Scene quality gates
 VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Prompt/C/D/Golden unchanged
 ```
 
 # 13. Next Action
 
-> **创建 VS1A PR 并合并；提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 运行。
-> real FULL 通过后才消费 pending reviews、进入 Human Review/A4；VS1B 与 A3 仍未开始。**
+> **唯一下一步是先完成 Stage 0：对当前 `codex/structure-extract-v02-experiment` 做最终文档对齐、
+> 离线验证和敏感信息扫描，然后提交并推送冻结快照。快照发布后，从最新 `origin/main` 创建互相隔离
+> 的 A/C/D worktree，并让 B 从 main 开始 Prompt-only 可行性评审、只引用冻结快照。A 实现 A3
+> deterministic core 并担任 contract/integration owner；C 稳定 Provider runtime；D 恢复前端工程链；
+> B 输出继续/停止 Prompt-only 的单一决策。开发并行，合并受控。不得继续修改 v0.2、创建 v0.3、
+> 追加 Provider 调用或把该实验接入 runtime。执行细则见 `notes/PARALLEL_WORKSTREAM_PLAN.md`。**
 
 # 14. Update Log
+
+## 2026-09-20
+
+- Stage 0 冻结快照门禁完成：确认当前分支与最新 `origin/main@8001ad4` 同基线且远端尚无同名分支；
+  v0.1/v0.2 dry-run 均未调用 Provider，v0.2 fingerprint 与真实诊断记录一致。59 项定向、264 项全量
+  pytest、Ruff、compileall、pip check、diff check 和凭据模式扫描通过。仅修正文档格式与冻结状态，
+  未修改冻结 Prompt、未调用 Provider；快照进入 commit/push 待发布状态。
+- 将冻结 Prompt 实验后的工作拆分为四条可独立推进的工作流：A 负责 A3 deterministic core 与最终
+  集成，B 负责 Prompt-only 可行性决策，C 负责 Provider/runtime 稳定性，D 负责前端工程链恢复。
+  新增 `notes/PARALLEL_WORKSTREAM_PLAN.md`，冻结 owner 边界、branch/worktree 策略、handoff 路径、
+  state-doc 单写者、shared contract gate、凭据规则和受控合并顺序。本步骤只更新文档，四条工作流
+  均为 `PLANNED_NOT_STARTED`，当前唯一动作是发布冻结实验快照；未调用 Provider、未修改生产代码。
+
+- 基于 `origin/main@8001ad4` 的独立 worktree 验证 SDU 平台网络分层：DNS 与直连 TCP/TLS/HTTP
+  正常，代理路径超时；后续请求仅在子进程中临时取消代理变量，未修改系统代理配置。
+- 确认 SDU 正式模型 ID 为 `SDU-AI/DeepSeek-V4-Flash`。最小 Chat Completions 返回 HTTP 200，
+  说明网络、凭据与模型访问均可用；真实 VS1A STRUCTURE 在一次调用、300 秒 timeout、零阶段重试
+  下仍以 `APITimeoutError` 失败。ONE_SCENE/FULL 按 fail-fast 未运行，Git 保持无运行产物。
+- 离线统计真实 STRUCTURE 输入为 219 SourceSpans、schema 注入后 36,655 chars / 53,065 UTF-8
+  bytes；官方 token usage 显示约 16k prompt tokens。现有 Provider 未显式设置 output token cap、
+  response format 或 thinking 参数。
+- DeepSeek Official `deepseek-v4-flash` 对 v0.1 完整请求可自然完成并通过 RawStoryStructure validation
+  与 normalization，但单样本质量为 Character F1 0.667、Alias F1 0.186、Scene Boundary F1 0.333，
+  三个冻结 gate 全部失败。
+- 新增未接入 orchestration 的 `structure_extract@v0.2` 实验资产，只强化正文内 canonical mention、
+  未具名角色、全章 alias 回扫/冲突和制作级 Scene 合并规则；输入 payload 与 Raw schema 不变。
+  Official exactly-once 结果通过 raw/normalization，Character F1 0.609、Alias F1 0.529、Scene F1
+  0.667，仍全部未过 gate。该结果仅为单样本方向性证据，不能作为生产升级依据。
+- 当前唯一 Next Action 改为先建立不保存 raw response 的可重复 A/B 评估器，再以同参数多次比较
+  v0.1/v0.2；本轮不接入 VS1A、不运行 dialogue/one-scene/full、不进入 VS1B/A3。
+- 已实现 `scripts/eval_structure_prompt.py`：支持 v0.1/v0.2 真实 runtime 输入、显式
+  `--dry-run`/`--execute` 边界、固定请求参数、内存内 validation/normalization、冻结质量 gate、
+  安全差异摘要与多次运行聚合；不输出或持久化 key、原文、完整 Prompt、schema 或 raw response。
+- v0.1/v0.2 dry-run 均复用 219 SourceSpans；Ruff 通过，Prompt/evaluator/normalization 定向回归
+  67 passed，全量回归 253 passed。本步骤 Provider calls=0，下一步公平多次 A/B 仍需单独明确授权。
+- 获得明确授权后，以 DeepSeek Official 完全相同参数对 v0.1/v0.2 各运行三次。v0.1 为一次
+  stop+Raw VALID 但 normalization FAIL、两次 8192-token length，quality runs=0/3；v0.2 三次均
+  stop+Raw VALID，其中 normalization PASS 2/3。六次均未 timeout，未保存 raw response。
+- v0.2 两次可计分结果：Character F1 mean/min/max `0.549/0.538/0.560`，Alias F1
+  `0.507/0.500/0.514`，Scene Boundary F1 `1.000/1.000/1.000`。Scene gate 通过，但 Character、
+  Alias 失败，且 normalization 成功率不足；不能批准 runtime，也不能形成完整公平 A/B 结论。
+- evaluator 新增 12 个固定 allowlist normalization failure codes，内部异常 message 不进入公开
+  报告；`finish_reason=length` 时只输出 content chars、completion/max token 饱和比例、Raw schema
+  字段名计数、SourceSpan ID total/unique 与 JSON 根对象疑似重启次数，不输出匹配值或正文。
+- 本轮仅离线实现：Provider calls=0；v0.1/v0.2 dry-run PASS，定向回归 70 passed，全量回归
+  256 passed，Ruff、diff check、compileall 与凭据扫描通过。历史 A/B raw response 已按安全策略
+  丢弃，因此不能追溯判断历史两个 `ValueError` 的具体 failure code。
+- 随后按明确授权只执行一次 v0.1 Official 同参数诊断：finish reason `stop`、Raw VALID、
+  normalization FAIL，classifier 返回 `ALIAS_CONFLICT_CANDIDATE_INVALID`；TTFT 1.153s、wall
+  21.743s、tokens `16,064 / 8,103 / 24,167`，无 timeout。Provider calls=1，未运行 v0.2 或
+  VS1A，未输出或保存异常正文/raw response；该结果不作为 quality retest。
+- 离线实现 alias-conflict candidate 基数诊断：完全复用 normalizer 的 whitespace-only semantic
+  owner 规则，只输出 conflict/candidate 总数与 unique、zero-match、multi-match 计数；公开报告不含
+  候选词、角色名、SourceSpan、原文、raw response 或 key。新增 helper 与完整 execute path 的安全
+  回归；72 项定向、259 项全量测试、Ruff、compileall、diff check、v0.1/v0.2 dry-run 全部通过。
+  本步骤 Provider calls=`0`，历史响应不可恢复，因此真实 zero/multi 分布仍未知。
+- 本轮拟执行一次 v0.1 alias-conflict 子分类诊断。调用前 evaluator 测试 12 passed，Ruff 与
+  compileall 通过；随后只检查当前进程凭据存在性，结果为 `CREDENTIALS_MISSING`，因此立即停止。
+  Provider calls=0，未复用旧凭据、未切换 Provider/模型、未运行 v0.1/v0.2 或任何下游阶段；
+  zero-match/multi-match 真实分布仍未知，长期模型质量结论未变。
+- 再次按相同授权重试前置流程：指定文件和分支核验通过，evaluator 测试 12 passed，Ruff 与
+  compileall 通过；当前执行进程仍为 `CREDENTIALS_MISSING`。按相同边界再次停止，累计本阶段
+  Provider calls 仍为 0，未读取磁盘凭据，也未产生任何新的模型结果。
+- 凭据进入当前执行环境后，按同参数只运行一次 v0.1 Official 子分类诊断：finish reason `stop`、
+  Raw VALID、normalization FAIL、failure code `ALIAS_CONFLICT_CANDIDATE_INVALID`；TTFT 9.017s、
+  wall 29.138s、tokens `16,064 / 7,816 / 23,880`。安全聚合为 conflicts=1、candidates=2、
+  unique=1、zero-match=1、multi-match=0；无效 candidate 中 zero-match 占 100%。未运行 v0.2 或
+  任何下游阶段，未输出或保存具体 candidate、角色、span、异常正文或 raw response。
+- 离线完成 candidate-grounding 契约审计：Raw schema 只验证 conflict candidate 数量，v0.1 Prompt
+  未定义 candidate 与已输出 RawCharacter 的引用关系，而 normalizer 要求 candidate 经 whitespace
+  normalization 后唯一匹配 mention/alias，且 conflict 至少覆盖两个实体。该跨层前置条件缺失与
+  已观测 zero-match 一致。已形成最小实验方案：只强化现有 v0.2 实验 Prompt，要求 candidates
+  逐字复制不同的 `characters[].mention` 并自检唯一匹配；不改 schema/normalizer、不创建 v0.3。
+  本步骤 Provider calls=`0`，尚未实施 Prompt 改动或真实调用。
+- 按审计方案只强化隔离的 v0.2 system Prompt：conflict candidates 必须逐字复制不同角色的
+  `characters[].mention`，不得使用 alias、未输出的人名/描述或歧义称谓本身；输出前按
+  whitespace-only 规则自检唯一 owner 与至少两个不同实体。同步更新 Prompt 文档与契约测试，
+  v0.1、payload/schema、normalizer、Golden、Provider 参数均未变化。34 项定向、260 项全量测试、
+  v0.1/v0.2 dry-run、Ruff、compileall、pip check 与 diff check 全部通过；Provider calls=`0`。
+- `notes/agent.md` 增加持续推进规则：唯一 Next Action 在既有授权内、安全可回退且不产生新外部
+  费用或共享契约变更时直接继续；新的 Provider 调用、凭据边界、破坏性操作及生产/shared contract
+  升级仍需明确授权。
+- 按明确授权对 candidate-grounding 版 v0.2 执行一次 Official failure diagnostic：finish reason
+  `stop`、TTFT 0.797s、wall 10.915s、tokens `16,559 / 3,534 / 20,093`、Raw VALID、normalization
+  PASS、无 failure code。本次安全结果为 alias conflicts=0、candidates=0，故 candidate-grounding
+  路径未被覆盖，结论为 `INCONCLUSIVE`；未追加调用，也未据此批准 v0.2。
+- 随后仅做离线增强：evaluator 对所有 Raw VALID 结果始终附加 conflict/candidate 纯计数；v0.2
+  Prompt 明确禁止将歧义称谓建成合并多个实体的 RawCharacter，并要求只有全章回扫未发现跨上下文
+  多实体称谓时才允许没有 `ALIAS_CONFLICT`。当前版本尚未调用 Provider。34 项定向、260 项全量、
+  v0.1/v0.2 dry-run、Ruff、compileall、pip check 与 diff check 全部通过。
+- evaluator 新增 `--diagnostic-only` allowlist 输出模式，PASS 结果也不会公开角色、alias、prompt、
+  原文、异常正文或 raw response，只保留请求配置、时延/token、validation/normalization 状态和安全
+  conflict/candidate 计数；19 项调用前测试通过。
+- 按继续授权对 conflict-recall guard 版 v0.2 恰好执行一次 Official diagnostic：finish reason
+  `stop`、TTFT 0.660s、wall 12.920s、tokens `16,626 / 4,171 / 20,797`、Raw VALID、normalization
+  FAIL、failure code `ALIAS_CONFLICT_CANDIDATE_INVALID`。安全聚合为 conflicts=1、candidates=2、
+  unique=1、zero-match=0、multi-match=1；本次覆盖了 conflict 路径，但暴露 multi-owner candidate。
+- 未追加 Provider 调用；随后只在 v0.2 实验 Prompt 中增加 owner-table 预检，要求 candidate 在所有
+  mention+aliases 中 `owner_count == 1`，否则先修正角色/alias 归属。35 项定向、261 项全量、两个
+  dry-run、Ruff、compileall、pip check 与 diff check 全部通过；当前版本尚未真实验证。
+- evaluator 增加对 schema-injected 实际 system message 的 SHA-256 fingerprint，并在 dry-run 与
+  execute 报告中公开；同时增加与 diagnostic-only 互斥的 quality-summary-only allowlist，只允许
+  数值 TP/FP/FN、P/R/F1、count 与 gate，不公开任何语义标签。调用前 38 项定向测试通过。
+- 按明确授权对 owner-table guard 版 v0.2 恰好执行一次 Official diagnostic：Prompt SHA-256
+  `bd68892a48d5c2f75429b9c4125fe3e1c82142d930112cb93bc8629a21d97469`，finish `stop`、TTFT 13.694s、
+  wall 25.876s、tokens `16,734 / 4,171 / 20,905`、content chars 9,134、Raw VALID、normalization
+  PASS。安全计数 conflicts=0、candidates=0，因此按预设规则判定 `CONFLICT_RECALL_FAIL` 和
+  Owner-table gate FAIL。未追加调用、未修改 Prompt；v0.2 冻结，下一步转为离线 Prompt-only 可行性评估。
+  最终 38 项定向、264 项全量测试、Ruff、compileall、pip check、两个 dry-run、YAML 与 diff check
+  全部通过。
 
 ## 2026-09-19
 

@@ -17,9 +17,10 @@ typed input → deterministic message construction
 下游调用链：``build_messages()`` → ``Provider.generate_json()`` → raw adapter validation → A5.1a / A5.1b。
 """
 
-from . import dialogue_attribute_v0_1, structure_extract_v0_1
+from . import dialogue_attribute_v0_1, structure_extract_v0_1, structure_extract_v0_2
 
 __all__ = [
     "dialogue_attribute_v0_1",
     "structure_extract_v0_1",
+    "structure_extract_v0_2",
 ]
