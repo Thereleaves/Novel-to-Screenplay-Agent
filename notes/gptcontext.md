@@ -1071,3 +1071,17 @@ structure Prompt v0.2 已冻结，但其 Prompt-only 可行性结论不再阻塞
 B/C/D 通过各自 `notes/handoffs/` 文件交付结果。Domain、OpenAPI、Prompt input/output schema、核心
 对象外部表示和 Provider public interface 的任何变更都先进入 A contract review。完整执行细则见
 `notes/PARALLEL_WORKSTREAM_PLAN.md`。
+
+# 28. 并行批次冻结结论（2026-09-20）
+
+首轮 A/B/C/D 并行批次已发布为四个独立远端分支，但尚未合并 main：
+
+- A3 deterministic core 已实现 Rolebook 确定性派生与 reference/evidence/consistency validators；
+- B 基于冻结证据作出 `STOP_PROMPT_ONLY` 决策，v0.2 不再继续规则累积或 Provider 调用；
+- C 已在不改变 `LLMProvider` 协议签名的前提下增加 output cap、length fail-closed、structured output、
+  thinking/reasoning、streaming 与安全观测；新增构造选项和异常导出仍需 A public-interface audit；
+- D 已恢复独立 `apps/web` 的 lockfile/install/build/Vitest/Playwright/OpenAPI type generation；UI 仍是
+  mock-backed，真实集成等待 structure/screenplay/rolebook/export API contract。
+
+对应 SHA、测试和 blocker 以 `project_state.md` 与各 `notes/handoffs/` 为准。main 仍为
+`8001ad4`；冻结状态不表示已通过 PR review 或主线集成。

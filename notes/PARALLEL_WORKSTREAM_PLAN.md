@@ -1,6 +1,6 @@
 # Parallel Workstream Plan
 
-> 状态：`WORKTREES_READY / IMPLEMENTATION_NOT_STARTED`
+> 状态：`PARALLEL_BATCH_FROZEN / FOUR_BRANCHES_PUBLISHED / HANDOFF_READY`
 >
 > 基线：`origin/main@8001ad4ab1eb6b8093da355afe8feeeec496be8f`
 >
@@ -226,3 +226,17 @@ Stage 0 已完成：冻结实验通过离线门禁，并已发布为上述远端
 
 四个 worktree 均已从 `origin/main@8001ad4` 创建并核验 clean；这只表示环境已准备，不表示任何工作流
 已经实现或通过验收。
+
+# 9. 冻结交付（2026-09-20）
+
+本轮并行批次已完成并冻结，main 未修改、未创建 PR：
+
+| 工作流 | 远端提交 | 冻结状态 |
+|---|---|---|
+| A deterministic core | `origin/codex/a3-deterministic-core@5769a25810d5b8c2adab7cd514bef701d4261b81` | 实现与测试完成，待 contract/integration review |
+| B Prompt feasibility | `origin/codex/b-prompt-feasibility@488b233e73978650408da84cc0684acc184b4fb5` | `STOP_PROMPT_ONLY`，待团队确认 |
+| C Provider runtime | `origin/codex/c-provider-runtime@c4462d2b86b068fc16025c0539bc4d89a040fb5a` | 实现与 mock 测试完成，待 public-interface audit |
+| D frontend recovery | `origin/codex/d-frontend-recovery@a6c99ee92bf459e3c2104c36c4671c466c932fc3` | 工程链恢复，真实 API 集成仍受缺失端点阻塞 |
+
+后续合作者应从对应远端提交继续审查或开发，不要在冻结 v0.2 实验分支追加 Prompt 修改或 Provider
+调用。任何合并仍由 A 按 shared contract、分支最新 main 关系和合并后全量回归控制。
