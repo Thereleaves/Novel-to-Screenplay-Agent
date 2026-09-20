@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-20
-status: PR21_MERGED_MAIN_VERIFIED / PARALLEL_WORKSTREAMS_PLANNED / STAGE_0_VALIDATED / SNAPSHOT_PUBLICATION_PENDING
+status: PR21_MERGED_MAIN_VERIFIED / STAGE_0_SNAPSHOT_PUBLISHED / PARALLEL_WORKSTREAMS_READY
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -24,11 +24,11 @@ repository:
   inspected_branch: origin/main
   working_branch: codex/structure-extract-v02-experiment
   inspected_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
-  published_commit: NONE_LOCAL_EXPERIMENT
-  remote_branch: NONE_LOCAL_EXPERIMENT
+  published_commit: 294431855f7cbf016adc6e87dc058d49ad19d8f6
+  remote_branch: origin/codex/structure-extract-v02-experiment
   pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / PR_21_VS1A_MERGED / PR_5_NOT_MERGED
   pr_query_status: PR21_MERGE_COMMIT_AND_MAIN_ANCESTRY_VERIFIED
-  pr_creation: EXPERIMENT_NOT_COMMITTED
+  pr_creation: NOT_REQUESTED_FROZEN_REFERENCE_BRANCH
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -268,13 +268,15 @@ structure_prompt_experiment:
   safe_record: notes/eval/structure_extract_v0.2_experiment.md
 parallel_workstreams:
   plan: notes/PARALLEL_WORKSTREAM_PLAN.md
-  status: PLANNED / NOT_STARTED
+  status: READY / NOT_STARTED
   integration_owner: A
   state_docs_owner: A
   shared_contract_gate: A_REVIEW_REQUIRED
   experiment_snapshot:
     branch: codex/structure-extract-v02-experiment
-    state: FROZEN_VALIDATED / COMMIT_PUSH_PENDING
+    state: FROZEN_PUBLISHED
+    published_commit: 294431855f7cbf016adc6e87dc058d49ad19d8f6
+    remote_branch: origin/codex/structure-extract-v02-experiment
     validation: 59_TARGETED_PASSED / 264_FULL_PASSED / DRY_RUN_V0_1_V0_2_PASSED / RUFF_COMPILEALL_PIP_CHECK_DIFF_CHECK_PASSED
     credential_scan: PASSED_NO_SECRET_PATTERN
     allowed: DOCUMENT_RECONCILIATION / OFFLINE_VALIDATION / COMMIT / PUSH
@@ -892,9 +894,10 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **唯一下一步是先完成 Stage 0：对当前 `codex/structure-extract-v02-experiment` 做最终文档对齐、
-> 离线验证和敏感信息扫描，然后提交并推送冻结快照。快照发布后，从最新 `origin/main` 创建互相隔离
-> 的 A/C/D worktree，并让 B 从 main 开始 Prompt-only 可行性评审、只引用冻结快照。A 实现 A3
+> **Stage 0 已完成，冻结实验已发布到
+> `origin/codex/structure-extract-v02-experiment@294431855f7cbf016adc6e87dc058d49ad19d8f6`。
+> 唯一下一步是从最新 `origin/main` 创建互相隔离的 A/C/D worktree，并让 B 从 main 开始
+> Prompt-only 可行性评审、只引用冻结快照。A 实现 A3
 > deterministic core 并担任 contract/integration owner；C 稳定 Provider runtime；D 恢复前端工程链；
 > B 输出继续/停止 Prompt-only 的单一决策。开发并行，合并受控。不得继续修改 v0.2、创建 v0.3、
 > 追加 Provider 调用或把该实验接入 runtime。执行细则见 `notes/PARALLEL_WORKSTREAM_PLAN.md`。**
@@ -903,6 +906,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 ## 2026-09-20
 
+- Stage 0 冻结实验已提交为 `294431855f7cbf016adc6e87dc058d49ad19d8f6` 并推送到
+  `origin/codex/structure-extract-v02-experiment`。该远端分支是 B 的可复现证据快照，不是默认生产
+  合并候选；未创建 PR。并行工作流状态进入 `READY / NOT_STARTED`。
 - Stage 0 冻结快照门禁完成：确认当前分支与最新 `origin/main@8001ad4` 同基线且远端尚无同名分支；
   v0.1/v0.2 dry-run 均未调用 Provider，v0.2 fingerprint 与真实诊断记录一致。59 项定向、264 项全量
   pytest、Ruff、compileall、pip check、diff check 和凭据模式扫描通过。仅修正文档格式与冻结状态，

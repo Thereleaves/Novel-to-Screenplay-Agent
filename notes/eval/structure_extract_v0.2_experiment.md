@@ -4,6 +4,8 @@
 >
 > 基线：`origin/main@8001ad4`
 >
+> 冻结快照：`origin/codex/structure-extract-v02-experiment@294431855f7cbf016adc6e87dc058d49ad19d8f6`
+>
 > 状态：`FROZEN_EXPERIMENT / NOT_WIRED_TO_VS1A / ALL_QUALITY_GATES_FAIL`
 
 ## 1. 范围与安全边界

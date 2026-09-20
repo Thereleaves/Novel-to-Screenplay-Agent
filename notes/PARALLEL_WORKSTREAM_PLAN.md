@@ -1,8 +1,10 @@
 # Parallel Workstream Plan
 
-> 状态：`PLANNED / STAGE_0_SNAPSHOT_PENDING`
+> 状态：`READY / STAGE_0_SNAPSHOT_PUBLISHED`
 >
 > 基线：`origin/main@8001ad4ab1eb6b8093da355afe8feeeec496be8f`
+>
+> 冻结实验快照：`origin/codex/structure-extract-v02-experiment@294431855f7cbf016adc6e87dc058d49ad19d8f6`
 >
 > 适用阶段：structure Prompt v0.2 冻结后的 P0 并行推进
 >
@@ -212,8 +214,7 @@ A 与 C 可按实际依赖交换顺序。任何 PR 合并前，A 都要检查 ow
 
 # 8. 当前立即动作
 
-1. 在当前实验分支完成文档对齐、离线验证和敏感信息扫描。
-2. 将冻结实验提交并推送为可复现快照；这一步完成前状态保持
-   `STAGE_0_SNAPSHOT_PENDING`。
-3. 创建 A/C/D 独立 worktree；B 从 main 创建评审分支并读取该快照。
-4. 各 owner 只交付本工作流代码、测试和 handoff；A 负责最终审查、合并和状态文档更新。
+Stage 0 已完成：冻结实验通过离线门禁，并已发布为上述远端快照。接下来：
+
+1. 创建 A/C/D 独立 worktree；B 从 main 创建评审分支并读取冻结快照。
+2. 各 owner 只交付本工作流代码、测试和 handoff；A 负责最终审查、合并和状态文档更新。
