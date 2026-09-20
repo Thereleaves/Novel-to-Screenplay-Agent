@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-20
-status: PR21_MERGED_MAIN_VERIFIED / STAGE_0_SNAPSHOT_PUBLISHED / PARALLEL_WORKSTREAMS_READY
+status: PR21_MERGED_MAIN_VERIFIED / STAGE_0_SNAPSHOT_PUBLISHED / PARALLEL_WORKTREES_READY
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -268,7 +268,7 @@ structure_prompt_experiment:
   safe_record: notes/eval/structure_extract_v0.2_experiment.md
 parallel_workstreams:
   plan: notes/PARALLEL_WORKSTREAM_PLAN.md
-  status: READY / NOT_STARTED
+  status: WORKTREES_READY / IMPLEMENTATION_NOT_STARTED
   integration_owner: A
   state_docs_owner: A
   shared_contract_gate: A_REVIEW_REQUIRED
@@ -284,22 +284,27 @@ parallel_workstreams:
   a_deterministic_core:
     branch: codex/a3-deterministic-core
     base: LATEST_ORIGIN_MAIN
-    status: PLANNED_NOT_STARTED
+    worktree: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-a3
+    status: WORKTREE_READY / NOT_STARTED
     handoff: PROJECT_STATE_BY_A
   b_prompt_feasibility:
+    branch: codex/b-prompt-feasibility
     base: LATEST_ORIGIN_MAIN
-    status: PLANNED_NOT_STARTED
+    worktree: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-prompt-feasibility
+    status: WORKTREE_READY / NOT_STARTED
     handoff: notes/handoffs/b-prompt-feasibility.md
     decision_required: CONTINUE_PROMPT_ONLY_OR_STOP_PROMPT_ONLY
   c_provider_runtime:
     branch: codex/c-provider-runtime
     base: LATEST_ORIGIN_MAIN
-    status: PLANNED_NOT_STARTED
+    worktree: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-provider-runtime
+    status: WORKTREE_READY / NOT_STARTED
     handoff: notes/handoffs/c-provider-runtime.md
   d_frontend_recovery:
     branch: codex/d-frontend-recovery
     base: LATEST_ORIGIN_MAIN_OR_EXPLICIT_FEAT_FRONTEND_SYNC
-    status: PLANNED_NOT_STARTED
+    worktree: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-frontend-recovery
+    status: WORKTREE_READY / NOT_STARTED
     main_apps_web: ABSENT_AT_8001AD4
     source_branch: feat/frontend / READ_ONLY_AUDIT_BEFORE_PORT
     handoff: notes/handoffs/d-frontend-recovery.md
@@ -894,18 +899,22 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **Stage 0 已完成，冻结实验已发布到
+> **Stage 0 与并行环境准备已完成。冻结实验已发布到
 > `origin/codex/structure-extract-v02-experiment@294431855f7cbf016adc6e87dc058d49ad19d8f6`。
-> 唯一下一步是从最新 `origin/main` 创建互相隔离的 A/C/D worktree，并让 B 从 main 开始
-> Prompt-only 可行性评审、只引用冻结快照。A 实现 A3
+> A/B/C/D 的独立 clean worktree 已从 `origin/main@8001ad4` 创建。下一步由四个 owner 并行启动：
+> A 实现 A3
 > deterministic core 并担任 contract/integration owner；C 稳定 Provider runtime；D 恢复前端工程链；
-> B 输出继续/停止 Prompt-only 的单一决策。开发并行，合并受控。不得继续修改 v0.2、创建 v0.3、
+> B 离线输出继续/停止 Prompt-only 的单一决策并只引用冻结快照。开发并行，合并受控。不得继续修改 v0.2、创建 v0.3、
 > 追加 Provider 调用或把该实验接入 runtime。执行细则见 `notes/PARALLEL_WORKSTREAM_PLAN.md`。**
 
 # 14. Update Log
 
 ## 2026-09-20
 
+- 从最新 `origin/main@8001ad4` 创建并核验四个 clean worktree：
+  `codex/a3-deterministic-core`、`codex/b-prompt-feasibility`、`codex/c-provider-runtime` 和
+  `codex/d-frontend-recovery`。四条工作流均为 `WORKTREE_READY / NOT_STARTED`；未修改原有工作树、
+  未实现功能、未创建远端工作分支。
 - Stage 0 冻结实验已提交为 `294431855f7cbf016adc6e87dc058d49ad19d8f6` 并推送到
   `origin/codex/structure-extract-v02-experiment`。该远端分支是 B 的可复现证据快照，不是默认生产
   合并候选；未创建 PR。并行工作流状态进入 `READY / NOT_STARTED`。

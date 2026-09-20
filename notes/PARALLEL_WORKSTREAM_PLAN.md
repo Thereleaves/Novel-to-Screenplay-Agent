@@ -1,6 +1,6 @@
 # Parallel Workstream Plan
 
-> 状态：`READY / STAGE_0_SNAPSHOT_PUBLISHED`
+> 状态：`WORKTREES_READY / IMPLEMENTATION_NOT_STARTED`
 >
 > 基线：`origin/main@8001ad4ab1eb6b8093da355afe8feeeec496be8f`
 >
@@ -216,5 +216,13 @@ A 与 C 可按实际依赖交换顺序。任何 PR 合并前，A 都要检查 ow
 
 Stage 0 已完成：冻结实验通过离线门禁，并已发布为上述远端快照。接下来：
 
-1. 创建 A/C/D 独立 worktree；B 从 main 创建评审分支并读取冻结快照。
-2. 各 owner 只交付本工作流代码、测试和 handoff；A 负责最终审查、合并和状态文档更新。
+1. A 使用 `/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-a3`。
+2. B 使用 `/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-prompt-feasibility`，并读取
+   冻结实验快照。
+3. C 使用 `/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-provider-runtime`。
+4. D 使用 `/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-frontend-recovery`，先审计
+   `feat/frontend` 再决定迁移范围。
+5. 各 owner 只交付本工作流代码、测试和 handoff；A 负责最终审查、合并和状态文档更新。
+
+四个 worktree 均已从 `origin/main@8001ad4` 创建并核验 clean；这只表示环境已准备，不表示任何工作流
+已经实现或通过验收。
