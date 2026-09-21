@@ -20,6 +20,12 @@ from packages.agent.structure_normalization import (
     normalize_structure_core,
 )
 from packages.agent.transitions import needs_review, next_phase, to_run_status
+from packages.agent.validation import (
+    derive_rolebook,
+    validate_evidence_integrity,
+    validate_references,
+    validate_rolebook_consistency,
+)
 from packages.agent.vs1a import (
     VS1ACallTrace,
     VS1AExecutionError,
@@ -45,6 +51,7 @@ __all__ = [
     "VS1AResult",
     "apply_correction",
     "assemble_story_structure",
+    "derive_rolebook",
     "get_affected_artifacts",
     "needs_review",
     "next_phase",
@@ -53,4 +60,7 @@ __all__ = [
     "record_correction_resolution",
     "run_vs1a",
     "to_run_status",
+    "validate_evidence_integrity",
+    "validate_references",
+    "validate_rolebook_consistency",
 ]
