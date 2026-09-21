@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react'
-import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button } from 'antd'
+import { Card, Row, Col, Typography, Space, Tag, Tooltip, Alert, Button } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
   WarningOutlined, ExclamationCircleOutlined, InfoCircleOutlined,
@@ -10,7 +10,7 @@ import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
 import type { MockScreenplayBlock } from '@/mock/types'
 
-const { Title, Text, Paragraph } = Typography
+const { Text } = Typography
 
 export default function ComparePage() {
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)

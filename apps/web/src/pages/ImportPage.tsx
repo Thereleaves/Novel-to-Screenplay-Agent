@@ -6,12 +6,11 @@ import { useStore } from '@/store/useStore'
 import { getDemoNovelText } from '@/services/projectService'
 
 const { TextArea } = Input
-const { Title, Text } = Typography
+const { Text } = Typography
 const { Dragger } = Upload
 
 export default function ImportPage() {
   const navigate = useNavigate()
-  const { setCurrentProject, currentProject } = useStore()
   const [text, setText] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
 

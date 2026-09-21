@@ -1,4 +1,4 @@
-// API client — P0 uses mock data with a thin abstraction for future real API calls
+// API client foundation. Only call paths present in generated-schema.d.ts.
 
 const API_BASE = '/api'
 
@@ -35,50 +35,4 @@ export async function apiRequest<T>(
   }
 
   return res.json()
-}
-
-// SSE event subscription
-export function subscribeRunEvents(
-  runId: string,
-  onEvent: (data: { stage: string; progress: number; message: string; pending_review_count: number }) => void,
-  onError?: (err: Event) => void,
-): EventSource {
-  const es = new EventSource(`${API_BASE}/runs/${runId}/events`)
-  es.onmessage = (ev) => {
-    try {
-      const data = JSON.parse(ev.data)
-      onEvent(data)
-    } catch {
-      // ignore parse errors
-    }
-  }
-  es.onerror = (err) => {
-    onError?.(err)
-  }
-  return es
-}
-
-// ============= Export API =============
-
-import type { MockExportRequest, MockExportResult } from '@/mock/types'
-
-export async function requestExport(
-  req: MockExportRequest,
-): Promise<MockExportResult> {
-  return apiRequest<MockExportResult>('/exports', {
-    method: 'POST',
-    body: JSON.stringify(req),
-  })
-}
-
-export async function getExport(
-  exportId: string,
-): Promise<MockExportResult> {
-  return apiRequest<MockExportResult>(`/exports/${exportId}`)
-}
-
-export async function listExports(
-  projectId: string,
-): Promise<MockExportResult[]> {
-  return apiRequest<MockExportResult[]>(`/projects/${projectId}/exports`)
 }

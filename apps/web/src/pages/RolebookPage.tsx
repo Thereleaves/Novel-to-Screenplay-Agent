@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { Card, Row, Col, Select, Space, Tag, Typography, Empty, Button, Table, Tooltip } from 'antd'
+import { Card, Row, Col, Space, Tag, Typography, Empty, Button, Table } from 'antd'
 import {
-  BookOutlined, UserOutlined, FilterOutlined, DownloadOutlined,
+  BookOutlined, UserOutlined, DownloadOutlined,
   EnvironmentOutlined, AimOutlined,
 } from '@ant-design/icons'
 import { mockRolebooks, mockCharacters } from '@/mock/data'
 import VersionMeta from '@/components/VersionMeta'
 import type { MockRolebook } from '@/mock/types'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 
 const availableCharacters = mockCharacters.filter((c) => mockRolebooks[c.id])
 

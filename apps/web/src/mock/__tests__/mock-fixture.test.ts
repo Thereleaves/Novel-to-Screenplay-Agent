@@ -10,12 +10,12 @@ import {
 } from '../data'
 
 /**
- * Mock types 与 Domain Contract v0.1.2 对齐验证
+ * Mock UI fixture internal-consistency checks.
  *
- * 这些测试确保 mock 数据的核心字段与正式 Domain Schema 对齐，
- * 减少后续接入 OpenAPI 时的漂移成本。
+ * These tests deliberately do not claim compatibility with the canonical Domain/API
+ * contract. Real API integration must use generated OpenAPI types and an explicit adapter.
  */
-describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
+describe('Mock UI fixture consistency', () => {
   describe('SourceSpan', () => {
     it('有 original_text 和 normalized_text', () => {
       const span = mockSourceSpans[0]
@@ -24,7 +24,7 @@ describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
       expect(span.text).toBeDefined()
     })
 
-    it('使用 raw_char_start / raw_char_end', () => {
+    it('具有 UI 高亮所需的 raw_char_start / raw_char_end', () => {
       const span = mockSourceSpans[0]
       expect(span.raw_char_start).toBeGreaterThanOrEqual(0)
       expect(span.raw_char_end).toBeGreaterThan(span.raw_char_start)
@@ -32,7 +32,7 @@ describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
   })
 
   describe('Character', () => {
-    it('有 canonical_name 字段', () => {
+    it('具有稳定的 canonical_name 展示字段', () => {
       const char = mockCharacters[0]
       expect(char.canonical_name).toBeDefined()
       expect(typeof char.canonical_name).toBe('string')
@@ -47,11 +47,11 @@ describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
   })
 
   describe('Screenplay', () => {
-    it('schema_version = "0.1" 对齐 v0.1.2', () => {
+    it('fixture schema_version = "0.1"', () => {
       expect(mockScreenplay.schema_version).toBe('0.1')
     })
 
-    it('ScreenplayBlock 使用 id 而非 block_id', () => {
+    it('block fixture 具有 id', () => {
       const block = mockScreenplay.scenes[0].blocks[0]
       expect(block.id).toBeDefined()
     })
@@ -100,7 +100,7 @@ describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
   })
 
   describe('CorrectionRule', () => {
-    it('P0 类型为 ALIAS_REMAP 而非 MERGE_CHARACTER', () => {
+    it('fixture 包含 ALIAS_REMAP 示例', () => {
       const aliasRemap = mockCorrectionRules.filter((r) => r.type === 'ALIAS_REMAP')
       expect(aliasRemap.length).toBeGreaterThan(0)
     })
@@ -125,7 +125,7 @@ describe('Mock data 与 Domain v0.1.2 对齐验证', () => {
       expect((mockAgentRun as unknown as Record<string, unknown>).id).toBeUndefined()
     })
 
-    it('status 使用 A2 lifecycle 值', () => {
+    it('status 使用 UI 当前支持的 lifecycle 值', () => {
       const validStatuses = ['PENDING', 'RUNNING', 'WAITING_REVIEW', 'COMPLETED', 'FAILED']
       expect(validStatuses).toContain(mockAgentRun.status)
     })

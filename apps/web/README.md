@@ -1,6 +1,6 @@
 # 小说转剧本 Agent · 前端
 
-> P0 前端 Foundation — Mock-first 开发中
+> P0 前端工程链已恢复 — 当前页面仍为 Mock-first
 
 ## 当前状态
 
@@ -15,26 +15,27 @@
 | Screenplay | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
 | Rolebook | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
 | Evidence / Export | IMPLEMENTED / MOCK | 浏览器端纯函数实现，未接后端导出 API |
-| Domain Types | PROVISIONAL | 使用 Mock types，对齐 v0.1.2 核心字段 |
-| RunStatus | PROVISIONAL / WAITING_FOR_A2_OPENAPI | Phase/Task mock，等 A2 正式 contract |
+| API Types | GENERATED | 从当前 FastAPI OpenAPI 确定性生成；仅覆盖现有 5 条 path |
+| UI Fixture Types | PROVISIONAL / UI-ONLY | 仅用于 mock 页面，不是 Domain/API contract |
+| RunStatus | PROVISIONAL / MOCK | A2 已合并；页面尚未接入真实 Run API |
 | Real backend integration | NOT_IMPLEMENTED | 待 OpenAPI 接入 |
 | Service / Adapter 层 | IMPLEMENTED | Import、Structure、RunStatus 主路径已抽到 service |
-| Vitest 单元测试 | IMPLEMENTED | exporter + mock contract 纯函数测试 |
-| Playwright E2E | PLANNED | smoke 测试已编写，待浏览器环境就绪 |
-| SSE | STRETCH | 已预留接口，P0 不承诺可用 |
-| Idempotency | STRETCH | 已预留接口，P0 不承诺可用 |
+| Vitest 单元测试 | IMPLEMENTED | exporter + mock fixture 纯函数测试 |
+| Playwright E2E | IMPLEMENTED | Chromium smoke 3 tests PASS |
+| SSE | STRETCH / NOT_IMPLEMENTED | 当前 OpenAPI 无该端点 |
+| Idempotency | STRETCH / NOT_IMPLEMENTED | 当前不作为前端契约 |
 | TipTap 编辑器 | PLANNED | P1 实现，当前为静态展示 |
 | OpenAPI generated types | IMPLEMENTED | 从当前 FastAPI `app.openapi()` 确定性生成 |
 
 ## 技术栈
 
 - React 18 + TypeScript
-- Vite 5 构建
+- Vite 8 构建
 - Ant Design 5（暗色主题）
 - Zustand 状态管理
-- React Router 6
-- Vitest 单元测试
-- Playwright E2E（PLANNED）
+- React Router 7
+- Vitest 4 单元测试
+- Playwright E2E
 
 ## 目录结构
 
@@ -42,13 +43,14 @@
 apps/web/
 ├── src/
 │   ├── api/              # API 客户端（预留 OpenAPI 接入点）
+│   │   ├── client.ts       # 仅供已发布 OpenAPI path 后续接入
 │   │   └── generated-schema.d.ts # 当前 FastAPI OpenAPI 生成类型
 │   ├── components/       # 公共组件
 │   ├── layouts/          # 主布局
 │   ├── mock/             # Mock 数据 + Provisional types
-│   │   ├── types.ts      # Mock/Provisional 类型（非 canonical）
+│   │   ├── types.ts      # UI-only fixture/view-model 类型（非 canonical）
 │   │   ├── data.ts       # Mock 数据
-│   │   └── __tests__/    # Mock contract 单元测试
+│   │   └── __tests__/    # Mock fixture 内部一致性测试
 │   ├── pages/            # 6 个页面
 │   ├── services/         # Service/Adapter 层（当前 → mock，未来 → OpenAPI）
 │   ├── store/            # Zustand 全局状态
@@ -58,7 +60,7 @@ apps/web/
 │   ├── main.tsx          # 入口文件
 │   └── index.css         # 全局样式
 ├── tests/
-│   └── e2e/              # Playwright smoke 测试（PLANNED）
+│   └── e2e/              # Playwright Chromium smoke 测试
 ├── index.html
 ├── openapi.json           # 当前 FastAPI schema 快照
 ├── package.json
@@ -74,9 +76,9 @@ apps/web/
 ## 快速开始
 
 ```bash
-# 安装依赖
+# 按 lockfile 可复现安装依赖
 cd apps/web
-npm install
+npm ci
 
 # 启动开发服务器
 npm run dev
@@ -147,39 +149,38 @@ npm run e2e
 
 ### 为什么类型在 `mock/types.ts`？
 
-当前前端类型为 Mock / Provisional，不是 canonical Domain Contract。
+当前页面数据类型为 UI-only Mock / Provisional，不是 canonical Domain Contract，也不得直接用于真实
+API 请求或响应。
 
 - 正式类型将从后端 OpenAPI 生成（FastAPI → openapi.json → TypeScript）
-- 当前字段尽量与 Domain Contract v0.1.2 对齐
-- 页面通过 service 层消费数据，后续可直接替换为 OpenAPI client
+- 页面通过 mock/service 层消费 UI fixture
+- 真实接入必须使用 generated OpenAPI types，并通过显式 adapter 转为 UI view model
 - 所有 Mock 类型保留 `Mock` 前缀，不伪装为 canonical contract
 
-### 已对齐 v0.1.2 的核心字段
+### Mock fixture 当前保留的展示字段
 
 - `schema_version = "0.1"`
 - `Character.canonical_name`
 - `StoryStructure.dialogues`（非 dialogue_lines）
 - `ScreenplayBlock.id`（非 block_id）
 - `SourceSpan.original_text / normalized_text`
-- P0 Correction: `ALIAS_REMAP` / `REASSIGN_SPEAKER`（typed payload）
-- `CorrectionRule.payload`: `MockAliasRemapPayload | MockReassignSpeakerPayload`
-- DIALOGUE block → `speaker_id` 非空
-- Evidence: `source_span_ids` 或 `ADDITION + rationale`
-- `ValidationIssue.block_id`（非 id）
+- Correction 示例：`ALIAS_REMAP` / `REASSIGN_SPEAKER`
+- 对白展示所需 speaker、evidence、confidence 和 review 状态
+- 剧本/角色本/导出页面所需的 UI view-model 字段
 
-### 已对齐 A2 canonical runtime contract 的字段
+这些字段只保证 mock 页面内部一致性；`mock-fixture.test.ts` 不宣称验证 Domain 契约。
 
-- `MockRunStatus`: `PENDING | RUNNING | WAITING_REVIEW | COMPLETED | FAILED`
-- `MockAgentRun.run_id`（非 id）
-- `MockAgentRun.review_required` / `result_artifact_id`
-- `MockAgentRun.phase` / `task` 分离
-- Phase: `INGEST | ANALYZE | REVIEW | ADAPT | DERIVE | VERIFY | REPAIR | EXPORT`
+### 当前 Run fixture
+
+- A2 已在后端主线实现；当前页面尚未接入真实 Run API。
+- Mock 保留 Phase/Task 分离和 UI 进度展示，但不作为 A2 contract 副本。
+- 接入时以 `generated-schema.d.ts` 中的 `RunStatus` 为准。
 
 ### Mock / Provisional 的内容
 
-- RunStatus / AgentRun — 等 A2 正式 Phase/Task 设计
-- SSE 事件接口 — Stretch，P0 不承诺
-- Idempotency-Key — Stretch，P0 不承诺
+- Structure/Screenplay/Rolebook/Export — 等后端发布 OpenAPI endpoints
+- SSE 事件接口 — Stretch，当前未实现
+- Idempotency-Key — Stretch，当前未实现
 - 409 / expected_version — Stretch
 
 ## 导出功能
@@ -207,9 +208,10 @@ npm run e2e
 ### P0 待接入
 - [x] 从当前 FastAPI schema 生成 TypeScript types
 - [ ] C/A 发布结构、剧本、角色本与导出 API contract 后扩展 generated types
-- [ ] A2 完成 → 正式 Phase/Task 运行状态
-- [ ] 替换 service 层 mock 为真实 API 调用
-- [ ] Playwright 浏览器环境就绪 → smoke test PASS
+- [x] A2 canonical runtime contract 已合并
+- [x] Playwright Chromium smoke test PASS
+- [ ] 使用 generated RunStatus 接入当前 project/source/run API
+- [ ] 后端发布其余 endpoints 后，以 generated types + adapter 替换 mock service
 
 ### P1
 - [ ] TipTap 富文本编辑器集成

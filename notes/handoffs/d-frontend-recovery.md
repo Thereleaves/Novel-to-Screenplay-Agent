@@ -24,6 +24,8 @@ reports, stale E2E files, backend test deletions, Domain, Agent, Prompt, Provide
 - deterministic FastAPI OpenAPI export and TypeScript type generation;
 - generated schema and types are stable across repeated generation.
 - unused P1-only TipTap dependencies were removed; no source file imported them.
+- Vite/Vitest/React Router were upgraded through a clean lockfile regeneration; `npm audit` reports zero
+  vulnerabilities.
 
 OpenAPI generation commands:
 
@@ -42,11 +44,12 @@ If the project virtual environment is already active, `npm run openapi:generate`
 | production build | PASS |
 | Vitest | 2 files / 27 tests PASS |
 | Playwright Chromium smoke | 3 tests PASS |
-| ESLint | PASS with 0 errors / 25 pre-existing unused-code warnings |
+| ESLint | PASS / 0 errors / 0 warnings |
 | Python generator Ruff / compileall | PASS |
 | OpenAPI generation | PASS / deterministic |
+| npm audit | PASS / 0 vulnerabilities |
 
-The build reports one non-blocking bundle warning: the main minified JavaScript chunk is approximately 1.21 MB.
+The build reports one non-blocking bundle warning: the main minified JavaScript chunk is approximately 1.20 MB.
 
 ## Contract status
 
@@ -54,14 +57,13 @@ No shared contract was changed. Generated types reflect the existing FastAPI Ope
 publishes 5 API paths covering health, projects, sources and run start/status. Structure, screenplay, rolebook and
 export endpoints are absent, so the UI remains mock-backed and real API integration must not be claimed.
 
+Mock types are explicitly UI-only fixture/view-model types. They are not a second Domain/API contract and are no
+longer imported by speculative API methods. Future integration must use generated OpenAPI types plus an explicit
+DTO-to-view-model adapter.
+
 ## Remaining risks and owner handoff
 
-- `npm audit` reports 7 locked dependency findings: 5 moderate, 1 high and 1 critical. Production dependencies
-  account for 2 moderate React Router findings; the high/critical findings are in the Vite/Vitest development
-  toolchain. Do not run
-  `npm audit fix --force`; dependency remediation needs a separate reviewed upgrade task because it may introduce
-  breaking changes.
-- The 25 ESLint warnings and bundle-size warning are cleanup/performance work, not recovery blockers.
+- The bundle-size warning is later performance work, not a recovery blocker.
 - A/C must contract-review and publish the missing P0 API endpoints before D can replace mock services with a
   generated client.
 - Browser binaries are environment-local and are not committed; a fresh machine must run

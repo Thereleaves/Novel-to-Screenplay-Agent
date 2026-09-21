@@ -10,7 +10,7 @@ import {
 import type { MockExportFormat, MockExportScope, MockScreenplay, MockRolebook, MockCharacter } from '@/mock/types'
 import { generateExport, downloadFile } from '@/utils/exporter'
 
-const { Text, Paragraph } = Typography
+const { Text } = Typography
 
 interface ExportPanelProps {
   screenplay: MockScreenplay
@@ -20,7 +20,7 @@ interface ExportPanelProps {
 }
 
 export default function ExportPanel({
-  screenplay, characters, rolebook, projectId,
+  screenplay, characters, rolebook,
 }: ExportPanelProps) {
   const [format, setFormat] = useState<MockExportFormat>('markdown')
   const [scope, setScope] = useState<MockExportScope>('screenplay')

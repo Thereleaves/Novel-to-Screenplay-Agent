@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import {
   Card, Row, Col, Tree, Table, Tag, Space, Button, Input, Select, Tabs, Badge,
-  Typography, Empty, message, Popconfirm, Tooltip, Statistic, Alert,
+  Typography, Empty, message, Alert,
 } from 'antd'
 import {
   ApartmentOutlined, TeamOutlined, MessageOutlined, WarningOutlined,
   MergeOutlined, ForkOutlined, SaveOutlined, CheckCircleOutlined,
-  ExclamationCircleOutlined, FilterOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons'
 import { useStore } from '@/store/useStore'
 import { getStoryStructure, getSourceSpans } from '@/services/structureService'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
 import ImpactPreview from '@/components/ImpactPreview'
-import type { MockCharacter, MockDialogueLine, MockScene, MockStoryStructure } from '@/mock/types'
+import type { MockCharacter, MockDialogueLine, MockStoryStructure } from '@/mock/types'
 
 const { Title, Text } = Typography
 
@@ -28,7 +28,6 @@ export default function StructureConfirm() {
   const [selectedSceneId, setSelectedSceneId] = useState<string>(structure.scenes[0]?.id ?? '')
   const [characters, setCharacters] = useState<MockCharacter[]>(structure.characters)
   const [dialogues, setDialogues] = useState<MockDialogueLine[]>(structure.dialogues)
-  const [editingAlias, setEditingAlias] = useState<Record<string, string[]>>({})
   const [showImpact, setShowImpact] = useState(false)
 
   const selectedScene = structure.scenes.find((s) => s.id === selectedSceneId)

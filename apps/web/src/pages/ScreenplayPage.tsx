@@ -2,16 +2,14 @@
 import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
-  FileTextOutlined, ScissorOutlined, DownloadOutlined,
+  FileTextOutlined, ScissorOutlined,
 } from '@ant-design/icons'
-import { useStore } from '@/store/useStore'
 import { mockScreenplay, mockCharacters, mockSourceSpans } from '@/mock/data'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
-import ConfidenceBadge from '@/components/ConfidenceBadge'
 import type { MockScreenplayBlock, MockBlockType } from '@/mock/types'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 
 const blockStyleMap: Record<MockBlockType, { fontWeight: string; fontSize: string; padding: string; color: string }> = {
   heading: { fontWeight: '700', fontSize: '16px', padding: '16px 0 8px', color: '#6c8aff' },
@@ -21,7 +19,6 @@ const blockStyleMap: Record<MockBlockType, { fontWeight: string; fontSize: strin
 }
 
 export default function ScreenplayPage() {
-  const { currentProject } = useStore()
   const screenplay = mockScreenplay
   const [selectedSceneIdx, setSelectedSceneIdx] = useState(0)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
