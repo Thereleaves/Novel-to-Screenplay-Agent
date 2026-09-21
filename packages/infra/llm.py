@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
@@ -17,6 +18,20 @@ from typing import Any, Literal, Protocol
 from pydantic import BaseModel, ValidationError
 
 ModelTier = Literal["fast", "quality"]
+
+
+class LLMOutputTruncatedError(RuntimeError):
+    """Provider stopped because the configured output-token limit was reached."""
+
+    def __init__(self) -> None:
+        super().__init__("LLM output reached the configured token limit")
+
+
+class LLMStructuredOutputError(ValueError):
+    """Structured output remained invalid after the bounded repair attempt."""
+
+    def __init__(self) -> None:
+        super().__init__("LLM structured output validation failed after repair")
 
 
 class LLMProvider(Protocol):
@@ -50,6 +65,8 @@ class LLMCallRecord:
 
     ``prompt_version`` 形如 ``{prompt_id}@{version}``（如 ``structure_extract@v0.1``），
     用于评测按版本分组统计。
+
+    ``request_id`` 与 ``finish_reason`` 当前只存在内存记录中，尚未写入 P0 数据库表。
     """
 
     stage: str
@@ -63,7 +80,19 @@ class LLMCallRecord:
     cost: float = 0.0
     ok: bool = True
     repaired: bool = False
+    request_id: str = ""
+    finish_reason: str = ""
     error: str | None = None
+
+
+@dataclass(frozen=True)
+class _CompletionResult:
+    content: str
+    request_id: str
+    finish_reason: str
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
 
 
 class LLMCallLogger:
@@ -95,13 +124,32 @@ class DeepSeekProvider:
         quality_model: str = "deepseek-chat",
         timeout_seconds: float = 120.0,
         max_retries: int = 1,
+        max_output_tokens: int = 8192,
+        stream: bool = False,
+        thinking: dict[str, Any] | None = None,
+        reasoning: dict[str, Any] | None = None,
+        json_response_format: dict[str, str] | None = None,
         logger: LLMCallLogger | None = None,
         prices: dict[str, tuple[float, float]] | None = None,
     ) -> None:
         from openai import AsyncOpenAI
 
+        if max_output_tokens <= 0:
+            raise ValueError("max_output_tokens must be positive")
+        if thinking is not None and reasoning is not None:
+            raise ValueError("thinking and reasoning cannot both be configured")
+
         self.fast_model = fast_model
         self.quality_model = quality_model
+        self.max_output_tokens = max_output_tokens
+        self.stream = stream
+        self.thinking = dict(thinking) if thinking is not None else None
+        self.reasoning = dict(reasoning) if reasoning is not None else None
+        self.json_response_format = (
+            dict(json_response_format)
+            if json_response_format is not None
+            else {"type": "json_object"}
+        )
         self.logger = logger or LLMCallLogger()
         self.prices = prices or _DEFAULT_PRICES
         self._client = AsyncOpenAI(
@@ -127,14 +175,33 @@ class DeepSeekProvider:
         prompt_version: str = "",
         trace: Any = None,
     ) -> str:
+        return await self._generate_text(
+            stage=stage,
+            messages=messages,
+            model_tier=model_tier,
+            prompt_version=prompt_version,
+            response_format=None,
+        )
+
+    async def _generate_text(
+        self,
+        *,
+        stage: str,
+        messages: list[dict[str, str]],
+        model_tier: ModelTier,
+        prompt_version: str,
+        response_format: dict[str, str] | None,
+        repaired: bool = False,
+    ) -> str:
         model = self._model_for(model_tier)
         t0 = time.monotonic()
         try:
-            resp = await self._client.chat.completions.create(
+            result = await self._request_completion(
                 model=model,
                 messages=messages,
+                response_format=response_format,
             )
-        except Exception as exc:  # 记录失败调用
+        except Exception as exc:
             self.logger.log(
                 LLMCallRecord(
                     stage=stage,
@@ -143,30 +210,136 @@ class DeepSeekProvider:
                     prompt_version=prompt_version,
                     latency_ms=int((time.monotonic() - t0) * 1000),
                     ok=False,
-                    error=str(exc),
+                    repaired=repaired,
+                    request_id=self._safe_request_id(exc),
+                    error=type(exc).__name__,
                 )
             )
             raise
 
-        usage = resp.usage
+        truncated = result.finish_reason == "length"
+        record = LLMCallRecord(
+            stage=stage,
+            model=model,
+            model_tier=model_tier,
+            prompt_version=prompt_version,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            total_tokens=result.total_tokens,
+            latency_ms=int((time.monotonic() - t0) * 1000),
+            cost=self._estimate_cost(
+                model,
+                result.prompt_tokens,
+                result.completion_tokens,
+            ),
+            ok=not truncated,
+            repaired=repaired,
+            request_id=result.request_id,
+            finish_reason=result.finish_reason,
+            error="LLMOutputTruncatedError" if truncated else None,
+        )
+        self.logger.log(record)
+        if truncated:
+            raise LLMOutputTruncatedError
+        return result.content
+
+    async def _request_completion(
+        self,
+        *,
+        model: str,
+        messages: list[dict[str, str]],
+        response_format: dict[str, str] | None,
+    ) -> _CompletionResult:
+        request: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "max_tokens": self.max_output_tokens,
+            "stream": self.stream,
+        }
+        if response_format is not None:
+            request["response_format"] = response_format
+
+        extra_body: dict[str, Any] = {}
+        if self.thinking is not None:
+            extra_body["thinking"] = dict(self.thinking)
+        if self.reasoning is not None:
+            extra_body["reasoning"] = dict(self.reasoning)
+        if extra_body:
+            request["extra_body"] = extra_body
+
+        if self.stream:
+            request["stream_options"] = {"include_usage": True}
+            response = await self._client.chat.completions.create(**request)
+            return await self._consume_stream(response)
+
+        response = await self._client.chat.completions.create(**request)
+        usage = getattr(response, "usage", None)
+        prompt_tokens, completion_tokens, total_tokens = self._usage_counts(usage)
+        choices = getattr(response, "choices", []) or []
+        choice = choices[0] if choices else None
+        message = getattr(choice, "message", None)
+        content = getattr(message, "content", "") or ""
+        return _CompletionResult(
+            content=content if isinstance(content, str) else "",
+            request_id=self._safe_request_id(response),
+            finish_reason=self._finish_reason(choice),
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+        )
+
+    async def _consume_stream(self, response: Any) -> _CompletionResult:
+        content_parts: list[str] = []
+        request_id = ""
+        finish_reason = ""
+        prompt_tokens = completion_tokens = total_tokens = 0
+
+        async for chunk in response:
+            request_id = request_id or self._safe_request_id(chunk)
+            usage = getattr(chunk, "usage", None)
+            if usage is not None:
+                prompt_tokens, completion_tokens, total_tokens = self._usage_counts(usage)
+            choices = getattr(chunk, "choices", []) or []
+            if not choices:
+                continue
+            choice = choices[0]
+            chunk_finish_reason = self._finish_reason(choice)
+            if chunk_finish_reason:
+                finish_reason = chunk_finish_reason
+            delta = getattr(choice, "delta", None)
+            piece = getattr(delta, "content", None)
+            if isinstance(piece, str):
+                content_parts.append(piece)
+
+        return _CompletionResult(
+            content="".join(content_parts),
+            request_id=request_id,
+            finish_reason=finish_reason,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+        )
+
+    @staticmethod
+    def _usage_counts(usage: Any) -> tuple[int, int, int]:
         prompt_tokens = getattr(usage, "prompt_tokens", 0) or 0
         completion_tokens = getattr(usage, "completion_tokens", 0) or 0
-        content = (resp.choices[0].message.content or "") if resp.choices else ""
+        total_tokens = getattr(usage, "total_tokens", 0) or 0
+        if not total_tokens:
+            total_tokens = prompt_tokens + completion_tokens
+        return prompt_tokens, completion_tokens, total_tokens
 
-        self.logger.log(
-            LLMCallRecord(
-                stage=stage,
-                model=model,
-                model_tier=model_tier,
-                prompt_version=prompt_version,
-                prompt_tokens=prompt_tokens,
-                completion_tokens=completion_tokens,
-                total_tokens=prompt_tokens + completion_tokens,
-                latency_ms=int((time.monotonic() - t0) * 1000),
-                cost=self._estimate_cost(model, prompt_tokens, completion_tokens),
-            )
-        )
-        return content
+    @staticmethod
+    def _finish_reason(choice: Any) -> str:
+        value = getattr(choice, "finish_reason", None)
+        return value if isinstance(value, str) else ""
+
+    @staticmethod
+    def _safe_request_id(value: Any) -> str:
+        request_id = getattr(value, "request_id", None) or getattr(value, "id", None)
+        if not isinstance(request_id, str):
+            return ""
+        return request_id if re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", request_id) else ""
 
     async def generate_json(
         self,
@@ -186,12 +359,12 @@ class DeepSeekProvider:
         schema = json.dumps(response_model.model_json_schema(), ensure_ascii=False)
         msgs = self._with_schema(messages, schema)
 
-        content = await self.generate_text(
+        content = await self._generate_text(
             stage=stage,
             messages=msgs,
             model_tier=model_tier,
             prompt_version=prompt_version,
-            trace=trace,
+            response_format=self.json_response_format,
         )
         try:
             return response_model.model_validate_json(content)
@@ -211,17 +384,19 @@ class DeepSeekProvider:
                     ),
                 },
             ]
-            repaired = await self.generate_text(
+            repaired = await self._generate_text(
                 stage=f"{stage}:repair",
                 messages=repair_msgs,
                 model_tier=model_tier,
                 prompt_version=prompt_version,
-                trace=trace,
+                response_format=self.json_response_format,
+                repaired=True,
             )
             try:
                 return response_model.model_validate_json(repaired)
             except ValidationError:
-                raise ValueError(f"结构化输出经一次 repair 后仍未通过校验: {exc}") from exc
+                # ValidationError text may embed model output, so never expose it at this boundary.
+                raise LLMStructuredOutputError from None
 
     @staticmethod
     def _strip_extra_fields(content: str, exc: ValidationError) -> dict[str, Any] | None:

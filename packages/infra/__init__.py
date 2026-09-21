@@ -4,7 +4,9 @@ from packages.infra.llm import (
     DeepSeekProvider,
     LLMCallLogger,
     LLMCallRecord,
+    LLMOutputTruncatedError,
     LLMProvider,
+    LLMStructuredOutputError,
     MockProvider,
 )
 from packages.infra.parsing import (
@@ -20,7 +22,9 @@ __all__ = [
     "DeepSeekProvider",
     "LLMCallLogger",
     "LLMCallRecord",
+    "LLMOutputTruncatedError",
     "LLMProvider",
+    "LLMStructuredOutputError",
     "MockProvider",
     "NormalizedDocument",
     "SourceSpan",
