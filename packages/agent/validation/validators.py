@@ -46,6 +46,12 @@ def _duplicates(values: Iterable[str]) -> list[str]:
     return duplicates
 
 
+def _normalize_semantic_value(value: str) -> str:
+    """Apply the canonical whitespace rule without introducing fuzzy matching."""
+
+    return " ".join(value.split())
+
+
 def _append_duplicates(
     issues: list[ValidationIssue],
     *,
@@ -66,17 +72,21 @@ def _validate_character_names_and_aliases(
     alias_owners: dict[str, list[str]] = defaultdict(list)
 
     for character in structure.characters:
-        canonical_owners[character.canonical_name].append(character.id)
-        duplicate_aliases = _duplicates(character.aliases)
+        canonical_name = _normalize_semantic_value(character.canonical_name)
+        canonical_owners[canonical_name].append(character.id)
+        normalized_aliases = [
+            _normalize_semantic_value(alias) for alias in character.aliases
+        ]
+        duplicate_aliases = _duplicates(normalized_aliases)
         if duplicate_aliases:
             issues.append(
                 _issue(
                     "DUPLICATE_CHARACTER_ALIAS",
-                    "A character contains the same exact alias more than once.",
+                    "A character contains the same normalized alias more than once.",
                     [character.id],
                 )
             )
-        for alias in dict.fromkeys(character.aliases):
+        for alias in dict.fromkeys(normalized_aliases):
             alias_owners[alias].append(character.id)
 
     for owners in canonical_owners.values():
@@ -84,7 +94,7 @@ def _validate_character_names_and_aliases(
             issues.append(
                 _issue(
                     "DUPLICATE_CANONICAL_NAME",
-                    "An exact canonical name is owned by more than one character.",
+                    "A normalized canonical name is owned by more than one character.",
                     owners,
                 )
             )
@@ -96,7 +106,7 @@ def _validate_character_names_and_aliases(
             issues.append(
                 _issue(
                     "ALIAS_OWNERSHIP_CONFLICT",
-                    "An exact alias or canonical name is owned by multiple characters.",
+                    "A normalized alias or canonical name is owned by multiple characters.",
                     sorted(conflicting_owners),
                 )
             )

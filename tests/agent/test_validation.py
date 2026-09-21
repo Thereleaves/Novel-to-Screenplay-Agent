@@ -314,27 +314,46 @@ def test_reference_validation_detects_duplicate_ids() -> None:
     } <= _codes(report)
 
 
-def test_alias_ownership_uses_exact_values_without_fuzzy_matching() -> None:
+def test_alias_ownership_normalizes_whitespace_without_fuzzy_matching() -> None:
     spans, structure, screenplay = _artifacts()
-    exact_ok = structure.model_copy(deep=True)
-    exact_ok.characters[0].aliases = [" Captain "]
-    exact_ok.characters[1].canonical_name = "Captain"
-    assert "ALIAS_OWNERSHIP_CONFLICT" not in _codes(
-        validate_references(
-            source_spans=spans,
-            structure=exact_ok,
-            screenplay=screenplay,
-        )
-    )
-
-    conflict = structure.model_copy(deep=True)
-    conflict.characters[1].canonical_name = "Captain"
+    normalized_conflict = structure.model_copy(deep=True)
+    normalized_conflict.characters[0].aliases = ["  Captain\t"]
+    normalized_conflict.characters[1].canonical_name = "Captain"
     report = validate_references(
         source_spans=spans,
-        structure=conflict,
+        structure=normalized_conflict,
         screenplay=screenplay,
     )
     assert "ALIAS_OWNERSHIP_CONFLICT" in _codes(report)
+
+    fuzzy_distinct = structure.model_copy(deep=True)
+    fuzzy_distinct.characters[0].aliases = ["Captain"]
+    fuzzy_distinct.characters[1].canonical_name = "Captains"
+    report = validate_references(
+        source_spans=spans,
+        structure=fuzzy_distinct,
+        screenplay=screenplay,
+    )
+    assert "ALIAS_OWNERSHIP_CONFLICT" not in _codes(report)
+
+
+def test_character_name_and_alias_duplicates_use_normalized_whitespace() -> None:
+    spans, structure, screenplay = _artifacts()
+    duplicated = structure.model_copy(deep=True)
+    duplicated.characters[0].canonical_name = "  Same   Name "
+    duplicated.characters[1].canonical_name = "Same Name"
+    duplicated.characters[0].aliases = ["Captain", " Captain\t"]
+
+    report = validate_references(
+        source_spans=spans,
+        structure=duplicated,
+        screenplay=screenplay,
+    )
+
+    assert {
+        "DUPLICATE_CANONICAL_NAME",
+        "DUPLICATE_CHARACTER_ALIAS",
+    } <= _codes(report)
 
 
 def test_rolebook_consistency_passes_at_full_coverage() -> None:
