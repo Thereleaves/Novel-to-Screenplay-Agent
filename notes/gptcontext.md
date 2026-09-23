@@ -1030,5 +1030,33 @@ SourceSpan[]
   驱动的动态 `1 + N` 调用、完整 Scene spans/cast、fail-fast、canonical transition routing 与
   no-screenplay boundary 均验证通过；focused、Agent、integration、full regression 及 synthetic
   merge 均通过。
-- 当前稳定实现状态为 `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING`。这不等于
-  real S0/S1/FULL PASS；VS1B、真实 screenplay generation 与 A3 均保持 `NOT_STARTED`。
+- 当前稳定实现状态为 `PR21_MERGED_MAIN_VERIFIED / REAL_STRUCTURE_DIAGNOSTICS_COMPLETE /
+  QUALITY_GATE_NOT_SATISFIED`。这不等于 real S0/S1/FULL PASS；VS1B 与真实 screenplay
+  generation 仍为 `NOT_STARTED`。A3 已通过 PR #24 合并，但尚未接入完整 ADAPT/DERIVE/VERIFY。
+
+# 27. 2026-09 Mainline Responsibility Split
+
+PR #21–#25 已进入 main，形成以下稳定边界：
+
+```text
+VS1A orchestration                         → merged
+B Prompt-only feasibility                 → STOP_PROMPT_ONLY
+C bounded Provider completion             → merged / fail closed on length
+A3 deterministic validators + Rolebook    → merged
+D frontend engineering chain              → merged / Mock-first
+VS1B real adapt_scene                      → not started
+```
+
+- v0.1 保持当前 production Prompt asset，但不视为质量已批准；v0.2 保持实验快照，不进入 runtime，
+  不继续累加规则或创建 v0.3。
+- SourceSpan、scene coverage、alias ownership cardinality、candidate grounding、canonical refs、
+  Rolebook consistency 与 evidence integrity 是 A 的确定性软件 invariant。
+- output cap、timeout/retry、`finish_reason`、structured-output capability、stream/thinking controls
+  与安全 telemetry 是 C 的 Provider/runtime 边界。
+- 模糊 alias、弱身份和无法唯一归属的 speaker/scene 语义进入 Human Review；不得 silent/fuzzy
+  fallback，也不得为了 normalization PASS 强制模型制造唯一 owner。
+- D 当前提供可复现的 mock UI、generated OpenAPI types 和 E2E 工程链；缺少正式 endpoints 时
+  不得把 UI fixture types 当作第二套 Domain/API contract。
+- A 负责统一 CI 和最终 integration gate。后续 VS1B 必须先关闭 `screenplay_generate@v0.1`
+  runtime asset、schema-valid pause response 与 deterministic normalization contract，再允许一次
+  bounded Provider diagnostic。

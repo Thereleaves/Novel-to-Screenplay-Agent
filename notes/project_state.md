@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-19
-status: VS1A_AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
+last_updated: 2026-09-23
+status: MAINLINE_RECONCILED / PR21_PR22_PR23_PR24_PR25_MERGED / CI_GATE_LOCAL_PASS / VS1B_NOT_STARTED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_A5_1A_MERGED / PR19_A5_1B_MERGED / PR20_PROMPT_RUNTIME_MERGED / VS1A_BRANCH_PUSHED
+  push_status: PR18_THROUGH_PR25_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: feat/a-vs1a-real-structure-v0.1
-  inspected_commit: ba96c6402195711008f540df36a6873155f0155e
-  published_commit: VS1A_BRANCH_HEAD
-  remote_branch: origin/feat/a-vs1a-real-structure-v0.1
-  pr_status: PR_18_A5_1A_MERGED / PR_19_A5_1B_MERGED / PR_20_PROMPT_RUNTIME_MERGED / VS1A_PR_NOT_DETECTED / PR_5_NOT_MERGED
-  pr_query_status: PR18_PR19_PR20_ANCESTRY_VERIFIED / VS1A_INDEPENDENT_AUDIT_PASS / SYNTHETIC_MERGE_PASS
-  pr_creation: VS1A_PR_NOT_CREATED
+  working_branch: codex/a-mainline-ci
+  inspected_commit: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
+  published_commit: NOT_YET_PUBLISHED
+  remote_branch: NOT_YET_PUBLISHED
+  pr_status: PR21_VS1A_MERGED / PR22_B_FEASIBILITY_MERGED / PR23_C_PROVIDER_MERGED / PR24_A3_MERGED / PR25_D_FRONTEND_MERGED
+  pr_query_status: MAIN_ANCESTRY_VERIFIED / POST_MERGE_REGRESSION_PASSED
+  pr_creation: A_MAINLINE_CI_PR_NOT_CREATED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -196,8 +196,10 @@ prompt_runtime:
   dialogue_attribute: APPROVED_FOR_RUNTIME
   prompt_runtime_asset_missing: RESOLVED
 vs1a_real_structure_extraction:
-  status: AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING / PR_NOT_CREATED
+  status: MERGED_MAIN_VERIFIED / REAL_STRUCTURE_DIAGNOSTICS_COMPLETE / QUALITY_GATE_NOT_SATISFIED
   branch: feat/a-vs1a-real-structure-v0.1
+  pr: 21
+  merge_commit: 8001ad4ab1eb6b8093da355afe8feeeec496be8f
   provider_interface: LLMProvider_DEPENDENCY_INJECTION
   modes: STRUCTURE / ONE_SCENE / FULL
   full_scene_spans: EXACT_COMPLETE_HARD_FAIL
@@ -214,23 +216,33 @@ vs1a_real_structure_extraction:
   audit_scope: SMALL_ORCHESTRATION / TEST_ONLY_FAKE / DYNAMIC_1_PLUS_N / FULL_SCENE_CONTEXT / FAIL_FAST / CANONICAL_ROUTING / NO_SCREENPLAY
   synthetic_merge: PASSED
   cross_owner_diff: ZERO
-  real_provider: NOT_VERIFIED_CREDENTIALS_MISSING
+  real_provider: OFFICIAL_STRUCTURE_TRANSPORT_AND_SCHEMA_PASS / NORMALIZATION_VARIANCE_OBSERVED
+  semantic_quality: CHARACTER_ALIAS_GATES_FAIL / PROMPT_ONLY_ROUTE_STOPPED
   vs1b: NOT_STARTED
 d_frontend:
-  branch: feat/frontend
-  pr: 5
-  previous_audited_commit: cc1ee5c32e99af2db68598c474838c9bf09d8f5f
-  current_audited_commit: 4829f1f2997ac718d96e5e6818b4dd854b688a0b
-  status: BLOCKING_CHANGES_REQUIRED / DELTA_REAUDIT_COMPLETE / D_FURTHER_FIX_REQUIRED
-  behind_main: 2
-  ahead_main: 4
-  merge_conflict: false
-  closed_blockers: [B1_CONFLICT_MARKERS, B4_LINT]
-  open_blockers: [B2_LOCKFILE, B3_BUILD, B5_VITEST, B6_PLAYWRIGHT, B7_REPRODUCIBLE_INSTALL]
-  partially_fixed: [B8_DOMAIN_MOCK_CONTRACT, B9_AGENT_RUNTIME_MOCK_CONTRACT]
-  review_record: notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md
-  merged: false
+  branch: codex/d-frontend-recovery
+  pr: 25
+  audited_commit: 66c67e022cffdd6541be53cc26b5814925f19275
+  merge_commit: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
+  status: ENGINEERING_CHAIN_RECOVERED / MERGED_MAIN_VERIFIED / MOCK_FIRST
+  closed_blockers: [LOCKFILE, NPM_CI, BUILD, LINT, VITEST, PLAYWRIGHT, OPENAPI_GENERATION, DEPENDENCY_AUDIT]
+  open_blockers: []
+  real_api_integration: BLOCKED_BY_MISSING_P0_ENDPOINTS
+  merged: true
   blocks_a2: false
+parallel_batch:
+  b_prompt_feasibility: PR22_MERGED / STOP_PROMPT_ONLY
+  c_provider_runtime: PR23_MERGED / OUTPUT_BOUNDED / LENGTH_FAIL_CLOSED
+  a3_deterministic_core: PR24_MERGED / VALIDATORS_AND_ROLEBOOK_DERIVATION_COMPLETE
+  d_frontend_recovery: PR25_MERGED / MOCK_FIRST_ENGINEERING_CHAIN_COMPLETE
+mainline_ci:
+  owner: A
+  status: IMPLEMENTED / LOCAL_GATES_PASS / PR_NOT_CREATED
+  branch: codex/a-mainline-ci
+  python_gate: PYTEST / RUFF / COMPILEALL / PIP_CHECK
+  web_gate: NPM_CI / LINT / VITEST / BUILD / OPENAPI_DRIFT / NPM_AUDIT / PLAYWRIGHT
+  results: 268_PYTEST / 27_VITEST / 3_PLAYWRIGHT / 0_NPM_VULNERABILITIES
+  provider_calls: 0
 ```
 
 说明：
@@ -516,13 +528,16 @@ LangGraph / tools / A3 / A4 / A5 = not included
 
 ## A3 — Deterministic Core
 
-- [ ] `derive_rolebook()`
-- [ ] `validate_references()`
-- [ ] `validate_rolebook_consistency()`
-- [ ] `validate_evidence_integrity()`
-- [ ] invalid-ID test
-- [ ] rolebook 100% consistency test
-- [ ] evidence ADDITION/rationale test
+- [x] `derive_rolebook()`
+- [x] `validate_references()`
+- [x] `validate_rolebook_consistency()`
+- [x] `validate_evidence_integrity()`
+- [x] invalid-ID test
+- [x] rolebook 100% consistency test
+- [x] evidence ADDITION/rationale test
+
+状态：`MERGED_MAIN_VERIFIED`（PR #24）。A3 提供纯确定性派生与跨产物校验；接入完整
+ADAPT/DERIVE/VERIFY orchestration 仍属于后续 A5，不把库函数完成误写为完整运行时闭环。
 
 ## A4 — Corrections
 
@@ -549,7 +564,7 @@ Stretch:
 
 - [x] Consume B golden fixture
 - [x] Integrate C parser output
-- [ ] Integrate C provider/runtime entry
+- [x] Integrate C provider/runtime entry
 - [x] Integrate B StoryStructure output
 - [x] Integrate Human Review correction
 - [ ] Integrate one `adapt_scene`
@@ -598,18 +613,16 @@ production code。
 - [x] Complete PR #5 delta re-audit at `4829f1f`
 - [x] Clear conflict-marker blocker
 - [x] Make ESLint runnable with zero lint errors
-- [ ] Add the single npm lockfile and pass clean `npm ci`
-- [ ] Fix production build
-- [ ] Fix Vitest imports and execute real tests
-- [ ] Fix Playwright config/dependency root and execute smoke tests
-- [ ] Complete Domain v0.1.3 mock/adapter alignment
-- [ ] Complete A2 RunStatus/Task/lifecycle mock alignment
-- [ ] Realign mocks after C publishes A2-based OpenAPI
-- [ ] Sync current main and request another A integration audit before merge
+- [x] Add the single npm lockfile and pass clean `npm ci`
+- [x] Fix production build
+- [x] Fix Vitest imports and execute real tests
+- [x] Fix Playwright config/dependency root and execute smoke tests
+- [x] Mark mock types as UI-only instead of a second shared contract
+- [x] Generate types deterministically from the published OpenAPI
+- [x] Recover from latest main and pass A integration audit
 
-状态：`BLOCKING_CHANGES_REQUIRED / DELTA_REAUDIT_COMPLETE / D_FURTHER_FIX_REQUIRED /
-NOT_MERGED`。复审记录见 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。这些修复不阻塞
-A2；依赖应通过 contract / fixture 并行推进，避免“等别人写完再开始”。
+状态：`ENGINEERING_CHAIN_RECOVERED / PR25_MERGED_MAIN_VERIFIED / MOCK_FIRST`。真实 API 接入仍
+等待 C/A 发布结构、剧本、角色本和导出 endpoints；当前不得把 mock 页面声称为端到端系统。
 
 # 7. First Vertical Slice Acceptance
 
@@ -634,8 +647,8 @@ A2；依赖应通过 contract / fixture 并行推进，避免“等别人写完�
 
 - [x] VS-0 fixture 范围内所有 ID 引用合法
 - [x] VS-0 fixture 的 `SourceSpan.id` 唯一
-- [ ] Rolebook line coverage = 100%
-- [ ] Rolebook same-line text consistency = 100%
+- [x] Rolebook line coverage = 100%（A3 deterministic contract/integration fixture）
+- [x] Rolebook same-line text consistency = 100%（A3 deterministic contract/integration fixture）
 - [x] VS-0 test-only ScreenplayScene Evidence references valid = 100%
 - [x] ADDITION block 有 rationale
 - [x] VS-0 review correction/confirmation flow tests = 100%
@@ -707,19 +720,28 @@ Evidence Coverage       target ≈ 0.95+
 - Issue #10 已通过 PR #16 合并，B contract closure 已通过 PR #17 合并并完成 main 回归。
 - A5.1a 与 A5.1b 已分别通过 PR #18、PR #19 合并并完成 main regression；B Prompt Runtime
   已通过 PR #20 合并，`PROMPT_RUNTIME_ASSET_MISSING` 已解除。
-- VS1A fake-provider orchestration 与 smoke runner 已完成并通过全量回归；当前唯一 real smoke
-  gate 是缺少 `DEEPSEEK_API_KEY`，因此未声称 real S0/S1/FULL PASS，也未进入 VS1B。
-- D PR #5 delta re-audit confirmed that install/build/Vitest/Playwright and shared-contract blockers
-  remain. Its branch is behind main by two commits but has no current synthetic merge conflict. D
-  must continue independently; this does not block A2 contract review.
+- VS1A 已通过 PR #21 合并。真实 Provider 诊断已证明网络、认证和 Official structured output
+  路径可工作，但 Character/Alias 质量门禁未满足，且 normalization 结果存在方差；不能把一次
+  schema/normalization PASS 写成 VS1A FULL 或质量 gate PASS。
+- B 的 PR #22 已冻结 `STOP_PROMPT_ONLY`：当前 v0.2 只作为实验记录，不进入 production，也不
+  继续通过累加 Prompt 规则设计 v0.3。exact invariant 归 A，completion/timeout 归 C，真实歧义
+  归 Human Review。
+- C 的 PR #23 已为 Provider 增加默认 8192 output cap、`finish_reason=length` fail-closed、可选
+  thinking/reasoning/stream 控制和安全 telemetry；尚未进行新的真实 Provider smoke。
+- A3 已通过 PR #24 合并，确定性 Rolebook 派生、引用、角色本一致性和 evidence validator 已
+  进入 main；尚未接入完整 ADAPT → DERIVE → VERIFY orchestration。
+- D recovery 已通过 PR #25 合并，npm/build/Vitest/Playwright/OpenAPI 工程链恢复；页面仍为
+  Mock-first，真实集成等待缺失的 P0 API endpoints。
+- 当前没有来自 B/C/D 的新未合并工作汇报。A 不据此猜测完成度，以 main、handoff 和自动门禁
+  为唯一事实来源。
 
 已验证的 repository inspection：
 
 ```text
 Formal repository: /labmount/users/202400390026/projects/Novel-to-Screenplay-Agent
 Remote: git@github-novel-screenplay:Thereleaves/Novel-to-Screenplay-Agent.git
-Base: origin/main @ ba96c6402195711008f540df36a6873155f0155e
-Working branch: feat/a-vs1a-real-structure-v0.1
+Base: origin/main @ d856e4daf6ad2b348ce729ee06805cbdf0ad9837
+Working branch: codex/a-mainline-ci
 Python: 3.13.5
 Project dependency: Pydantic >=2.10,<3 (tested with 2.13.5)
 Domain tests: included in full main regression
@@ -734,8 +756,8 @@ VS-0 smoke runner: PASS
 Lint: ruff 0.16.6, passed
 Dependency integrity: pip check passed
 Run compatibility: fresh DB and legacy physical stage-schema DB passed; POST/GET SQLite smoke passed
-Existing teammate code at inspection: C runtime alignment merged through PR #7; B Batch 1 merged
-through PR #9; A4-min merged through PR #12; D PR #5 not merged
+Existing teammate code at inspection: VS1A PR #21, B PR #22, C PR #23, A3 PR #24 and D PR #25
+are all ancestors of current main
 Existing conflicting domain models: none
 B revision delta audit: origin/B @ 864bf32, previous audited 1f4581e is an ancestor
 B branch relation at audit time: behind main 0 / ahead main 2 / synthetic merge conflict none
@@ -771,10 +793,26 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **创建 VS1A PR 并合并；提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 运行。
-> real FULL 通过后才消费 pending reviews、进入 Human Review/A4；VS1B 与 A3 仍未开始。**
+> **先合并 A-owned unified CI gate，使 Python、Web、OpenAPI drift 与浏览器 smoke 成为所有后续
+> PR 的自动门禁；随后只启动 VS1B contract closure：由 B 提供 `screenplay_generate@v0.1`
+> runtime asset 与 schema-valid pause contract，A 审核 deterministic normalization/validation
+> 边界。未关闭该契约前，不调用 Provider、不实现真实 `adapt_scene`、不声称垂直切片完成。**
 
 # 14. Update Log
+
+## 2026-09-23
+
+- 核验 `origin/main@d856e4d` 已包含 PR #21–#25：VS1A、B Prompt feasibility、C Provider
+  runtime controls、A3 deterministic core 与 D frontend recovery 均已合并。
+- 将历史 `CREDENTIALS_MISSING`/`A3 NOT_STARTED`/`D NOT_MERGED` 状态纠正为仓库真实状态；保留
+  real VS1A quality gate 未通过、VS1B 未开始和 D Mock-first 的边界。
+- 按 B 的 `STOP_PROMPT_ONLY` handoff 冻结 v0.2 production promotion：exact invariants 归 A，
+  bounded completion 归 C，真实歧义归 Human Review，不创建 v0.3。
+- 在独立 `codex/a-mainline-ci` worktree 开始统一 CI：Python pytest/Ruff/compileall/pip check；
+  Web npm ci/lint/Vitest/build/OpenAPI drift/npm audit/Playwright。Provider calls 为 0。
+- 本地复验统一门禁：268 pytest、27 Vitest、3 Playwright 通过；Ruff、compileall、pip check、
+  npm lint/build、OpenAPI deterministic regeneration、npm audit 与 YAML parse 均通过。唯一已知
+  非阻断项是前端约 1.20 MB bundle warning 与上游 Starlette/AnyIO deprecation warning。
 
 ## 2026-09-19
 
