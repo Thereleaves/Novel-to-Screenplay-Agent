@@ -12,21 +12,21 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-23
-status: MAINLINE_RECONCILED / PR21_PR22_PR23_PR24_PR25_MERGED / CI_GATE_LOCAL_PASS / VS1B_NOT_STARTED
+status: MAINLINE_RECONCILED / PR21_THROUGH_PR26_MERGED / CI_REMOTE_STATUS_UNAVAILABLE / VS1B_CONTRACT_REVIEW_PREPARED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_THROUGH_PR25_MERGED
+  push_status: PR18_THROUGH_PR26_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-mainline-ci
-  inspected_commit: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
+  working_branch: codex/a-vs1b-contract-review
+  inspected_commit: fd66b7294aea348e2b35adbb01b28fd12319f791
   published_commit: NOT_YET_PUBLISHED
   remote_branch: NOT_YET_PUBLISHED
-  pr_status: PR21_VS1A_MERGED / PR22_B_FEASIBILITY_MERGED / PR23_C_PROVIDER_MERGED / PR24_A3_MERGED / PR25_D_FRONTEND_MERGED
+  pr_status: PR21_VS1A_MERGED / PR22_B_FEASIBILITY_MERGED / PR23_C_PROVIDER_MERGED / PR24_A3_MERGED / PR25_D_FRONTEND_MERGED / PR26_CI_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / POST_MERGE_REGRESSION_PASSED
   pr_creation: A_MAINLINE_CI_PR_NOT_CREATED
   a2_ready: true
@@ -237,11 +237,18 @@ parallel_batch:
   d_frontend_recovery: PR25_MERGED / MOCK_FIRST_ENGINEERING_CHAIN_COMPLETE
 mainline_ci:
   owner: A
-  status: IMPLEMENTED / LOCAL_GATES_PASS / PR_NOT_CREATED
+  status: PR26_MERGED_MAIN_VERIFIED / LOCAL_EQUIVALENT_GATES_PASS / REMOTE_RUN_STATUS_UNAVAILABLE
   branch: codex/a-mainline-ci
   python_gate: PYTEST / RUFF / COMPILEALL / PIP_CHECK
   web_gate: NPM_CI / LINT / VITEST / BUILD / OPENAPI_DRIFT / NPM_AUDIT / PLAYWRIGHT
   results: 268_PYTEST / 27_VITEST / 3_PLAYWRIGHT / 0_NPM_VULNERABILITIES
+  provider_calls: 0
+vs1b_contract_review:
+  owner: A
+  status: BLOCKING_CHANGE_REQUIRED / WAITING_FOR_B_RUNTIME_ASSET
+  review_record: notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md
+  provider_pause_policy: PRE_PROVIDER_DETERMINISTIC_REVIEW_GATE
+  domain_change_required: false
   provider_calls: 0
 ```
 
@@ -793,15 +800,27 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **先合并 A-owned unified CI gate，使 Python、Web、OpenAPI drift 与浏览器 smoke 成为所有后续
-> PR 的自动门禁；随后只启动 VS1B contract closure：由 B 提供 `screenplay_generate@v0.1`
-> runtime asset 与 schema-valid pause contract，A 审核 deterministic normalization/validation
-> 边界。未关闭该契约前，不调用 Provider、不实现真实 `adapt_scene`、不声称垂直切片完成。**
+> **等待并审计 B 的 `screenplay_generate@v0.1` runtime asset：必须包含 deterministic
+> `build_messages()`、合成测试和明确的 dialogue omission policy。未解决 review 必须由 A
+> orchestration 在 Provider 前暂停，不能依赖模型返回 `blocks=[]`。B 交付通过后，再实现 A-owned
+> raw screenplay normalization；此前不调用 Provider、不实现真实 `adapt_scene`。**
 
 # 14. Update Log
 
 ## 2026-09-23
 
+- 核验 PR #26 已合并到 `origin/main@fd66b72`，CI workflow 文件存在于 main。私有仓库且当前
+  环境无 GitHub API/CLI 凭据，远端首次 Actions run 状态无法独立读取，因此记录为
+  `REMOTE_RUN_STATUS_UNAVAILABLE`，不臆测 PASS/FAIL。
+- 在 PR #26 合并后的同一 main 基线上复跑等价门禁：268 pytest、27 Vitest、3 Playwright、
+  Ruff、compileall、pip check、npm lint/build、OpenAPI drift 与 npm audit 全部通过；Provider
+  calls 为 0。该结果是本地 post-merge evidence，不冒充 GitHub Actions 远端状态。
+- 完成 A 的 VS1B contract pre-review。当前 B 文档仍为 `DRAFT_FOR_REVIEW`，仓库没有
+  `screenplay_generate_v0_1.py` runtime asset 或对应测试，状态为 `WAITING_FOR_B_RUNTIME_ASSET`。
+- 冻结 review-first 行为：任何当前场景 PENDING review 都在 Provider 调用前确定性暂停并保持
+  REVIEW/WAITING_REVIEW，Provider calls 必须为 0；不再让模型用歧义的 `blocks=[]` 表达暂停。
+- 新增 `notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`，列出 B runtime builder、A normalizer、
+  synthetic tests、merge gate 与 Provider gate；不修改 Prompt、Domain、Provider 或 production。
 - 核验 `origin/main@d856e4d` 已包含 PR #21–#25：VS1A、B Prompt feasibility、C Provider
   runtime controls、A3 deterministic core 与 D frontend recovery 均已合并。
 - 将历史 `CREDENTIALS_MISSING`/`A3 NOT_STARTED`/`D NOT_MERGED` 状态纠正为仓库真实状态；保留
