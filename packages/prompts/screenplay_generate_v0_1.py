@@ -1,0 +1,319 @@
+"""``screenplay_generate@v0.1`` runtime asset（B-owned）。
+
+来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
+与输入 payload 逐字对齐该文档 §8 / §2。
+
+VS1B 契约依据：``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §2 / §3。
+
+- **暂停是 Provider 之前的确定性编排**：含 PENDING 台词的输入在构造期以 ``ValueError``
+  本地拒绝，本 asset 与模型输出都不存在 ``blocks=[]`` 暂停路径；
+- **omission 语义（B 表态）：exactly-once** —— 每条已 review 的输入台词（含旁白）
+  必须恰好被一个输出块引用：``line_id`` 全覆盖且各恰好出现一次，漏写、拆分、合并
+  均判失败。语义声明见 ``notes/handoffs/B_VS1B_SCREENPLAY_GENERATE_HANDOFF.md``。
+
+本模块只做 ``Scene + cast + reviewed dialogues + SourceSpan[] → deterministic messages``：
+
+- 不调用 Provider、不读取 API key、不发起网络请求；
+- 不生成任何 canonical ID（``block:`` ID 由 A 的 raw→canonical normalizer 确定性分配）；
+- 不定义第二套 raw schema（``RawScreenplayScene`` 形状以 notes/prompts/*.md §3 为准）。
+"""
+
+from __future__ import annotations
+
+import json
+
+from packages.domain import (
+    Character,
+    DialogueLine,
+    Phase,
+    ReviewStatus,
+    Scene,
+    SourceSpan,
+    SpeakerType,
+    Task,
+)
+
+PROMPT_ID = "screenplay_generate"
+PROMPT_VERSION = "v0.1"
+MODEL_TIER = "quality"
+RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
+
+# 运行时映射（Domain v0.1.3 / A_VS1B_CONTRACT_REVIEW_GATE §3）：
+# Phase.ADAPT / Task.ADAPT_SCENE
+PHASE = Phase.ADAPT.value
+TASK = Task.ADAPT_SCENE.value
+
+SCHEMA_VERSION = "0.1"
+
+SYSTEM_MESSAGE = """你是剧本改编器。任务：把一个已完成人工确认的场景（Scene + 已确认台词）转写为
+target_format 指定形态的剧本场景（ScreenplayScene），要求块级可追溯。
+只输出 JSON，不输出任何解释或 Markdown 代码块。
+
+台词覆盖硬规则（exactly-once）：
+1. 输入的每一条台词都必须恰好被一个输出块引用：全部 line_id 都要出现，且每个
+   line_id 在全部输出块中恰好出现一次；不得漏写、拆分或合并台词。
+2. speaker_type=CHARACTER 的台词 → 输出 DIALOGUE 块：speaker_id 与 confidence
+   原样照抄输入值，line_id 引用该台词，不得改动或另指他人。
+3. speaker_type=NARRATOR / INNER_VOICE 的台词（speaker_id 为 null）→ 输出 ACTION
+   块（旁白/画外音），line_id 引用该台词，speaker_id 必须为 null；禁止把这类
+   台词输出为 DIALOGUE 块。
+
+输出结构硬规则：
+4. block_type ∈ {SCENE_HEADING, ACTION, DIALOGUE, PARENTHETICAL, TRANSITION}，
+   首块必须是 SCENE_HEADING（格式：内景/外景 - 地点 - 时间）。
+5. 每块必须带 source_span_ids（只能引用输入 source_spans 中出现过的 span id，
+   不得编造任何 ID）；确实无来源的块必须 transformation_type="ADDITION" 且
+   rationale 非空。
+6. transformation_type ∈ {QUOTE, PARAPHRASE, VISUALIZE, COMPRESS, ADDITION}：
+   关键原句用 QUOTE，改写用 PARAPHRASE，心理/描写转动作用 VISUALIZE，
+   背景压缩用 COMPRESS，新增桥接用 ADDITION。
+7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
+8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。"""
+
+# §6 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
+REPAIR_HINT = (
+    "只输出修正后的 JSON。每条输入台词的 line_id 都必须恰好被一个块引用。"
+    "DIALOGUE 块必须有非空 speaker_id 且来自输入 cast；NARRATOR / INNER_VOICE 台词"
+    "只能是 ACTION 块且 speaker_id 为 null。没有 source_span_ids 的块必须是 "
+    "ADDITION 且 rationale 非空。不得新增任何 ID。"
+)
+
+
+def _order_key(span: SourceSpan) -> tuple[int, int]:
+    """叙事顺序：先章后段。保证输出与输入排列无关，只由 span 自身决定。"""
+    return (span.chapter_index, span.paragraph_index)
+
+
+def _project_segment(entity_id: str) -> str | None:
+    """从 canonical ID 取 project 段。
+
+    ``char:{project}:{ordinal}`` / ``scene:{project}:{ordinal}`` /
+    ``chapter:{project}:{ordinal}`` 的 project 在第 2 段；
+    ``line:{scene_id}:{ordinal}`` 内嵌完整 scene_id，project 在第 3 段。
+    非 canonical 形状返回 None（调用方只对可判定实体做 project 混用检查）。
+    """
+    parts = entity_id.split(":")
+    if len(parts) >= 3 and parts[0] in {"char", "scene", "chapter"}:
+        return parts[1]
+    if len(parts) >= 4 and parts[0] == "line" and parts[1] == "scene":
+        return parts[2]
+    return None
+
+
+def _span_payload(span: SourceSpan) -> dict[str, object]:
+    return {
+        "id": span.id,
+        "chapter_index": span.chapter_index,
+        "paragraph_index": span.paragraph_index,
+        "normalized_text": span.normalized_text,
+    }
+
+
+def _scene_payload(scene: Scene) -> dict[str, object]:
+    return {
+        "scene_id": scene.id,
+        "location": scene.location,
+        "time_of_day": scene.time_of_day.value if scene.time_of_day is not None else None,
+        "summary": scene.summary,
+        "beats": list(scene.beats),
+    }
+
+
+def _cast_payload(character: Character) -> dict[str, object]:
+    """角色投影含 role_type / traits：剧本化写作需要人物设定来保留口吻。"""
+    return {
+        "character_id": character.id,
+        "canonical_name": character.canonical_name,
+        "aliases": list(character.aliases),
+        "role_type": character.role_type,
+        "traits": list(character.traits),
+    }
+
+
+def _dialogue_payload(line: DialogueLine) -> dict[str, object]:
+    """已 review 台词投影：不含 reasoning / alternative_speakers / review_reason
+    等 raw-only 字段，也不含 flagged（PENDING 在构造期已拒绝，不存在该状态）。"""
+    return {
+        "line_id": line.id,
+        "speaker_id": line.speaker_id,
+        "speaker_type": line.speaker_type.value,
+        "text": line.text,
+        "emotion": line.emotion,
+        "cue_before": line.cue_before,
+        "source_span_ids": list(line.source_span_ids),
+        "confidence": line.confidence,
+    }
+
+
+def _validate_spans(scene: Scene, source_spans: list[SourceSpan]) -> list[SourceSpan]:
+    """spans 必须与 ``Scene.source_span_ids`` 精确一一对应（双向）。"""
+    if not source_spans:
+        raise ValueError("screenplay_generate 至少需要一个 SourceSpan")
+
+    span_ids = [span.id for span in source_spans]
+    if len(set(span_ids)) != len(span_ids):
+        raise ValueError("source_spans 中存在重复的 span id")
+
+    allowed = set(scene.source_span_ids)
+    outside = sorted(set(span_ids) - allowed)
+    if outside:
+        raise ValueError(f"source_spans 只能取自当前 Scene，越界 span: {outside}")
+    missing = sorted(allowed - set(span_ids))
+    if missing:
+        # 精确覆盖：少传会让模型丢失可引用的原文证据，Evidence Coverage 天花板
+        # 被拉低——这种质量损失不能无护栏（与 cast 同强度，见 handoff 影响注记）。
+        raise ValueError(
+            "source_spans 必须精确覆盖当前 Scene.source_span_ids，"
+            f"缺失: {missing}（解析不到 SourceSpan 实体属于上游数据缺陷，不得静默少传）"
+        )
+    return sorted(source_spans, key=_order_key)
+
+
+def _validate_cast(scene: Scene, cast_characters: list[Character]) -> list[Character]:
+    """cast 必须与 ``Scene.cast_ids`` 精确一一对应（双向）。"""
+    cast_ids = set(scene.cast_ids)
+    given = [character.id for character in cast_characters]
+    if len(set(given)) != len(given):
+        raise ValueError("cast 中存在重复的 character id")
+    outside = sorted(set(given) - cast_ids)
+    if outside:
+        raise ValueError(
+            "cast 只能包含当前 Scene.cast_ids 中的 canonical Character，"
+            f"越界: {outside}"
+        )
+    missing = sorted(cast_ids - set(given))
+    if missing:
+        raise ValueError(
+            "cast 必须完整覆盖当前 Scene.cast_ids，缺失: "
+            f"{missing}（解析不到 Character 实体属于上游数据缺陷，不得静默少传）"
+        )
+    return sorted(cast_characters, key=lambda item: item.id)
+
+
+def _validate_dialogues(
+    scene: Scene, cast_ids: set[str], dialogues: list[DialogueLine]
+) -> list[DialogueLine]:
+    """逐条校验台词可进入改编：同场景、已 review、说话人合法、证据不越界。"""
+    ordered = sorted(dialogues, key=lambda item: item.id)
+    line_ids = [line.id for line in ordered]
+    if len(set(line_ids)) != len(line_ids):
+        raise ValueError("dialogues 中存在重复的 line id")
+
+    scene_span_ids = set(scene.source_span_ids)
+    for line in ordered:
+        if line.scene_id != scene.id:
+            raise ValueError(
+                f"dialogues 含其他 Scene 的台词: {line.id}（scene_id={line.scene_id}）"
+            )
+        if line.review_status is ReviewStatus.PENDING:
+            # VS1B §2：暂停是 Provider 之前的确定性编排。存在 PENDING 台词时
+            # 编排层必须停在 REVIEW / WAITING_REVIEW，不得调用本 asset；
+            # 模型输出不存在 blocks=[] 暂停路径。
+            raise ValueError(
+                f"输入含未解决 review 的台词（line_id={line.id}, "
+                "review_status=PENDING）。应停留在 REVIEW，零 Provider 调用。"
+            )
+        if line.speaker_type is SpeakerType.UNKNOWN:
+            raise ValueError(
+                f"输入含 UNKNOWN 说话人的台词: {line.id}（应先经 REASSIGN_SPEAKER）"
+            )
+        if line.speaker_type is SpeakerType.CHARACTER:
+            if line.speaker_id is None or not line.speaker_id.strip():
+                raise ValueError(f"CHARACTER 台词缺少非空 speaker_id: {line.id}")
+            if line.speaker_id not in cast_ids:
+                raise ValueError(
+                    f"台词 speaker 不在 Scene.cast_ids 内: {line.id} "
+                    f"speaker={line.speaker_id}"
+                )
+        else:
+            # NARRATOR / INNER_VOICE 的 canonical 形状即 speaker_id=None
+            #（dialogue_attribute@v0.1 的输出契约）；带值属于上游数据缺陷。
+            if line.speaker_id is not None:
+                raise ValueError(
+                    f"{line.speaker_type.value} 台词的 speaker_id 必须为 null: {line.id}"
+                )
+        foreign_spans = sorted(set(line.source_span_ids) - scene_span_ids)
+        if foreign_spans:
+            raise ValueError(
+                f"台词引用了本场之外的 span: {line.id} -> {foreign_spans}"
+            )
+    return ordered
+
+
+def _validate_project_context(
+    scene: Scene,
+    cast_characters: list[Character],
+    dialogues: list[DialogueLine],
+) -> None:
+    """防御性检查：不允许混合不同 project 的实体进入同一次调用。"""
+    scene_project = _project_segment(scene.id)
+    if scene_project is None:
+        return
+    entity_ids = [character.id for character in cast_characters]
+    entity_ids.extend(line.id for line in dialogues)
+    mismatched = sorted(
+        {
+            entity_id
+            for entity_id in entity_ids
+            if (project := _project_segment(entity_id)) is not None
+            and project != scene_project
+        }
+    )
+    if mismatched:
+        raise ValueError(
+            f"输入混合了不同 project 的实体（scene project={scene_project}）: {mismatched}"
+        )
+
+
+def build_payload(
+    scene: Scene,
+    cast_characters: list[Character],
+    dialogues: list[DialogueLine],
+    source_spans: list[SourceSpan],
+    *,
+    target_format: str,
+) -> dict[str, object]:
+    """构造 §2 的 user message payload（确定性：同输入恒等输出）。"""
+    if not isinstance(target_format, str) or not target_format.strip():
+        raise ValueError("screenplay_generate 需要非空 target_format")
+
+    ordered_spans = _validate_spans(scene, source_spans)
+    ordered_cast = _validate_cast(scene, cast_characters)
+    ordered_dialogues = _validate_dialogues(
+        scene, set(scene.cast_ids), dialogues
+    )
+    _validate_project_context(scene, ordered_cast, ordered_dialogues)
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "target_format": target_format,
+        "scene": _scene_payload(scene),
+        "cast": [_cast_payload(character) for character in ordered_cast],
+        "dialogues": [_dialogue_payload(line) for line in ordered_dialogues],
+        "source_spans": [_span_payload(span) for span in ordered_spans],
+    }
+
+
+def build_messages(
+    scene: Scene,
+    cast_characters: list[Character],
+    dialogues: list[DialogueLine],
+    source_spans: list[SourceSpan],
+    *,
+    target_format: str,
+) -> list[dict[str, str]]:
+    """§3.1 冻结签名（A_VS1B_CONTRACT_REVIEW_GATE §3）：
+    ``Scene + cast + reviewed dialogues + SourceSpans → messages``。
+
+    ``dialogues`` 只接受已 review（非 PENDING）的台词；存在未解决 review 时
+    编排层应停在 REVIEW / WAITING_REVIEW，本调用根本不应发生。
+    ``cast_characters`` / ``source_spans`` 必须与 ``Scene.cast_ids`` /
+    ``Scene.source_span_ids`` 精确一一对应。
+    """
+    payload = build_payload(
+        scene, cast_characters, dialogues, source_spans, target_format=target_format
+    )
+    return [
+        {"role": "system", "content": SYSTEM_MESSAGE},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
