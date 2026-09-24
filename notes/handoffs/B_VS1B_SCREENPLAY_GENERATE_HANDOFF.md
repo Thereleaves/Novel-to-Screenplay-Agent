@@ -53,6 +53,7 @@ B **接受**评审门 §2 的裁定：暂停是 Provider 之前的确定性编�
 7. **payload 移除** `local_canon` / `neighbor_summary` / `flagged`——均不在冻结签名内；`flagged` 在暂停前移后无语义。cast 投影含 `role_type` / `traits`（保留口吻需要人物设定，草案 §2 原有）。
 8. **DIALOGUE 块 confidence 指令为照抄输入台词值**（确定性）；其余块 confidence 可空。
 9. 文档元数据表移除 `temperature: 0.5` 行——P0 的 `generate_json()` 不传 temperature（C 侧控制，未接线），不文档化不存在的旋钮。
+10. 复审补强：拒绝同一调用混合 `document_id` 的 SourceSpan、`line_id` 内嵌 Scene ID 与 `DialogueLine.scene_id` 不一致，以及 Scene 的 `chapter_id` 跨 project；对应 B-owned 回归测试已加入。
 
 ## 5. B-owned 测试覆盖（对照评审门 §5）
 
@@ -60,8 +61,8 @@ B **接受**评审门 §2 的裁定：暂停是 Provider 之前的确定性编�
 |---|---|
 | metadata and import/export contract | `test_metadata` / `test_prompt_version_string_matches_record_convention` / `test_model_tier_is_a_real_provider_tier` / `test_exported_from_package_root` |
 | deterministic payload/message order | `test_same_input_produces_exact_same_messages` / `test_serialization_is_order_independent` / `test_dialogues_projection_and_order` |
-| exact Scene spans and exact cast coverage | `test_rejects_*_span_*`（4 条）/ `test_rejects_cast_outside_scene_cast_ids` / `test_rejects_incomplete_cast_coverage` / `test_rejects_duplicate_cast_entries` |
-| PENDING/non-canonical dialogue rejected before Provider | `test_rejects_pending_dialogue` / `test_rejects_unknown_speaker_dialogue` / `test_rejects_character_line_missing_speaker` / `test_rejects_speaker_outside_cast` / `test_rejects_narrator_with_speaker_id` / `test_rejects_cross_scene_dialogue` |
+| exact Scene spans and exact cast coverage | `test_rejects_*_span_*`（4 条）/ `test_rejects_mixed_source_documents` / `test_rejects_cast_outside_scene_cast_ids` / `test_rejects_incomplete_cast_coverage` / `test_rejects_duplicate_cast_entries` |
+| PENDING/non-canonical dialogue rejected before Provider | `test_rejects_pending_dialogue` / `test_rejects_unknown_speaker_dialogue` / `test_rejects_character_line_missing_speaker` / `test_rejects_speaker_outside_cast` / `test_rejects_narrator_with_speaker_id` / `test_rejects_cross_scene_dialogue` / `test_rejects_line_id_encoding_another_scene` / `test_rejects_chapter_from_foreign_project` |
 | no source text, Prompt or schema is printed | `test_error_does_not_leak_span_text` / `test_error_does_not_leak_dialogue_text` / `test_error_does_not_leak_prompt_or_schema` |
 | no transport import, API key read or Provider call | `test_no_network_no_api_key_no_provider` / `test_module_has_no_transport_imports` / `test_asset_defines_no_raw_schema` |
 
@@ -75,5 +76,5 @@ B **接受**评审门 §2 的裁定：暂停是 Provider 之前的确定性编�
 
 ## 7. 本地验证
 
-- `pytest tests/prompts/`：80 passed（含新增 asset 契约测试与扩展后的 sync 护栏）。
+- `pytest tests/prompts/`：83 passed（含新增 asset 契约测试与扩展后的 sync 护栏）。
 - 全量门禁见 PR 描述（pytest / ruff / compileall / pip check）。

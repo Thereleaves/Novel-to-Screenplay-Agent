@@ -31,6 +31,7 @@ from packages.domain import (
     SourceSpan,
     SpeakerType,
     Task,
+    make_dialogue_line_id,
 )
 
 PROMPT_ID = "screenplay_generate"
@@ -153,6 +154,8 @@ def _validate_spans(scene: Scene, source_spans: list[SourceSpan]) -> list[Source
     span_ids = [span.id for span in source_spans]
     if len(set(span_ids)) != len(span_ids):
         raise ValueError("source_spans 中存在重复的 span id")
+    if len({span.document_id for span in source_spans}) != 1:
+        raise ValueError("source_spans 必须来自同一 document_id")
 
     allowed = set(scene.source_span_ids)
     outside = sorted(set(span_ids) - allowed)
@@ -205,6 +208,14 @@ def _validate_dialogues(
             raise ValueError(
                 f"dialogues 含其他 Scene 的台词: {line.id}（scene_id={line.scene_id}）"
             )
+        prefix = f"line:{scene.id}:"
+        ordinal = line.id.removeprefix(prefix) if line.id.startswith(prefix) else ""
+        if (
+            not ordinal.isdecimal()
+            or int(ordinal) < 1
+            or make_dialogue_line_id(scene.id, int(ordinal)) != line.id
+        ):
+            raise ValueError(f"台词 line_id 与当前 Scene/project 不一致: {line.id}")
         if line.review_status is ReviewStatus.PENDING:
             # VS1B §2：暂停是 Provider 之前的确定性编排。存在 PENDING 台词时
             # 编排层必须停在 REVIEW / WAITING_REVIEW，不得调用本 asset；
@@ -249,7 +260,8 @@ def _validate_project_context(
     scene_project = _project_segment(scene.id)
     if scene_project is None:
         return
-    entity_ids = [character.id for character in cast_characters]
+    entity_ids = [scene.chapter_id]
+    entity_ids.extend(character.id for character in cast_characters)
     entity_ids.extend(line.id for line in dialogues)
     mismatched = sorted(
         {

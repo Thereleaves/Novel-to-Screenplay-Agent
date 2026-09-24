@@ -81,16 +81,16 @@ class RawScreenplayScene(BaseModel):
 
 | 拒绝条件 | 说明 |
 |---|---|
-| 空 / 重复 / 越界 / 缺失 SourceSpan | 与 `Scene.source_span_ids` 精确一一对应（双向；严格度高于评审门字面清单，见 handoff 影响注记） |
+| 空 / 重复 / 越界 / 缺失 / 混合 document_id 的 SourceSpan | 与 `Scene.source_span_ids` 精确一一对应，且来自同一源文档（双向；严格度高于评审门字面清单，见 handoff 影响注记） |
 | cast 越界 / 缺失 / 重复 | 与 `Scene.cast_ids` 精确一一对应 |
-| 台词来自其他 Scene | `DialogueLine.scene_id != scene.id` |
+| 台词来自其他 Scene | `DialogueLine.scene_id != scene.id`，或 canonical `line_id` 内嵌的 Scene ID 与当前 Scene 不一致 |
 | PENDING 台词 | 停在 REVIEW，零 Provider 调用 |
 | UNKNOWN 说话人 | 应先经 REASSIGN_SPEAKER 清除 |
 | CHARACTER 台词缺非空 speaker_id | Domain 硬不变量的构造期兜底 |
 | speaker 不在 `Scene.cast_ids` 内 | 防说话人漂移 |
 | NARRATOR / INNER_VOICE 台词带非空 speaker_id | 上游数据缺陷（canonical 形状即 null） |
 | 台词引用本场之外的 span | 防证据越界进入 payload |
-| 混合不同 project 的实体 | 防御性检查（`char:` / `scene:` / `line:` / `chapter:` 的 project 段比对） |
+| 混合不同 project 的实体 | 防御性检查（Scene 的 `chapter_id` 及 cast/line ID 的 project 段比对） |
 | `target_format` 为空 | 非空字符串才可调用 |
 
 **模型输出不存在 `blocks=[]` 暂停路径**：v0.1 草案中「输出 `blocks=[]` 并说明暂停」的指令已删除。

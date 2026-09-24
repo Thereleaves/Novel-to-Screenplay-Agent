@@ -299,6 +299,22 @@ def test_rejects_incomplete_span_coverage(scene, cast, dialogues, spans) -> None
         build(scene, cast, dialogues, spans[:2])
 
 
+def test_rejects_mixed_source_documents(scene, cast, spans) -> None:
+    foreign = SourceSpan(
+        id="src:other_doc:0:20",
+        document_id="other_doc",
+        chapter_index=0,
+        paragraph_index=20,
+        original_text="其他文档",
+        normalized_text="其他文档",
+    )
+    mixed_scene = scene.model_copy(
+        update={"source_span_ids": [*scene.source_span_ids, foreign.id]}
+    )
+    with pytest.raises(ValueError, match="document_id"):
+        build(mixed_scene, cast, [], [*spans, foreign])
+
+
 # --- 输入护栏：cast 精确覆盖 ---------------------------------------------------
 
 
@@ -337,6 +353,14 @@ def test_rejects_cross_scene_dialogue(scene, cast, spans) -> None:
     )
     with pytest.raises(ValueError, match="其他 Scene"):
         build(scene, cast, [stray], spans)
+
+
+def test_rejects_line_id_encoding_another_scene(scene, cast, dialogues, spans) -> None:
+    wrong_id = dialogues[0].model_copy(
+        update={"id": "line:scene:proj_golden:0009:0001"}
+    )
+    with pytest.raises(ValueError, match="line_id 与当前 Scene"):
+        build(scene, cast, [wrong_id], spans)
 
 
 def test_rejects_pending_dialogue(scene, cast, spans) -> None:
@@ -467,6 +491,14 @@ def test_rejects_mixed_project_entities(spans) -> None:
         asset.build_messages(
             scene, cast, [], spans, target_format="short_drama"
         )
+
+
+def test_rejects_chapter_from_foreign_project(scene, cast, spans) -> None:
+    wrong_chapter = scene.model_copy(
+        update={"chapter_id": "chapter:proj_other:0001"}
+    )
+    with pytest.raises(ValueError, match="project"):
+        build(wrong_chapter, cast, [], spans)
 
 
 def test_rejects_dialogue_from_foreign_project(scene, cast, spans) -> None:
