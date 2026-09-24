@@ -1,0 +1,350 @@
+"""A-owned VS1B pre-Provider and raw-to-canonical contract tests."""
+
+from __future__ import annotations
+
+import pytest
+from pydantic import ValidationError
+
+from packages.agent import (
+    AgentState,
+    RawBlock,
+    RawScreenplayScene,
+    RunLifecycleStatus,
+    normalize_screenplay_scene,
+    prepare_adapt_scene,
+    validate_evidence_integrity,
+    validate_references,
+)
+from packages.domain import (
+    CanonicalScreenplay,
+    Character,
+    DialogueLine,
+    EvidenceLevel,
+    Phase,
+    ReviewStatus,
+    Scene,
+    SourceSpan,
+    SpeakerType,
+    StoryStructure,
+)
+
+SCENE_ID = "scene:demo:0001"
+CHAR_ID = "char:demo:0001"
+CHAR_LINE_ID = f"line:{SCENE_ID}:0001"
+NARRATOR_LINE_ID = f"line:{SCENE_ID}:0002"
+
+
+def _span(index: int) -> SourceSpan:
+    return SourceSpan(
+        id=f"src:doc_demo:0:{index}",
+        document_id="doc_demo",
+        chapter_index=0,
+        paragraph_index=index,
+        original_text=f"source {index}",
+        normalized_text=f"source {index}",
+    )
+
+
+def _context() -> tuple[AgentState, Scene, StoryStructure, list[SourceSpan]]:
+    spans = [_span(0), _span(1), _span(2)]
+    scene = Scene(
+        id=SCENE_ID,
+        chapter_id="chapter:demo:0001",
+        source_span_ids=[spans[0].id, spans[1].id],
+        cast_ids=[CHAR_ID],
+        summary="A short scene",
+        confidence=0.9,
+    )
+    structure = StoryStructure(
+        characters=[Character(id=CHAR_ID, canonical_name="A")],
+        scenes=[scene],
+        dialogues=[
+            DialogueLine(
+                id=CHAR_LINE_ID,
+                scene_id=SCENE_ID,
+                speaker_id=CHAR_ID,
+                speaker_type=SpeakerType.CHARACTER,
+                text="Hello",
+                source_span_ids=[spans[0].id],
+                evidence_level=EvidenceLevel.E1,
+                confidence=0.9,
+                review_status=ReviewStatus.APPROVED,
+            ),
+            DialogueLine(
+                id=NARRATOR_LINE_ID,
+                scene_id=SCENE_ID,
+                speaker_type=SpeakerType.NARRATOR,
+                text="The rain stops",
+                source_span_ids=[spans[1].id],
+                evidence_level=EvidenceLevel.E1,
+                confidence=0.8,
+                review_status=ReviewStatus.NOT_REQUIRED,
+            ),
+        ],
+    )
+    state = AgentState(
+        run_id="run:demo:0001",
+        project_id="demo",
+        source_artifact_id="source:demo:0001",
+        phase=Phase.ADAPT,
+        lifecycle_status=RunLifecycleStatus.RUNNING,
+    )
+    return state, scene, structure, spans
+
+
+def _raw() -> RawScreenplayScene:
+    return RawScreenplayScene(
+        source_scene_id=SCENE_ID,
+        blocks=[
+            RawBlock(
+                block_type="SCENE_HEADING",
+                text="INT. ROOM - DAY",
+                source_span_ids=[_span(0).id],
+                transformation_type="PARAPHRASE",
+            ),
+            RawBlock(
+                block_type="DIALOGUE",
+                line_id=CHAR_LINE_ID,
+                speaker_id=CHAR_ID,
+                text="Hello",
+                source_span_ids=[_span(0).id],
+                transformation_type="QUOTE",
+                confidence=0.9,
+                reasoning="raw-only private thought",
+            ),
+            RawBlock(
+                block_type="ACTION",
+                line_id=NARRATOR_LINE_ID,
+                text="The rain stops",
+                source_span_ids=[_span(1).id],
+                transformation_type="VISUALIZE",
+            ),
+            RawBlock(
+                block_type="ACTION",
+                text="A beat of silence",
+                transformation_type="ADDITION",
+                rationale="Connect the two beats",
+            ),
+        ],
+    )
+
+
+def _normalize(
+    raw: RawScreenplayScene,
+    scene: Scene,
+    structure: StoryStructure,
+    spans: list[SourceSpan],
+):
+    return normalize_screenplay_scene(
+        raw,
+        scene=scene,
+        structure=structure,
+        source_spans=spans,
+        project_id="demo",
+        target_format="short_drama",
+    )
+
+
+def test_valid_scene_is_deterministic_domain_valid_and_strips_reasoning() -> None:
+    _, scene, structure, spans = _context()
+    raw = _raw()
+    before = raw.model_dump(mode="json")
+    before_structure = structure.model_dump(mode="json")
+    before_spans = [span.model_dump(mode="json") for span in spans]
+    first = _normalize(raw, scene, structure, spans)
+    assert first == _normalize(raw, scene, structure, spans)
+    assert raw.model_dump(mode="json") == before
+    assert structure.model_dump(mode="json") == before_structure
+    assert [span.model_dump(mode="json") for span in spans] == before_spans
+    assert first.id == "screenplay-scene:demo:0001"
+    assert [block.id for block in first.blocks] == [
+        f"block:{first.id}:{ordinal:04d}" for ordinal in range(1, 5)
+    ]
+    assert "reasoning" not in first.model_dump_json()
+    screenplay = CanonicalScreenplay(
+        id="screenplay:demo:test", project_id="demo", scenes=[first]
+    )
+    assert validate_references(
+        source_spans=spans, structure=structure, screenplay=screenplay
+    ).passed
+    assert validate_evidence_integrity(
+        source_spans=spans, structure=structure, screenplay=screenplay
+    ).passed
+
+
+def test_one_scene_normalizes_with_other_scenes_in_structure() -> None:
+    _, scene, structure, spans = _context()
+    other_span = _span(3)
+    other_scene_id = "scene:demo:0002"
+    structure.scenes.append(
+        Scene(
+            id=other_scene_id,
+            chapter_id="chapter:demo:0001",
+            source_span_ids=[other_span.id],
+            summary="Another scene",
+            confidence=0.9,
+        )
+    )
+    structure.dialogues.append(
+        DialogueLine(
+            id=f"line:{other_scene_id}:0001",
+            scene_id=other_scene_id,
+            speaker_type=SpeakerType.NARRATOR,
+            text="Elsewhere",
+            source_span_ids=[other_span.id],
+            evidence_level=EvidenceLevel.E1,
+            confidence=0.9,
+            review_status=ReviewStatus.NOT_REQUIRED,
+        )
+    )
+
+    result = _normalize(_raw(), scene, structure, spans[:2])
+    assert result.source_scene_id == scene.id
+
+
+@pytest.mark.parametrize("field,value", [
+    ("block_type", "INVALID"),
+    ("transformation_type", "UNKNOWN"),
+])
+def test_raw_model_rejects_unrecognized_enums(field: str, value: str) -> None:
+    data = _raw().blocks[0].model_dump()
+    data[field] = value
+    with pytest.raises(ValidationError):
+        RawBlock.model_validate(data)
+
+
+def test_raw_model_rejects_model_supplied_ids() -> None:
+    data = _raw().blocks[0].model_dump()
+    data["id"] = "block:invented"
+    with pytest.raises(ValidationError):
+        RawBlock.model_validate(data)
+
+
+@pytest.mark.parametrize("change,match", [
+    ("empty", "at least one block"),
+    ("wrong_scene", "source_scene_id"),
+    ("wrong_first", "SCENE_HEADING"),
+    ("unknown_line", "Unknown input line_id"),
+    ("duplicate_line", "Duplicate input line_id"),
+    ("missing_line", "omitted input line_ids"),
+    ("speaker_drift", "Speaker drift"),
+    ("confidence_drift", "Confidence drift"),
+    ("dialogue_without_line", "requires line_id"),
+    ("character_as_action", "Character line must be DIALOGUE"),
+    ("narrator_as_dialogue", "Narrator/inner-voice line must be ACTION"),
+    ("unknown_evidence", "Invalid evidence"),
+    ("outside_evidence", "Invalid evidence"),
+    ("duplicate_evidence", "Duplicate evidence"),
+    ("missing_evidence", "justified ADDITION"),
+    ("addition_without_reason", "justified ADDITION"),
+    ("cast_drift", "outside Scene cast"),
+])
+def test_invalid_raw_scene_hard_fails(change: str, match: str) -> None:
+    _, scene, structure, spans = _context()
+    raw = _raw()
+    if change == "empty":
+        raw.blocks = []
+    elif change == "wrong_scene":
+        raw.source_scene_id = "scene:demo:9999"
+    elif change == "wrong_first":
+        raw.blocks[0].block_type = "ACTION"
+    elif change == "unknown_line":
+        raw.blocks[1].line_id = "line:scene:demo:0001:9999"
+    elif change == "duplicate_line":
+        raw.blocks[2].line_id = CHAR_LINE_ID
+    elif change == "missing_line":
+        raw.blocks.pop(2)
+    elif change == "speaker_drift":
+        raw.blocks[1].speaker_id = None
+    elif change == "confidence_drift":
+        raw.blocks[1].confidence = 0.5
+    elif change == "dialogue_without_line":
+        raw.blocks[1].line_id = None
+    elif change == "character_as_action":
+        raw.blocks[1].block_type = "ACTION"
+    elif change == "narrator_as_dialogue":
+        raw.blocks[2].block_type = "DIALOGUE"
+    elif change == "unknown_evidence":
+        raw.blocks[0].source_span_ids = ["src:missing:0:0"]
+    elif change == "outside_evidence":
+        raw.blocks[0].source_span_ids = [spans[2].id]
+    elif change == "duplicate_evidence":
+        raw.blocks[0].source_span_ids = [spans[0].id, spans[0].id]
+    elif change == "missing_evidence":
+        raw.blocks[0].source_span_ids = []
+    elif change == "addition_without_reason":
+        raw.blocks[3].rationale = " "
+    elif change == "cast_drift":
+        raw.blocks[0].speaker_id = "char:demo:9999"
+    with pytest.raises(ValueError, match=match):
+        _normalize(raw, scene, structure, spans)
+
+
+def test_review_gate_pauses_before_messages_and_provider() -> None:
+    state, scene, structure, spans = _context()
+    pending = structure.model_copy(deep=True)
+    pending.dialogues[0].review_status = ReviewStatus.PENDING
+    calls: list[object] = []
+
+    def fake_provider(messages: object) -> None:
+        calls.append(messages)
+
+    plan = prepare_adapt_scene(
+        state, scene=scene, structure=pending, source_spans=spans,
+        target_format="short_drama",
+    )
+    if plan.messages is not None:
+        fake_provider(plan.messages)
+    assert plan.task_status == "NOT_RUN"
+    assert plan.messages is None
+    assert plan.state.phase is Phase.REVIEW
+    assert plan.state.lifecycle_status is RunLifecycleStatus.WAITING_REVIEW
+    assert plan.state.pending_review_ids == [CHAR_LINE_ID]
+    assert calls == []
+    assert state.pending_review_ids == []
+
+
+def test_review_gate_honors_existing_pending_state() -> None:
+    state, scene, structure, spans = _context()
+    state.pending_review_ids = [CHAR_ID]
+    plan = prepare_adapt_scene(
+        state, scene=scene, structure=structure, source_spans=spans,
+        target_format="short_drama",
+    )
+    assert plan.task_status == "NOT_RUN"
+    assert plan.messages is None
+    assert plan.state.pending_review_ids == [CHAR_ID]
+
+
+def test_review_gate_pauses_before_resolving_missing_scene_inputs() -> None:
+    state, scene, structure, _ = _context()
+    pending = structure.model_copy(deep=True)
+    pending.dialogues[0].review_status = ReviewStatus.PENDING
+    plan = prepare_adapt_scene(
+        state, scene=scene, structure=pending, source_spans=[],
+        target_format="short_drama",
+    )
+    assert plan.task_status == "NOT_RUN"
+    assert plan.messages is None
+    assert plan.state.pending_review_ids == [CHAR_LINE_ID]
+
+
+def test_review_gate_prepares_one_offline_prompt_when_clear() -> None:
+    state, scene, structure, spans = _context()
+    plan = prepare_adapt_scene(
+        state, scene=scene, structure=structure, source_spans=spans,
+        target_format="short_drama",
+    )
+    assert plan.task_status == "READY"
+    assert plan.messages is not None
+    assert [item["role"] for item in plan.messages] == ["system", "user"]
+    assert plan.state.phase is Phase.ADAPT
+    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1"
+
+
+def test_a3_validation_rejects_invalid_input_evidence() -> None:
+    _, scene, structure, spans = _context()
+    broken = structure.model_copy(deep=True)
+    broken.dialogues[0].source_span_ids = [spans[0].id, spans[0].id]
+    with pytest.raises(ValueError, match="DUPLICATE_DIALOGUE_EVIDENCE_SPAN"):
+        _normalize(_raw(), scene, broken, spans)
