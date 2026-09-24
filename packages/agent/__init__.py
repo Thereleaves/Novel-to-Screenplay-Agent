@@ -40,6 +40,7 @@ from packages.agent.vs1a import (
     VS1AResult,
     run_vs1a,
 )
+from packages.agent.vs1b import VS1BExecutionError, VS1BResult, run_vs1b_one_scene
 
 __all__ = [
     "AdaptScenePlan",
@@ -59,6 +60,8 @@ __all__ = [
     "VS1AExecutionError",
     "VS1AMode",
     "VS1AResult",
+    "VS1BExecutionError",
+    "VS1BResult",
     "apply_correction",
     "assemble_story_structure",
     "derive_rolebook",
@@ -71,6 +74,7 @@ __all__ = [
     "prepare_adapt_scene",
     "record_correction_resolution",
     "run_vs1a",
+    "run_vs1b_one_scene",
     "to_run_status",
     "validate_evidence_integrity",
     "validate_references",
