@@ -172,6 +172,36 @@ def test_valid_scene_is_deterministic_domain_valid_and_strips_reasoning() -> Non
     ).passed
 
 
+def test_one_scene_normalizes_with_other_scenes_in_structure() -> None:
+    _, scene, structure, spans = _context()
+    other_span = _span(3)
+    other_scene_id = "scene:demo:0002"
+    structure.scenes.append(
+        Scene(
+            id=other_scene_id,
+            chapter_id="chapter:demo:0001",
+            source_span_ids=[other_span.id],
+            summary="Another scene",
+            confidence=0.9,
+        )
+    )
+    structure.dialogues.append(
+        DialogueLine(
+            id=f"line:{other_scene_id}:0001",
+            scene_id=other_scene_id,
+            speaker_type=SpeakerType.NARRATOR,
+            text="Elsewhere",
+            source_span_ids=[other_span.id],
+            evidence_level=EvidenceLevel.E1,
+            confidence=0.9,
+            review_status=ReviewStatus.NOT_REQUIRED,
+        )
+    )
+
+    result = _normalize(_raw(), scene, structure, spans[:2])
+    assert result.source_scene_id == scene.id
+
+
 @pytest.mark.parametrize("field,value", [
     ("block_type", "INVALID"),
     ("transformation_type", "UNKNOWN"),

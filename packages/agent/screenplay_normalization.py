@@ -268,14 +268,23 @@ def normalize_screenplay_scene(
         project_id=project_id,
         scenes=[result],
     )
+    # These validators inspect every Scene and DialogueLine in the supplied
+    # structure. A one-scene run only receives this scene's SourceSpans, so
+    # validate the corresponding canonical slice instead of treating other
+    # scenes' evidence as missing.
+    validation_structure = StoryStructure(
+        characters=cast,
+        scenes=[scene],
+        dialogues=dialogues,
+    )
     references = validate_references(
-        source_spans=source_spans,
-        structure=structure,
+        source_spans=spans,
+        structure=validation_structure,
         screenplay=validation_screenplay,
     )
     evidence = validate_evidence_integrity(
-        source_spans=source_spans,
-        structure=structure,
+        source_spans=spans,
+        structure=validation_structure,
         screenplay=validation_screenplay,
     )
     if not references.passed or not evidence.passed:
