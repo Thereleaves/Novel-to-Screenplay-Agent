@@ -287,6 +287,14 @@ def test_rejects_duplicate_span_ids(scene, cast, dialogues, spans) -> None:
         build(scene, cast, dialogues, [*spans, spans[0]])
 
 
+def test_rejects_duplicate_scene_span_refs(scene, cast, dialogues, spans) -> None:
+    duplicated = scene.model_copy(
+        update={"source_span_ids": [*scene.source_span_ids, spans[0].id]}
+    )
+    with pytest.raises(ValueError, match="Scene.source_span_ids"):
+        build(duplicated, cast, dialogues, spans)
+
+
 def test_rejects_span_outside_scene(scene, cast, dialogues, spans) -> None:
     outsider = make_span(999, "不属于本场")
     with pytest.raises(ValueError):
@@ -334,6 +342,12 @@ def test_rejects_incomplete_cast_coverage(scene, dialogues, spans) -> None:
 def test_rejects_duplicate_cast_entries(scene, cast, dialogues, spans) -> None:
     with pytest.raises(ValueError, match="重复"):
         build(scene, [*cast, cast[0]], dialogues, spans)
+
+
+def test_rejects_duplicate_scene_cast_refs(scene, cast, dialogues, spans) -> None:
+    duplicated = scene.model_copy(update={"cast_ids": [*scene.cast_ids, cast[0].id]})
+    with pytest.raises(ValueError, match="Scene.cast_ids"):
+        build(duplicated, cast, dialogues, spans)
 
 
 # --- 输入护栏：台词可进入改编 ---------------------------------------------------

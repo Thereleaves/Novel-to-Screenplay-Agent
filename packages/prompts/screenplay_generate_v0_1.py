@@ -150,6 +150,8 @@ def _validate_spans(scene: Scene, source_spans: list[SourceSpan]) -> list[Source
     """spans 必须与 ``Scene.source_span_ids`` 精确一一对应（双向）。"""
     if not source_spans:
         raise ValueError("screenplay_generate 至少需要一个 SourceSpan")
+    if len(set(scene.source_span_ids)) != len(scene.source_span_ids):
+        raise ValueError("Scene.source_span_ids 中存在重复的 span id")
 
     span_ids = [span.id for span in source_spans]
     if len(set(span_ids)) != len(span_ids):
@@ -174,6 +176,8 @@ def _validate_spans(scene: Scene, source_spans: list[SourceSpan]) -> list[Source
 
 def _validate_cast(scene: Scene, cast_characters: list[Character]) -> list[Character]:
     """cast 必须与 ``Scene.cast_ids`` 精确一一对应（双向）。"""
+    if len(set(scene.cast_ids)) != len(scene.cast_ids):
+        raise ValueError("Scene.cast_ids 中存在重复的 character id")
     cast_ids = set(scene.cast_ids)
     given = [character.id for character in cast_characters]
     if len(set(given)) != len(given):
