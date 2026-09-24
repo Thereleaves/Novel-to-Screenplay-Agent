@@ -24,11 +24,11 @@ repository:
   inspected_branch: origin/main
   working_branch: codex/a-vs1b-real-scene-diagnostic-v01
   inspected_commit: 148cde46d62e1788a1fe56924d6d33c46a683a4c
-  published_commit: NOT_YET_PUBLISHED
-  remote_branch: NOT_YET_PUBLISHED
+  published_commit: SEE_REMOTE_BRANCH_HEAD
+  remote_branch: codex/a-vs1b-real-scene-diagnostic-v01
   pr_status: PR27_B_VS1B_PROMPT_MERGED / PR29_A_NORMALIZER_MERGED / PR30_A_FAKE_FIRST_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR_HEAD_CHECKS_PASSED
-  pr_creation: VS1B_REAL_SCENE_DIAGNOSTIC_PR_PENDING
+  pr_creation: PR31_OPEN_DRAFT
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -226,7 +226,7 @@ vs1b:
   merged_main: 148cde46d62e1788a1fe56924d6d33c46a683a4c
   real_provider_calls: 0
   real_canonical_scene: NOT_YET_GENERATED
-  diagnostic_entrypoint: IN_PROGRESS
+  diagnostic_entrypoint: PR31_OPEN_DRAFT / OFFLINE_PASS / REAL_CREDENTIALS_MISSING
 d_frontend:
   branch: codex/d-frontend-recovery
   pr: 25
@@ -803,9 +803,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **VS1B 离线契约已合并。下一门禁是单个已就绪场景的真实 Provider 诊断：先验证 Golden
-> 场景 1 的确定性 preflight 与调用上限，再记录 raw/normalization 结果和安全 telemetry。
-> 真实生成通过后仍需 B 的语义质量复核，才能推进完整 P0 ADAPT → DERIVE → VERIFY 链路。**
+> **VS1B 离线契约已合并，PR #31 提供 Golden 场景 1 的诊断入口并通过离线验证。
+> 当前缺少 `DEEPSEEK_API_KEY`，真实 Provider 请求为 0。凭据可用后按单场景、最多两次物理请求
+> 的边界执行并保存规范化结果供 B 复核；质量通过后推进完整 P0 ADAPT → DERIVE → VERIFY。**
 
 # 14. Update Log
 
@@ -814,9 +814,10 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 - 验证 `main@148cde4` 包含 PR #27/#29/#30：B 的 VS1B Prompt、A 的 raw normalizer/review
   gate 和一场 fake-first 编排。PR head 的 Python/Web CI 与合并前全量回归均通过；真实
   `ADAPT_SCENE` Provider 调用仍为 0，P0 垂直切片尚未完成。
-- 启动 A-owned 单场景真实诊断入口：只选 Golden 场景 1（20 spans、11 条非 PENDING 台词），
-  预检时拒绝待复核场景；计划关闭传输重试，最多一次结构修复。该工作仍在 feature branch，
-  不把诊断入口等同于真实生成成功。
+- A-owned 单场景诊断入口已提交 draft PR #31：只选 Golden 场景 1（20 spans、11 条非
+  PENDING 台词），预检拒绝待复核场景；传输重试关闭，最多一次结构修复。隔离 Linux
+  环境的全量 Python 测试、Ruff、compileall 与预检通过；`--execute` 在凭据门返回
+  `CREDENTIALS_MISSING`，真实 Provider 请求为 0。
 
 ## 2026-09-23
 
