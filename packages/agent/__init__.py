@@ -10,6 +10,13 @@ from packages.agent.dialogue_normalization import (
     assemble_story_structure,
     normalize_dialogue_set,
 )
+from packages.agent.screenplay_normalization import (
+    AdaptScenePlan,
+    RawBlock,
+    RawScreenplayScene,
+    normalize_screenplay_scene,
+    prepare_adapt_scene,
+)
 from packages.agent.state import AgentError, AgentState, RunLifecycleStatus, RunStatus
 from packages.agent.structure_normalization import (
     RawCharacter,
@@ -35,11 +42,14 @@ from packages.agent.vs1a import (
 )
 
 __all__ = [
+    "AdaptScenePlan",
     "AgentError",
     "AgentState",
     "DialogueNormalizationResult",
+    "RawBlock",
     "RawCharacter",
     "RawScene",
+    "RawScreenplayScene",
     "RawStoryStructure",
     "RawUnresolved",
     "RunLifecycleStatus",
@@ -56,7 +66,9 @@ __all__ = [
     "needs_review",
     "next_phase",
     "normalize_dialogue_set",
+    "normalize_screenplay_scene",
     "normalize_structure_core",
+    "prepare_adapt_scene",
     "record_correction_resolution",
     "run_vs1a",
     "to_run_status",
