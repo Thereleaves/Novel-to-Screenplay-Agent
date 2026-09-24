@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from packages.prompts import dialogue_attribute_v0_1 as dialogue_asset
+from packages.prompts import screenplay_generate_v0_1 as screenplay_asset
 from packages.prompts import structure_extract_v0_1 as structure_asset
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -37,8 +38,13 @@ DRIFT_MSG = (
             dialogue_asset,
             "dialogue_attribute@v0.1",
         ),
+        (
+            REPO_ROOT / "notes" / "prompts" / "screenplay_generate_v0.1.md",
+            screenplay_asset,
+            "screenplay_generate@v0.1",
+        ),
     ],
-    ids=["structure_extract", "dialogue_attribute"],
+    ids=["structure_extract", "dialogue_attribute", "screenplay_generate"],
 )
 def test_system_message_matches_frozen_doc(md_path: Path, asset, name: str) -> None:
     document = md_path.read_text(encoding="utf-8")
@@ -52,6 +58,7 @@ def test_asset_metadata_matches_doc_header() -> None:
     for md_path, asset in [
         (REPO_ROOT / "notes" / "prompts" / "structure_extract_v0.1.md", structure_asset),
         (REPO_ROOT / "notes" / "prompts" / "dialogue_attribute_v0.1.md", dialogue_asset),
+        (REPO_ROOT / "notes" / "prompts" / "screenplay_generate_v0.1.md", screenplay_asset),
     ]:
         header = md_path.read_text(encoding="utf-8").splitlines()[2]
         if "APPROVED_FOR_RUNTIME" in header:
