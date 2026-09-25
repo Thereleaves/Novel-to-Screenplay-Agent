@@ -28,7 +28,7 @@ repository:
   remote_branch: codex/a-review-acceptance-v01
   pr_status: PR27_B_VS1B_PROMPT_MERGED / PR29_A_NORMALIZER_MERGED / PR30_A_FAKE_FIRST_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR_HEAD_CHECKS_PASSED
-  pr_creation: REVIEW_ACCEPTANCE_PR_PENDING / PR31_OPEN_DRAFT
+  pr_creation: PR32_OPEN_REVIEW_ACCEPTANCE / PR31_OPEN_DRAFT
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -228,7 +228,8 @@ vs1b:
   real_canonical_scene: NOT_YET_GENERATED
   diagnostic_entrypoint: PR31_OPEN_DRAFT / OFFLINE_PASS / REAL_CREDENTIALS_MISSING
 a_review_acceptance:
-  status: IMPLEMENTED / LOCAL_REGRESSION_PASSED / PR_PENDING
+  status: IMPLEMENTED / LOCAL_REGRESSION_PASSED / PR32_OPEN
+  pr: 32
   full_python_tests: 365_PASSED_WINDOWS_PY312
   static_checks: RUFF_COMPILEALL_PIP_CHECK_PASSED
   persisted_review_adapt: GOLDEN_SCENE_2 / 52_LINES / FAKE_PROVIDER_PASS
@@ -827,6 +828,8 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   台词状态、运行待办和下游失效指针，避免 VS0 只清运行待办导致 VS1B 再次暂停。
 - 新增 A/C Runtime 交付契约，明确新结构绑定、receipt 重放、过期版本、原子保存和显式 resume。
   C 现有两类保存 helper 各自 commit，原子事务仍需 C 实现；本批不宣称 HTTP/完整 P0 已接通。
+- PR #32 已提交待审查；本地独立 Python 3.12 环境 365 项测试通过，Ruff、compileall、pip check 通过。
+  持久化回归确认场景 2 的复核结果重读后可进入 ADAPT，并以假 Provider 完成 52 条台词。
 
 ## 2026-09-24
 
