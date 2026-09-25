@@ -14,10 +14,8 @@ from pathlib import Path
 from packages.agent import (
     AgentState,
     RunLifecycleStatus,
-    apply_correction,
+    accept_dialogue_review,
     needs_review,
-    next_phase,
-    record_correction_resolution,
     to_run_status,
 )
 from packages.domain import (
@@ -171,6 +169,8 @@ def resolve_golden_reviews(structure: StoryStructure) -> ReviewFlow:
 
     for ordinal, review_id in enumerate(pending_ids, start=1):
         line = next(item for item in working.dialogues if item.id == review_id)
+        rule = None
+        before = line.model_copy(deep=True)
         if line.speaker_id is not None:
             # Explicit test-only confirmation bookkeeping; no fake speaker mutation is created.
             resolution_type = "CONFIRM_NO_CHANGE"
@@ -181,7 +181,6 @@ def resolve_golden_reviews(structure: StoryStructure) -> ReviewFlow:
             if target_alias is None:
                 raise ValueError(f"no evidence-backed VS-0 review answer for {line.id}")
             target_id = _character_id_for_alias(working, target_alias)
-            before = line.model_copy(deep=True)
             rule = ReassignSpeakerCorrectionRule(
                 id=make_correction_rule_id("proj_golden", ordinal),
                 project_id="proj_golden",
@@ -196,22 +195,22 @@ def resolve_golden_reviews(structure: StoryStructure) -> ReviewFlow:
                 created_by="vs0-fixture-review",
                 version=1,
             )
-            working = apply_correction(working, rule)
-            after = next(item for item in working.dialogues if item.id == review_id)
-            before_unchanged = before.model_dump(exclude={"speaker_id", "speaker_type"})
-            after_unchanged = after.model_dump(exclude={"speaker_id", "speaker_type"})
-            if before_unchanged != after_unchanged:
-                raise AssertionError(f"speaker correction changed protected fields for {line.id}")
             resolution_type = CorrectionType.REASSIGN_SPEAKER.value
             changed = True
             correction_rule_id = rule.id
 
-        state = record_correction_resolution(
-            state,
+        acceptance = accept_dialogue_review(
+            state, working,
             review_id=review_id,
-            correction_rule_id=correction_rule_id,
+            decision_id=correction_rule_id,
+            expected_speaker_id=before.speaker_id,
+            correction=rule,
         )
+        state, working = acceptance.state, acceptance.structure
         resolved_line = next(item for item in working.dialogues if item.id == review_id)
+        protected = {"speaker_id", "speaker_type", "review_status"}
+        if before.model_dump(exclude=protected) != resolved_line.model_dump(exclude=protected):
+            raise AssertionError(f"review changed protected fields for {line.id}")
         resolutions.append(
             ReviewResolution(
                 review_id=review_id,
@@ -219,7 +218,7 @@ def resolve_golden_reviews(structure: StoryStructure) -> ReviewFlow:
                 changed=changed,
                 speaker_id=resolved_line.speaker_id,
                 remaining=len(state.pending_review_ids),
-                next_phase=next_phase(state),
+                next_phase=state.phase,
             )
         )
 
@@ -282,4 +281,4 @@ def initial_review_status(flow: ReviewFlow):
 def review_flow_reaches_adapt(flow: ReviewFlow) -> bool:
     """Return whether all fixture reviews cleared through the canonical transition helper."""
 
-    return not needs_review(flow.final_state) and next_phase(flow.final_state) is Phase.ADAPT
+    return not needs_review(flow.final_state) and flow.final_state.phase is Phase.ADAPT

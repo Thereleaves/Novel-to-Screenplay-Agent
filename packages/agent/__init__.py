@@ -10,6 +10,7 @@ from packages.agent.dialogue_normalization import (
     assemble_story_structure,
     normalize_dialogue_set,
 )
+from packages.agent.review import DialogueReviewAcceptance, accept_dialogue_review
 from packages.agent.screenplay_normalization import (
     AdaptScenePlan,
     RawBlock,
@@ -47,6 +48,7 @@ __all__ = [
     "AgentError",
     "AgentState",
     "DialogueNormalizationResult",
+    "DialogueReviewAcceptance",
     "RawBlock",
     "RawCharacter",
     "RawScene",
@@ -63,6 +65,7 @@ __all__ = [
     "VS1BExecutionError",
     "VS1BResult",
     "apply_correction",
+    "accept_dialogue_review",
     "assemble_story_structure",
     "derive_rolebook",
     "get_affected_artifacts",

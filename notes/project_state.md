@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-23
-status: MAINLINE_RECONCILED / PR21_PR22_PR23_PR24_PR25_MERGED / CI_GATE_LOCAL_PASS / VS1B_NOT_STARTED
+last_updated: 2026-09-25
+status: MAINLINE_RECONCILED / PR27_PR29_PR30_MERGED / VS1B_FAKE_FIRST_PASS / REAL_ADAPT_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_THROUGH_PR25_MERGED
+  push_status: PR18_THROUGH_PR30_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-mainline-ci
-  inspected_commit: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
-  published_commit: NOT_YET_PUBLISHED
-  remote_branch: NOT_YET_PUBLISHED
-  pr_status: PR21_VS1A_MERGED / PR22_B_FEASIBILITY_MERGED / PR23_C_PROVIDER_MERGED / PR24_A3_MERGED / PR25_D_FRONTEND_MERGED
-  pr_query_status: MAIN_ANCESTRY_VERIFIED / POST_MERGE_REGRESSION_PASSED
-  pr_creation: A_MAINLINE_CI_PR_NOT_CREATED
+  working_branch: codex/a-review-acceptance-v01
+  inspected_commit: 148cde46d62e1788a1fe56924d6d33c46a683a4c
+  published_commit: SEE_REMOTE_BRANCH_HEAD
+  remote_branch: codex/a-review-acceptance-v01
+  pr_status: PR27_B_VS1B_PROMPT_MERGED / PR29_A_NORMALIZER_MERGED / PR30_A_FAKE_FIRST_MERGED
+  pr_query_status: MAIN_ANCESTRY_VERIFIED / PR_HEAD_CHECKS_PASSED
+  pr_creation: REVIEW_ACCEPTANCE_PR_PENDING / PR31_OPEN_DRAFT
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -218,7 +218,24 @@ vs1a_real_structure_extraction:
   cross_owner_diff: ZERO
   real_provider: OFFICIAL_STRUCTURE_TRANSPORT_AND_SCHEMA_PASS / NORMALIZATION_VARIANCE_OBSERVED
   semantic_quality: CHARACTER_ALIAS_GATES_FAIL / PROMPT_ONLY_ROUTE_STOPPED
-  vs1b: NOT_STARTED
+  vs1b: FAKE_FIRST_MERGED / REAL_ADAPT_PENDING
+vs1b:
+  prompt_runtime: PR27_MERGED_MAIN_VERIFIED
+  raw_normalizer_review_gate: PR29_MERGED_MAIN_VERIFIED
+  one_scene_fake_integration: PR30_MERGED_MAIN_VERIFIED
+  merged_main: 148cde46d62e1788a1fe56924d6d33c46a683a4c
+  real_provider_calls: 0
+  real_canonical_scene: NOT_YET_GENERATED
+  diagnostic_entrypoint: PR31_OPEN_DRAFT / OFFLINE_PASS / REAL_CREDENTIALS_MISSING
+a_review_acceptance:
+  status: IMPLEMENTED / REGRESSION_PENDING
+  api: accept_dialogue_review
+  scope: DIALOGUE_CONFIRMATION_AND_SPEAKER_REASSIGNMENT
+  pending_gate: CANONICAL_LINE_AND_RUN_STATE_RECONCILED
+  final_state: ADAPT_PENDING / EXPLICIT_RESUME_REQUIRED
+  persistence: C_ATOMIC_ADAPTER_PENDING
+  http_receipt_replay: C_PENDING / CORE_REJECTS_DUPLICATE_DECISIONS
+  handoff: notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md
 d_frontend:
   branch: codex/d-frontend-recovery
   pr: 25
@@ -261,8 +278,8 @@ mainline_ci:
 - D PR #5 已完成一次 delta re-audit；仅 conflict marker 与 lint blocker 关闭，仍不可合并，
   且不阻塞 A2。
 - B P0 AI 修订版已通过 PR #9 合并，Golden、parser、Domain 与引用验证结果已在 VS-0
-  fixture slice 中重新消费。rights-safe 替换仍是公开/课程发布前风险，VS-1 仍需明确
-  screenplay 暂停响应契约。
+  fixture slice 中重新消费。rights-safe 替换仍是公开/课程发布前风险；VS1B 暂停契约
+  已通过 PR #27/#29 关闭。
 - PR #13 已通过 `fb9014e` 合并到 main；`MAX_SOURCE_HANZI` 配置与 Hanzi 阈值回归已验证。
 - fixture-driven VS-0 已通过 PR #15 合并到 main 并完成主线回归；它验证真实 parser、Golden
   StoryStructure、三条 review 的确认/修正流程与 test-only ScreenplayScene，但不代表真实
@@ -363,7 +380,7 @@ P1 条目不能在 P0 vertical slice 完成前进入 active。
 | Agent Runtime | A | MERGED_MAIN_VERIFIED | v0.1 | `AgentState`, `AgentError`, `RunStatus`, lifecycle and transitions |
 | Golden Fixtures | B | MERGED_MAIN_VERIFIED / PUBLIC_RELEASE_RISK | 0.1 candidate | Consumed by VS-0; replace/prove rights-safe data before public/course release |
 | OpenAPI | C | MERGED_MAIN_VERIFIED | v0.1 | Canonical RunStatus endpoints |
-| Prompt Contract | B | MERGED_MAIN_VERIFIED / VS1_FOLLOWUP | v0.1 candidate | RawCharacter mapping and REVIEW-first fixed; pause response contract remains VS-1 follow-up |
+| Prompt Contract | B | MERGED_MAIN_VERIFIED / VS1B_RUNTIME_APPROVED | v0.1 | `screenplay_generate` uses pre-Provider review pause and exactly-once line coverage |
 
 任何 shared contract breaking change：
 
@@ -588,7 +605,7 @@ Stretch:
 - [x] Complete B delta re-audit and satisfy the Batch 1 technical merge gate
 - [x] Merge B Batch 1 through PR #9 and consume it from main in VS-0
 - [ ] Replace/prove rights-safe Golden and annotation sources before public/course release
-- [ ] Define a schema-valid screenplay pause response contract in VS-1
+- [x] Define the VS1B pre-Provider pause contract (PR #27/#29)
 
 ## Dependencies on C
 
@@ -712,7 +729,7 @@ Evidence Coverage       target ≈ 0.95+
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
 - A4-min 已通过 PR #12 合并并在最新 main 验证；没有已知 A4-min blocker。
 - B Batch 1 已通过 PR #9 合并，Golden/StoryStructure 已由 VS-0 fixture slice 消费。公开/课程
-  发布前仍需替换或证明数据 rights-safe，VS-1 仍需解决 schema-valid pause response。
+  发布前仍需替换或证明数据 rights-safe；VS1B 暂停契约已由 PR #27/#29 关闭。
 - PR #13 已通过 `fb9014e` 合并到 main；配置键、真实 Settings 读取、Hanzi 阈值和主线回归
   均已通过，没有遗留 PR #13 blocker。
 - VS-0 fixture slice 已通过 PR #15 合并到 `main@5972ce7` 并完成回归；它未调用真实 LLM/API/DB，
@@ -732,6 +749,8 @@ Evidence Coverage       target ≈ 0.95+
   进入 main；尚未接入完整 ADAPT → DERIVE → VERIFY orchestration。
 - D recovery 已通过 PR #25 合并，npm/build/Vitest/Playwright/OpenAPI 工程链恢复；页面仍为
   Mock-first，真实集成等待缺失的 P0 API endpoints。
+- VS1B Prompt、确定性 normalizer/review gate 与单场景 fake-first 已通过 PR #27/#29/#30
+  合并到 `main@148cde4`；真实 Provider 生成的 Canonical Screenplay scene 仍待验证。
 - 当前没有来自 B/C/D 的新未合并工作汇报。A 不据此猜测完成度，以 main、handoff 和自动门禁
   为唯一事实来源。
 
@@ -793,12 +812,28 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **先合并 A-owned unified CI gate，使 Python、Web、OpenAPI drift 与浏览器 smoke 成为所有后续
-> PR 的自动门禁；随后只启动 VS1B contract closure：由 B 提供 `screenplay_generate@v0.1`
-> runtime asset 与 schema-valid pause contract，A 审核 deterministic normalization/validation
-> 边界。未关闭该契约前，不调用 Provider、不实现真实 `adapt_scene`、不声称垂直切片完成。**
+> **A 先提交并审查台词复核接受闭环及 C Runtime 契约；C 接分析执行、原子保存与 resume，
+> D 接已有 API 及后续复核页面，B 准备语义评测与错误样本。PR #31 的真实场景诊断仍等待
+> 可用凭据。台词复核与离线运行接线可继续推进；完整章节主流程在单场景联合验收后独立交付。**
 
 # 14. Update Log
+
+## 2026-09-25
+
+- 从 `main@148cde4` 创建独立 `codex/a-review-acceptance-v01`，复核接受统一更新 canonical
+  台词状态、运行待办和下游失效指针，避免 VS0 只清运行待办导致 VS1B 再次暂停。
+- 新增 A/C Runtime 交付契约，明确新结构绑定、receipt 重放、过期版本、原子保存和显式 resume。
+  C 现有两类保存 helper 各自 commit，原子事务仍需 C 实现；本批不宣称 HTTP/完整 P0 已接通。
+
+## 2026-09-24
+
+- 验证 `main@148cde4` 包含 PR #27/#29/#30：B 的 VS1B Prompt、A 的 raw normalizer/review
+  gate 和一场 fake-first 编排。PR head 的 Python/Web CI 与合并前全量回归均通过；真实
+  `ADAPT_SCENE` Provider 调用仍为 0，P0 垂直切片尚未完成。
+- A-owned 单场景诊断入口已提交 draft PR #31：只选 Golden 场景 1（20 spans、11 条非
+  PENDING 台词），预检拒绝待复核场景；传输重试关闭，最多一次结构修复。隔离 Linux
+  环境的全量 Python 测试、Ruff、compileall 与预检通过；`--execute` 在凭据门返回
+  `CREDENTIALS_MISSING`，真实 Provider 请求为 0。
 
 ## 2026-09-23
 
