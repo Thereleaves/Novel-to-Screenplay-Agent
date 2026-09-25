@@ -67,6 +67,8 @@ C 从可信运行数据确定 project，记录实际 reviewer/actor；组装 Cor
 当前 `save_artifact()` 和 `persist_run()` 都自行 commit，直接依次调用不具备上述原子性。
 C 需要提供受控事务适配层；文件写入与数据库索引也要考虑失败清理，不能出现 checkpoint 引用缺失文件。
 测试应注入保存失败，证明旧结构和 checkpoint 仍一致；重复请求不新增版本、不重复执行 Provider。
+版本比较与提交必须防止并发覆盖（事务锁或 compare-and-swap），receipt 使用数据库唯一约束；
+同时接受同一旧版本的两个请求，最多一个提交，另一个返回 409 或重放同一已提交决定。
 
 ## 4. 运行状态与下游接线
 

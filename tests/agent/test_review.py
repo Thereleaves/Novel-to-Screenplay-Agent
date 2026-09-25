@@ -9,9 +9,19 @@ from packages.agent import (
     prepare_adapt_scene,
 )
 from packages.domain import (
-    Character, CorrectionScope, CorrectionType, DialogueLine, EvidenceLevel, Phase,
-    ReassignSpeakerCorrectionRule, ReassignSpeakerPayload, ReviewStatus, Scene,
-    SourceSpan, SpeakerType, StoryStructure,
+    Character,
+    CorrectionScope,
+    CorrectionType,
+    DialogueLine,
+    EvidenceLevel,
+    Phase,
+    ReassignSpeakerCorrectionRule,
+    ReassignSpeakerPayload,
+    ReviewStatus,
+    Scene,
+    SourceSpan,
+    SpeakerType,
+    StoryStructure,
 )
 
 SCENE = "scene:demo:0001"
