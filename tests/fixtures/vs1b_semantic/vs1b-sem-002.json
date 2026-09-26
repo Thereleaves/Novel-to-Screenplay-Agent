@@ -126,7 +126,7 @@
         "scene_id": "scene:evalset:0001",
         "speaker_id": null,
         "speaker_type": "UNKNOWN",
-        "text": "「还有吗？」",
+        "text": "还有吗？",
         "emotion": null,
         "cue_before": null,
         "source_span_ids": [
@@ -141,7 +141,7 @@
         "scene_id": "scene:evalset:0001",
         "speaker_id": "char:evalset:0001",
         "speaker_type": "CHARACTER",
-        "text": "「最后一串了。」",
+        "text": "最后一串了。",
         "emotion": null,
         "cue_before": null,
         "source_span_ids": [

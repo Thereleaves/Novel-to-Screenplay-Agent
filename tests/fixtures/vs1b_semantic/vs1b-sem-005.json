@@ -124,7 +124,7 @@
         "scene_id": "scene:evalset:0001",
         "speaker_id": "char:evalset:0002",
         "speaker_type": "CHARACTER",
-        "text": "「还有吗？」",
+        "text": "还有吗？",
         "emotion": null,
         "cue_before": null,
         "source_span_ids": [
@@ -139,7 +139,7 @@
         "scene_id": "scene:evalset:0001",
         "speaker_id": "char:evalset:0001",
         "speaker_type": "CHARACTER",
-        "text": "「最后一串了。」",
+        "text": "最后一串了。",
         "emotion": null,
         "cue_before": null,
         "source_span_ids": [
@@ -215,7 +215,7 @@
         "block_type": "DIALOGUE",
         "speaker_id": "char:evalset:0002",
         "line_id": "line:scene:evalset:0001:0001",
-        "text": "「还有吗？」",
+        "text": "还有吗？",
         "source_span_ids": [
           "src:doc_evalset:0:2"
         ],
@@ -228,7 +228,7 @@
         "block_type": "DIALOGUE",
         "speaker_id": "char:evalset:0001",
         "line_id": "line:scene:evalset:0001:0002",
-        "text": "「最后一串了。」",
+        "text": "最后一串了。",
         "source_span_ids": [
           "src:doc_evalset:0:3"
         ],
