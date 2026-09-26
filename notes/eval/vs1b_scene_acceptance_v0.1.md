@@ -37,7 +37,7 @@
 
 | 类别 | 语义要求 | 为什么硬门禁抓不到 |
 |---|---|---|
-| `fidelity` | `QUOTE` 必须逐字；改写必须标 `PARAPHRASE` | 门禁只比对 speaker 与 confidence，**不比对块文本与台词文本** |
+| `fidelity` | `QUOTE` 必须逐字；改写可标 `PARAPHRASE`（其文本不受校验，见 §8.1） | 门禁只比对 speaker 与 confidence，**不比对块文本与台词文本** |
 | `narrator_disguise` | 旁白不得成为角色开口说话的内容 | 形式检查只看 `block_type` / `speaker_id`，不看正文口吻 |
 | `intent` | 心理活动转为可观察动作，不虚构原文没有的心理 | 需要理解语义等价性 |
 | `completeness` / `omission` | `beats` 与关键动作/情节必须有落点 | 门禁只保证 `line_id` 覆盖，动作块无 `line_id`，缺失不被发现 |
@@ -99,12 +99,25 @@ pytest tests/agent/test_vs1b_semantic_fixtures.py -v
 - 小样本，不代表模型分布；语义判定来自 B 的标注，需 A 评审后才作为门禁依据。
 - 与 Golden 的关系：Golden 章节 173 条台词**全部为 CHARACTER**，无 NARRATOR / INNER_VOICE——本集补上这一覆盖缺口；Golden 仍由 A 用于集成测试。
 
-## 8. 发现的缺口（供 A 判断，不请求改动）
+## 8. 待 A 判断的一项（供参考，不请求改动）
 
-1. `QUOTE` 未逐字（`vs1b-sem-009`）：normalizer 不比对块文本与台词文本，改写可冒充引用。是否需要确定性比对由 A 定（比对会与 `PARAPHRASE` 判定纠缠）。
-2. 关键动作/情节缺失（`vs1b-sem-007`）：无 `line_id` 的动作块没有覆盖性检查，`beats` 与输出块无对账。
-3. 旁白被"借壳"（`vs1b-sem-006`）：形式合法、语义移位，只能靠语义层或额外约束。
-4. 评测素材层面：Golden 无旁白/内心活动台词，`annotated_snippets_v0.1.json` 490 条 CHARACTER 中亦无 NARRATOR/INNER_VOICE 条目（E4/E5 仅 8 条），真实模型上的旁白处理尚无素材支撑。
+### 8.1 `QUOTE` 标签目前不含任何可验证含义（`vs1b-sem-009`）
+
+已核对仓库的现状事实：
+
+- `transformation_type` 是**模型自报的标签**。`PARAPHRASE` 在仓库中的全部痕迹只有三处：Domain 枚举定义；工程文档 v1.1/v1.3 附录 B.1 与 prompt 中同一句「关键原句用 QUOTE，改写用 PARAPHRASE」；测试里的字段填充。**没有任何定义、阈值、校验或指标**。
+- 门禁只比对 `block_type` / `speaker_id` / `confidence`（`packages/agent/screenplay_normalization.py`），不比对块正文与输入台词文本，因此「改写内容标成 QUOTE」可以通过。
+- 比对对象是确定的：canonical 台词文本为**去引号的裸文本**（Golden：`老板娘，给我烤一片。`；对应 SourceSpan 原文保留引号），与块正文做字符串比较即可判定。
+
+若要把它变成可验证的，需要先定义三件事：
+
+1. **比对范围**：只适用于 `block_type = DIALOGUE` 且带 `line_id` 的块——`transformation_type` 也会出现在 ACTION / SCENE_HEADING 上（见 `tests/agent/test_screenplay_normalization.py`、`tests/fixtures/vs0/expected_screenplay_scene.json`），"逐字"对它们无意义；
+2. **规范化口径**：空白、全半角标点、句末标点差异是否容忍（例：`最后一串了。` 与 `最后一串了`）；
+3. **后果**：硬失败（消耗一次 repair）／warning／只进指标。
+
+范围说明：该方案只约束「不能把改写叫 QUOTE」一个方向；改写本身仍可自由标注 `PARAPHRASE`，改编空间不受影响。也不覆盖非对白块的正文。若实施，`vs1b-sem-009` 的 `expected.error_class` 由 `semantic` 改为 `deterministic`（错误码 `VS1B_NORMALIZATION_FAILED`）即可——验收集已预留该位。
+
+素材侧另行说明（暂不处理）：Golden 173 条台词全为 CHARACTER、片段集亦无 NARRATOR / INNER_VOICE 条目，旁白与内心活动目前只有合成样例覆盖，详见 §7。
 
 ## 9. 后续
 
