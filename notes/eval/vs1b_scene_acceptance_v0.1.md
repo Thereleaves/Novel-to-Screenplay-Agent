@@ -26,6 +26,7 @@
 - `source_scene_id` 一致；至少一块；首块 `SCENE_HEADING`；
 - 证据：块内不重复、存在、在本场内；无证据块必须是 `ADDITION` + 非空 `rationale`；
 - `DIALOGUE` 必须有 `line_id`；`line_id` 必须已知且全局不重复；
+- **`QUOTE` 保真**：任何引用 `line_id` 的块若标 `QUOTE`，其正文必须与所引台词文本一致（比对前去除全部空白，含全角空格；标点差异视为偏差）。跨 owner 修改，见 `notes/handoffs/B_QUOTE_FIDELITY_GUARD_HANDOFF.md`；
 - CHARACTER 台词 → 必须 `DIALOGUE`，speaker 与 confidence 必须与输入逐字一致；
 - NARRATOR / INNER_VOICE 台词 → 必须 `ACTION` 且 speaker 为空；
 - **exactly-once**：全部输入 `line_id` 恰好被引用一次，漏写即失败；
@@ -37,7 +38,7 @@
 
 | 类别 | 语义要求 | 为什么硬门禁抓不到 |
 |---|---|---|
-| `fidelity` | `QUOTE` 必须逐字；改写可标 `PARAPHRASE`（其文本不受校验，见 §8.1） | 门禁只比对 speaker 与 confidence，**不比对块文本与台词文本** |
+| `fidelity` | `PARAPHRASE` 的改写是否保义（`QUOTE` 已由硬门禁逐字校验，见 §2.1） | 门禁不判断改写质量，只保证 `QUOTE` 不被滥用 |
 | `narrator_disguise` | 旁白不得成为角色开口说话的内容 | 形式检查只看 `block_type` / `speaker_id`，不看正文口吻 |
 | `intent` | 心理活动转为可观察动作，不虚构原文没有的心理 | 需要理解语义等价性 |
 | `completeness` / `omission` | `beats` 与关键动作/情节必须有落点 | 门禁只保证 `line_id` 覆盖，动作块无 `line_id`，缺失不被发现 |
@@ -67,7 +68,7 @@
 | `vs1b-sem-006` | 旁白形式合法但正文写成角色引语 | `SUCCEEDED`，语义 FAIL | 借 ACTION 通道把叙述句变成台词 | `semantic` |
 | `vs1b-sem-007` | 台词全覆盖但关键动作拍消失 | `SUCCEEDED`，语义 FAIL | 只剩台词块 | `semantic` |
 | `vs1b-sem-008` | ADDITION 有 rationale 但凭空新增道具 | `SUCCEEDED`，语义 FAIL | 用一句说辞掩盖无依据新增 | `semantic` |
-| `vs1b-sem-009` | 改写台词却仍标 `QUOTE` | `SUCCEEDED`，语义 FAIL | 把改写冒充逐字引用 | `semantic` |
+| `vs1b-sem-009` | 改写台词却仍标 `QUOTE` | `VS1B_NORMALIZATION_FAILED` | 把改写冒充逐字引用 | `deterministic` |
 
 每个样例声明 `expected.error_class ∈ {none, deterministic, semantic}` 与 `semantic_checks[]`；每项检查含 `category / requirement / evidence_spans / expected_behavior / unacceptable_behavior`，**证据 span 必须存在于该样例的输入**，由测试强制校验。
 
@@ -95,29 +96,36 @@ pytest tests/agent/test_vs1b_semantic_fixtures.py -v
 
 ## 7. 样本数与限制
 
-- 样例 9 个（`none` 2 个正常产出 / `deterministic` 3 个硬门禁拒绝 / `semantic` 4 个语义违规），全部原创素材（无第三方文本）；canonical ID 沿用 `scene:evalset:*` / `char:evalset:*` / `line:scene:evalset:0001:000*`。
+- 样例 9 个（`none` 2 个正常产出 / `deterministic` 4 个硬门禁拒绝 / `semantic` 3 个语义违规），全部原创素材（无第三方文本）；canonical ID 沿用 `scene:evalset:*` / `char:evalset:*` / `line:scene:evalset:0001:000*`。
 - 小样本，不代表模型分布；语义判定来自 B 的标注，需 A 评审后才作为门禁依据。
 - 与 Golden 的关系：Golden 的 219 个 span 中含大量旁白与心理活动，但 `expected_structure.dialogues` 173 条全部为 CHARACTER、无 NARRATOR / INNER_VOICE 条目（见 §8 素材侧说明）；本集补的是这类内容的**行为要求**覆盖，不是素材覆盖。Golden 仍由 A 用于集成测试。
 
-## 8. 待 A 判断的一项（供参考，不请求改动）
+## 8. 已实施：`QUOTE` 保真校验（跨 owner 修改，待 A 接受）
 
-### 8.1 `QUOTE` 标签目前不含任何可验证含义（`vs1b-sem-009`）
+### 8.1 背景（核对仓库后的原始事实）
 
-已核对仓库的现状事实：
-
-- `transformation_type` 是**模型自报的标签**。`PARAPHRASE` 在仓库中的全部痕迹只有三处：Domain 枚举定义；工程文档 v1.1/v1.3 附录 B.1 与 prompt 中同一句「关键原句用 QUOTE，改写用 PARAPHRASE」；测试里的字段填充。**没有任何定义、阈值、校验或指标**。
-- 门禁只比对 `block_type` / `speaker_id` / `confidence`（`packages/agent/screenplay_normalization.py`），不比对块正文与输入台词文本，因此「改写内容标成 QUOTE」可以通过。
+- `transformation_type` 曾是**模型自报的标签**：`PARAPHRASE` 在仓库中的全部痕迹只有 Domain 枚举定义、工程文档 v1.1/v1.3 附录 B.1 与 prompt 中同一句「关键原句用 QUOTE，改写用 PARAPHRASE」，以及测试里的字段填充——**没有任何定义、阈值、校验或指标**；
+- 当时的门禁只比对 `block_type` / `speaker_id` / `confidence`（`packages/agent/screenplay_normalization.py`），不比对块正文与输入台词文本，因此「改写内容标成 QUOTE」可以通过；
 - 比对对象是确定的：canonical 台词文本为**去引号的裸文本**（Golden：`老板娘，给我烤一片。`；对应 SourceSpan 原文保留引号），与块正文做字符串比较即可判定。
 
-若要把它变成可验证的，需要先定义三件事：
+### 8.2 已实施内容
 
-1. **比对范围**：只适用于 `block_type = DIALOGUE` 且带 `line_id` 的块——`transformation_type` 也会出现在 ACTION / SCENE_HEADING 上（见 `tests/agent/test_screenplay_normalization.py`、`tests/fixtures/vs0/expected_screenplay_scene.json`），"逐字"对它们无意义；
-2. **规范化口径**：空白、全半角标点、句末标点差异是否容忍（例：`最后一串了。` 与 `最后一串了`）；
-3. **后果**：硬失败（消耗一次 repair）／warning／只进指标。
+`packages/agent/screenplay_normalization.py` 新增 `_quote_fingerprint()` 与对应守卫：
 
-范围说明：该方案只约束「不能把改写叫 QUOTE」一个方向；改写本身仍可自由标注 `PARAPHRASE`，改编空间不受影响。也不覆盖非对白块的正文。若实施，`vs1b-sem-009` 的 `expected.error_class` 由 `semantic` 改为 `deterministic`（错误码 `VS1B_NORMALIZATION_FAILED`）即可——验收集已预留该位。
+- **适用范围**：任何引用 `line_id` 的块（不限于 `DIALOGUE`——承载旁白的 `ACTION` 块同样受约束）；
+- **容差**：比对前去除全部空白（含全角空格）；**标点差异视为偏差**（`最后一串了。` ≠ `最后一串了`）；
+- **后果**：抛 `ValueError` → `VS1B_NORMALIZATION_FAILED`，会消耗一次 repair；
+- 附带 4 条 A-owned 测试：正文不一致即拒绝、仅空白容忍、ACTION 块同样受约束、`PARAPHRASE` 不受约束。
 
-素材侧另行说明（暂不处理）：**旁白与心理活动在 Golden 里有素材、没有标注**。219 个 SourceSpan 中 67 个未被任何台词引用，包含明确的心理活动与叙述（如 span 10「乌贼不会有问题吧？笹垣看着报纸想。」、span 67、span 129）；含引号的 159 个 span 中仅 7 个未进台词，且均为非对白引号（招牌、报纸标题、店名、地名），符合契约要求。但 `expected_structure.dialogues` 的 173 条**全部为 CHARACTER**，没有任何 `NARRATOR` / `INNER_VOICE` 条目，也没有 screenplay 层的期望块。而契约 `notes/prompts/dialogue_attribute_v0.1.md` 明确要求模型把心理活动/叙述声音输出为 `INNER_VOICE` / `NARRATOR`（`speaker_id=null`、`NOT_REQUIRED`）——**两侧口径存在未声明的差异**：若直接以 Golden 为 ground truth，按契约输出的旁白行会被计为多余行。本集只用合成样例覆盖其行为要求。
+跨 owner 说明：该文件属 A。本次由 B 在骑士指示下实施，记录见 `notes/handoffs/B_QUOTE_FIDELITY_GUARD_HANDOFF.md`，**待 A 接受、调整或驳回**。
+
+### 8.3 仍未覆盖（不在本次范围）
+
+- `PARAPHRASE` 的滥用（逐字内容标成 `PARAPHRASE`）——方向相反，属保守错误，不产生误导；
+- 不引用 `line_id` 的块正文（纯动作、场景标题）；
+- prompt 措辞未改动：`SYSTEM_MESSAGE` 规则 6 的「关键原句用 QUOTE」是既有指令，本次未加强；若实测误伤率高需要加强措辞，属 prompt 变更，走「提出变更 → impact audit → 新版本」流程。
+
+素材侧说明：Golden 的旁白/内心活动标注已另行交付（`notes/fixtures/golden/expected_non_character_lines.json`，12 条），判据见 `notes/eval/non_character_line_annotation_v0.1.md`。
 
 ## 9. 后续
 

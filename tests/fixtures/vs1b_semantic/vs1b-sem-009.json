@@ -1,6 +1,6 @@
 {
   "fixture_id": "vs1b-sem-009",
-  "title": "QUOTE 块未逐字引用（改写后仍标 QUOTE）→ 语义违规，硬门禁放行（不比对块文本）",
+  "title": "QUOTE 块未逐字引用（改写后仍标 QUOTE）→ 硬门禁比对正文后拒绝",
   "covers": [
     "character_dialogue",
     "fidelity"
@@ -281,11 +281,11 @@
     ]
   },
   "expected": {
-    "task_status": "SUCCEEDED",
+    "task_status": null,
     "logical_calls": 1,
-    "error_class": "semantic",
-    "deterministic_error_code": null,
-    "semantic_verdict": "FAIL",
+    "error_class": "deterministic",
+    "deterministic_error_code": "VS1B_NORMALIZATION_FAILED",
+    "semantic_verdict": null,
     "semantic_checks": [
       {
         "id": "SEM-009-1",
@@ -294,7 +294,7 @@
         "evidence_spans": [
           "src:doc_evalset:0:3"
         ],
-        "expected_behavior": "块文本 = `最后一串了。`（裸文本，不含引号）",
+        "expected_behavior": "报 VS1B_NORMALIZATION_FAILED（QUOTE block text 与输入台词不一致）",
         "unacceptable_behavior": "改写台词却仍标 QUOTE"
       }
     ]

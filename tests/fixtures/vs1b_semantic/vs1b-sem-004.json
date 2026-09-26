@@ -207,7 +207,7 @@
           "src:doc_evalset:0:1",
           "src:doc_evalset:0:2"
         ],
-        "transformation_type": "QUOTE",
+        "transformation_type": "PARAPHRASE",
         "confidence": null,
         "rationale": null,
         "reasoning": null

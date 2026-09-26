@@ -283,4 +283,4 @@ def test_fixture_ids_and_files_are_consistent() -> None:
 def test_fixture_set_separates_deterministic_and_semantic_errors() -> None:
     classes = {item["expected"]["error_class"] for item in FIXTURES}
     assert {"none", "deterministic", "semantic"} <= classes
-    assert len([item for item in FIXTURES if item["expected"]["error_class"] == "semantic"]) >= 4
+    assert len([item for item in FIXTURES if item["expected"]["error_class"] == "semantic"]) >= 3
