@@ -18,7 +18,8 @@
 
 - 运行阶段/生命周期合法；Scene 归属当前 project 且是结构中的唯一 canonical 场景；
 - `pending_review_ids` 或 `PENDING` 台词存在 → `NOT_RUN`，零 Provider 调用；
-- cast / source_spans 与 Scene 精确一一对应；台词同场景；无 UNKNOWN、无缺 speaker、speaker 在 cast 内；非 CHARACTER 台词 speaker 必须为空；台词证据不越界；`target_format` 非空。
+- cast / source_spans 与 Scene 精确一一对应；台词同场景；无 UNKNOWN、无缺 speaker、speaker 在 cast 内；非 CHARACTER 台词 speaker 必须为空；台词证据不越界；`target_format` 非空；
+- **ID 去重护栏**：`Scene.cast_ids` / `Scene.source_span_ids` 自身重复即拒绝（asset 侧，`069bf65`）；传入 cast / spans / 台词 `line_id` 内部重复即拒绝；canonical 结构内 Character ID 与 span 上下文重复由 `_scene_context` 拒绝。
 
 `normalize_screenplay_scene`（Provider 之后）已实现：
 
