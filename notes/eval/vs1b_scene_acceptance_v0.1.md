@@ -97,7 +97,7 @@ pytest tests/agent/test_vs1b_semantic_fixtures.py -v
 
 - 样例 9 个（`none` 2 个正常产出 / `deterministic` 3 个硬门禁拒绝 / `semantic` 4 个语义违规），全部原创素材（无第三方文本）；canonical ID 沿用 `scene:evalset:*` / `char:evalset:*` / `line:scene:evalset:0001:000*`。
 - 小样本，不代表模型分布；语义判定来自 B 的标注，需 A 评审后才作为门禁依据。
-- 与 Golden 的关系：Golden 章节 173 条台词**全部为 CHARACTER**，无 NARRATOR / INNER_VOICE——本集补上这一覆盖缺口；Golden 仍由 A 用于集成测试。
+- 与 Golden 的关系：Golden 的 219 个 span 中含大量旁白与心理活动，但 `expected_structure.dialogues` 173 条全部为 CHARACTER、无 NARRATOR / INNER_VOICE 条目（见 §8 素材侧说明）；本集补的是这类内容的**行为要求**覆盖，不是素材覆盖。Golden 仍由 A 用于集成测试。
 
 ## 8. 待 A 判断的一项（供参考，不请求改动）
 
@@ -117,7 +117,7 @@ pytest tests/agent/test_vs1b_semantic_fixtures.py -v
 
 范围说明：该方案只约束「不能把改写叫 QUOTE」一个方向；改写本身仍可自由标注 `PARAPHRASE`，改编空间不受影响。也不覆盖非对白块的正文。若实施，`vs1b-sem-009` 的 `expected.error_class` 由 `semantic` 改为 `deterministic`（错误码 `VS1B_NORMALIZATION_FAILED`）即可——验收集已预留该位。
 
-素材侧另行说明（暂不处理）：Golden 173 条台词全为 CHARACTER、片段集亦无 NARRATOR / INNER_VOICE 条目，旁白与内心活动目前只有合成样例覆盖，详见 §7。
+素材侧另行说明（暂不处理）：**旁白与心理活动在 Golden 里有素材、没有标注**。219 个 SourceSpan 中 67 个未被任何台词引用，包含明确的心理活动与叙述（如 span 10「乌贼不会有问题吧？笹垣看着报纸想。」、span 67、span 129）；含引号的 159 个 span 中仅 7 个未进台词，且均为非对白引号（招牌、报纸标题、店名、地名），符合契约要求。但 `expected_structure.dialogues` 的 173 条**全部为 CHARACTER**，没有任何 `NARRATOR` / `INNER_VOICE` 条目，也没有 screenplay 层的期望块。而契约 `notes/prompts/dialogue_attribute_v0.1.md` 明确要求模型把心理活动/叙述声音输出为 `INNER_VOICE` / `NARRATOR`（`speaker_id=null`、`NOT_REQUIRED`）——**两侧口径存在未声明的差异**：若直接以 Golden 为 ground truth，按契约输出的旁白行会被计为多余行。本集只用合成样例覆盖其行为要求。
 
 ## 9. 后续
 
