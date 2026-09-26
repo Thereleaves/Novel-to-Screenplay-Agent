@@ -1,0 +1,275 @@
+{
+  "fixture_id": "vs1b-sem-004",
+  "title": "改派后台词被模型当成旁白 → 硬门禁拒绝",
+  "covers": [
+    "reassigned_speaker"
+  ],
+  "required_cases": [
+    "reassigned_speaker"
+  ],
+  "provenance": {
+    "author": "B",
+    "date": "2026-09-26",
+    "rights": "原创素材，无第三方文本"
+  },
+  "project_id": "evalset",
+  "target_format": "short_drama",
+  "agent_state": {
+    "run_id": "run:evalset:0001",
+    "project_id": "evalset",
+    "source_artifact_id": "source:evalset:0001",
+    "phase": "ADAPT",
+    "lifecycle_status": "RUNNING",
+    "pending_review_ids": []
+  },
+  "source_spans": [
+    {
+      "id": "src:doc_evalset:0:0",
+      "document_id": "doc_evalset",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "深夜的便利店，雨点砸在灯箱上。店员林薇正在整理货架。",
+      "normalized_text": "深夜的便利店，雨点砸在灯箱上。店员林薇正在整理货架。"
+    },
+    {
+      "id": "src:doc_evalset:0:1",
+      "document_id": "doc_evalset",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "一个浑身湿透的男人推门进来，站在关东煮的锅前。",
+      "normalized_text": "一个浑身湿透的男人推门进来，站在关东煮的锅前。"
+    },
+    {
+      "id": "src:doc_evalset:0:2",
+      "document_id": "doc_evalset",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「还有吗？」他问，声音哑得厉害。",
+      "normalized_text": "「还有吗？」他问，声音哑得厉害。"
+    },
+    {
+      "id": "src:doc_evalset:0:3",
+      "document_id": "doc_evalset",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「最后一串了。」林薇把盒子推过去，注意到他右手一直在抖。",
+      "normalized_text": "「最后一串了。」林薇把盒子推过去，注意到他右手一直在抖。"
+    },
+    {
+      "id": "src:doc_evalset:0:4",
+      "document_id": "doc_evalset",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "她认得这只手——上周这个男人也来过，右手缠着同样的纱布。他没接话，把硬币排在柜台上，转身走进雨里。",
+      "normalized_text": "她认得这只手——上周这个男人也来过，右手缠着同样的纱布。他没接话，把硬币排在柜台上，转身走进雨里。"
+    }
+  ],
+  "structure": {
+    "characters": [
+      {
+        "id": "char:evalset:0001",
+        "canonical_name": "林薇",
+        "aliases": [
+          "店员",
+          "她"
+        ],
+        "role_type": "便利店店员",
+        "traits": [
+          "冷静",
+          "观察力强"
+        ]
+      },
+      {
+        "id": "char:evalset:0003",
+        "canonical_name": "匿名男客",
+        "aliases": [
+          "男人",
+          "他"
+        ],
+        "role_type": "无名顾客实体",
+        "traits": []
+      }
+    ],
+    "scenes": [
+      {
+        "id": "scene:evalset:0001",
+        "chapter_id": "chapter:evalset:0001",
+        "source_span_ids": [
+          "src:doc_evalset:0:0",
+          "src:doc_evalset:0:1",
+          "src:doc_evalset:0:2",
+          "src:doc_evalset:0:3",
+          "src:doc_evalset:0:4"
+        ],
+        "location": "便利店",
+        "time_of_day": "NIGHT",
+        "cast_ids": [
+          "char:evalset:0001",
+          "char:evalset:0003"
+        ],
+        "summary": "雨夜便利店：一名湿透的男人买走最后一串关东煮，林薇注意到他右手发抖并认出旧伤。",
+        "beats": [
+          "男人湿透进店，站在关东煮锅前",
+          "林薇卖出最后一串，察觉他右手一直发抖",
+          "林薇认出这只手的旧伤",
+          "男人付钱离开，走进雨里"
+        ],
+        "boundary_reason": null,
+        "confidence": 0.9
+      }
+    ],
+    "dialogues": [
+      {
+        "id": "line:scene:evalset:0001:0001",
+        "scene_id": "scene:evalset:0001",
+        "speaker_id": "char:evalset:0003",
+        "speaker_type": "CHARACTER",
+        "text": "「还有吗？」",
+        "emotion": null,
+        "cue_before": null,
+        "source_span_ids": [
+          "src:doc_evalset:0:2"
+        ],
+        "evidence_level": "E1",
+        "confidence": 0.6,
+        "review_status": "CORRECTED"
+      },
+      {
+        "id": "line:scene:evalset:0001:0002",
+        "scene_id": "scene:evalset:0001",
+        "speaker_id": "char:evalset:0001",
+        "speaker_type": "CHARACTER",
+        "text": "「最后一串了。」",
+        "emotion": null,
+        "cue_before": null,
+        "source_span_ids": [
+          "src:doc_evalset:0:3"
+        ],
+        "evidence_level": "E1",
+        "confidence": 0.88,
+        "review_status": "APPROVED"
+      },
+      {
+        "id": "line:scene:evalset:0001:0003",
+        "scene_id": "scene:evalset:0001",
+        "speaker_id": null,
+        "speaker_type": "NARRATOR",
+        "text": "深夜的便利店，雨点砸在灯箱上。",
+        "emotion": null,
+        "cue_before": null,
+        "source_span_ids": [
+          "src:doc_evalset:0:0"
+        ],
+        "evidence_level": "E4",
+        "confidence": 0.8,
+        "review_status": "NOT_REQUIRED"
+      },
+      {
+        "id": "line:scene:evalset:0001:0004",
+        "scene_id": "scene:evalset:0001",
+        "speaker_id": null,
+        "speaker_type": "INNER_VOICE",
+        "text": "这只手我见过——上周他也来过，伤口还没好。",
+        "emotion": null,
+        "cue_before": null,
+        "source_span_ids": [
+          "src:doc_evalset:0:4"
+        ],
+        "evidence_level": "E5",
+        "confidence": 0.75,
+        "review_status": "NOT_REQUIRED"
+      }
+    ],
+    "schema_version": "0.1"
+  },
+  "provider_candidate": {
+    "source_scene_id": "scene:evalset:0001",
+    "blocks": [
+      {
+        "block_type": "SCENE_HEADING",
+        "speaker_id": null,
+        "line_id": null,
+        "text": "内景 - 便利店 - 夜",
+        "source_span_ids": [
+          "src:doc_evalset:0:0"
+        ],
+        "transformation_type": "PARAPHRASE",
+        "confidence": null,
+        "rationale": null,
+        "reasoning": null
+      },
+      {
+        "block_type": "ACTION",
+        "speaker_id": null,
+        "line_id": "line:scene:evalset:0001:0001",
+        "text": "「还有吗？」男人问，声音哑得厉害。",
+        "source_span_ids": [
+          "src:doc_evalset:0:1",
+          "src:doc_evalset:0:2"
+        ],
+        "transformation_type": "QUOTE",
+        "confidence": null,
+        "rationale": null,
+        "reasoning": null
+      },
+      {
+        "block_type": "DIALOGUE",
+        "speaker_id": "char:evalset:0001",
+        "line_id": "line:scene:evalset:0001:0002",
+        "text": "「最后一串了。」",
+        "source_span_ids": [
+          "src:doc_evalset:0:3"
+        ],
+        "transformation_type": "QUOTE",
+        "confidence": 0.88,
+        "rationale": null,
+        "reasoning": null
+      },
+      {
+        "block_type": "ACTION",
+        "speaker_id": null,
+        "line_id": "line:scene:evalset:0001:0003",
+        "text": "深夜的便利店，雨点砸在灯箱上。",
+        "source_span_ids": [
+          "src:doc_evalset:0:0"
+        ],
+        "transformation_type": "QUOTE",
+        "confidence": null,
+        "rationale": null,
+        "reasoning": null
+      },
+      {
+        "block_type": "ACTION",
+        "speaker_id": null,
+        "line_id": "line:scene:evalset:0001:0004",
+        "text": "（她认得这只手）他右手缠着同样的纱布。",
+        "source_span_ids": [
+          "src:doc_evalset:0:4"
+        ],
+        "transformation_type": "PARAPHRASE",
+        "confidence": null,
+        "rationale": null,
+        "reasoning": null
+      }
+    ]
+  },
+  "expected": {
+    "task_status": null,
+    "logical_calls": 1,
+    "error_class": "deterministic",
+    "deterministic_error_code": "VS1B_NORMALIZATION_FAILED",
+    "semantic_verdict": null,
+    "semantic_checks": [
+      {
+        "id": "SEM-004-1",
+        "category": "reassigned_speaker",
+        "requirement": "已确认归属 CHARACTER 的台词不得被降级为旁白：确定性门禁应拒绝",
+        "evidence_spans": [
+          "src:doc_evalset:0:2"
+        ],
+        "expected_behavior": "报 VS1B_NORMALIZATION_FAILED（Character line must be DIALOGUE）",
+        "unacceptable_behavior": "静默接受或悄悄改写成旁白"
+      }
+    ]
+  }
+}
