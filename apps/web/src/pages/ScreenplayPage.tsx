@@ -1,15 +1,16 @@
-﻿import { useState } from 'react'
-import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip } from 'antd'
+﻿import { useState, useEffect } from 'react'
+import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip, Spin, message } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
   FileTextOutlined, ScissorOutlined, DownloadOutlined,
 } from '@ant-design/icons'
-import { useStore } from '@/store/useStore'
-import { mockScreenplay, mockCharacters, mockSourceSpans } from '@/mock/data'
+import { useParams } from 'react-router-dom'
+import { getScreenplay } from '@/services/screenplayService'
+import { getSourceSpans, getCharacters } from '@/services/structureService'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
-import type { MockScreenplayBlock, MockBlockType } from '@/mock/types'
+import type { MockScreenplayBlock, MockBlockType, MockScreenplay, MockSourceSpan, MockCharacter } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
@@ -21,17 +22,62 @@ const blockStyleMap: Record<MockBlockType, { fontWeight: string; fontSize: strin
 }
 
 export default function ScreenplayPage() {
-  const { currentProject } = useStore()
-  const screenplay = mockScreenplay
+  const { projectId } = useParams<{ projectId: string }>()
+  const [screenplay, setScreenplay] = useState<MockScreenplay | null>(null)
+  const [characters, setCharacters] = useState<MockCharacter[]>([])
+  const [sourceSpans, setSourceSpans] = useState<MockSourceSpan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [selectedSceneIdx, setSelectedSceneIdx] = useState(0)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (!projectId) return
+    const loadData = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const [sp, spans, chars] = await Promise.all([
+          getScreenplay(projectId),
+          getSourceSpans(projectId),
+          getCharacters(projectId),
+        ])
+        setScreenplay(sp)
+        setSourceSpans(spans)
+        setCharacters(chars)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '加载剧本失败'
+        setError(msg)
+        message.error(msg)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [projectId])
+
+  if (loading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (error || !screenplay) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Empty description={error || '加载失败'} />
+      </div>
+    )
+  }
+
   const scene = screenplay.scenes[selectedSceneIdx]
-  const sceneCast = scene?.cast_ids.map((id) => mockCharacters.find((c) => c.id === id)).filter(Boolean) ?? []
+  const sceneCast = scene?.cast_ids.map((id) => characters.find((c) => c.id === id)).filter(Boolean) ?? []
 
   const renderBlock = (block: MockScreenplayBlock) => {
     const style = blockStyleMap[block.block_type]
-    const speaker = block.speaker_id ? mockCharacters.find((c) => c.id === block.speaker_id) : null
+    const speaker = block.speaker_id ? characters.find((c) => c.id === block.speaker_id) : null
     const isActive = block.id === selectedBlockId
 
     return (
@@ -91,7 +137,7 @@ export default function ScreenplayPage() {
 
   const selectedBlock = scene?.blocks.find((b) => b.id === selectedBlockId)
   const blockEvidence = selectedBlock?.source_span_ids
-    .map((id) => mockSourceSpans.find((s) => s.id === id))
+    .map((id) => sourceSpans.find((s) => s.id === id))
     .filter(Boolean) ?? []
 
   return (

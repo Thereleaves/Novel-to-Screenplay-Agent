@@ -1,21 +1,22 @@
-import type { MockStoryStructure, MockSourceSpan, MockCharacter, MockDialogueLine } from '@/mock/types'
-import { mockStoryStructure, mockSourceSpans, mockCharacters, mockDialogueLines } from '@/mock/data'
+import {
+  getStoryStructure as apiGetStoryStructure,
+  getSourceSpans as apiGetSourceSpans,
+  getCharacters as apiGetCharacters,
+} from '@/api/client'
+import type { MockStoryStructure, MockSourceSpan, MockCharacter } from '@/mock/types'
 
-export function getStoryStructure(projectId?: string): MockStoryStructure {
-  if (projectId && mockStoryStructure.project_id !== projectId) {
-    return { ...mockStoryStructure, project_id: projectId }
-  }
-  return mockStoryStructure
+/**
+ * Structure Service
+ */
+
+export function getStoryStructure(projectId: string): Promise<MockStoryStructure> {
+  return apiGetStoryStructure(projectId)
 }
 
-export function getSourceSpans(): MockSourceSpan[] {
-  return mockSourceSpans
+export function getSourceSpans(projectId: string): Promise<MockSourceSpan[]> {
+  return apiGetSourceSpans(projectId)
 }
 
-export function getCharacters(): MockCharacter[] {
-  return mockCharacters
-}
-
-export function getDialogueLines(): MockDialogueLine[] {
-  return mockDialogueLines
+export function getCharacters(projectId: string): Promise<MockCharacter[]> {
+  return apiGetCharacters(projectId)
 }

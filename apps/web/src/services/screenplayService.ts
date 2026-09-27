@@ -1,35 +1,37 @@
-import type { MockScreenplay, MockRolebook, MockValidationReport, MockAgentRun } from '@/mock/types'
 import {
-  mockScreenplay,
-  mockRolebooks,
-  mockRolebookSuwan,
-  mockValidationReport,
-  mockAgentRun,
-} from '@/mock/data'
+  getScreenplay as apiGetScreenplay,
+  listRolebooks as apiListRolebooks,
+  getRolebook as apiGetRolebook,
+  getValidationReport as apiGetValidationReport,
+  getAgentRun as apiGetAgentRun,
+  triggerRun as apiTriggerRun,
+} from '@/api/client'
+import type { MockScreenplay, MockRolebook, MockValidationReport, MockAgentRun } from '@/mock/types'
 
-export function getScreenplay(projectId?: string): MockScreenplay {
-  if (projectId && mockScreenplay.project_id !== projectId) {
-    return { ...mockScreenplay, project_id: projectId }
-  }
-  return mockScreenplay
+/**
+ * Screenplay Service
+ */
+
+export function getScreenplay(projectId: string): Promise<MockScreenplay> {
+  return apiGetScreenplay(projectId)
 }
 
-export function getRolebook(characterId: string): MockRolebook | undefined {
-  return mockRolebooks[characterId]
+export function getRolebook(projectId: string, characterId: string): Promise<MockRolebook | null> {
+  return apiGetRolebook(projectId, characterId)
 }
 
-export function getRolebooks(): MockRolebook[] {
-  return Object.values(mockRolebooks)
+export function getRolebooks(projectId: string): Promise<MockRolebook[]> {
+  return apiListRolebooks(projectId)
 }
 
-export function getDefaultRolebook(): MockRolebook {
-  return mockRolebookSuwan
+export function getValidationReport(projectId: string): Promise<MockValidationReport> {
+  return apiGetValidationReport(projectId)
 }
 
-export function getValidationReport(): MockValidationReport {
-  return mockValidationReport
+export function getAgentRun(projectId: string, runId: string): Promise<MockAgentRun> {
+  return apiGetAgentRun(projectId, runId)
 }
 
-export function getAgentRun(): MockAgentRun {
-  return mockAgentRun
+export function triggerRun(projectId: string): Promise<MockAgentRun> {
+  return apiTriggerRun(projectId)
 }

@@ -1,18 +1,170 @@
-// API client — P0 uses mock data with a thin abstraction for future real API calls
+/**
+ * API Client — Phase 1 (Foundation → Real API bridge)
+ *
+ * Layers:
+ *   Pages → Services → API Client → (fetch / mock adapter) → Backend
+ *
+ * Rules:
+ * - Phase-1 endpoints (projects / source / run) use **generated types**
+ *   from `src/api/generated.ts` and return raw DTOs.
+ * - Services MUST convert DTOs to view models via `src/adapters/`.
+ * - Pages MUST NOT import from this file or from `generated.ts`.
+ * - Mock-only endpoints (structure / screenplay / rolebook / validation /
+ *   export) are kept in `_mockEndpoints` section, clearly labeled.
+ * - The `USE_MOCK_API` flag switches the **Phase-1 endpoints** between
+ *   real fetch and a mock-server fixture.  Mock-only endpoints always
+ *   return mock data regardless of this flag.
+ */
+
+import type {
+  CreateProjectRequest,
+  ProjectResponse,
+  SourceUploadResponse,
+  RunStatusResponse,
+  ReviewItemsResponse,
+  ReviewAcceptRequest,
+  ReviewAcceptResponse,
+  ReviewItemDTO,
+  SourceSpanDTO,
+} from './generated'
+import {
+  mockProjects,
+  mockAgentRun,
+  mockNovelText,
+} from '@/mock/data'
+import type {
+  MockProject,
+  MockStoryStructure,
+  MockScreenplay,
+  MockRolebook,
+  MockAgentRun,
+  MockSourceSpan,
+  MockCharacter,
+  MockValidationReport,
+  MockExportRequest,
+  MockExportResult,
+} from '@/mock/types'
+import {
+  mockStoryStructure,
+  mockSourceSpans,
+  mockCharacters,
+  mockScreenplay,
+  mockRolebooks,
+  mockValidationReport,
+  mockDialogueLines,
+} from '@/mock/data'
+
+/* ─── configuration ─────────────────────────────────────────────────────── */
+
+/**
+ * When `true`, Phase-1 endpoints return mock-server fixtures instead of
+ * hitting the real backend.  Set to `false` once the backend is running.
+ *
+ * Mock-only endpoints (structure, screenplay, rolebook, validation,
+ * export) always return mock data — they are not affected by this flag.
+ *
+ * D1 default: `false` — use real backend.  Toggle to `true` for offline
+ * development.  The UI displays a clear "Mock Mode" banner when active.
+ */
+export const USE_MOCK_API = false
 
 const API_BASE = '/api'
 
-function genIdempotencyKey(): string {
-  return `key_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+/* ─── error type ────────────────────────────────────────────────────────── */
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly errorCode?: string
+  readonly retryable: boolean
+  /** Raw detail from FastAPI error response — may be string, array, or object */
+  readonly detail: unknown
+
+  constructor(
+    message: string,
+    status: number,
+    detail: unknown = undefined,
+    errorCode?: string,
+    retryable = false,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.detail = detail
+    this.errorCode = errorCode
+    this.retryable = retryable
+  }
 }
 
-export async function apiRequest<T>(
+/* ─── helpers ───────────────────────────────────────────────────────────── */
+
+/**
+ * Extract a human-readable message from a FastAPI error response body.
+ *
+ * FastAPI returns errors with a `detail` field that can be:
+ * - string:  simple message like "Project not found"
+ * - array:   validation errors (list of {loc, msg, type} objects)
+ * - object:  structured error with code/message
+ *
+ * 409 Conflict responses typically carry a string detail.
+ */
+function extractFastApiMessage(body: unknown, status: number): string {
+  if (body == null || typeof body !== 'object') {
+    return `HTTP ${status}`
+  }
+
+  const b = body as Record<string, unknown>
+  const detail = b.detail
+
+  // Case 1: detail is a string (most common for 404, 409, 500)
+  if (typeof detail === 'string') {
+    return detail
+  }
+
+  // Case 2: detail is an array of validation errors (422)
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0]
+    if (first && typeof first === 'object') {
+      const f = first as Record<string, unknown>
+      const loc = Array.isArray(f.loc) ? (f.loc as string[]).join(' → ') : ''
+      const msg = typeof f.msg === 'string' ? f.msg : '验证错误'
+      return loc ? `${loc}: ${msg}` : msg
+    }
+    return `验证失败 (${detail.length} 项错误)`
+  }
+
+  // Case 3: detail is a structured error object
+  if (detail && typeof detail === 'object') {
+    const d = detail as Record<string, unknown>
+    if (typeof d.message === 'string') return d.message
+    if (typeof d.msg === 'string') return d.msg
+  }
+
+  // Fallback
+  return `HTTP ${status}`
+}
+
+function genIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID()
+  }
+  return `key_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+}
+
+async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) ?? {}),
+  }
+
+  // Only set JSON Content-Type when body is JSON (not FormData)
+  if (
+    options.body &&
+    !(options.body instanceof FormData) &&
+    !headers['Content-Type']
+  ) {
+    headers['Content-Type'] = 'application/json'
   }
 
   if (options.method === 'POST') {
@@ -22,63 +174,661 @@ export async function apiRequest<T>(
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers })
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    const err = new Error(body.message ?? `HTTP ${res.status}`) as Error & {
-      errorCode?: string
-      stage?: string
-      retryable?: boolean
-    }
-    err.errorCode = body.error_code
-    err.stage = body.stage
-    err.retryable = body.retryable
-    throw err
-  }
-
-  return res.json()
-}
-
-// SSE event subscription
-export function subscribeRunEvents(
-  runId: string,
-  onEvent: (data: { stage: string; progress: number; message: string; pending_review_count: number }) => void,
-  onError?: (err: Event) => void,
-): EventSource {
-  const es = new EventSource(`${API_BASE}/runs/${runId}/events`)
-  es.onmessage = (ev) => {
+    let body: unknown = {}
     try {
-      const data = JSON.parse(ev.data)
-      onEvent(data)
+      body = await res.json()
     } catch {
-      // ignore parse errors
+      // Non-JSON response body — fall through to default message
     }
+    const message = extractFastApiMessage(body, res.status)
+    const bodyObj = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+    throw new ApiError(
+      message,
+      res.status,
+      bodyObj.detail,
+      bodyObj.error_code as string | undefined,
+      res.status >= 500 || bodyObj.retryable === true,
+    )
   }
-  es.onerror = (err) => {
-    onError?.(err)
-  }
-  return es
+
+  // Handle 204 No Content etc.
+  const text = await res.text()
+  if (!text) return undefined as T
+  return JSON.parse(text) as T
 }
 
-// ============= Export API =============
+function delay<T>(data: T, ms = 200): Promise<T> {
+  return new Promise((resolve) => setTimeout(() => resolve(data), ms))
+}
 
-import type { MockExportRequest, MockExportResult } from '@/mock/types'
+/* =========================================================================
+ * PHASE 1 ENDPOINTS — real backend + mock fixture
+ *
+ * These endpoints use types from `generated.ts` (the OpenAPI contract).
+ * When USE_MOCK_API is true, they return mock fixtures shaped exactly
+ * like the real DTOs.
+ * ======================================================================= */
 
-export async function requestExport(
-  req: MockExportRequest,
-): Promise<MockExportResult> {
-  return apiRequest<MockExportResult>('/exports', {
+/* ─── Projects ──────────────────────────────────────────────────────────── */
+
+/** GET /api/projects */
+export async function listProjects(): Promise<ProjectResponse[]> {
+  if (USE_MOCK_API) {
+    // Mock fixture — same shape as ProjectResponse
+    const dtos: ProjectResponse[] = mockProjects.map((p) => ({
+      id: p.id,
+      name: p.name,
+      target_format: p.target_format,
+      status: p.status as ProjectResponse['status'],
+      current_version: p.current_version,
+    }))
+    return delay(dtos)
+  }
+  return apiRequest<ProjectResponse[]>('/projects')
+}
+
+/** POST /api/projects */
+export async function createProject(
+  body: CreateProjectRequest,
+): Promise<ProjectResponse> {
+  if (USE_MOCK_API) {
+    const dto: ProjectResponse = {
+      id: `proj_${Date.now().toString(36)}`,
+      name: body.name,
+      target_format: body.target_format ?? 'short_drama',
+      status: 'DRAFT',
+      current_version: 1,
+    }
+    return delay(dto, 300)
+  }
+  return apiRequest<ProjectResponse>('/projects', {
     method: 'POST',
-    body: JSON.stringify(req),
+    body: JSON.stringify(body),
   })
 }
 
-export async function getExport(
-  exportId: string,
-): Promise<MockExportResult> {
-  return apiRequest<MockExportResult>(`/exports/${exportId}`)
+/* ─── Source upload ─────────────────────────────────────────────────────── */
+
+/**
+ * POST /api/projects/{project_id}/sources
+ *
+ * Accepts either a File or plain text.  Uses FormData for multipart upload.
+ */
+export async function uploadSource(params: {
+  projectId: string
+  file?: File
+  text?: string
+  filename?: string
+}): Promise<SourceUploadResponse> {
+  const { projectId, file, text, filename } = params
+
+  if (USE_MOCK_API) {
+    // Mock fixture — approximate SourceUploadResponse shape
+    const content = file ? `[file: ${file.name}]` : text ?? ''
+    const charCount = content.length
+    const dto: SourceUploadResponse = {
+      document_id: `src:${projectId}:001`,
+      source_hash: `sha256_${Date.now().toString(36)}`,
+      span_count: Math.max(1, Math.floor(charCount / 80)),
+      chapter_count: 1,
+      char_count: charCount,
+      chapters: [
+        {
+          index: 0,
+          title: filename ?? 'pasted.txt',
+          start_char: 0,
+          end_char: charCount,
+        },
+      ],
+    }
+    return delay(dto, 400)
+  }
+
+  const formData = new FormData()
+  if (file) {
+    formData.append('file', file)
+  } else if (text?.trim()) {
+    formData.append('text', text)
+  }
+  if (filename) {
+    formData.append('filename', filename)
+  }
+
+  return apiRequest<SourceUploadResponse>(
+    `/projects/${encodeURIComponent(projectId)}/sources`,
+    {
+      method: 'POST',
+      body: formData,
+    },
+  )
 }
 
-export async function listExports(
-  projectId: string,
-): Promise<MockExportResult[]> {
-  return apiRequest<MockExportResult[]>(`/projects/${projectId}/exports`)
+/* ─── Agent Run (analyze) ──────────────────────────────────────────────── */
+
+/**
+ * In-memory mock run state registry.
+ *
+ * Simulates server-side progress: each call to getRun() advances the run's
+ * progress a bit.  This is NOT a client-side timer — it simulates what a
+ * real backend would return when polled.  Progress is per-run and persists
+ * across calls for the same run_id.
+ */
+const mockRunRegistry = new Map<
+  string,
+  {
+    run_id: string
+    project_id: string
+    phase: RunStatusResponse['phase']
+    task: RunStatusResponse['task']
+    status: RunStatusResponse['status']
+    progress: number
+    review_required: boolean
+    result_artifact_id?: string
+    started_at: number
+  }
+>()
+
+/** POST /api/projects/{project_id}/runs/analyze */
+export async function startAnalyzeRun(projectId: string): Promise<RunStatusResponse> {
+  if (USE_MOCK_API) {
+    const runId = `run:${projectId}:${Date.now().toString(36).slice(0, 8)}`
+    const runState = {
+      run_id: runId,
+      project_id: projectId,
+      phase: 'INGEST' as const,
+      task: 'PARSE_SOURCE' as const,
+      status: 'RUNNING' as const,
+      progress: 0.0,
+      review_required: false,
+      started_at: Date.now(),
+    }
+    mockRunRegistry.set(runId, runState)
+    const dto: RunStatusResponse = { ...runState }
+    return delay(dto, 500)
+  }
+  return apiRequest<RunStatusResponse>(
+    `/projects/${encodeURIComponent(projectId)}/runs/analyze`,
+    { method: 'POST' },
+  )
 }
+
+/** GET /api/runs/{run_id} */
+export async function getRun(runId: string): Promise<RunStatusResponse> {
+  if (USE_MOCK_API) {
+    // Get or create mock run state
+    let run = mockRunRegistry.get(runId)
+    if (!run) {
+      // Fallback — create a run in a well-known state
+      run = {
+        run_id: runId,
+        project_id: mockAgentRun.project_id,
+        phase: mockAgentRun.phase as RunStatusResponse['phase'],
+        task: mockAgentRun.task as RunStatusResponse['task'],
+        status: mockAgentRun.status as RunStatusResponse['status'],
+        progress: mockAgentRun.progress,
+        review_required: mockAgentRun.review_required,
+        result_artifact_id: mockAgentRun.result_artifact_id ?? undefined,
+        started_at: Date.now(),
+      }
+      mockRunRegistry.set(runId, run)
+    }
+
+    // Simulate server-side progress advance
+    const elapsed = Date.now() - run.started_at
+    const totalDuration = 15000 // 15 seconds total simulated run time
+    const newProgress = Math.min(1.0, elapsed / totalDuration)
+
+    // Phase transitions based on progress
+    let phase: RunStatusResponse['phase'] = 'INGEST'
+    let task: RunStatusResponse['task'] = 'PARSE_SOURCE'
+    let status: RunStatusResponse['status'] = 'RUNNING'
+    let reviewRequired = false
+    let resultArtifactId: string | undefined = undefined
+
+    if (newProgress < 0.2) {
+      phase = 'INGEST'
+      task = 'PARSE_SOURCE'
+    } else if (newProgress < 0.4) {
+      phase = 'INGEST'
+      task = 'INDEX_SOURCE_SPANS'
+    } else if (newProgress < 0.6) {
+      phase = 'ANALYZE'
+      task = 'RESOLVE_CHARACTERS'
+    } else if (newProgress < 0.8) {
+      phase = 'ANALYZE'
+      task = 'SPLIT_SCENES'
+    } else if (newProgress < 1.0) {
+      phase = 'ANALYZE'
+      task = 'ATTRIBUTE_DIALOGUE'
+    } else {
+      phase = 'ANALYZE'
+      task = undefined
+      status = 'COMPLETED'
+      reviewRequired = false
+      resultArtifactId = `struct:${run.project_id}:v001`
+    }
+
+    // Update registry
+    run.progress = newProgress
+    run.phase = phase
+    run.task = task
+    run.status = status
+    run.review_required = reviewRequired
+    if (resultArtifactId) {
+      run.result_artifact_id = resultArtifactId
+    }
+
+    const dto: RunStatusResponse = {
+      run_id: run.run_id,
+      project_id: run.project_id,
+      phase: run.phase,
+      task: run.task,
+      status: run.status,
+      progress: run.progress,
+      review_required: run.review_required,
+      result_artifact_id: run.result_artifact_id,
+    }
+    return delay(dto, 100)
+  }
+  return apiRequest<RunStatusResponse>(`/runs/${encodeURIComponent(runId)}`)
+}
+
+/* =========================================================================
+ * MOCK-ONLY ENDPOINTS — waiting for Phase 2 backend
+ *
+ * These endpoints do NOT have real backend implementations yet.
+ * They always return mock data and use Mock* types.
+ * DO NOT use in production pages — only in demo/mock mode.
+ * ======================================================================= */
+
+// ---- Demo / Misc ----
+
+export async function getDemoNovelText(): Promise<string> {
+  return delay(mockNovelText)
+}
+
+// ---- Structure (Phase 2) ----
+
+export async function getStoryStructure(projectId: string): Promise<MockStoryStructure> {
+  if (mockStoryStructure.project_id !== projectId) {
+    return delay({ ...mockStoryStructure, project_id: projectId })
+  }
+  return delay({ ...mockStoryStructure })
+}
+
+export async function getSourceSpans(projectId: string): Promise<MockSourceSpan[]> {
+  projectId
+  return delay([...mockSourceSpans])
+}
+
+export async function getCharacters(projectId: string): Promise<MockCharacter[]> {
+  projectId
+  return delay([...mockCharacters])
+}
+
+// ---- Screenplay (Phase 2) ----
+
+export async function getScreenplay(projectId: string): Promise<MockScreenplay> {
+  if (mockScreenplay.project_id !== projectId) {
+    return delay({ ...mockScreenplay, project_id: projectId })
+  }
+  return delay({ ...mockScreenplay })
+}
+
+// ---- Rolebooks (Phase 2) ----
+
+export async function listRolebooks(projectId: string): Promise<MockRolebook[]> {
+  projectId
+  return delay(Object.values(mockRolebooks))
+}
+
+export async function getRolebook(
+  projectId: string,
+  characterId: string,
+): Promise<MockRolebook | null> {
+  projectId
+  const rb = mockRolebooks[characterId] ?? null
+  return delay(rb)
+}
+
+// ---- Validation (Phase 2) ----
+
+export async function getValidationReport(
+  projectId: string,
+): Promise<MockValidationReport> {
+  projectId
+  return delay({
+    ...mockValidationReport,
+    issues: [...mockValidationReport.issues],
+  })
+}
+
+// ---- Review (D2 — MOCK-ONLY, waiting for backend Phase C) ----
+/**
+ * ⚠️  MOCK-ONLY  ⚠️
+ * These review endpoints are not yet implemented on the backend.
+ * They use in-memory mock data simulating the review contract.
+ * Replace with real apiRequest() calls once backend review endpoints are live.
+ */
+
+/** In-memory mock review state (simulates server-side review data) */
+const mockReviewState = new Map<
+  string,
+  {
+    runId: string
+    projectId: string
+    structureArtifactId: string
+    items: ReviewItemDTO[]
+    version: number
+  }
+>()
+
+function ensureMockReviewState(projectId: string, runId: string) {
+  const key = `${projectId}:${runId}`
+  let state = mockReviewState.get(key)
+  if (!state) {
+    // Build mock review items from mock dialogues that are PENDING or low confidence
+    const pendingDialogues = mockDialogueLines.filter(
+      (d) => d.review_status === 'PENDING' || d.confidence < 0.7,
+    )
+
+    const items: ReviewItemDTO[] = pendingDialogues.map((d, idx) => {
+      const sourceSpans: SourceSpanDTO[] = d.source_span_ids
+        .map((sid) => {
+          const ms = mockSourceSpans.find((s) => s.id === sid)
+          if (!ms) return null
+          return {
+            id: ms.id,
+            document_id: ms.document_id,
+            chapter_index: ms.chapter_index,
+            paragraph_index: ms.paragraph_index,
+            original_text: ms.original_text,
+            normalized_text: ms.normalized_text,
+            raw_char_start: ms.raw_char_start,
+            raw_char_end: ms.raw_char_end,
+            source_version: ms.source_version,
+          } as SourceSpanDTO
+        })
+        .filter(Boolean) as SourceSpanDTO[]
+
+      // If no source spans (like line_006 ADDITION), add a placeholder
+      if (sourceSpans.length === 0) {
+        sourceSpans.push({
+          id: `src:placeholder:${d.id}`,
+          document_id: 'doc_01',
+          chapter_index: 1,
+          paragraph_index: 44,
+          original_text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+          normalized_text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+          raw_char_start: 1660,
+          raw_char_end: 1760,
+          source_version: 1,
+        })
+      }
+
+      const candidates = mockCharacters
+        .filter((c) => c.id !== d.speaker_id)
+        .map((c) => ({
+          id: c.id,
+          canonical_name: c.canonical_name,
+          role_type: c.role_type,
+          confidence: c.confidence,
+        }))
+
+      return {
+        decision_id: `dec_${d.id}_${idx}`,
+        dialogue_line_id: d.id,
+        scene_id: d.scene_id,
+        text: d.text,
+        speaker_id: d.speaker_id,
+        speaker_name:
+          mockCharacters.find((c) => c.id === d.speaker_id)?.canonical_name ??
+          d.speaker_id,
+        speaker_type: d.speaker_type,
+        confidence: d.confidence,
+        evidence_level: d.evidence_level,
+        review_status: d.review_status as ReviewItemDTO['review_status'],
+        review_required: true,
+        source_spans: sourceSpans,
+        candidate_characters: candidates,
+      }
+    })
+
+    // Also add an UNKNOWN speaker item to test the disabled CONFIRM case
+    items.push({
+      decision_id: 'dec_unknown_001',
+      dialogue_line_id: 'line_unknown_001',
+      scene_id: 'scene_003',
+      text: '（阴影中传来一个低沉的声音）林澈，你逃不掉的。',
+      speaker_id: 'UNKNOWN',
+      speaker_name: '未知说话人',
+      speaker_type: 'UNKNOWN',
+      confidence: 0.3,
+      evidence_level: 'E5',
+      review_status: 'PENDING',
+      review_required: true,
+      source_spans: [
+        {
+          id: 'src:doc_01:001:0044',
+          document_id: 'doc_01',
+          chapter_index: 1,
+          paragraph_index: 44,
+          original_text:
+            '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+          normalized_text:
+            '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
+          raw_char_start: 1660,
+          raw_char_end: 1760,
+          source_version: 1,
+        },
+      ],
+      candidate_characters: mockCharacters.map((c) => ({
+        id: c.id,
+        canonical_name: c.canonical_name,
+        role_type: c.role_type,
+        confidence: c.confidence,
+      })),
+    })
+
+    state = {
+      runId,
+      projectId,
+      structureArtifactId: `struct:${projectId}:v001`,
+      items,
+      version: 1,
+    }
+    mockReviewState.set(key, state)
+  }
+  return state
+}
+
+/**
+ * GET /api/projects/{project_id}/runs/{run_id}/review/items
+ *
+ * ⚠️ MOCK-ONLY — returns mock review items.
+ */
+export async function getReviewItems(
+  projectId: string,
+  runId: string,
+): Promise<ReviewItemsResponse> {
+  const state = ensureMockReviewState(projectId, runId)
+  const pendingItems = state.items.filter(
+    (i) => i.review_status === 'PENDING' || i.review_required,
+  )
+  const response: ReviewItemsResponse = {
+    run_id: state.runId,
+    structure_artifact_id: state.structureArtifactId,
+    pending_count: pendingItems.length,
+    items: pendingItems,
+  }
+  return delay(response, 300)
+}
+
+/**
+ * POST /api/projects/{project_id}/runs/{run_id}/review/accept
+ *
+ * ⚠️ MOCK-ONLY — simulates accept/reassign with mock state.
+ * Supports 409 conflict simulation by toggling version mismatch.
+ */
+export async function acceptReviewDecision(
+  projectId: string,
+  runId: string,
+  body: ReviewAcceptRequest,
+): Promise<ReviewAcceptResponse> {
+  const state = ensureMockReviewState(projectId, runId)
+
+  // Simulate 409 version conflict if expected artifact doesn't match
+  if (body.expected_structure_artifact_id !== state.structureArtifactId) {
+    throw new ApiError(
+      '版本冲突：结构快照已更新，请刷新页面后重试',
+      409,
+      '结构快照版本不匹配，可能已有其他用户提交了修改',
+      'VERSION_CONFLICT',
+      false,
+    )
+  }
+
+  const itemIndex = state.items.findIndex(
+    (i) => i.decision_id === body.decision_id,
+  )
+  if (itemIndex === -1) {
+    throw new ApiError('评审项不存在', 404, 'decision_id not found')
+  }
+
+  const item = state.items[itemIndex]
+
+  // Verify expected speaker matches current state
+  if (body.expected_speaker_id !== item.speaker_id) {
+    throw new ApiError(
+      '说话人已变更，请刷新页面',
+      409,
+      'expected_speaker_id 与当前状态不匹配',
+      'SPEAKER_MISMATCH',
+      false,
+    )
+  }
+
+  if (body.action === 'CONFIRM') {
+    // UNKNOWN speaker cannot be directly confirmed
+    if (item.speaker_type === 'UNKNOWN') {
+      throw new ApiError(
+        '未知说话人不能直接确认',
+        400,
+        'UNKNOWN speaker must be reassigned before confirming',
+        'UNKNOWN_SPEAKER_CONFIRM',
+        false,
+      )
+    }
+    item.review_status = 'CONFIRMED'
+    item.review_required = false
+  } else if (body.action === 'REASSIGN_SPEAKER') {
+    if (!body.to_character_id) {
+      throw new ApiError(
+        '改派操作需要指定目标角色',
+        400,
+        'to_character_id is required for REASSIGN_SPEAKER',
+      )
+    }
+    const candidate = item.candidate_characters.find(
+      (c) => c.id === body.to_character_id,
+    )
+    if (!candidate) {
+      throw new ApiError(
+        '目标角色不在候选列表中',
+        400,
+        'to_character_id not in candidate_characters',
+      )
+    }
+    item.speaker_id = candidate.id
+    item.speaker_name = candidate.canonical_name
+    item.speaker_type = 'CHARACTER'
+    item.review_status = 'CONFIRMED'
+    item.review_required = false
+    item.confidence = Math.max(item.confidence, 0.85)
+  }
+
+  // Bump version
+  state.version += 1
+  state.structureArtifactId = `struct:${projectId}:v${String(state.version).padStart(3, '0')}`
+
+  const remainingPending = state.items.filter(
+    (i) => i.review_status === 'PENDING' || i.review_required,
+  ).length
+
+  // Build run status response
+  const runStatus: RunStatusResponse = {
+    run_id: runId,
+    project_id: projectId,
+    phase: 'REVIEW',
+    task: undefined,
+    status: remainingPending === 0 ? 'COMPLETED' : 'WAITING_REVIEW',
+    progress: 1.0 - remainingPending / Math.max(state.items.length, 1),
+    review_required: remainingPending > 0,
+    result_artifact_id: state.structureArtifactId,
+  }
+
+  const response: ReviewAcceptResponse = {
+    success: true,
+    new_structure_artifact_id: state.structureArtifactId,
+    new_version: state.version,
+    remaining_pending_count: remainingPending,
+    run_status: runStatus,
+  }
+
+  return delay(response, 400)
+}
+
+// ---- Legacy run endpoints (replaced by startAnalyzeRun / getRun) ----
+
+/** @deprecated Use startAnalyzeRun instead — returns MockAgentRun shape. */
+export async function triggerRun(projectId: string): Promise<MockAgentRun> {
+  return delay(
+    { ...mockAgentRun, project_id: projectId, run_id: `run_${Date.now()}` },
+    500,
+  )
+}
+
+/** @deprecated Use getRun instead — returns MockAgentRun shape. */
+export async function getAgentRun(
+  projectId: string,
+  runId: string,
+): Promise<MockAgentRun> {
+  projectId
+  runId
+  return delay({ ...mockAgentRun })
+}
+
+/** @deprecated Use listProjects (returns ProjectResponse[]) instead. */
+export async function getProject(projectId: string): Promise<MockProject | null> {
+  const p = mockProjects.find((x) => x.id === projectId) ?? null
+  return delay(p)
+}
+
+// ---- Exports (Phase 2) ----
+
+export async function requestExport(req: MockExportRequest): Promise<MockExportResult> {
+  const result: MockExportResult = {
+    export_id: `export_${Date.now()}`,
+    project_id: req.project_id,
+    format: req.format,
+    scope: req.scope,
+    filename: `export_${Date.now()}.${req.format}`,
+    download_url: `#export_${Date.now()}`,
+    created_at: new Date().toISOString(),
+    size_bytes: 0,
+  }
+  return delay(result, 400)
+}
+
+export async function getExport(exportId: string): Promise<MockExportResult> {
+  exportId
+  throw new ApiError('Not found', 404)
+}
+
+export async function listExports(projectId: string): Promise<MockExportResult[]> {
+  projectId
+  return delay([])
+}
+
+/* ─── SSE (stretch — PLANNED) ───────────────────────────────────────────── */
+// subscribeRunEvents 留作未来接入，当前 mock 模式下未使用。

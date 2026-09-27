@@ -5,7 +5,7 @@ P0 采用 SQLite + 版本化 JSON 文件：关系表承载项目、运行、规�
 """
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -14,7 +14,7 @@ from packages.storage.db import Base
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 class Project(Base):

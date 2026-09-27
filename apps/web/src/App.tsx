@@ -11,15 +11,18 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<Navigate to="/projects" replace />} />
-          <Route path="projects" element={<ProjectList />} />
+        <Route path="/" element={<Navigate to="/projects" replace />} />
+        <Route path="/projects" element={<MainLayout />}>
+          <Route index element={<ProjectList />} />
+        </Route>
+        <Route path="/projects/:projectId" element={<MainLayout />}>
           <Route path="import" element={<ImportPage />} />
           <Route path="structure" element={<StructureConfirm />} />
           <Route path="screenplay" element={<ScreenplayPage />} />
           <Route path="rolebook" element={<RolebookPage />} />
           <Route path="compare" element={<ComparePage />} />
         </Route>
+        <Route path="*" element={<Navigate to="/projects" replace />} />
       </Routes>
     </BrowserRouter>
   )

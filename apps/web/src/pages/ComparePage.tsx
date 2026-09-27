@@ -1,38 +1,95 @@
-﻿import { useState } from 'react'
-import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button } from 'antd'
+﻿import { useState, useEffect } from 'react'
+import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button, Spin, message } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
   WarningOutlined, ExclamationCircleOutlined, InfoCircleOutlined,
   DownloadOutlined,
 } from '@ant-design/icons'
-import { mockScreenplay, mockSourceSpans, mockValidationReport, mockCharacters, mockRolebookSuwan } from '@/mock/data'
+import { useParams } from 'react-router-dom'
+import { getScreenplay, getValidationReport, getRolebooks } from '@/services/screenplayService'
+import { getSourceSpans, getCharacters } from '@/services/structureService'
 import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
-import type { MockScreenplayBlock } from '@/mock/types'
+import type { MockScreenplayBlock, MockScreenplay, MockSourceSpan, MockCharacter, MockValidationReport, MockRolebook } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
 export default function ComparePage() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const [screenplay, setScreenplay] = useState<MockScreenplay | null>(null)
+  const [sourceSpans, setSourceSpans] = useState<MockSourceSpan[]>([])
+  const [validationReport, setValidationReport] = useState<MockValidationReport | null>(null)
+  const [characters, setCharacters] = useState<MockCharacter[]>([])
+  const [rolebooks, setRolebooks] = useState<MockRolebook[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [selectedSpanId, setSelectedSpanId] = useState<string | null>(null)
   const [showExport, setShowExport] = useState(false)
 
-  const allBlocks = mockScreenplay.scenes.flatMap((s) => s.blocks)
+  useEffect(() => {
+    if (!projectId) return
+    const loadData = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const [sp, spans, report, chars, rbs] = await Promise.all([
+          getScreenplay(projectId),
+          getSourceSpans(projectId),
+          getValidationReport(projectId),
+          getCharacters(projectId),
+          getRolebooks(projectId),
+        ])
+        setScreenplay(sp)
+        setSourceSpans(spans)
+        setValidationReport(report)
+        setCharacters(chars)
+        setRolebooks(rbs)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '加载对照数据失败'
+        setError(msg)
+        message.error(msg)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [projectId])
+
+  if (loading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (error || !screenplay || !validationReport) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Empty description={error || '加载失败'} />
+      </div>
+    )
+  }
+
+  const allBlocks = screenplay.scenes.flatMap((s) => s.blocks)
 
   const selectedBlock = allBlocks.find((b) => b.id === selectedBlockId)
-  const selectedSpan = mockSourceSpans.find((s) => s.id === selectedSpanId)
+  const selectedSpan = sourceSpans.find((s) => s.id === selectedSpanId)
 
   const blockSpanIds = selectedBlock?.source_span_ids ?? []
   const relatedBlocks = selectedSpan
     ? allBlocks.filter((b) => b.source_span_ids.includes(selectedSpan.id))
     : []
 
-  const issues = mockValidationReport.issues
+  const issues = validationReport.issues
 
   const renderBlock = (block: MockScreenplayBlock) => {
     const isHighlighted = selectedSpan && block.source_span_ids.includes(selectedSpan.id)
     const isSelected = block.id === selectedBlockId
     const speaker = block.speaker_id
+      ? characters.find((c) => c.id === block.speaker_id)
+      : null
 
     return (
       <div
@@ -71,7 +128,7 @@ export default function ComparePage() {
           <div>
             {speaker && (
               <Text style={{ fontSize: 12, color: '#6c8aff' }}>
-                {block.speaker_id}：
+                {speaker.name}：
               </Text>
             )}
             <Text>{block.text}</Text>
@@ -80,7 +137,7 @@ export default function ComparePage() {
         {block.block_type === 'voice_over' && (
           <div>
             <Text style={{ fontSize: 12, color: '#f0a868' }}>
-              {block.speaker_id}（旁白）：
+              {speaker?.name ?? block.speaker_id}（旁白）：
             </Text>
             <Text style={{ color: '#f0a868' }}>{block.text}</Text>
           </div>
@@ -118,10 +175,10 @@ export default function ComparePage() {
 
       {showExport && (
         <ExportPanel
-          screenplay={mockScreenplay}
-          characters={mockCharacters}
-          rolebook={mockRolebookSuwan}
-          projectId="proj_demo"
+          screenplay={screenplay}
+          characters={characters}
+          rolebook={rolebooks[0]}
+          projectId={projectId ?? 'proj_demo'}
         />
       )}
 
@@ -142,7 +199,7 @@ export default function ComparePage() {
             styles={{ body: { maxHeight: 600, overflow: 'auto' } }}
           >
             <Space direction="vertical" size="small" style={{ width: '100%' }}>
-              {mockSourceSpans.map((span) => {
+              {sourceSpans.map((span) => {
                 const isHighlighted = blockSpanIds.includes(span.id)
                 const isSelected = span.id === selectedSpanId
                 const relatedCount = allBlocks.filter((b) =>
@@ -196,7 +253,7 @@ export default function ComparePage() {
               />
             ) : null}
             <Space direction="vertical" size="small" style={{ width: '100%' }}>
-              {mockScreenplay.scenes.map((scene) => (
+              {screenplay.scenes.map((scene) => (
                 <div key={scene.id}>
                   {scene.blocks.map(renderBlock)}
                 </div>

@@ -1,23 +1,74 @@
-import { useState } from 'react'
-import { Card, Row, Col, Select, Space, Tag, Typography, Empty, Button, Table, Tooltip } from 'antd'
+import { useState, useEffect } from 'react'
+import { Card, Row, Col, Select, Space, Tag, Typography, Empty, Button, Table, Tooltip, Spin, message } from 'antd'
 import {
   BookOutlined, UserOutlined, FilterOutlined, DownloadOutlined,
   EnvironmentOutlined, AimOutlined,
 } from '@ant-design/icons'
-import { mockRolebooks, mockCharacters } from '@/mock/data'
+import { useParams } from 'react-router-dom'
+import { getRolebooks } from '@/services/screenplayService'
+import { getCharacters } from '@/services/structureService'
 import VersionMeta from '@/components/VersionMeta'
-import type { MockRolebook } from '@/mock/types'
+import type { MockRolebook, MockCharacter } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
-const availableCharacters = mockCharacters.filter((c) => mockRolebooks[c.id])
-
 export default function RolebookPage() {
-  const [selectedCharId, setSelectedCharId] = useState(availableCharacters[0]?.id ?? '')
+  const { projectId } = useParams<{ projectId: string }>()
+  const [rolebooks, setRolebooks] = useState<MockRolebook[]>([])
+  const [characters, setCharacters] = useState<MockCharacter[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedCharId, setSelectedCharId] = useState('')
   const [filterScene, setFilterScene] = useState<string | null>(null)
 
-  const rolebook: MockRolebook | undefined = mockRolebooks[selectedCharId]
-  const character = mockCharacters.find((c) => c.id === selectedCharId)
+  useEffect(() => {
+    if (!projectId) return
+    const loadData = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const [rbs, chars] = await Promise.all([
+          getRolebooks(projectId),
+          getCharacters(projectId),
+        ])
+        setRolebooks(rbs)
+        setCharacters(chars)
+        if (rbs.length > 0) {
+          setSelectedCharId(rbs[0].character_id)
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '加载角色本失败'
+        setError(msg)
+        message.error(msg)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [projectId])
+
+  const availableCharacters = characters.filter((c) =>
+    rolebooks.some((r) => r.character_id === c.id),
+  )
+
+  const rolebook: MockRolebook | undefined = rolebooks.find((r) => r.character_id === selectedCharId)
+  const character = characters.find((c) => c.id === selectedCharId)
+
+  if (loading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Empty description={error} />
+      </div>
+    )
+  }
 
   if (!rolebook || !character) {
     return (

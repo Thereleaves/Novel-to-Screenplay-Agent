@@ -1,9 +1,29 @@
-import { useState, useMemo } from 'react'
-import { Card, Row, Col, Input, Upload, Button, Space, Statistic, Tag, Typography, Alert, message, Divider } from 'antd'
-import { InboxOutlined, FileTextOutlined, PlayCircleOutlined, CopyOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+import { useState, useMemo, useEffect } from 'react'
+import {
+  Card,
+  Row,
+  Col,
+  Input,
+  Upload,
+  Button,
+  Space,
+  Statistic,
+  Tag,
+  Typography,
+  Alert,
+  message,
+  Divider,
+  Spin,
+} from 'antd'
+import {
+  InboxOutlined,
+  FileTextOutlined,
+  PlayCircleOutlined,
+  CopyOutlined,
+} from '@ant-design/icons'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
-import { getDemoNovelText } from '@/services/projectService'
+import { getDemoNovelText, uploadSource } from '@/services/runService'
 
 const { TextArea } = Input
 const { Title, Text } = Typography
@@ -11,9 +31,21 @@ const { Dragger } = Upload
 
 export default function ImportPage() {
   const navigate = useNavigate()
-  const { setCurrentProject, currentProject } = useStore()
+  const { projectId } = useParams() as { projectId: string }
+  const { currentProject, startRun, loadProject, projectLoading } = useStore()
   const [text, setText] = useState('')
+  const [fileName, setFileName] = useState<string>('pasted.txt')
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
+
+  // Load project if not already set (handles page refresh)
+  useEffect(() => {
+    if (projectId && !currentProject) {
+      loadProject(projectId)
+    }
+  }, [projectId, currentProject, loadProject])
 
   const charCount = useMemo(() => {
     const chineseChars = (text.match(/[\u4e00-\u9fa5]/g) || []).length
@@ -26,23 +58,88 @@ export default function ImportPage() {
 
   const inRange = charCount.chinese >= 3000 && charCount.chinese <= 10000
 
-  const handlePasteDemo = () => {
-    setText(getDemoNovelText())
-    message.success('已粘贴演示文本')
+  const handlePasteDemo = async () => {
+    setDemoLoading(true)
+    try {
+      const demo = await getDemoNovelText()
+      setText(demo)
+      setFileName('demo_novel.txt')
+      setUploadedFile(null) // demo text is pasted, not a file upload
+      message.success('已粘贴演示文本')
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '加载失败')
+    } finally {
+      setDemoLoading(false)
+    }
   }
 
-  const handleAnalyze = () => {
+  const handleFileUpload = (file: File) => {
+    setUploadedFile(file)
+    setFileName(file.name)
+
+    // Still read text for preview / character count display
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      setText(e.target?.result as string)
+    }
+    reader.readAsText(file)
+
+    // Return false to prevent antd's default upload behavior
+    return false
+  }
+
+  const handleAnalyze = async () => {
     if (charCount.chinese < 300) {
       message.warning('文本过短，请至少输入 300 汉字')
       return
     }
+    if (!projectId) {
+      message.error('项目不存在')
+      return
+    }
+
     setAnalyzing(true)
-    setTimeout(() => {
-      setAnalyzing(false)
+    try {
+      // Step 1: Upload source document
+      setUploading(true)
+
+      if (uploadedFile) {
+        // D1-2: Send the actual File object via FormData (multipart upload)
+        // The browser sets the multipart boundary automatically.
+        // We do NOT read file text as a substitute — we pass the File directly.
+        await uploadSource({
+          projectId,
+          file: uploadedFile,
+          filename: fileName,
+        })
+      } else {
+        // Text paste mode — send as text field
+        await uploadSource({
+          projectId,
+          text,
+          filename: fileName,
+        })
+      }
+      setUploading(false)
+
+      // Step 2: Trigger analyze run (starts polling automatically)
+      await startRun(projectId)
       message.success('解析任务已创建，正在运行 INGEST → ANALYZE...')
-      useStore.getState().setDrawerOpen(true)
-      navigate('/structure')
-    }, 1500)
+      navigate(`/projects/${projectId}/structure`)
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '启动失败')
+    } finally {
+      setAnalyzing(false)
+      setUploading(false)
+    }
+  }
+
+  if ((!currentProject && projectId) || projectLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
   }
 
   return (
@@ -51,21 +148,25 @@ export default function ImportPage() {
 
       <Row gutter={24}>
         <Col xs={24} lg={16}>
-          <Card title={<Space><FileTextOutlined /> 文本输入</Space>}>
+          <Card
+            title={
+              <Space>
+                <FileTextOutlined /> 文本输入
+              </Space>
+            }
+          >
             <Space direction="vertical" style={{ width: '100%' }} size="middle">
               <Dragger
                 accept=".txt,.docx"
                 multiple={false}
-                beforeUpload={(file) => {
-                  const reader = new FileReader()
-                  reader.onload = (e) => {
-                    setText(e.target?.result as string)
-                    message.success(`${file.name} 已加载`)
-                  }
-                  reader.readAsText(file)
-                  return false
-                }}
+                beforeUpload={handleFileUpload}
                 style={{ background: '#151821', borderColor: '#2d3142' }}
+                fileList={uploadedFile ? [{ uid: '1', name: uploadedFile.name, status: 'done' as const }] : []}
+                onRemove={() => {
+                  setUploadedFile(null)
+                  setText('')
+                  setFileName('pasted.txt')
+                }}
               >
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined style={{ color: '#6c8aff' }} />
@@ -78,14 +179,20 @@ export default function ImportPage() {
 
               <TextArea
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value)
+                  // If user edits text manually, clear the file upload state
+                  if (uploadedFile) {
+                    setUploadedFile(null)
+                  }
+                }}
                 placeholder="在此粘贴小说文本…"
                 autoSize={{ minRows: 8, maxRows: 20 }}
                 style={{ background: '#151821', borderColor: '#2d3142' }}
               />
 
               <Space>
-                <Button icon={<CopyOutlined />} onClick={handlePasteDemo}>
+                <Button icon={<CopyOutlined />} onClick={handlePasteDemo} loading={demoLoading}>
                   粘贴演示文本
                 </Button>
                 <Button
@@ -96,7 +203,7 @@ export default function ImportPage() {
                   onClick={handleAnalyze}
                   disabled={charCount.chinese < 1}
                 >
-                  开始解析
+                  {uploading ? '上传源文档…' : '开始解析'}
                 </Button>
               </Space>
             </Space>
@@ -123,6 +230,14 @@ export default function ImportPage() {
                   )}
                 </div>
               </div>
+              {uploadedFile && (
+                <div>
+                  <Text type="secondary">上传方式</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Tag color="blue">文件上传 ({(uploadedFile.size / 1024).toFixed(1)} KB)</Tag>
+                  </div>
+                </div>
+              )}
             </Space>
           </Card>
 
