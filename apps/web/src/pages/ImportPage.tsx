@@ -1,0 +1,272 @@
+import { useState, useMemo, useEffect } from 'react'
+import {
+  Card,
+  Row,
+  Col,
+  Input,
+  Upload,
+  Button,
+  Space,
+  Statistic,
+  Tag,
+  Typography,
+  Alert,
+  message,
+  Divider,
+  Spin,
+} from 'antd'
+import {
+  InboxOutlined,
+  FileTextOutlined,
+  PlayCircleOutlined,
+  CopyOutlined,
+} from '@ant-design/icons'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useStore } from '@/store/useStore'
+import { getDemoNovelText, uploadSource } from '@/services/runService'
+
+const { TextArea } = Input
+const { Title, Text } = Typography
+const { Dragger } = Upload
+
+export default function ImportPage() {
+  const navigate = useNavigate()
+  const { projectId } = useParams() as { projectId: string }
+  const { currentProject, startRun, loadProject, projectLoading } = useStore()
+  const [text, setText] = useState('')
+  const [fileName, setFileName] = useState<string>('pasted.txt')
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null)
+  const [analyzing, setAnalyzing] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
+
+  // Load project if not already set (handles page refresh)
+  useEffect(() => {
+    if (projectId && !currentProject) {
+      loadProject(projectId)
+    }
+  }, [projectId, currentProject, loadProject])
+
+  const charCount = useMemo(() => {
+    const chineseChars = (text.match(/[\u4e00-\u9fa5]/g) || []).length
+    return { total: text.length, chinese: chineseChars }
+  }, [text])
+
+  const paragraphCount = useMemo(() => {
+    return text.trim().split(/\n\s*\n/).filter((p) => p.trim().length > 0).length
+  }, [text])
+
+  const inRange = charCount.chinese >= 3000 && charCount.chinese <= 10000
+
+  const handlePasteDemo = async () => {
+    setDemoLoading(true)
+    try {
+      const demo = await getDemoNovelText()
+      setText(demo)
+      setFileName('demo_novel.txt')
+      setUploadedFile(null) // demo text is pasted, not a file upload
+      message.success('已粘贴演示文本')
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '加载失败')
+    } finally {
+      setDemoLoading(false)
+    }
+  }
+
+  const handleFileUpload = (file: File) => {
+    setUploadedFile(file)
+    setFileName(file.name)
+
+    // Still read text for preview / character count display
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      setText(e.target?.result as string)
+    }
+    reader.readAsText(file)
+
+    // Return false to prevent antd's default upload behavior
+    return false
+  }
+
+  const handleAnalyze = async () => {
+    if (charCount.chinese < 300) {
+      message.warning('文本过短，请至少输入 300 汉字')
+      return
+    }
+    if (!projectId) {
+      message.error('项目不存在')
+      return
+    }
+
+    setAnalyzing(true)
+    try {
+      // Step 1: Upload source document
+      setUploading(true)
+
+      if (uploadedFile) {
+        // D1-2: Send the actual File object via FormData (multipart upload)
+        // The browser sets the multipart boundary automatically.
+        // We do NOT read file text as a substitute — we pass the File directly.
+        await uploadSource({
+          projectId,
+          file: uploadedFile,
+          filename: fileName,
+        })
+      } else {
+        // Text paste mode — send as text field
+        await uploadSource({
+          projectId,
+          text,
+          filename: fileName,
+        })
+      }
+      setUploading(false)
+
+      // Step 2: Trigger analyze run (starts polling automatically)
+      await startRun(projectId)
+      message.success('解析任务已创建，正在运行 INGEST → ANALYZE...')
+      navigate(`/projects/${projectId}/structure`)
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '启动失败')
+    } finally {
+      setAnalyzing(false)
+      setUploading(false)
+    }
+  }
+
+  if ((!currentProject && projectId) || projectLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  return (
+    <div className="page-container">
+      <h1 className="page-title">导入小说文本</h1>
+
+      <Row gutter={24}>
+        <Col xs={24} lg={16}>
+          <Card
+            title={
+              <Space>
+                <FileTextOutlined /> 文本输入
+              </Space>
+            }
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size="middle">
+              <Dragger
+                accept=".txt,.docx"
+                multiple={false}
+                beforeUpload={handleFileUpload}
+                style={{ background: '#151821', borderColor: '#2d3142' }}
+                fileList={uploadedFile ? [{ uid: '1', name: uploadedFile.name, status: 'done' as const }] : []}
+                onRemove={() => {
+                  setUploadedFile(null)
+                  setText('')
+                  setFileName('pasted.txt')
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined style={{ color: '#6c8aff' }} />
+                </p>
+                <p className="ant-upload-text">拖拽 .txt / .docx 文件到此处</p>
+                <p className="ant-upload-hint">UTF-8 编码，单章 3,000–10,000 汉字</p>
+              </Dragger>
+
+              <Divider>或直接粘贴文本</Divider>
+
+              <TextArea
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value)
+                  // If user edits text manually, clear the file upload state
+                  if (uploadedFile) {
+                    setUploadedFile(null)
+                  }
+                }}
+                placeholder="在此粘贴小说文本…"
+                autoSize={{ minRows: 8, maxRows: 20 }}
+                style={{ background: '#151821', borderColor: '#2d3142' }}
+              />
+
+              <Space>
+                <Button icon={<CopyOutlined />} onClick={handlePasteDemo} loading={demoLoading}>
+                  粘贴演示文本
+                </Button>
+                <Button
+                  type="primary"
+                  icon={<PlayCircleOutlined />}
+                  size="large"
+                  loading={analyzing}
+                  onClick={handleAnalyze}
+                  disabled={charCount.chinese < 1}
+                >
+                  {uploading ? '上传源文档…' : '开始解析'}
+                </Button>
+              </Space>
+            </Space>
+          </Card>
+        </Col>
+
+        <Col xs={24} lg={8}>
+          <Card title="文本统计">
+            <Space direction="vertical" style={{ width: '100%' }} size="large">
+              <Statistic title="总字符数" value={charCount.total} />
+              <Statistic title="汉字数" value={charCount.chinese} />
+              <Statistic title="段落数" value={paragraphCount} />
+              <div>
+                <Text type="secondary">P0 约束</Text>
+                <div style={{ marginTop: 8 }}>
+                  {inRange ? (
+                    <Tag color="success">在 3,000–10,000 汉字范围内</Tag>
+                  ) : charCount.chinese === 0 ? (
+                    <Tag>等待输入…</Tag>
+                  ) : charCount.chinese < 3000 ? (
+                    <Tag color="warning">不足 3,000 汉字</Tag>
+                  ) : (
+                    <Tag color="error">超过 10,000 汉字</Tag>
+                  )}
+                </div>
+              </div>
+              {uploadedFile && (
+                <div>
+                  <Text type="secondary">上传方式</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Tag color="blue">文件上传 ({(uploadedFile.size / 1024).toFixed(1)} KB)</Tag>
+                  </div>
+                </div>
+              )}
+            </Space>
+          </Card>
+
+          <Card title="改编参数" style={{ marginTop: 16 }}>
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <div>
+                <Text type="secondary">目标格式</Text>
+                <div style={{ marginTop: 4 }}>
+                  <Tag color="green">短剧 (short_drama)</Tag>
+                </div>
+              </div>
+              <div>
+                <Text type="secondary">风格参数</Text>
+                <div style={{ marginTop: 4, color: '#6b7080', fontSize: 12 }}>
+                  P0 使用默认改编风格
+                </div>
+              </div>
+            </Space>
+          </Card>
+
+          <Alert
+            type="info"
+            showIcon
+            message="解析流程"
+            description="INGEST（文本规范化）→ ANALYZE（结构分析）→ REVIEW（人工确认）→ ADAPT（剧本生成）"
+            style={{ marginTop: 16 }}
+          />
+        </Col>
+      </Row>
+    </div>
+  )
+}

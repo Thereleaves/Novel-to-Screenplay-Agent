@@ -1,0 +1,198 @@
+import {
+  Card,
+  Row,
+  Col,
+  Button,
+  Modal,
+  Input,
+  Form,
+  Tag,
+  Space,
+  Empty,
+  Popconfirm,
+  message,
+  Spin,
+} from 'antd'
+import {
+  PlusOutlined,
+  FolderOpenOutlined,
+  DeleteOutlined,
+  FileTextOutlined,
+} from '@ant-design/icons'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '@/store/useStore'
+import { useEffect, useState } from 'react'
+import type { ProjectVM, ProjectStatusVM } from '@/types/viewModels'
+
+/**
+ * Status display config for ProjectVM status values.
+ * Page-only concern — the view model keeps status as a plain enum
+ * string so UI-level mapping stays here, not in adapters.
+ */
+const statusConfig: Record<ProjectStatusVM, { color: string; label: string }> = {
+  draft: { color: 'default', label: '草稿' },
+  source_uploaded: { color: 'blue', label: '已上传' },
+  analyzed: { color: 'cyan', label: '已分析' },
+  review_required: { color: 'orange', label: '待确认' },
+  screenplay_ready: { color: 'green', label: '剧本就绪' },
+  exported: { color: 'geekblue', label: '已导出' },
+}
+
+export default function ProjectList() {
+  const { projects, projectsLoading, loadProjects, createProject, setCurrentProject } =
+    useStore()
+  const navigate = useNavigate()
+  const [createOpen, setCreateOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [form] = Form.useForm()
+
+  useEffect(() => {
+    loadProjects()
+  }, [loadProjects])
+
+  const handleOpen = (project: ProjectVM) => {
+    setCurrentProject(project)
+    navigate(`/projects/${project.id}/import`)
+  }
+
+  const handleCreate = async () => {
+    try {
+      const values = await form.validateFields()
+      setCreating(true)
+      const newProject = await createProject(values.name)
+      setCreateOpen(false)
+      form.resetFields()
+      message.success('项目创建成功')
+      setCurrentProject(newProject)
+      navigate(`/projects/${newProject.id}/import`)
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '创建失败')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  const handleDelete = (id: string) => {
+    // P0 前端暂存删除（无后端 API）
+    useStore.setState((s) => ({ projects: s.projects.filter((p) => p.id !== id) }))
+    message.success('项目已删除')
+  }
+
+  if (projectsLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  return (
+    <div className="page-container">
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 24,
+        }}
+      >
+        <h1 className="page-title" style={{ margin: 0 }}>
+          项目列表
+        </h1>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+          创建项目
+        </Button>
+      </div>
+
+      {projects.length === 0 ? (
+        <Empty description="暂无项目" style={{ marginTop: 80 }}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+            创建第一个项目
+          </Button>
+        </Empty>
+      ) : (
+        <Row gutter={[16, 16]}>
+          {projects.map((project) => {
+            const sc =
+              statusConfig[project.status] ??
+              { color: 'default', label: project.status }
+            return (
+              <Col key={project.id} xs={24} sm={12} md={8}>
+                <Card
+                  hoverable
+                  onClick={() => handleOpen(project)}
+                  actions={[
+                    <FolderOpenOutlined
+                      key="open"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleOpen(project)
+                      }}
+                    />,
+                    <Popconfirm
+                      key="delete"
+                      title="删除项目"
+                      description="将删除所有数据与文件，不可恢复。确认删除？"
+                      onConfirm={(e) => {
+                        e?.stopPropagation()
+                        handleDelete(project.id)
+                      }}
+                      okText="删除"
+                      cancelText="取消"
+                      okButtonProps={{ danger: true }}
+                    >
+                      <DeleteOutlined
+                        style={{ color: '#e05555' }}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </Popconfirm>,
+                  ]}
+                >
+                  <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                    <Space>
+                      <FileTextOutlined style={{ color: '#6c8aff' }} />
+                      <span style={{ fontWeight: 600, fontSize: 15 }}>{project.name}</span>
+                    </Space>
+                    <Space wrap>
+                      <Tag color={sc.color}>{sc.label}</Tag>
+                      <Tag color="blue">v{project.currentVersion}</Tag>
+                    </Space>
+                    <div style={{ color: '#6b7080', fontSize: 12 }}>
+                      版本 v{project.currentVersion} · {project.targetFormat}
+                    </div>
+                  </Space>
+                </Card>
+              </Col>
+            )
+          })}
+        </Row>
+      )}
+
+      <Modal
+        title="创建项目"
+        open={createOpen}
+        onOk={handleCreate}
+        onCancel={() => {
+          setCreateOpen(false)
+          form.resetFields()
+        }}
+        okText="创建"
+        cancelText="取消"
+        confirmLoading={creating}
+      >
+        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+          <Form.Item
+            name="name"
+            label="项目名称"
+            rules={[{ required: true, message: '请输入项目名称' }]}
+          >
+            <Input placeholder="如：暗巷追踪·第一章" />
+          </Form.Item>
+          <Form.Item label="目标格式">
+            <Tag color="green">短剧 (short_drama)</Tag>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  )
+}
