@@ -1,0 +1,261 @@
+{
+  "_fixture": {
+    "name": "expected_non_character_lines",
+    "version": "0.1",
+    "date": "2026-09-27",
+    "annotated_by": "B",
+    "document_id": "golden_chapter_txt_c95c85b9",
+    "chapter_index": 0,
+    "companion": "expected_structure.json",
+    "relationship": "本文件是该章非人物台词（旁白/内心活动）的补充标注；expected_structure.json 的 dialogues 只含人物台词。",
+    "merge_rule": "评测用的全台词 ground truth = expected_structure.dialogues + 本文件 lines；使用 scripts.eval_golden_dialogues.merge_golden_dialogues 按场景、首个证据 span 在 spans.json 中的位置、文本在 span 中的偏移排序；ID 只用于身份识别，不代表阅读顺序",
+    "criteria": "notes/eval/non_character_line_annotation_v0.1.md",
+    "id_rule": "在各场景既有最大序号之后接续编号，不与 dialogues 冲突",
+    "span_index_base": "spans.json 内 0-based 段落序号",
+    "rights": "源文本为项目内部 Golden fixture（受版权保护），仅用于离线评测，不得对外发布"
+  },
+  "lines": [
+    {
+      "id": "line:scene:proj_golden:0001:0012",
+      "scene_id": "scene:proj_golden:0001",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "乌贼不会有问题吧？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:10"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0053",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "NARRATOR",
+      "text": "在他身后的老板娘眼里，想必会认为他是个游手好闲、爱看热闹的中年人。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:20"
+      ],
+      "evidence_level": "E4",
+      "confidence": 0.75,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0054",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "死者便是昨天下午三点左右到晚上十点之间遇害的。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:53"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.75,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0055",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "好像在演戏呀",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:67"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0056",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "衣着、头发整齐，没有打斗迹象，正面遇刺，这几点便是证据。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:81"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.75,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0057",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "NARRATOR",
+      "text": "如果没有通风管，或许尸体会更晚才被发现，因为发现尸体的人正是从通风管来到房内的。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:85"
+      ],
+      "evidence_level": "E4",
+      "confidence": 0.75,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0002:0058",
+      "scene_id": "scene:proj_golden:0002",
+      "speaker_id": null,
+      "speaker_type": "NARRATOR",
+      "text": "对男孩而言，在复杂蜿蜒的通风管里爬行或许的确是一种能够激发冒险精神的游戏。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:86"
+      ],
+      "evidence_level": "E4",
+      "confidence": 0.75,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0003:0034",
+      "scene_id": "scene:proj_golden:0003",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "这么说就是十至十一岁了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:129"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0078",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "一个大男人，这么爱漂亮啊",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:150"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0079",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "五年不算长。以前在哪里工作？是在什么因缘之下来这里工作的？",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:154"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0080",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "如果搭电车，包括换车时间，到寺田町差不多要三十分钟。如果七点多离开，最晚八点也应该到家了。",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:174"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.75,
+      "review_status": "NOT_REQUIRED"
+    },
+    {
+      "id": "line:scene:proj_golden:0004:0081",
+      "scene_id": "scene:proj_golden:0004",
+      "speaker_id": null,
+      "speaker_type": "INNER_VOICE",
+      "text": "换句话说，就是没有不在场证明了",
+      "emotion": null,
+      "cue_before": null,
+      "source_span_ids": [
+        "src:golden_chapter_txt_c95c85b9:0:179"
+      ],
+      "evidence_level": "E5",
+      "confidence": 0.9,
+      "review_status": "NOT_REQUIRED"
+    }
+  ],
+  "annotations": {
+    "line:scene:proj_golden:0001:0012": {
+      "span_index": 10,
+      "borderline": false,
+      "reason": "「…看着报纸想」显式标记内心动作，内容为该角色的疑问，换成第一人称即台词"
+    },
+    "line:scene:proj_golden:0002:0053": {
+      "span_index": 20,
+      "borderline": true,
+      "reason": "叙述者跳出场景推测他人心理，属叙述者声音而非场景描写（自由间接）"
+    },
+    "line:scene:proj_golden:0002:0054": {
+      "span_index": 53,
+      "borderline": true,
+      "reason": "该角色的内心推算；无内心动作标记词，属无标记内心推理"
+    },
+    "line:scene:proj_golden:0002:0055": {
+      "span_index": 67,
+      "borderline": false,
+      "reason": "「…笹垣心想」显式标记；同段前半为动作描写，不标"
+    },
+    "line:scene:proj_golden:0002:0056": {
+      "span_index": 81,
+      "borderline": true,
+      "reason": "紧接该角色的对白之后，是其内心归纳；无显式标记词"
+    },
+    "line:scene:proj_golden:0002:0057": {
+      "span_index": 85,
+      "borderline": true,
+      "reason": "叙述者的反事实说明与推理，非场景呈现"
+    },
+    "line:scene:proj_golden:0002:0058": {
+      "span_index": 86,
+      "borderline": true,
+      "reason": "同段前半为「据西布施分局调查…」的转述交代（不标），仅末句为叙述者评述"
+    },
+    "line:scene:proj_golden:0003:0034": {
+      "span_index": 129,
+      "borderline": false,
+      "reason": "「…笹垣在心里计算」显式标记；同段后半为叙述者观察，不标"
+    },
+    "line:scene:proj_golden:0004:0078": {
+      "span_index": 150,
+      "borderline": false,
+      "reason": "「…笹垣想」显式标记；同段前半为动作描写"
+    },
+    "line:scene:proj_golden:0004:0079": {
+      "span_index": 154,
+      "borderline": false,
+      "reason": "「笹垣想」显式标记；仅前三句为内心话，后续「笹垣很想问这些问题…」是第三人称叙述，不标"
+    },
+    "line:scene:proj_golden:0004:0080": {
+      "span_index": 174,
+      "borderline": true,
+      "reason": "该角色的内心推演（为下一问铺垫）；无显式标记词"
+    },
+    "line:scene:proj_golden:0004:0081": {
+      "span_index": 179,
+      "borderline": false,
+      "reason": "「…笹垣在内心确认」显式标记；同段后半「不过，他不动声色」为叙述，不标"
+    }
+  }
+}

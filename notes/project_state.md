@@ -11,23 +11,23 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-24
-status: MAINLINE_RECONCILED / PR27_PR29_PR30_MERGED / VS1B_FAKE_FIRST_PASS / REAL_ADAPT_PENDING
+last_updated: 2026-09-28
+status: MAINLINE_RECONCILED / PR32_PR33_MERGED / VS1B_FAKE_FIRST_PASS / REAL_ADAPT_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_THROUGH_PR30_MERGED
+  push_status: PR18_THROUGH_PR33_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
   working_branch: codex/a-vs1b-real-scene-diagnostic-v01
-  inspected_commit: 148cde46d62e1788a1fe56924d6d33c46a683a4c
+  inspected_commit: ea9ff13e5e9ce82b258c22f1d93e20b6d8d68a6a
   published_commit: SEE_REMOTE_BRANCH_HEAD
   remote_branch: codex/a-vs1b-real-scene-diagnostic-v01
-  pr_status: PR27_B_VS1B_PROMPT_MERGED / PR29_A_NORMALIZER_MERGED / PR30_A_FAKE_FIRST_MERGED
-  pr_query_status: MAIN_ANCESTRY_VERIFIED / PR_HEAD_CHECKS_PASSED
+  pr_status: PR27_PR29_PR30_PR32_PR33_MERGED / PR31_OPEN_DRAFT
+  pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_LOCAL_PASS_CI_PENDING
   pr_creation: PR31_OPEN_DRAFT
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
@@ -223,10 +223,23 @@ vs1b:
   prompt_runtime: PR27_MERGED_MAIN_VERIFIED
   raw_normalizer_review_gate: PR29_MERGED_MAIN_VERIFIED
   one_scene_fake_integration: PR30_MERGED_MAIN_VERIFIED
-  merged_main: 148cde46d62e1788a1fe56924d6d33c46a683a4c
+  merged_main: ea9ff13e5e9ce82b258c22f1d93e20b6d8d68a6a
   real_provider_calls: 0
   real_canonical_scene: NOT_YET_GENERATED
-  diagnostic_entrypoint: PR31_OPEN_DRAFT / OFFLINE_PASS / REAL_CREDENTIALS_MISSING
+  diagnostic_entrypoint: PR31_OPEN_DRAFT / GOLDEN_SCENE_1_12_LINE_OFFLINE_PASS / REAL_CALLS_0
+a_review_acceptance:
+  status: IMPLEMENTED / PR32_MERGED_MAIN_VERIFIED
+  pr: 32
+  full_python_tests: 365_PASSED_WINDOWS_PY312
+  static_checks: RUFF_COMPILEALL_PIP_CHECK_PASSED
+  persisted_review_adapt: GOLDEN_SCENE_2 / 52_LINES / FAKE_PROVIDER_PASS
+  api: accept_dialogue_review
+  scope: DIALOGUE_CONFIRMATION_AND_SPEAKER_REASSIGNMENT
+  pending_gate: CANONICAL_LINE_AND_RUN_STATE_RECONCILED
+  final_state: ADAPT_PENDING / EXPLICIT_RESUME_REQUIRED
+  persistence: C_ATOMIC_ADAPTER_PENDING
+  http_receipt_replay: C_PENDING / CORE_REJECTS_DUPLICATE_DECISIONS
+  handoff: notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md
 d_frontend:
   branch: codex/d-frontend-recovery
   pr: 25
@@ -674,14 +687,14 @@ Key Event Preservation  target ≈ 0.90+
 Evidence Coverage       target ≈ 0.95+
 ```
 
-当前状态：
+当前状态（B · 更新于 2026-09-27）：
 
-- [ ] Dataset ready
-- [ ] Metrics script ready
-- [ ] Baseline B0 ready
-- [ ] Baseline B1 ready
-- [ ] Agent B2 ready
-- [ ] First error analysis ready
+- [ ] Dataset ready —— Golden 与 10 条片段集在库；旁白/内心活动期望已补：`expected_non_character_lines.json`（12 条，判据见 `notes/eval/non_character_line_annotation_v0.1.md`）；rights-safe 替换仍待发布前处理
+- [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
+- [ ] Baseline B0 ready —— 既有口径，本批未变更
+- [x] Baseline B1 ready —— **PR #33 已合并**：9 个可重放样例、验收说明、alias/character 失败分类及 Golden 非人物台词候选标注；候选语义标注须经 A 确认后才作为正式门禁依据
+- [ ] Agent B2 ready —— 阻塞：PR #31 仍为 draft，真实单场景调用 0；C 的有界 Provider 路径已在 PR #23 合并，但尚无本场景真实 smoke
+- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属），`actual / reason` 待 B2 回填
 
 # 10. Decisions / ADR Status
 
@@ -742,8 +755,9 @@ Evidence Coverage       target ≈ 0.95+
   Mock-first，真实集成等待缺失的 P0 API endpoints。
 - VS1B Prompt、确定性 normalizer/review gate 与单场景 fake-first 已通过 PR #27/#29/#30
   合并到 `main@148cde4`；真实 Provider 生成的 Canonical Screenplay scene 仍待验证。
-- 当前没有来自 B/C/D 的新未合并工作汇报。A 不据此猜测完成度，以 main、handoff 和自动门禁
-  为唯一事实来源。
+- PR #33 的 B1 评测包已合并；PR #31 仍为 draft，已在分支上与最新 main 和 Golden companion
+  对齐，等待新 head 的 CI 与合并复审。
+  A 不据组员的完成口头汇报猜测完成度，以 main、handoff 和自动门禁为事实来源。
 
 已验证的 repository inspection：
 
@@ -803,11 +817,30 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **VS1B 离线契约已合并，PR #31 提供 Golden 场景 1 的诊断入口并通过离线验证。
-> 当前缺少 `DEEPSEEK_API_KEY`，真实 Provider 请求为 0。凭据可用后按单场景、最多两次物理请求
-> 的边界执行并保存规范化结果供 B 复核；质量通过后推进完整 P0 ADAPT → DERIVE → VERIFY。**
+> **复审 PR #31 新 head 的 CI 与安全边界，通过后合并；在明确调用预算及安全凭据后，
+> 按单场景、最多两次物理请求的边界执行真实诊断，
+> 再由 B 复核语义。C 接分析执行、原子保存与 resume，D 接既有 API；
+> 完整章节主流程须等单场景联合验收。**
 
 # 14. Update Log
+
+## 2026-09-28
+
+- PR #33 的 B1 评测包已合并；Golden 场景 1 的非人物台词候选标注为 1 条
+  `INNER_VOICE`。PR #31 的诊断需从原 11 条人物台词扩为 12 条全台词，
+  并保留原文顺序与 REVIEW-first 门禁；此处不表示候选标注已成为正式质量门槛。
+- PR #31 与 `main@ea9ff13` 的状态文档冲突已作范围内协调；Golden 场景 1
+  的预检为 20 spans / 12 条 review-clear 台词，全量 Python 测试、Ruff 与源码编译
+  离线通过，真实 Provider 调用仍为 0。新 head 的 CI 仍待验证，不沿用旧 PR head 的绿色状态。
+
+## 2026-09-25
+
+- 从 `main@148cde4` 创建独立 `codex/a-review-acceptance-v01`，复核接受统一更新 canonical
+  台词状态、运行待办和下游失效指针，避免 VS0 只清运行待办导致 VS1B 再次暂停。
+- 新增 A/C Runtime 交付契约，明确新结构绑定、receipt 重放、过期版本、原子保存和显式 resume。
+  C 现有两类保存 helper 各自 commit，原子事务仍需 C 实现；本批不宣称 HTTP/完整 P0 已接通。
+- PR #32 已提交待审查；本地独立 Python 3.12 环境 365 项测试通过，Ruff、compileall、pip check 通过。
+  持久化回归确认场景 2 的复核结果重读后可进入 ADAPT，并以假 Provider 完成 52 条台词。
 
 ## 2026-09-24
 

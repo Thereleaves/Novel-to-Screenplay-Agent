@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,8 +16,16 @@ from packages.agent import (
     prepare_adapt_scene,
     run_vs1b_one_scene,
 )
-from packages.domain import Phase, Scene, SourceSpan, StoryStructure
+from packages.domain import (
+    DialogueLine,
+    Phase,
+    Scene,
+    ScreenplayScene,
+    SourceSpan,
+    StoryStructure,
+)
 from packages.infra import DeepSeekProvider, LLMCallLogger, LLMProvider
+from scripts.eval_golden_dialogues import merge_golden_dialogues
 from scripts.vs0_fixture import load_golden_inputs
 
 DEFAULT_SCENE_ID = "scene:proj_golden:0001"
@@ -25,6 +35,9 @@ MAX_OUTPUT_TOKENS = 8192
 MAX_TIMEOUT_SECONDS = 120
 MAX_PHYSICAL_CALLS = 2  # initial response and at most one structured-output repair
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+GOLDEN_COMPANION = (
+    REPOSITORY_ROOT / "notes" / "fixtures" / "golden" / "expected_non_character_lines.json"
+)
 
 
 @dataclass(frozen=True)
@@ -48,10 +61,20 @@ def load_diagnostic_context(scene_id: str = DEFAULT_SCENE_ID) -> DiagnosticConte
     scene = matches[0]
     cast_ids = set(scene.cast_ids)
     span_ids = set(scene.source_span_ids)
+    companion = json.loads(GOLDEN_COMPANION.read_text(encoding="utf-8"))
+    ordered_lines = merge_golden_dialogues(
+        inputs.structure.model_dump(mode="json"),
+        companion,
+        [span.model_dump(mode="json") for span in inputs.fixture_spans],
+    )
     structure = StoryStructure(
         characters=[item for item in inputs.structure.characters if item.id in cast_ids],
         scenes=[scene],
-        dialogues=[item for item in inputs.structure.dialogues if item.scene_id == scene_id],
+        dialogues=[
+            DialogueLine.model_validate(line)
+            for line in ordered_lines
+            if line["scene_id"] == scene_id
+        ],
     )
     spans = [item for item in inputs.document.spans if item.id in span_ids]
     state = AgentState(
@@ -89,6 +112,14 @@ async def run_diagnostic(provider: LLMProvider, context: DiagnosticContext) -> V
         state=context.state,
         target_format=TARGET_FORMAT,
     )
+
+
+def _write_private_scene(path: Path, scene: ScreenplayScene) -> None:
+    """Create the opt-in output exclusively with owner-only permissions."""
+
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+        output.write(scene.model_dump_json(indent=2))
 
 
 def _arguments() -> argparse.Namespace:
@@ -167,7 +198,11 @@ async def _run(arguments: argparse.Namespace) -> int:
         print("result: NOT_RUN")
         return 1
     if output is not None:
-        output.write_text(result.screenplay_scene.model_dump_json(indent=2), encoding="utf-8")
+        try:
+            _write_private_scene(output, result.screenplay_scene)
+        except OSError as exc:
+            print(f"result: OUTPUT_WRITE_FAILED ({type(exc).__name__})")
+            return 1
     print(f"physical calls: {len(logger.records)}")
     print(f"blocks: {len(result.screenplay_scene.blocks)}")
     print(f"line references: {sum(block.line_id is not None for block in result.screenplay_scene.blocks)}")

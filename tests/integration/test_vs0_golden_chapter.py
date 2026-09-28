@@ -1,6 +1,6 @@
 """Fixture-driven VS-0 integration across parser, Domain, review, correction, and screenplay."""
 
-from packages.agent import RunLifecycleStatus, needs_review, next_phase
+from packages.agent import RunLifecycleStatus, needs_review
 from packages.domain import Phase, ReviewStatus
 from scripts.vs0_fixture import (
     fixture_reference_errors,
@@ -46,7 +46,9 @@ def test_vs0_review_flow_reaches_adapt():
     assert flow.resolutions[-1].remaining == 0
     assert flow.resolutions[-1].next_phase is Phase.ADAPT
     assert flow.final_state.pending_review_ids == []
-    assert next_phase(flow.final_state) is Phase.ADAPT
+    assert flow.final_state.phase is Phase.ADAPT
+    assert flow.final_state.lifecycle_status is RunLifecycleStatus.PENDING
+    assert pending_dialogue_ids(flow.corrected_structure) == []
     assert review_flow_reaches_adapt(flow) is True
 
 
