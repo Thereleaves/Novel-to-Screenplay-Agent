@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-25
-status: MAINLINE_RECONCILED / PR27_PR29_PR30_MERGED / VS1B_FAKE_FIRST_PASS / REAL_ADAPT_PENDING
+last_updated: 2026-09-28
+status: C_RUNTIME_PERSISTENCE_IMPLEMENTED / PR_MANUAL_CREATION_REQUIRED / REAL_ADAPT_SCHEDULING_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -816,11 +816,32 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **A 先提交并审查台词复核接受闭环及 C Runtime 契约；C 接分析执行、原子保存与 resume，
-> D 接已有 API 及后续复核页面，B 准备语义评测与错误样本。PR #31 的真实场景诊断仍等待
-> 可用凭据。台词复核与离线运行接线可继续推进；完整章节主流程在单场景联合验收后独立交付。**
+> **A 审查 C 的 runtime persistence PR（原子接受 + receipt + 五个 HTTP 端点）；C 后续接
+> 分析执行调度（resume 触发真实 Provider ADAPT）与 OpenAPI 导出，D 接已有 API 及后续复核
+> 页面，B 准备语义评测与错误样本。PR #31 的真实场景诊断仍等待可用凭据。台词复核与离线
+> 运行接线可继续推进；完整章节主流程在单场景联合验收后独立交付。**
 
 # 14. Update Log
+
+## 2026-09-28
+
+- C 按 `notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md` 实现 runtime persistence 层并从
+  `main@8076ce9` 创建 `feat/c-runtime-persistence`：
+  - 新增 `review_decision_receipts` 表（`uq_receipt_run_decision` 唯一约束 + 请求指纹），
+    同一 (run_id, decision_id) 重复请求重放已提交响应，不同请求体返回 409；
+  - 新增 `packages/storage/review_acceptance.py`：结构文件先写临时名再原子替换，artifact
+    索引、checkpoint、receipt 与旧产物失效标记在同一事务提交；expected 版本不符抛
+    `VersionConflictError` 并整体回滚；失败注入测试证明旧结构与 checkpoint 一致、无残留文件；
+  - 新增 `apps/api/routers/runtime.py` 五个端点：`GET /api/runs/{id}/structure`、
+    `GET /api/projects/{id}/sources/{sid}/spans`（校验所属关系）、
+    `POST /api/runs/{id}/reviews/{rid}/accept`（404/409/422 + 机器可读 code）、
+    `POST /api/runs/{id}/resume`（202；ADAPT/PENDING 才可领取；有未处理 review 时 409）、
+    `GET /api/runs/{id}/results`（未就绪返回 null，不返回 mock）；
+  - resume 仅确认领取资格并把运行置 RUNNING；真实 Provider ADAPT 调度由后续集成 PR 接线；
+  - 测试：`tests/test_review_acceptance_storage.py`（7 项：指纹、原子往返、重放、
+    409、过期版本回滚、失败注入、唯一约束并发兜底）与 `tests/test_runtime_api.py`
+    （11 项：五个端点契约）；全量回归 383 passed，Ruff、compileall、pip check 通过；
+  - 未修改 A/B/D owner 代码；Domain / AgentState / RunStatus 契约无变化。
 
 ## 2026-09-25
 
