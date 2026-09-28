@@ -155,7 +155,7 @@
       "scene_id": "scene:proj_golden:0004",
       "speaker_id": null,
       "speaker_type": "INNER_VOICE",
-      "text": "五年不算长。以前在哪里工作？是在什么因缘之下来这里工作的？笹垣很想问这些问题，但决定先忍下来，因为还会再来这里好几次。",
+      "text": "五年不算长。以前在哪里工作？是在什么因缘之下来这里工作的？",
       "emotion": null,
       "cue_before": null,
       "source_span_ids": [
@@ -245,7 +245,7 @@
     "line:scene:proj_golden:0004:0079": {
       "span_index": 154,
       "borderline": false,
-      "reason": "「笹垣想」显式标记，含内心疑问与决定"
+      "reason": "「笹垣想」显式标记；仅前三句为内心话，后续「笹垣很想问这些问题…」是第三人称叙述，不标"
     },
     "line:scene:proj_golden:0004:0080": {
       "span_index": 174,

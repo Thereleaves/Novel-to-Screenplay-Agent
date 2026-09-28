@@ -97,6 +97,12 @@ def test_annotated_text_is_a_verbatim_span_fragment() -> None:
             )
 
 
+def test_inner_voice_excludes_adjacent_third_person_narration() -> None:
+    line = next(item for item in LINES if item["id"] == "line:scene:proj_golden:0004:0079")
+    assert line["text"].endswith("是在什么因缘之下来这里工作的？")
+    assert "笹垣很想问这些问题" not in line["text"]
+
+
 def test_every_line_has_a_reason_and_borderline_flag() -> None:
     assert set(ANNOTATIONS) == {line["id"] for line in LINES}
     for line_id, meta in ANNOTATIONS.items():
