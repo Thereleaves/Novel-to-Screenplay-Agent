@@ -19,7 +19,7 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from apps.api.config import settings
 from apps.api.deps import get_db
@@ -69,7 +69,7 @@ class AcceptReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     decision_id: str
-    expected_structure_artifact_id: str | None = None
+    expected_structure_artifact_id: str = Field(min_length=1, pattern=r"\S")
     expected_speaker_id: str | None = None
     action: str = "CONFIRM"
     to_character_id: str | None = None
@@ -205,10 +205,7 @@ def accept_review(run_id: str, review_id: str, request: AcceptReviewRequest, db=
 
     # 步骤 2：版本依据校验 + 读取 canonical 结构
     artifact, structure = _load_structure(db, state)
-    if (
-        request.expected_structure_artifact_id is not None
-        and request.expected_structure_artifact_id != artifact.id
-    ):
+    if request.expected_structure_artifact_id != artifact.id:
         raise HTTPException(
             status_code=409,
             detail=_ErrorDetail(

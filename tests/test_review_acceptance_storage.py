@@ -2,7 +2,7 @@
 
 覆盖：指纹稳定性、receipt 重放与 409 语义、原子提交往返、
 保存失败注入（旧结构与 checkpoint 保持一致、不新增版本、无残留文件）、
-并发提交下的唯一约束兜底。
+竞争请求不覆盖或删除已提交产物。
 """
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from packages.agent import AgentState, accept_dialogue_review
@@ -22,11 +23,12 @@ from packages.domain import (
     StoryStructure,
 )
 from packages.storage.db import Base
-from packages.storage.models import AgentRun, Artifact, Project
+from packages.storage.models import AgentRun, Artifact, Project, ReviewDecisionReceipt
 from packages.storage.review_acceptance import (
     AcceptOutcome,
     ReceiptConflictError,
     VersionConflictError,
+    _write_structure_file,
     find_receipt,
     fingerprint_request,
     persist_review_acceptance,
@@ -313,8 +315,8 @@ def test_failure_injection_keeps_old_structure_consistent(engine, tmp_path, monk
     assert not v2.exists()  # 文件已清理，checkpoint 不引用缺失文件
 
 
-def test_concurrent_duplicate_commit_guarded_by_unique_constraint(tmp_path):
-    """两个会话提交同一 (run_id, decision_id)：第二个被唯一约束拒绝。"""
+def test_competing_stale_accept_cannot_delete_committed_structure(tmp_path):
+    """旧 checkpoint 的竞争请求不得删除赢家已提交的结构文件。"""
     engine = create_engine(
         f"sqlite:///{tmp_path / 'conc.db'}",
         connect_args={"check_same_thread": False},
@@ -325,15 +327,102 @@ def test_concurrent_duplicate_commit_guarded_by_unique_constraint(tmp_path):
         state, structure, review_id=REVIEW_ID,
         decision_id=DECISION_ID, expected_speaker_id="char:proj_demo:0002",
     )
+    other_decision = "decision:proj_demo:0002"
+    competing = accept_dialogue_review(
+        state, structure, review_id=REVIEW_ID,
+        decision_id=other_decision, expected_speaker_id="char:proj_demo:0002",
+    )
     with Session(engine) as first, Session(engine) as second:
+        # Force the losing session to hold the previous checkpoint before the
+        # winner commits. This reproduced deletion of the winner's v2 file.
+        second.get(AgentRun, state.run_id)
         persist_review_acceptance(
             first, acceptance=acceptance, decision_id=DECISION_ID,
             request_payload=_request_payload(), data_dir=tmp_path / "artifacts",
         )
-        # 第二个会话仍看到旧 checkpoint（简化并发模型），提交必须被唯一约束拦截
-        with pytest.raises(Exception):  # noqa: B017  IntegrityError
+        with pytest.raises(VersionConflictError):
             persist_review_acceptance(
-                second, acceptance=acceptance, decision_id=DECISION_ID,
+                second, acceptance=competing, decision_id=other_decision,
+                request_payload={**_request_payload(), "decision_id": other_decision},
+                data_dir=tmp_path / "artifacts",
+            )
+    with Session(engine) as session:
+        winner = session.get(Artifact, "structure:proj_demo:v2")
+        assert winner is not None
+        assert Path(winner.path).is_file(), "loser must never delete the winner's file"
+        assert StoryStructure.model_validate_json(Path(winner.path).read_text(encoding="utf-8"))
+        checkpoint = AgentState.model_validate_json(session.get(AgentRun, state.run_id).checkpoint)
+        assert checkpoint.structure_artifact_id == winner.id
+        assert find_receipt(session, run_id=state.run_id, decision_id=DECISION_ID)
+        assert find_receipt(session, run_id=state.run_id, decision_id=other_decision) is None
+    engine.dispose()
+
+
+def test_receipt_run_decision_unique_constraint(engine, tmp_path):
+    state, _ = _seed(engine, tmp_path)
+    with Session(engine) as session:
+        for _ in range(2):
+            session.add(ReviewDecisionReceipt(
+                run_id=state.run_id,
+                decision_id=DECISION_ID,
+                request_fingerprint="same",
+                review_id=REVIEW_ID,
+                action="CONFIRM",
+                structure_artifact_id="structure:proj_demo:v1",
+                response=state.model_dump_json(),
+            ))
+        with pytest.raises(IntegrityError):
+            session.commit()
+
+
+def test_structure_writer_does_not_overwrite_an_existing_version(engine, tmp_path):
+    _, structure = _seed(engine, tmp_path)
+    data_dir = tmp_path / "artifacts"
+    first = _write_structure_file(data_dir, "proj_demo", 2, structure)
+    original = first.read_bytes()
+    changed = structure.model_copy(deep=True)
+    changed.scenes[0].summary = "different revision"
+    with pytest.raises(FileExistsError):
+        _write_structure_file(data_dir, "proj_demo", 2, changed)
+    assert first.read_bytes() == original
+    assert not list(first.parent.glob("*.tmp"))
+
+
+def test_post_commit_exception_does_not_delete_committed_file(engine, tmp_path):
+    state, structure = _seed(engine, tmp_path)
+    acceptance = accept_dialogue_review(
+        state, structure, review_id=REVIEW_ID,
+        decision_id=DECISION_ID, expected_speaker_id="char:proj_demo:0002",
+    )
+    with Session(engine) as session:
+        @event.listens_for(session, "after_commit")
+        def fail_after_commit(_session):
+            raise RuntimeError("post-commit callback failed")
+
+        with pytest.raises(RuntimeError, match="post-commit callback failed"):
+            persist_review_acceptance(
+                session, acceptance=acceptance, decision_id=DECISION_ID,
                 request_payload=_request_payload(), data_dir=tmp_path / "artifacts",
             )
-    engine.dispose()
+    with Session(engine) as check:
+        artifact = check.get(Artifact, "structure:proj_demo:v2")
+        assert artifact is not None
+        assert Path(artifact.path).is_file()
+
+
+def test_accept_rejects_missing_expected_version_without_a_write(engine, tmp_path):
+    state, structure = _seed(engine, tmp_path)
+    acceptance = accept_dialogue_review(
+        state, structure, review_id=REVIEW_ID,
+        decision_id=DECISION_ID, expected_speaker_id="char:proj_demo:0002",
+    )
+    payload = _request_payload()
+    payload.pop("expected_structure_artifact_id")
+    with Session(engine) as session:
+        with pytest.raises(ValueError, match="expected_structure_artifact_id is required"):
+            persist_review_acceptance(
+                session, acceptance=acceptance, decision_id=DECISION_ID,
+                request_payload=payload, data_dir=tmp_path / "artifacts",
+            )
+        assert session.get(Artifact, "structure:proj_demo:v2") is None
+        assert find_receipt(session, run_id=state.run_id, decision_id=DECISION_ID) is None

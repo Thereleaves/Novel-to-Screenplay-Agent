@@ -5,11 +5,10 @@
   相同 ID 但不同请求体必须拒绝（409 语义），防止决定被偷换。
 - 原子提交：新结构 artifact 引用、checkpoint、receipt 与旧产物失效标记
   在同一事务边界内落库；任何一步失败都整体回滚，不向客户端报告成功。
-- 文件写入与数据库索引的失败清理：文件先写临时名再原子替换，数据库失败时
-  移除残留文件，保证 checkpoint 不引用缺失文件。
-- 并发防覆盖：提交在单个事务内完成，receipt 由数据库唯一约束
-  ``uq_receipt_run_decision`` 兜底；同一旧版本的两个并发请求只有一个能提交，
-  另一个因 checkpoint 版本比对失败返回 409 或重放同一已提交决定。
+- 文件写入与数据库索引的失败清理：文件先写独占临时名，再以不覆盖已有
+  文件的方式发布；数据库失败时只移除本次创建的文件。
+- 并发防覆盖：先用 checkpoint compare-and-swap 获取数据库写锁，再分配
+  artifact 版本和写文件；receipt 由 ``uq_receipt_run_decision`` 兜底。
 
 与既有 ``save_artifact()`` / ``persist_run()`` 的关系：这两个 helper 各自
 commit，直接组合不具备契约要求的原子性；本模块在受控事务内复用它们的
@@ -20,11 +19,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from packages.agent import AgentState, DialogueReviewAcceptance
@@ -104,16 +105,28 @@ def _next_structure_version(session: Session, *, project_id: str) -> int:
 def _write_structure_file(
     data_dir: Path, project_id: str, version: int, structure: Any
 ) -> Path:
-    """先写临时文件再原子替换，避免半写文件被 checkpoint 引用。"""
+    """先写独占临时文件，再原子发布且绝不覆盖其他请求的同版本文件。"""
     directory = data_dir / project_id / "artifacts" / "structure"
     directory.mkdir(parents=True, exist_ok=True)
     final_path = directory / f"v{version}.json"
-    tmp_path = final_path.with_name(f"v{version}.json.tmp{os.getpid()}")
-    tmp_path.write_text(
-        json.dumps(structure.model_dump(mode="json"), ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    os.replace(tmp_path, final_path)
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=directory,
+        prefix=f".v{version}.", suffix=".tmp", delete=False,
+    ) as stream:
+        tmp_path = Path(stream.name)
+        try:
+            json.dump(structure.model_dump(mode="json"), stream, ensure_ascii=False, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        except Exception:
+            tmp_path.unlink(missing_ok=True)
+            raise
+    try:
+        # os.link() is atomic on the same filesystem and fails if final_path exists.
+        # os.replace() would overwrite another request's committed artifact.
+        os.link(tmp_path, final_path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
     return final_path
 
 
@@ -146,23 +159,38 @@ def persist_review_acceptance(
     data_dir = Path(data_dir)
 
     expected = request_payload.get("expected_structure_artifact_id")
-    version = _next_structure_version(session, project_id=project_id)
-    artifact_id = f"structure:{project_id}:v{version}"
-    updated_state = state.model_copy(
-        deep=True, update={"structure_artifact_id": artifact_id}
-    )
+    if not isinstance(expected, str) or not expected.strip():
+        raise ValueError("expected_structure_artifact_id is required")
 
     path: Path | None = None
+    artifact_id: str | None = None
     try:
         run_row = session.get(AgentRun, state.run_id)
         if run_row is None:
             raise KeyError(f"run not found: {state.run_id}")
         current = AgentState.model_validate_json(run_row.checkpoint)
-        if expected is not None and current.structure_artifact_id != expected:
+        if current.structure_artifact_id != expected:
             raise VersionConflictError(
                 "expected structure artifact does not match current checkpoint: "
                 f"expected {expected}, current {current.structure_artifact_id}"
             )
+
+        # This conditional UPDATE acquires the database writer lock before any
+        # version allocation or file write. A concurrent stale request cannot
+        # pass the same checkpoint comparison after the winner commits.
+        claimed = session.execute(
+            update(AgentRun)
+            .where(AgentRun.id == state.run_id, AgentRun.checkpoint == run_row.checkpoint)
+            .values(checkpoint=run_row.checkpoint)
+        )
+        if claimed.rowcount != 1:
+            raise VersionConflictError("run checkpoint changed during review acceptance")
+
+        version = _next_structure_version(session, project_id=project_id)
+        artifact_id = f"structure:{project_id}:v{version}"
+        updated_state = state.model_copy(
+            deep=True, update={"structure_artifact_id": artifact_id}
+        )
 
         path = _write_structure_file(data_dir, project_id, version, acceptance.structure)
 
@@ -200,10 +228,24 @@ def persist_review_acceptance(
         run_row.error = updated_state.errors[-1].model_dump_json() if updated_state.errors else ""
 
         session.commit()
-    except Exception:
-        session.rollback()
+    except Exception as exc:
+        try:
+            session.rollback()
+        except SQLAlchemyError:
+            # The DB commit may already have completed (for example, an
+            # after_commit callback failed). Keep its referenced file intact.
+            raise exc
         if path is not None:
-            path.unlink(missing_ok=True)
+            # A commit can succeed before a later callback raises. Never delete
+            # a file that the committed artifact index already references.
+            try:
+                committed = artifact_id is not None and session.get(Artifact, artifact_id) is not None
+            except SQLAlchemyError:
+                committed = True  # database unavailable: preserve data for recovery
+            if not committed:
+                path.unlink(missing_ok=True)
+        if isinstance(exc, OperationalError) and "database is locked" in str(exc.orig).lower():
+            raise VersionConflictError("concurrent review acceptance is in progress") from exc
         raise
 
     return AcceptOutcome(

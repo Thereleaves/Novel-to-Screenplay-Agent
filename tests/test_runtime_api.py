@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -13,8 +14,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from apps.api.config import settings
 from apps.api.deps import get_db
 from apps.api.main import app
+from apps.api.routers import runtime
 from packages.agent import AgentState
 from packages.storage.artifacts import save_artifact
 from packages.storage.db import Base
@@ -27,11 +30,12 @@ from tests.test_review_acceptance_storage import (
 
 
 @pytest.fixture
-def runtime_env(tmp_path):
+def runtime_env(tmp_path, monkeypatch):
     """独立引擎 + FastClient 覆盖 + 预置 REVIEW run 与 structure/source artifacts。"""
     engine = create_engine(f"sqlite:///{tmp_path / 'runtime.db'}")
     Base.metadata.create_all(engine)
     data_dir = tmp_path / "artifacts"
+    monkeypatch.setattr(runtime, "settings", replace(settings, project_data_dir=str(data_dir)))
     state, structure = _seed(engine, tmp_path)
     with Session(engine) as session:
         session.add(SourceDocument(
@@ -178,6 +182,31 @@ def test_accept_review_stale_version_409(runtime_env):
         resp = client.post(f"/api/runs/run:proj_demo:0001/reviews/{REVIEW_ID}/accept", json=payload)
     assert resp.status_code == 409
     assert resp.json()["detail"]["code"] == "STALE_STRUCTURE_VERSION"
+
+
+def test_accept_review_requires_nonempty_structure_version(runtime_env):
+    base = {
+        "decision_id": DECISION_ID,
+        "expected_speaker_id": "char:proj_demo:0002",
+        "action": "CONFIRM",
+    }
+    with TestClient(app) as client:
+        missing = client.post(
+            f"/api/runs/run:proj_demo:0001/reviews/{REVIEW_ID}/accept", json=base,
+        )
+        empty = client.post(
+            f"/api/runs/run:proj_demo:0001/reviews/{REVIEW_ID}/accept",
+            json={**base, "expected_structure_artifact_id": ""},
+        )
+        whitespace = client.post(
+            f"/api/runs/run:proj_demo:0001/reviews/{REVIEW_ID}/accept",
+            json={**base, "expected_structure_artifact_id": "   "},
+        )
+    assert missing.status_code == 422
+    assert empty.status_code == 422
+    assert whitespace.status_code == 422
+    with Session(runtime_env["engine"]) as session:
+        assert session.get(AgentRun, "run:proj_demo:0001").checkpoint == runtime_env["state"].model_dump_json()
 
 
 def test_accept_review_action_validation_422(runtime_env):
