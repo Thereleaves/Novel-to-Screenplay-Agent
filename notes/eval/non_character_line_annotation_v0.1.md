@@ -40,11 +40,11 @@
 | 场景 | 条数 | 分布 |
 |---|---|---|
 | `scene:proj_golden:0001` | 1 | INNER_VOICE 1 |
-| `scene:proj_golden:0002` | 6 | INNER_VOICE 4 / NARRATOR 2 |
+| `scene:proj_golden:0002` | 6 | INNER_VOICE 3 / NARRATOR 3 |
 | `scene:proj_golden:0003` | 1 | INNER_VOICE 1 |
 | `scene:proj_golden:0004` | 4 | INNER_VOICE 4 |
 
-合计 `INNER_VOICE` 9 条、`NARRATOR` 3 条；其中 **borderline 5 条**（无显式内心标记词的内心推理，或自由间接引语的叙述者推测）。
+合计 `INNER_VOICE` 9 条、`NARRATOR` 3 条；其中 **borderline 6 条**（无显式内心标记词的内心推理，或自由间接引语的叙述者推测）。
 
 ### 为什么不是"把所有叙述都标上"
 

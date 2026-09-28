@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -47,6 +48,23 @@ def test_fixture_is_self_describing() -> None:
                   "criteria", "id_rule", "rights"):
         assert meta[field], field
     assert meta["document_id"] == SPANS[0]["document_id"]
+
+
+def test_documented_annotation_counts() -> None:
+    """Keep the documented scene/type and borderline totals in sync with the fixture."""
+    assert len(LINES) == 12
+    assert Counter(line["speaker_type"] for line in LINES) == {
+        "INNER_VOICE": 9,
+        "NARRATOR": 3,
+    }
+    scene_two = [
+        line for line in LINES if line["scene_id"] == "scene:proj_golden:0002"
+    ]
+    assert Counter(line["speaker_type"] for line in scene_two) == {
+        "INNER_VOICE": 3,
+        "NARRATOR": 3,
+    }
+    assert sum(meta["borderline"] for meta in ANNOTATIONS.values()) == 6
 
 
 def test_every_line_is_a_canonical_non_character_line() -> None:
