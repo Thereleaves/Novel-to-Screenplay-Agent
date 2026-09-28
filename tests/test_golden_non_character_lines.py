@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from packages.domain import DialogueLine, ReviewStatus, SpeakerType
+from scripts.eval_golden_dialogues import merge_golden_dialogues
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = REPO_ROOT / "notes" / "fixtures" / "golden"
@@ -122,3 +123,27 @@ def test_annotation_stays_a_subset_of_the_chapter() -> None:
 @pytest.mark.parametrize("speaker_type", ["INNER_VOICE", "NARRATOR"])
 def test_both_non_character_types_are_covered(speaker_type: str) -> None:
     assert any(line["speaker_type"] == speaker_type for line in LINES), speaker_type
+
+
+def test_merged_dialogues_follow_source_order_not_appended_ids() -> None:
+    merged = merge_golden_dialogues(STRUCTURE, ANNOTATION, SPANS)
+    ids = [line["id"] for line in merged]
+    assert len(ids) == len(STRUCTURE["dialogues"]) + len(LINES) == 185
+    assert set(ids) == {line["id"] for line in STRUCTURE["dialogues"] + LINES}
+    assert ids.index("line:scene:proj_golden:0001:0012") < ids.index(
+        "line:scene:proj_golden:0001:0003"
+    )
+    span_positions = {span["id"]: index for index, span in enumerate(SPANS)}
+    span_text = {span["id"]: span["normalized_text"] for span in SPANS}
+    source_positions = [
+        (span_positions[line["source_span_ids"][0]],
+         span_text[line["source_span_ids"][0]].find(line["text"]))
+        for line in merged
+    ]
+    assert source_positions == sorted(source_positions)
+
+
+def test_merge_rejects_unlocatable_line_instead_of_sorting_by_id() -> None:
+    altered = {**ANNOTATION, "lines": [{**LINES[0], "text": "not in the source span"}, *LINES[1:]]}
+    with pytest.raises(ValueError, match="absent from its first span"):
+        merge_golden_dialogues(STRUCTURE, altered, SPANS)

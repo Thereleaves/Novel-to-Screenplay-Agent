@@ -66,7 +66,7 @@
 ```
 
 - **ID 规则**：新行在各场景既有最大序号之后接续编号（0001→0012、0002→0053..0058、0003→0034、0004→0078..0081），因此与 `dialogues` 不冲突，且合并不需要重编号；
-- **合并规则**：按 `scene_id` 分组、按 `id` 末段序号排序；
+- **合并规则**：评测时调用 `scripts.eval_golden_dialogues.merge_golden_dialogues()`，按 Golden 场景顺序、首个证据 span 在 `spans.json` 中的位置、标注文本在该 span 内的起始偏移排序；位置完全相同时保持 fixture 原有顺序。`line_id` 只标识台词，不充当阅读顺序。若文本无法在首个证据 span 中定位，合并应报错而不是按 ID 猜测顺序。例如场景 1 的 `0012` 位于 span 10，应排在 span 12 的 `0003` 前；
 - **本文件不修改 `expected_structure.json`**：A 的集成测试所依赖的 173 / 52 等计数不受影响；
 - 将来若要把 `dialogues` 升级为全台词 ground truth，只需把本文件合并进去并按上表更新计数断言。
 
@@ -80,6 +80,7 @@
 - **标注文本是所引 span 原文的子串**（防止标注与原文漂移）；
 - `evidence_level` 约定：`INNER_VOICE → E5`、`NARRATOR → E4`；
 - 每条都有 `annotations` 条目，含非空 `reason` 与布尔 `borderline`。
+- 合并后的 185 条台词按原文证据顺序排列；新增 ID 不会把中途发生的内心话错误地推到场景末尾。
 
 ## 6. 限制与后续
 

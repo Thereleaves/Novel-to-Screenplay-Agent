@@ -8,7 +8,7 @@
     "chapter_index": 0,
     "companion": "expected_structure.json",
     "relationship": "本文件是该章非人物台词（旁白/内心活动）的补充标注；expected_structure.json 的 dialogues 只含人物台词。",
-    "merge_rule": "评测用的全台词 ground truth = expected_structure.dialogues + 本文件 lines；按 scene_id 分组、按 id 末段序号排序",
+    "merge_rule": "评测用的全台词 ground truth = expected_structure.dialogues + 本文件 lines；使用 scripts.eval_golden_dialogues.merge_golden_dialogues 按场景、首个证据 span 在 spans.json 中的位置、文本在 span 中的偏移排序；ID 只用于身份识别，不代表阅读顺序",
     "criteria": "notes/eval/non_character_line_annotation_v0.1.md",
     "id_rule": "在各场景既有最大序号之后接续编号，不与 dialogues 冲突",
     "span_index_base": "spans.json 内 0-based 段落序号",
