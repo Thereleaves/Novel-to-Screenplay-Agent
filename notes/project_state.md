@@ -687,14 +687,14 @@ Key Event Preservation  target ≈ 0.90+
 Evidence Coverage       target ≈ 0.95+
 ```
 
-当前状态：
+当前状态（B · 更新于 2026-09-27）：
 
-- [ ] Dataset ready
-- [ ] Metrics script ready
-- [ ] Baseline B0 ready
-- [ ] Baseline B1 ready
-- [ ] Agent B2 ready
-- [ ] First error analysis ready
+- [ ] Dataset ready —— Golden 与 10 条片段集在库；旁白/内心活动期望已补：`expected_non_character_lines.json`（12 条，判据见 `notes/eval/non_character_line_annotation_v0.1.md`）；rights-safe 替换仍待发布前处理
+- [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
+- [ ] Baseline B0 ready —— 既有口径，本批未变更
+- [ ] Baseline B1 ready —— 语义验收集已交付 **PR #33**（9 个可重放样例 + 验收说明 + alias/character 失败分类），**待 A 评审合并**；按仓库口径未合并前不计完成
+- [ ] Agent B2 ready —— 阻塞：依赖 C 的安全运行环境与 A 的诊断输出（PR #31 仍为 draft，真实调用 0）
+- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属），`actual / reason` 待 B2 回填
 
 # 10. Decisions / ADR Status
 
