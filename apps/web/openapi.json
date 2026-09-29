@@ -1,6 +1,92 @@
 {
   "components": {
     "schemas": {
+      "AcceptReviewRequest": {
+        "additionalProperties": false,
+        "description": "接受台词复核请求体（契约 §2 请求示例的严格化）。",
+        "properties": {
+          "action": {
+            "default": "CONFIRM",
+            "title": "Action",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "expected_speaker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Speaker Id"
+          },
+          "expected_structure_artifact_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Structure Artifact Id",
+            "type": "string"
+          },
+          "to_character_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Character Id"
+          }
+        },
+        "required": [
+          "decision_id",
+          "expected_structure_artifact_id"
+        ],
+        "title": "AcceptReviewRequest",
+        "type": "object"
+      },
+      "AcceptReviewResponse": {
+        "additionalProperties": false,
+        "description": "``POST /api/runs/{run_id}/reviews/{review_id}/accept``：首次提交与重放同形。",
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "replayed": {
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "run_status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "stale_artifact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stale Artifact Ids",
+            "type": "array"
+          },
+          "structure_artifact_id": {
+            "title": "Structure Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "structure_artifact_id",
+          "run_status",
+          "stale_artifact_ids",
+          "replayed"
+        ],
+        "title": "AcceptReviewResponse",
+        "type": "object"
+      },
       "AgentError": {
         "additionalProperties": false,
         "description": "A runtime, tool, or workflow failure distinct from artifact validation.",
@@ -52,6 +138,54 @@
         "title": "AgentError",
         "type": "object"
       },
+      "ArtifactEnvelope": {
+        "additionalProperties": false,
+        "description": "产物引用 + 规范内容的统一包装；内容类型按 artifact type 区分。",
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoryStructure"
+              },
+              {
+                "$ref": "#/components/schemas/CanonicalScreenplay"
+              },
+              {
+                "$ref": "#/components/schemas/Rolebook"
+              },
+              {
+                "$ref": "#/components/schemas/ValidationReport"
+              }
+            ],
+            "title": "Content"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "type",
+          "version",
+          "schema_version",
+          "content"
+        ],
+        "title": "ArtifactEnvelope",
+        "type": "object"
+      },
       "Body_create_source_api_projects__project_id__sources_post": {
         "properties": {
           "file": {
@@ -80,6 +214,86 @@
         "title": "Body_create_source_api_projects__project_id__sources_post",
         "type": "object"
       },
+      "CanonicalScreenplay": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "project_id": {
+            "minLength": 1,
+            "title": "Project Id",
+            "type": "string"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenplayScene"
+            },
+            "title": "Scenes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "0.1",
+            "default": "0.1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project_id"
+        ],
+        "title": "CanonicalScreenplay",
+        "type": "object"
+      },
+      "Character": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "canonical_name": {
+            "minLength": 1,
+            "title": "Canonical Name",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "role_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Type"
+          },
+          "traits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Traits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "canonical_name"
+        ],
+        "title": "Character",
+        "type": "object"
+      },
       "CreateProjectRequest": {
         "properties": {
           "name": {
@@ -97,6 +311,128 @@
         ],
         "title": "CreateProjectRequest",
         "type": "object"
+      },
+      "CueAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CueAnchor",
+        "type": "object"
+      },
+      "DialogueLine": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "cue_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cue Before"
+          },
+          "emotion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emotion"
+          },
+          "evidence_level": {
+            "$ref": "#/components/schemas/EvidenceLevel"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "review_status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "scene_id": {
+            "minLength": 1,
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "source_span_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Span Ids",
+            "type": "array"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "speaker_type": {
+            "$ref": "#/components/schemas/SpeakerType"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scene_id",
+          "speaker_type",
+          "text",
+          "evidence_level",
+          "confidence",
+          "review_status"
+        ],
+        "title": "DialogueLine",
+        "type": "object"
+      },
+      "EvidenceLevel": {
+        "enum": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5"
+        ],
+        "title": "EvidenceLevel",
+        "type": "string"
       },
       "HTTPValidationError": {
         "properties": {
@@ -159,6 +495,209 @@
         "title": "ProjectResponse",
         "type": "object"
       },
+      "ResumeAcceptedResponse": {
+        "additionalProperties": false,
+        "description": "``POST /api/runs/{run_id}/resume``（202）。\n\n``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT\n调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "run_status": {
+            "$ref": "#/components/schemas/RunStatus"
+          }
+        },
+        "required": [
+          "accepted",
+          "run_status"
+        ],
+        "title": "ResumeAcceptedResponse",
+        "type": "object"
+      },
+      "ReviewStatus": {
+        "enum": [
+          "NOT_REQUIRED",
+          "PENDING",
+          "APPROVED",
+          "CORRECTED"
+        ],
+        "title": "ReviewStatus",
+        "type": "string"
+      },
+      "Rolebook": {
+        "additionalProperties": false,
+        "properties": {
+          "character_id": {
+            "minLength": 1,
+            "title": "Character Id",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "project_id": {
+            "minLength": 1,
+            "title": "Project Id",
+            "type": "string"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/RolebookScene"
+            },
+            "title": "Scenes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "0.1",
+            "default": "0.1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "character_id"
+        ],
+        "title": "Rolebook",
+        "type": "object"
+      },
+      "RolebookLineReference": {
+        "additionalProperties": false,
+        "properties": {
+          "cue_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CueAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "line_id": {
+            "minLength": 1,
+            "title": "Line Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "text"
+        ],
+        "title": "RolebookLineReference",
+        "type": "object"
+      },
+      "RolebookScene": {
+        "additionalProperties": false,
+        "properties": {
+          "core": {
+            "$ref": "#/components/schemas/RolebookSceneCore"
+          },
+          "enrichment": {
+            "$ref": "#/components/schemas/RolebookSceneEnrichment"
+          }
+        },
+        "required": [
+          "core"
+        ],
+        "title": "RolebookScene",
+        "type": "object"
+      },
+      "RolebookSceneCore": {
+        "additionalProperties": false,
+        "properties": {
+          "character_id": {
+            "minLength": 1,
+            "title": "Character Id",
+            "type": "string"
+          },
+          "line_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Line Ids",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RolebookLineReference"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "scene_id": {
+            "minLength": 1,
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "scene_order": {
+            "minimum": 0.0,
+            "title": "Scene Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "character_id",
+          "scene_id",
+          "scene_order"
+        ],
+        "title": "RolebookSceneCore",
+        "type": "object"
+      },
+      "RolebookSceneEnrichment": {
+        "additionalProperties": false,
+        "properties": {
+          "emotion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emotion"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "opponent_cues": {
+            "items": {
+              "$ref": "#/components/schemas/CueAnchor"
+            },
+            "title": "Opponent Cues",
+            "type": "array"
+          },
+          "scene_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene Summary"
+          }
+        },
+        "title": "RolebookSceneEnrichment",
+        "type": "object"
+      },
       "RunLifecycleStatus": {
         "description": "Canonical lifecycle values shared by persistence and API adapters.",
         "enum": [
@@ -170,6 +709,50 @@
         ],
         "title": "RunLifecycleStatus",
         "type": "string"
+      },
+      "RunResultsResponse": {
+        "additionalProperties": false,
+        "description": "``GET /api/runs/{run_id}/results``：当前有效产物。\n\n未就绪语义：``screenplay=None`` 表示尚未生成；``rolebooks=[]`` 表示尚无\n任何角色本；``validation=None`` 表示验证报告产物未物化（P0 现状）。",
+        "properties": {
+          "rolebooks": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactEnvelope"
+            },
+            "title": "Rolebooks",
+            "type": "array"
+          },
+          "run_status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "screenplay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "run_status",
+          "screenplay",
+          "rolebooks",
+          "validation"
+        ],
+        "title": "RunResultsResponse",
+        "type": "object"
       },
       "RunStatus": {
         "additionalProperties": false,
@@ -245,6 +828,373 @@
         "title": "RunStatus",
         "type": "object"
       },
+      "Scene": {
+        "additionalProperties": false,
+        "properties": {
+          "beats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beats",
+            "type": "array"
+          },
+          "boundary_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Reason"
+          },
+          "cast_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cast Ids",
+            "type": "array"
+          },
+          "chapter_id": {
+            "minLength": 1,
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "source_span_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Span Ids",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "time_of_day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeOfDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "chapter_id",
+          "summary",
+          "confidence"
+        ],
+        "title": "Scene",
+        "type": "object"
+      },
+      "ScreenplayBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "block_type": {
+            "$ref": "#/components/schemas/ScreenplayBlockType"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          },
+          "scene_id": {
+            "minLength": 1,
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "source_span_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Span Ids",
+            "type": "array"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "transformation_type": {
+            "$ref": "#/components/schemas/TransformationType"
+          }
+        },
+        "required": [
+          "id",
+          "scene_id",
+          "block_type",
+          "text",
+          "transformation_type"
+        ],
+        "title": "ScreenplayBlock",
+        "type": "object"
+      },
+      "ScreenplayBlockType": {
+        "enum": [
+          "SCENE_HEADING",
+          "ACTION",
+          "DIALOGUE",
+          "PARENTHETICAL",
+          "TRANSITION"
+        ],
+        "title": "ScreenplayBlockType",
+        "type": "string"
+      },
+      "ScreenplayScene": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenplayBlock"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "cast_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cast Ids",
+            "type": "array"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "source_scene_id": {
+            "minLength": 1,
+            "title": "Source Scene Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_scene_id"
+        ],
+        "title": "ScreenplayScene",
+        "type": "object"
+      },
+      "SourceSpan": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_index": {
+            "minimum": 0.0,
+            "title": "Chapter Index",
+            "type": "integer"
+          },
+          "document_id": {
+            "minLength": 1,
+            "title": "Document Id",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "normalized_text": {
+            "title": "Normalized Text",
+            "type": "string"
+          },
+          "original_text": {
+            "title": "Original Text",
+            "type": "string"
+          },
+          "paragraph_index": {
+            "minimum": 0.0,
+            "title": "Paragraph Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "document_id",
+          "chapter_index",
+          "paragraph_index",
+          "original_text",
+          "normalized_text"
+        ],
+        "title": "SourceSpan",
+        "type": "object"
+      },
+      "SourceSpansResponse": {
+        "additionalProperties": false,
+        "description": "``GET /api/projects/{project_id}/sources/{source_id}/spans``：原文证据集合。",
+        "properties": {
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSpan"
+            },
+            "title": "Spans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source_id",
+          "project_id",
+          "spans"
+        ],
+        "title": "SourceSpansResponse",
+        "type": "object"
+      },
+      "SpeakerType": {
+        "enum": [
+          "CHARACTER",
+          "NARRATOR",
+          "INNER_VOICE",
+          "UNKNOWN"
+        ],
+        "title": "SpeakerType",
+        "type": "string"
+      },
+      "StoryStructure": {
+        "additionalProperties": false,
+        "properties": {
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/Character"
+            },
+            "title": "Characters",
+            "type": "array"
+          },
+          "dialogues": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueLine"
+            },
+            "title": "Dialogues",
+            "type": "array"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/Scene"
+            },
+            "title": "Scenes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "0.1",
+            "default": "0.1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "title": "StoryStructure",
+        "type": "object"
+      },
+      "StructureSnapshotResponse": {
+        "additionalProperties": false,
+        "description": "``GET /api/runs/{run_id}/structure``：结构快照。",
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "run_status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "structure": {
+            "$ref": "#/components/schemas/StoryStructure"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "version",
+          "schema_version",
+          "structure",
+          "run_status"
+        ],
+        "title": "StructureSnapshotResponse",
+        "type": "object"
+      },
       "Task": {
         "enum": [
           "PARSE_SOURCE",
@@ -263,6 +1213,28 @@
           "EXPORT_DOCX"
         ],
         "title": "Task",
+        "type": "string"
+      },
+      "TimeOfDay": {
+        "enum": [
+          "DAWN",
+          "DAY",
+          "DUSK",
+          "NIGHT",
+          "UNKNOWN"
+        ],
+        "title": "TimeOfDay",
+        "type": "string"
+      },
+      "TransformationType": {
+        "enum": [
+          "QUOTE",
+          "PARAPHRASE",
+          "VISUALIZE",
+          "COMPRESS",
+          "ADDITION"
+        ],
+        "title": "TransformationType",
         "type": "string"
       },
       "ValidationError": {
@@ -304,6 +1276,77 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "ValidationIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Affected Ids",
+            "type": "array"
+          },
+          "issue_code": {
+            "minLength": 1,
+            "title": "Issue Code",
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "repairable": {
+            "title": "Repairable",
+            "type": "boolean"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/ValidationSeverity"
+          }
+        },
+        "required": [
+          "issue_code",
+          "severity",
+          "message",
+          "repairable"
+        ],
+        "title": "ValidationIssue",
+        "type": "object"
+      },
+      "ValidationReport": {
+        "additionalProperties": false,
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "passed": {
+            "default": true,
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "const": "0.1",
+            "default": "0.1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "title": "ValidationReport",
+        "type": "object"
+      },
+      "ValidationSeverity": {
+        "enum": [
+          "ERROR",
+          "WARNING",
+          "INFO"
+        ],
+        "title": "ValidationSeverity",
+        "type": "string"
       }
     }
   },
@@ -469,6 +1512,58 @@
         ]
       }
     },
+    "/api/projects/{project_id}/sources/{source_id}/spans": {
+      "get": {
+        "description": "原文证据：canonical SourceSpan 集合；校验 project/source 所属关系。",
+        "operationId": "get_source_spans_api_projects__project_id__sources__source_id__spans_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSpansResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Source Spans",
+        "tags": [
+          "runtime"
+        ]
+      }
+    },
     "/api/runs/{run_id}": {
       "get": {
         "description": "按 run_id 读回运行状态投影。",
@@ -509,6 +1604,197 @@
         "summary": "Get Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/results": {
+      "get": {
+        "description": "当前有效产物：screenplay / rolebooks / validation 引用及规范内容；未就绪不返回 mock。",
+        "operationId": "get_run_results_api_runs__run_id__results_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResultsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run Results",
+        "tags": [
+          "runtime"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/resume": {
+      "post": {
+        "description": "显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。\n\n202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度\n由后续集成 PR 接线，本响应不代表剧本已生成。",
+        "operationId": "resume_run_api_runs__run_id__resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeAcceptedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume Run",
+        "tags": [
+          "runtime"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/reviews/{review_id}/accept": {
+      "post": {
+        "description": "接受台词复核：receipt 重放 → 纯函数 → 原子提交 → 显式结果。",
+        "operationId": "accept_review_api_runs__run_id__reviews__review_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Review",
+        "tags": [
+          "runtime"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/structure": {
+      "get": {
+        "description": "结构快照：当前绑定 artifact 元数据 + canonical StoryStructure + RunStatus。",
+        "operationId": "get_run_structure_api_runs__run_id__structure_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StructureSnapshotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run Structure",
+        "tags": [
+          "runtime"
         ]
       }
     },

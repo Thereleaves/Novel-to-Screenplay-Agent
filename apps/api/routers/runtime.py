@@ -26,15 +26,19 @@ from apps.api.deps import get_db
 from packages.agent import (
     AgentState,
     RunLifecycleStatus,
+    RunStatus,
     accept_dialogue_review,
     to_run_status,
 )
 from packages.domain import (
+    CanonicalScreenplay,
     Phase,
     ReassignSpeakerCorrectionRule,
     ReassignSpeakerPayload,
+    Rolebook,
     SourceSpan,
     StoryStructure,
+    ValidationReport,
 )
 from packages.storage import (
     ReceiptConflictError,
@@ -73,6 +77,83 @@ class AcceptReviewRequest(BaseModel):
     expected_speaker_id: str | None = None
     action: str = "CONFIRM"
     to_character_id: str | None = None
+
+
+# ---- 成功响应模型（C/D OpenAPI 契约：每个 200/202 schema 非空，复用共享类型）----
+
+
+class StructureSnapshotResponse(BaseModel):
+    """``GET /api/runs/{run_id}/structure``：结构快照。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_id: str
+    version: int
+    schema_version: str
+    structure: StoryStructure
+    run_status: RunStatus
+
+
+class SourceSpansResponse(BaseModel):
+    """``GET /api/projects/{project_id}/sources/{source_id}/spans``：原文证据集合。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    project_id: str
+    spans: list[SourceSpan]
+
+
+class AcceptReviewResponse(BaseModel):
+    """``POST /api/runs/{run_id}/reviews/{review_id}/accept``：首次提交与重放同形。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    decision_id: str
+    structure_artifact_id: str
+    run_status: RunStatus
+    stale_artifact_ids: list[str]
+    replayed: bool
+
+
+class ResumeAcceptedResponse(BaseModel):
+    """``POST /api/runs/{run_id}/resume``（202）。
+
+    ``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT
+    调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    accepted: bool
+    run_status: RunStatus
+
+
+class ArtifactEnvelope(BaseModel):
+    """产物引用 + 规范内容的统一包装；内容类型按 artifact type 区分。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_id: str
+    type: str
+    version: int
+    schema_version: str
+    content: StoryStructure | CanonicalScreenplay | Rolebook | ValidationReport
+
+
+class RunResultsResponse(BaseModel):
+    """``GET /api/runs/{run_id}/results``：当前有效产物。
+
+    未就绪语义：``screenplay=None`` 表示尚未生成；``rolebooks=[]`` 表示尚无
+    任何角色本；``validation=None`` 表示验证报告产物未物化（P0 现状）。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    run_status: RunStatus
+    screenplay: ArtifactEnvelope | None
+    rolebooks: list[ArtifactEnvelope]
+    validation: ArtifactEnvelope | None
 
 
 def _load_state(db, run_id: str) -> AgentState:
@@ -116,33 +197,39 @@ def _load_structure(db, state: AgentState) -> tuple[Artifact, StoryStructure]:
     return artifact, StoryStructure.model_validate(payload)
 
 
-def _stale_receipt_response(db, receipt: ReviewDecisionReceipt, run_id: str) -> dict[str, Any]:
+def _stale_receipt_response(receipt: ReviewDecisionReceipt) -> AcceptReviewResponse:
     state = AgentState.model_validate_json(receipt.response)
-    return {
-        "decision_id": receipt.decision_id,
-        "structure_artifact_id": receipt.structure_artifact_id,
-        "run_status": to_run_status(state).model_dump(mode="json"),
-        "stale_artifact_ids": json.loads(receipt.stale_artifact_ids),
-        "replayed": True,
-    }
+    return AcceptReviewResponse(
+        decision_id=receipt.decision_id,
+        structure_artifact_id=receipt.structure_artifact_id,
+        run_status=to_run_status(state),
+        stale_artifact_ids=json.loads(receipt.stale_artifact_ids),
+        replayed=True,
+    )
 
 
-@router.get("/api/runs/{run_id}/structure")
-def get_run_structure(run_id: str, db=Depends(get_db)):
+@router.get(
+    "/api/runs/{run_id}/structure",
+    response_model=StructureSnapshotResponse,
+)
+def get_run_structure(run_id: str, db=Depends(get_db)) -> StructureSnapshotResponse:
     """结构快照：当前绑定 artifact 元数据 + canonical StoryStructure + RunStatus。"""
     state = _load_state(db, run_id)
     artifact, structure = _load_structure(db, state)
-    return {
-        "artifact_id": artifact.id,
-        "version": artifact.version,
-        "schema_version": artifact.schema_version,
-        "structure": structure.model_dump(mode="json"),
-        "run_status": to_run_status(state).model_dump(mode="json"),
-    }
+    return StructureSnapshotResponse(
+        artifact_id=artifact.id,
+        version=artifact.version,
+        schema_version=artifact.schema_version,
+        structure=structure,
+        run_status=to_run_status(state),
+    )
 
 
-@router.get("/api/projects/{project_id}/sources/{source_id}/spans")
-def get_source_spans(project_id: str, source_id: str, db=Depends(get_db)):
+@router.get(
+    "/api/projects/{project_id}/sources/{source_id}/spans",
+    response_model=SourceSpansResponse,
+)
+def get_source_spans(project_id: str, source_id: str, db=Depends(get_db)) -> SourceSpansResponse:
     """原文证据：canonical SourceSpan 集合；校验 project/source 所属关系。"""
     project = db.get(Project, project_id)
     if project is None:
@@ -170,8 +257,8 @@ def get_source_spans(project_id: str, source_id: str, db=Depends(get_db)):
                 message=f"span file is unreadable for source: {source_id}",
             ).model_dump(),
         )
-    spans = [SourceSpan.model_validate(item).model_dump(mode="json") for item in raw]
-    return {"source_id": source.id, "project_id": project_id, "spans": spans}
+    spans = [SourceSpan.model_validate(item) for item in raw]
+    return SourceSpansResponse(source_id=source.id, project_id=project_id, spans=spans)
 
 
 def _read_file(path: str) -> str:
@@ -180,12 +267,15 @@ def _read_file(path: str) -> str:
     return Path(path).read_text(encoding="utf-8")
 
 
-@router.post("/api/runs/{run_id}/reviews/{review_id}/accept")
-def accept_review(run_id: str, review_id: str, request: AcceptReviewRequest, db=Depends(get_db)):
+@router.post(
+    "/api/runs/{run_id}/reviews/{review_id}/accept",
+    response_model=AcceptReviewResponse,
+)
+def accept_review(
+    run_id: str, review_id: str, request: AcceptReviewRequest, db=Depends(get_db)
+) -> AcceptReviewResponse:
     """接受台词复核：receipt 重放 → 纯函数 → 原子提交 → 显式结果。"""
     state = _load_state(db, run_id)
-    if review_id in request.__dict__.get("review_id", ""):  # pragma: no cover
-        pass  # review_id 只来自 URL；请求体不含该字段（extra=forbid 已拒绝）
 
     payload = request.model_dump(mode="json")
     payload["review_id"] = review_id
@@ -201,7 +291,7 @@ def accept_review(run_id: str, review_id: str, request: AcceptReviewRequest, db=
                     message="decision_id already used with a different request body",
                 ).model_dump(),
             )
-        return _stale_receipt_response(db, receipt, run_id)
+        return _stale_receipt_response(receipt)
 
     # 步骤 2：版本依据校验 + 读取 canonical 结构
     artifact, structure = _load_structure(db, state)
@@ -295,13 +385,13 @@ def accept_review(run_id: str, review_id: str, request: AcceptReviewRequest, db=
             detail=_ErrorDetail(code="DECISION_ID_CONFLICT", message=str(exc)).model_dump(),
         ) from exc
 
-    return {
-        "decision_id": request.decision_id,
-        "structure_artifact_id": outcome.structure_artifact_id,
-        "run_status": to_run_status(outcome.state).model_dump(mode="json"),
-        "stale_artifact_ids": outcome.stale_artifact_ids,
-        "replayed": outcome.replayed,
-    }
+    return AcceptReviewResponse(
+        decision_id=request.decision_id,
+        structure_artifact_id=outcome.structure_artifact_id,
+        run_status=to_run_status(outcome.state),
+        stale_artifact_ids=outcome.stale_artifact_ids,
+        replayed=outcome.replayed,
+    )
 
 
 def _map_acceptance_error(exc: ValueError) -> HTTPException:
@@ -348,9 +438,17 @@ def _next_correction_ordinal(structure: StoryStructure) -> int:
     return len(structure.dialogues) + 1
 
 
-@router.post("/api/runs/{run_id}/resume", status_code=202)
-def resume_run(run_id: str, db=Depends(get_db)):
-    """显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。"""
+@router.post(
+    "/api/runs/{run_id}/resume",
+    status_code=202,
+    response_model=ResumeAcceptedResponse,
+)
+def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
+    """显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。
+
+    202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度
+    由后续集成 PR 接线，本响应不代表剧本已生成。
+    """
     state = _load_state(db, run_id)
     if state.pending_review_ids:
         raise HTTPException(
@@ -377,32 +475,41 @@ def resume_run(run_id: str, db=Depends(get_db)):
     from packages.storage.runs import persist_run
 
     persist_run(db, updated)
-    return {
-        "run_status": to_run_status(updated).model_dump(mode="json"),
-        "accepted": True,
-    }
+    return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(updated))
 
 
-@router.get("/api/runs/{run_id}/results")
-def get_run_results(run_id: str, db=Depends(get_db)):
+@router.get(
+    "/api/runs/{run_id}/results",
+    response_model=RunResultsResponse,
+)
+def get_run_results(run_id: str, db=Depends(get_db)) -> RunResultsResponse:
     """当前有效产物：screenplay / rolebooks / validation 引用及规范内容；未就绪不返回 mock。"""
     state = _load_state(db, run_id)
-    results: dict[str, Any] = {"run_status": to_run_status(state).model_dump(mode="json")}
 
-    if state.screenplay_artifact_id:
-        results["screenplay"] = _artifact_payload(db, state.screenplay_artifact_id)
-    else:
-        results["screenplay"] = None
+    screenplay: ArtifactEnvelope | None = (
+        _artifact_payload(db, state.screenplay_artifact_id)
+        if state.screenplay_artifact_id
+        else None
+    )
+    rolebooks = [_artifact_payload(db, rid) for rid in state.rolebook_artifact_ids]
+    # P0 validation report artifact 尚未物化；字段保留真实未就绪语义（null）
+    return RunResultsResponse(
+        run_status=to_run_status(state),
+        screenplay=screenplay,
+        rolebooks=rolebooks,
+        validation=None,
+    )
 
-    rolebooks = []
-    for rolebook_id in state.rolebook_artifact_ids:
-        rolebooks.append(_artifact_payload(db, rolebook_id))
-    results["rolebooks"] = rolebooks
-    results["validation"] = None  # P0 validation report artifact 尚未物化
-    return results
+
+_ARTIFACT_CONTENT_MODELS: dict[str, tuple[type, ...]] = {
+    "structure": (StoryStructure,),
+    "screenplay": (CanonicalScreenplay,),
+    "rolebook": (Rolebook,),
+    "validation": (ValidationReport,),
+}
 
 
-def _artifact_payload(db, artifact_id: str) -> dict[str, Any]:
+def _artifact_payload(db, artifact_id: str) -> ArtifactEnvelope:
     artifact = db.get(Artifact, artifact_id)
     if artifact is None:
         raise HTTPException(
@@ -420,10 +527,35 @@ def _artifact_payload(db, artifact_id: str) -> dict[str, Any]:
                 code="ARTIFACT_UNREADABLE", message=f"artifact file unreadable: {artifact_id}"
             ).model_dump(),
         )
-    return {
-        "artifact_id": artifact.id,
-        "type": artifact.type,
-        "version": artifact.version,
-        "schema_version": artifact.schema_version,
-        "content": content,
-    }
+    models = _ARTIFACT_CONTENT_MODELS.get(artifact.type)
+    if models is None:
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="ARTIFACT_TYPE_UNKNOWN",
+                message=f"unknown artifact type: {artifact.type}",
+            ).model_dump(),
+        )
+    validated: Any = None
+    error: Exception | None = None
+    for model in models:
+        try:
+            validated = model.model_validate(content)
+            break
+        except Exception as exc:  # noqa: BLE001  逐类型尝试，记录最后一个错误
+            error = exc
+    if validated is None:
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="ARTIFACT_CONTENT_INVALID",
+                message=f"artifact content does not match its declared type: {artifact_id}",
+            ).model_dump(),
+        ) from error
+    return ArtifactEnvelope(
+        artifact_id=artifact.id,
+        type=artifact.type,
+        version=artifact.version,
+        schema_version=artifact.schema_version,
+        content=validated,
+    )

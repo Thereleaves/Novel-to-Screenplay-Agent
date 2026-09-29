@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-29
-status: MAINLINE_RECONCILED / PR31_PR32_PR33_MERGED / VS1B_ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING
+status: C_PR34_REBASED_WITH_RESPONSE_MODELS / PR34_READY_FOR_REVIEW / RESUME_SCHEDULING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -826,6 +826,25 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 ## 2026-09-29
 
+- C 按 `notes/handoffs/A_B_C_NEXT_STEPS_2026-09-29.md` 收尾 PR #34（分支
+  `feat/c-runtime-persistence`）：
+  - 先 `--ff-only` 快进到 A 的修复 `e09a311`（expected version 必填、checkpoint
+    compare-and-swap 取写锁、`os.link` 不覆盖发布、失败不删已提交产物），再合并
+    `main@8f84bb4` 解决 GitHub 不可合并状态（project_state 冲突以 main 为基底）；
+  - 按 C/D Issue 为五个 Runtime 端点声明具名响应模型并经 `response_model=` 纳入
+    OpenAPI：`StructureSnapshotResponse`、`SourceSpansResponse`、`AcceptReviewResponse`、
+    `ResumeAcceptedResponse`（202 语义不变，`accepted` 只表示领取资格，真实 Provider
+    ADAPT 调度仍留后续 PR）、`RunResultsResponse` + `ArtifactEnvelope`；嵌套内容复用
+    `StoryStructure` / `SourceSpan` / `RunStatus` / `CanonicalScreenplay` / `Rolebook` /
+    `ValidationReport`，未就绪字段用真实 null/空列表语义，不用 `Any`；
+  - 产物内容按 artifact type 经 Domain 模型校验，坏内容返回 500 `ARTIFACT_CONTENT_INVALID`；
+  - 新增 `tests/test_runtime_openapi_contract.py`（6 项：五个 schema 非空、共享类型引用、
+    202 保持、真实响应过模型校验、物化内容校验）；
+  - 修复 `tests/test_vs1b_runner.py` 在 Windows 本地因 POSIX 权限位模拟失败的断言
+    （CI 在 ubuntu-latest 上仍执行 0o600 断言，不影响门禁）；
+  - 合并后基线全量 469 passed / 16 skipped，Ruff、compileall、pip check 通过，
+    `openapi:export` 导出的 JSON 含全部五个响应模型；Web `npm ci`/types/build 门禁
+    在本分支补跑中。
 - PR #31 已合并到 `main@d05a072`。A 在该基线上执行 Golden 场景 1 的真实诊断：
   `deepseek-chat` / `screenplay_generate@v0.1`，1 次物理请求、0 次 repair；生成
   19 个块，12/12 台词引用恰好一次。A 独立复核 Domain、跨产物引用和证据完整性均通过。
