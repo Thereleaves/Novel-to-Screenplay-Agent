@@ -226,6 +226,7 @@ def test_raw_model_rejects_model_supplied_ids() -> None:
     ("wrong_first", "SCENE_HEADING"),
     ("unknown_line", "Unknown input line_id"),
     ("duplicate_line", "Duplicate input line_id"),
+    ("quote_not_verbatim", "QUOTE block text"),
     ("missing_line", "omitted input line_ids"),
     ("speaker_drift", "Speaker drift"),
     ("confidence_drift", "Confidence drift"),
@@ -252,6 +253,8 @@ def test_invalid_raw_scene_hard_fails(change: str, match: str) -> None:
         raw.blocks[1].line_id = "line:scene:demo:0001:9999"
     elif change == "duplicate_line":
         raw.blocks[2].line_id = CHAR_LINE_ID
+    elif change == "quote_not_verbatim":
+        raw.blocks[1].text = "Hi there"
     elif change == "missing_line":
         raw.blocks.pop(2)
     elif change == "speaker_drift":
@@ -278,6 +281,42 @@ def test_invalid_raw_scene_hard_fails(change: str, match: str) -> None:
         raw.blocks[0].speaker_id = "char:demo:9999"
     with pytest.raises(ValueError, match=match):
         _normalize(raw, scene, structure, spans)
+
+
+def test_quote_fidelity_ignores_invisible_whitespace_only() -> None:
+    """QUOTE 比对容差：只忽略不可见空白，标点差异仍判失败。"""
+    _, scene, structure, spans = _context()
+    whitespace_only = _raw()
+    whitespace_only.blocks[1].text = "  Hello　"  # 含全角空格
+    assert _normalize(whitespace_only, scene, structure, spans)
+
+    punctuation = _raw()
+    punctuation.blocks[1].text = "Hello。"
+    with pytest.raises(ValueError, match="QUOTE block text"):
+        _normalize(punctuation, scene, structure, spans)
+
+
+def test_quote_fidelity_applies_to_any_block_referencing_a_line() -> None:
+    """规则不限于 DIALOGUE：承载旁白的 ACTION 块标 QUOTE 时同样逐字比对。"""
+    _, scene, structure, spans = _context()
+    narrator_quote = _raw()
+    narrator_quote.blocks[2].transformation_type = "QUOTE"
+    assert _normalize(narrator_quote, scene, structure, spans)
+
+    narrator_rewritten = _raw()
+    narrator_rewritten.blocks[2].transformation_type = "QUOTE"
+    narrator_rewritten.blocks[2].text = "The rain stopped"
+    with pytest.raises(ValueError, match="QUOTE block text"):
+        _normalize(narrator_rewritten, scene, structure, spans)
+
+
+def test_paraphrase_blocks_are_not_subject_to_quote_fidelity() -> None:
+    """改写仍可自由标注 PARAPHRASE——本规则只约束 QUOTE 一个方向。"""
+    _, scene, structure, spans = _context()
+    paraphrased = _raw()
+    paraphrased.blocks[1].transformation_type = "PARAPHRASE"
+    paraphrased.blocks[1].text = "He said hello, more or less"
+    assert _normalize(paraphrased, scene, structure, spans)
 
 
 def test_review_gate_pauses_before_messages_and_provider() -> None:

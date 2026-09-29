@@ -11,24 +11,24 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-28
-status: C_RUNTIME_PERSISTENCE_IMPLEMENTED / PR_MANUAL_CREATION_REQUIRED / REAL_ADAPT_SCHEDULING_PENDING
+last_updated: 2026-09-29
+status: MAINLINE_RECONCILED / PR31_PR32_PR33_MERGED / VS1B_ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_THROUGH_PR30_MERGED
+  push_status: PR18_THROUGH_PR33_MERGED
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-review-acceptance-v01
-  inspected_commit: 148cde46d62e1788a1fe56924d6d33c46a683a4c
+  working_branch: codex/a-vs1b-real-diagnostic-report
+  inspected_commit: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-review-acceptance-v01
-  pr_status: PR27_B_VS1B_PROMPT_MERGED / PR29_A_NORMALIZER_MERGED / PR30_A_FAKE_FIRST_MERGED
-  pr_query_status: MAIN_ANCESTRY_VERIFIED / PR_HEAD_CHECKS_PASSED
-  pr_creation: PR32_OPEN_REVIEW_ACCEPTANCE / PR31_OPEN_DRAFT
+  remote_branch: codex/a-vs1b-real-diagnostic-report
+  pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
+  pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
+  pr_creation: PR31_MERGED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -218,17 +218,17 @@ vs1a_real_structure_extraction:
   cross_owner_diff: ZERO
   real_provider: OFFICIAL_STRUCTURE_TRANSPORT_AND_SCHEMA_PASS / NORMALIZATION_VARIANCE_OBSERVED
   semantic_quality: CHARACTER_ALIAS_GATES_FAIL / PROMPT_ONLY_ROUTE_STOPPED
-  vs1b: FAKE_FIRST_MERGED / REAL_ADAPT_PENDING
+  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING / FULL_CHAPTER_PENDING
 vs1b:
   prompt_runtime: PR27_MERGED_MAIN_VERIFIED
   raw_normalizer_review_gate: PR29_MERGED_MAIN_VERIFIED
   one_scene_fake_integration: PR30_MERGED_MAIN_VERIFIED
-  merged_main: 148cde46d62e1788a1fe56924d6d33c46a683a4c
-  real_provider_calls: 0
-  real_canonical_scene: NOT_YET_GENERATED
-  diagnostic_entrypoint: PR31_OPEN_DRAFT / OFFLINE_PASS / REAL_CREDENTIALS_MISSING
+  merged_main: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
+  real_provider_calls: 1
+  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / B_SEMANTIC_PENDING
+  diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
 a_review_acceptance:
-  status: IMPLEMENTED / LOCAL_REGRESSION_PASSED / PR32_OPEN
+  status: IMPLEMENTED / PR32_MERGED_MAIN_VERIFIED
   pr: 32
   full_python_tests: 365_PASSED_WINDOWS_PY312
   static_checks: RUFF_COMPILEALL_PIP_CHECK_PASSED
@@ -656,7 +656,7 @@ production code。
 - [x] 动态发现 3 个低置信度 review item
 - [x] 确认一条既有 speaker，并修正两条 Speaker
 - [x] correction / confirmation 被 AgentState review bookkeeping 接收
-- [ ] 一场 Canonical Screenplay 由真实 ADAPT/LLM 生成（`REAL_ADAPT_GENERATION_PENDING`）
+- [ ] 整章运行中生成并持久化一场 Canonical Screenplay（单场景私有真实诊断已通过，整章接线仍待完成）
 - [x] test-only ScreenplayScene 的 block 具有合法 `source_span_ids`
 - [x] 运行过程可看到 REVIEW/ATTRIBUTE_DIALOGUE → ADAPT
 - [x] 相关集成测试与 smoke runner 通过
@@ -687,14 +687,14 @@ Key Event Preservation  target ≈ 0.90+
 Evidence Coverage       target ≈ 0.95+
 ```
 
-当前状态：
+当前状态（B · 更新于 2026-09-27）：
 
-- [ ] Dataset ready
-- [ ] Metrics script ready
-- [ ] Baseline B0 ready
-- [ ] Baseline B1 ready
-- [ ] Agent B2 ready
-- [ ] First error analysis ready
+- [ ] Dataset ready —— Golden 与 10 条片段集在库；旁白/内心活动期望已补：`expected_non_character_lines.json`（12 条，判据见 `notes/eval/non_character_line_annotation_v0.1.md`）；rights-safe 替换仍待发布前处理
+- [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
+- [ ] Baseline B0 ready —— 既有口径，本批未变更
+- [x] Baseline B1 ready —— **PR #33 已合并**：9 个可重放样例、验收说明、alias/character 失败分类及 Golden 非人物台词候选标注；候选语义标注须经 A 确认后才作为正式门禁依据
+- [ ] Agent B2 ready —— Golden 场景 1 已有一份真实输出且 A 的确定性门禁通过；B 的语义复核仍待进行，私有输出需通过受控方式提供给 B。此结果不替代整章或上游结构提取质量验收
+- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属），`actual / reason` 待 B2 回填
 
 # 10. Decisions / ADR Status
 
@@ -748,15 +748,17 @@ Evidence Coverage       target ≈ 0.95+
   继续通过累加 Prompt 规则设计 v0.3。exact invariant 归 A，completion/timeout 归 C，真实歧义
   归 Human Review。
 - C 的 PR #23 已为 Provider 增加默认 8192 output cap、`finish_reason=length` fail-closed、可选
-  thinking/reasoning/stream 控制和安全 telemetry；尚未进行新的真实 Provider smoke。
+  thinking/reasoning/stream 控制和安全 telemetry；Golden 场景 1 已完成一次真实 Provider smoke。
 - A3 已通过 PR #24 合并，确定性 Rolebook 派生、引用、角色本一致性和 evidence validator 已
   进入 main；尚未接入完整 ADAPT → DERIVE → VERIFY orchestration。
 - D recovery 已通过 PR #25 合并，npm/build/Vitest/Playwright/OpenAPI 工程链恢复；页面仍为
   Mock-first，真实集成等待缺失的 P0 API endpoints。
 - VS1B Prompt、确定性 normalizer/review gate 与单场景 fake-first 已通过 PR #27/#29/#30
-  合并到 `main@148cde4`；真实 Provider 生成的 Canonical Screenplay scene 仍待验证。
-- 当前没有来自 B/C/D 的新未合并工作汇报。A 不据此猜测完成度，以 main、handoff 和自动门禁
-  为唯一事实来源。
+  合并；PR #31 已合并到 `main@d05a072`。Golden 场景 1 经真实 Provider 生成的
+  Canonical ScreenplayScene 已通过 A 的确定性验证，B 的语义验收仍待进行。
+- PR #33 的 B1 评测包已合并；Golden 场景 1 的真实诊断使用 1 次物理调用、0 次 repair。
+  本结果仅证明该场景的技术链路可用，不推定整章或人物/别名质量门禁通过。
+  A 不据组员的完成口头汇报猜测完成度，以 main、handoff 和自动门禁为事实来源。
 
 已验证的 repository inspection：
 
@@ -816,32 +818,32 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **A 审查 C 的 runtime persistence PR（原子接受 + receipt + 五个 HTTP 端点）；C 后续接
-> 分析执行调度（resume 触发真实 Provider ADAPT）与 OpenAPI 导出，D 接已有 API 及后续复核
-> 页面，B 准备语义评测与错误样本。PR #31 的真实场景诊断仍等待可用凭据。台词复核与离线
-> 运行接线可继续推进；完整章节主流程在单场景联合验收后独立交付。**
+> **A 已完成 Golden 场景 1 的真实诊断与确定性复核；由 B 按 B1 标准验收语义。
+> C 完成原子保存、接口响应契约及后续实际调度，D 在已发布的 API 上接入；
+> 完整章节主流程须等单场景联合验收。**
 
 # 14. Update Log
 
+## 2026-09-29
+
+- PR #31 已合并到 `main@d05a072`。A 在该基线上执行 Golden 场景 1 的真实诊断：
+  `deepseek-chat` / `screenplay_generate@v0.1`，1 次物理请求、0 次 repair；生成
+  19 个块，12/12 台词引用恰好一次。A 独立复核 Domain、跨产物引用和证据完整性均通过。
+  输出仅保存在仓库外的私有本地文件；详情见
+  `notes/reviews/A_VS1B_REAL_SCENE_DIAGNOSTIC_2026-09-29.md`。B 语义验收待完成。
+- PR #31 与 `main@ea9ff13` 对齐后的最终 head `ee49404` 已通过 Python/Web CI；
+  Golden 场景 1 的离线预检为 20 spans / 12 条 review-clear 台词，
+  其中 1 条 `INNER_VOICE` 仍是 B 的候选标注，并非正式语义质量门槛。
+  该合并前阶段真实 Provider 调用为 0；后续单场景真实结果见本日上一条。
+
 ## 2026-09-28
 
-- C 按 `notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md` 实现 runtime persistence 层并从
-  `main@8076ce9` 创建 `feat/c-runtime-persistence`：
-  - 新增 `review_decision_receipts` 表（`uq_receipt_run_decision` 唯一约束 + 请求指纹），
-    同一 (run_id, decision_id) 重复请求重放已提交响应，不同请求体返回 409；
-  - 新增 `packages/storage/review_acceptance.py`：结构文件先写临时名再原子替换，artifact
-    索引、checkpoint、receipt 与旧产物失效标记在同一事务提交；expected 版本不符抛
-    `VersionConflictError` 并整体回滚；失败注入测试证明旧结构与 checkpoint 一致、无残留文件；
-  - 新增 `apps/api/routers/runtime.py` 五个端点：`GET /api/runs/{id}/structure`、
-    `GET /api/projects/{id}/sources/{sid}/spans`（校验所属关系）、
-    `POST /api/runs/{id}/reviews/{rid}/accept`（404/409/422 + 机器可读 code）、
-    `POST /api/runs/{id}/resume`（202；ADAPT/PENDING 才可领取；有未处理 review 时 409）、
-    `GET /api/runs/{id}/results`（未就绪返回 null，不返回 mock）；
-  - resume 仅确认领取资格并把运行置 RUNNING；真实 Provider ADAPT 调度由后续集成 PR 接线；
-  - 测试：`tests/test_review_acceptance_storage.py`（7 项：指纹、原子往返、重放、
-    409、过期版本回滚、失败注入、唯一约束并发兜底）与 `tests/test_runtime_api.py`
-    （11 项：五个端点契约）；全量回归 383 passed，Ruff、compileall、pip check 通过；
-  - 未修改 A/B/D owner 代码；Domain / AgentState / RunStatus 契约无变化。
+- PR #33 的 B1 评测包已合并；Golden 场景 1 的非人物台词候选标注为 1 条
+  `INNER_VOICE`。PR #31 的诊断需从原 11 条人物台词扩为 12 条全台词，
+  并保留原文顺序与 REVIEW-first 门禁；此处不表示候选标注已成为正式质量门槛。
+- PR #31 与 `main@ea9ff13` 的状态文档冲突已作范围内协调；Golden 场景 1
+  的预检为 20 spans / 12 条 review-clear 台词，全量 Python 测试、Ruff 与源码编译
+  离线通过，真实 Provider 调用仍为 0。新 head 的 CI 仍待验证，不沿用旧 PR head 的绿色状态。
 
 ## 2026-09-25
 

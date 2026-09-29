@@ -166,6 +166,16 @@ def prepare_adapt_scene(
     return AdaptScenePlan(task_status="READY", state=ready, messages=messages)
 
 
+def _quote_fingerprint(text: str) -> str:
+    """``QUOTE`` 保真比对用指纹：去除全部空白后精确比对。
+
+    只忽略不可见空白（含全角空格），不做标点或全半角转换——``QUOTE`` 的语义承诺是
+    逐字引用，缺失句末标点属实质偏差。容差口径与影响见
+    ``notes/handoffs/B_QUOTE_FIDELITY_GUARD_HANDOFF.md``。
+    """
+    return "".join(text.split())
+
+
 def normalize_screenplay_scene(
     candidate: RawScreenplayScene,
     *,
@@ -226,6 +236,15 @@ def normalize_screenplay_scene(
             if raw.line_id in seen_lines:
                 raise ValueError(f"Duplicate input line_id in raw blocks: {raw.line_id}")
             seen_lines.add(raw.line_id)
+            if (
+                raw.transformation_type == TransformationType.QUOTE.value
+                and _quote_fingerprint(raw.text) != _quote_fingerprint(line.text)
+            ):
+                # QUOTE 的语义承诺是逐字引用；改写内容不得冒充 QUOTE。
+                # 适用范围为任何引用 line_id 的块（含承载旁白的 ACTION 块）。
+                raise ValueError(
+                    f"QUOTE block text does not match the input line: {raw.line_id}"
+                )
             if line.speaker_type is SpeakerType.CHARACTER:
                 if raw.block_type != ScreenplayBlockType.DIALOGUE.value:
                     raise ValueError(f"Character line must be DIALOGUE: {raw.line_id}")
