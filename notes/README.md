@@ -27,3 +27,4 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 - [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)
 - [A Mainline Integration Handoff — 2026-09-23](handoffs/a-mainline-integration-2026-09-23.md)
+- [B/C 下一步交付与验收 — 2026-09-29](handoffs/A_B_C_NEXT_STEPS_2026-09-29.md)
