@@ -4,7 +4,8 @@
 
 最新状态：用户已提供 Issue #37 完整正文并接受分阶段处理方向。ADR-015、验收说明、
 SEM-001-3、B 评审论证与当前状态已对齐；追加修复 O1 下游影响描述并补齐未来实施规格。
-原发现保留供追溯。本轮准备发布 A 分支并快进同步 PR #36；发布状态以 project_state 为准。
+原发现保留供追溯。内容提交 338810a 已发布 A 分支并快进同步 PR #36，SSH ref 独立核实。
+后续发布状态文档的最新 SHA 以 project_state/remote head 为准。
 Issue #37 尚未直接发布评论或关闭；新呈现模式尚未实现。
 
 ## 已核实的材料
@@ -63,9 +64,11 @@ python -m pytest -o addopts='' -q tests/agent/test_screenplay_normalization.py t
 不允许改写、源结构不被修改，以及 v0.1 raw 拒绝未来 VOICE_OVER 类型。
 Ruff 对修改的 Python 测试通过；`git diff --check` 通过。
 既有私有产物的机械复核结论不变，无新真实 Provider 调用。
+本轮补充仅改文档：五个 JSON 示例解析、示例 RunStatus 实际 model validation 和文档
+相对链接检查通过。未以文档检查替代新版实现测试。
 
 本轮发布前 SSH 确认 main 为 8f84bb4、PR #36/source branch 为 a3f5bec。
-连接器 get_pr_info 重试仍返回 404，SSH 可读写；通过非 force 的快进 push 发布，
-若 source branch 并行推进导致拒绝则先重新核对，不覆盖 B 提交。发布后 remote ref
-复核状态记录在 project_state。不能通过 SSH ref 推定 CI 或合并状态。
+连接器 get_pr_info 重试仍返回 404，SSH 可读写；已通过 atomic 非 force 的快进 push 发布，
+没有覆盖/丢弃 B 提交。发布后独立 ls-remote 确认 A/source branch/PR head 为 338810a，
+main 保持 8f84bb4；随后仅同步发布状态文档。不能通过 SSH ref 推定 CI 或合并状态。
 Issue 内容阻塞已由用户粘贴正文解除；B 签署、新模式代码及 C/D 联合验收分别待后续。

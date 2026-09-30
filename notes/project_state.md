@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-30
-status: MAINLINE_RECONCILED / VS1B_SCENE1_ACCEPTED_LEGACY_POLICY / ISSUE37_DESIGN_DECIDED_LOCAL / NEW_MODES_NOT_IMPLEMENTED
+status: MAINLINE_RECONCILED / VS1B_SCENE1_ACCEPTED_LEGACY_POLICY / PR36_FIXES_PUBLISHED / NEW_MODES_NOT_IMPLEMENTED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -229,8 +229,12 @@ vs1b:
   real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
 issue37:
-  design: ADR015_ACCEPTED_LOCAL / NOT_PUBLISHED_OR_MERGED
-  publication: READY_TO_PUSH / TARGET_A_BRANCH_AND_PR36_FAST_FORWARD
+  design: ADR015_AND_IMPLEMENTATION_SPEC_PUBLISHED / NOT_MERGED
+  publication: SSH_FAST_FORWARD_VERIFIED / A_BRANCH_AND_PR36_UPDATED
+  verified_content_commit: 338810a03efdc238859924aed8188a6047a5aed8
+  latest_head: SEE_REMOTE_BRANCH_HEAD / PUBLICATION_STATUS_FOLLOWUP
+  remote_ci: NOT_INDEPENDENTLY_QUERIED / CONNECTOR_404
+  issue_comment: REPLY_FILE_PUBLISHED / NOT_POSTED_OR_CLOSED
   remote_a_branch: codex/a-pr36-issue37-audit
   remote_pr36_branch: workbuddy/b-4a27757d
   legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNATURE_PENDING
@@ -837,11 +841,19 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 > **A 已明确 ADR-015 旧版兼容规则并接受场景 1，视觉化与正式画外音能力未获验证。
 > B 复核本次文档修订，独立准备成对样例和小范围类型调研；A 后续实施新版本契约。
 > 当前优先验收 C 的保存/API 与 D 的接入，单场景端到端通过后再推进整章。
-> Issue #37 裁定与回复仅在本地 feature branch，未发布、未关闭 issue、未合并 PR #36。**
+> 裁定、实施规格与回复已发布到 A 分支并快进同步 PR #36；B 复核签署及当前 head CI 待验收。
+> Issue 评论未直接发布、issue 未关闭，PR #36 未合并。**
 
 # 14. Update Log
 
 ## 2026-09-30
+
+- SSH atomic 非强制推送发布内容提交 338810a，独立 ls-remote 确认 A 分支、B 的
+  workbuddy/b-4a27757d 和 PR #36 head 均指向该提交；main 仍为 8f84bb4。
+  此后同步发布状态文档，最新 SHA 以远端 head 为准。连接器 get_pr_info 仍为 404，
+  未推定 CI、审批或合并通过。回复文件可直接交给 B；issue 评论未直接发送。
+  五个 JSON 示例、RunStatus 字段及文档相对链接已检查通过；本轮仅补文档，
+  沿用前一内容提交的 123 passed/16 skipped 旧版回归证据，不宣称新版功能已验收。
 
 - 复审修正 O1 的下游影响：TransformationBadge 与导出代码已消费 QUOTE，未校验标签存在
   展示风险，登记 IV-Q-01；保真守卫范围不变。新增 v0.2 实施规格，补齐归属审核状态/证据、
