@@ -11,6 +11,8 @@
             "type": "string"
           },
           "decision_id": {
+            "minLength": 1,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
             "title": "Decision Id",
             "type": "string"
           },

@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-29
-status: C_PR34_REBASED_WITH_RESPONSE_MODELS / PR34_READY_FOR_REVIEW / RESUME_SCHEDULING_DEFERRED
+last_updated: 2026-09-30
+status: A_JOINT_ACCEPTANCE_LOCAL_VERIFIED / C_PR34_REASSIGN_FIX_REQUIRED / RESUME_SCHEDULING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -21,11 +21,11 @@ repository:
   push_status: PR18_THROUGH_PR33_MERGED
   inspected: true
   default_branch: main
-  inspected_branch: origin/main
-  working_branch: codex/a-vs1b-real-diagnostic-report
-  inspected_commit: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
+  inspected_branch: origin/pr34
+  working_branch: codex/a-single-scene-joint-acceptance-20260930
+  inspected_commit: c580323571171c8de40d45d5a411b99745ad2da6
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-vs1b-real-diagnostic-report
+  remote_branch: codex/a-single-scene-joint-acceptance-20260930
   pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
   pr_creation: PR31_MERGED
@@ -583,6 +583,12 @@ Stretch:
 
 ## A5 — Integration
 
+2026-09-30：在 C PR #34 基线的 A 隔离分支完成 HTTP 复核/receipt → 新 Session 读回 →
+显式 resume → 测试直接调用 VS1B → 角色本派生/确定性校验 → 测试保存 → HTTP results
+的离线联合验收，新增 12 项测试；全量 481 passed / 16 skipped。生产 resume 调度、并发领取
+和原子结果发布仍未接通，不能将测试代码的直接调用标为端到端生产闭环。
+交接见 `notes/handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md`。
+
 - [x] Consume B golden fixture
 - [x] Integrate C parser output
 - [x] Integrate C provider/runtime entry
@@ -729,6 +735,11 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
+2026-09-30 增量：C PR #34 的原子 review 保存和响应模型已通过本地验收，但合法改派漏传
+CorrectionRule.type，空 decision_id 改派返回 500；两点已在 A 分支修复，C 原 head
+`c580323` 未被本轮更新。D `feat/frontend@77b0de0` 的 review/results 仍为 Mock，当前不满足
+真实联调验收。B PR #36 的重新签字独立等待。以下历史条目不应覆盖这些最新增量结论。
+
 - A2 已合并 main，没有已知 contract blocker。
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
 - A4-min 已通过 PR #12 合并并在最新 main 验证；没有已知 A4-min blocker。
@@ -818,11 +829,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **A 已完成 Golden 场景 1 的真实诊断与确定性复核；由 B 按 B1 标准验收语义。
-> C 完成原子保存、接口响应契约及后续实际调度，D 在已发布的 API 上接入；
-> 完整章节主流程须等单场景联合验收。**
+> **先让 C 吸收 A 单场景联合验收分支中的改派/decision_id 修复并通过 PR #34 远端门禁，
+> 再由 A/C 接单场景生产调度，D 基于正式 OpenAPI 接线。B PR #36 重新签字独立等待；
+> 当前只完成离线联合验收，不标记完整章节闭环或 v0.2 实现完成。**
 
 # 14. Update Log
+
+## 2026-09-30
+
+- A 基于 `origin/pr34@c580323` 建立独立联合验收分支，未修改原工作树的用户未提交文件。
+- C 原有复核/持久化/API/OpenAPI 30 项通过；新增合法改派测试发现缺少必填 `type`，
+  已显式传入 REASSIGN_SPEAKER；非法 decision_id 统一在请求模型阶段拒绝为 422。
+- 新增 12 项合成数据联合测试，覆盖 CONFIRM/改派、receipt 重放、checkpoint 重新读取、
+  旧结果失效、一次 VS1B、legacy 非人物台词、角色本/证据校验、HTTP 结果和失败不落库。
+- Python 全量 481 passed / 16 skipped；Ruff、compileall、pip check、diff 检查通过。
+- C/main-recovery 前端 lint、27 单元测试、构建、OpenAPI 生成、3 浏览器 smoke 通过；
+  npm audit 0 vulnerabilities。不是对 D 旧分支的全量门禁，不冒充远端 CI 或真实端到端联调。
+- C PR #34 的远端 head、D 分支及 main 未被本轮自动修改；A 的补丁、边界与 C/D 接收步骤
+  写入 `notes/handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md`。
 
 ## 2026-09-29
 

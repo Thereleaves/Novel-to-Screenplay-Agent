@@ -72,7 +72,7 @@ class AcceptReviewRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    decision_id: str
+    decision_id: str = Field(min_length=1, pattern=r"^\S(?:[\s\S]*\S)?$")
     expected_structure_artifact_id: str = Field(min_length=1, pattern=r"\S")
     expected_speaker_id: str | None = None
     action: str = "CONFIRM"
@@ -339,6 +339,7 @@ def accept_review(
         ordinal = _next_correction_ordinal(structure)
         correction = ReassignSpeakerCorrectionRule(
             id=request.decision_id,
+            type="REASSIGN_SPEAKER",
             project_id=state.project_id,
             scope="DIALOGUE",
             affected_ids=[review_id],
