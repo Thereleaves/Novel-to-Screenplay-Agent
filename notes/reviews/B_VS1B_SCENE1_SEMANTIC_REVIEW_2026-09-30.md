@@ -4,6 +4,10 @@
 > 判定依据：`notes/eval/vs1b_scene_acceptance_v0.1.md` §2.2 七类判据；`notes/eval/non_character_line_annotation_v0.1.md` §2；判读锚点为 `expected_structure.json` 场景 1 冻结 beats/location/time_of_day 与正例样例 `vs1b-sem-001`（SEM-001-2/3）
 > 状态：`SCENE1_SEMANTIC_PASS / 放行单场景联合验收（B 侧）`
 
+> A 修订（2026-09-30）：按 [ADR-015](../../docs/adr/ADR-015-inner-voice-presentation.md)
+> 接受旧版兼容口径下的场景 1 语义评审。块 0009 的来源保真通过，视觉化能力
+> NOT_COVERED，正式 V.O. 通道未实现。此处 A 修订不冒充 B 的重新签署。
+
 ## 1. 材料与基线核对
 
 - 被审产物：A 私有 `ScreenplayScene` JSON（场景 1，`scene:proj_golden:0001`），经受控渠道交接；SHA-256 `6d24af88c2058a8ef2c3aa337ed2a428bb964c0024ab95eaa9b6dc1a1221852c`，与 [A 诊断记录](A_VS1B_REAL_SCENE_DIAGNOSTIC_2026-09-29.md) 一致。
@@ -18,7 +22,7 @@
 | 人物台词逐字与归属（11 条） | **PASS** | 11/11 归属与原文归属线索及 char 别名表一致；逐字与 confidence 由确定性门禁保证（A 已核，B 复核一致） |
 | fidelity（PARAPHRASE 保义） | **NOT_COVERED** | 本场景 0 个 PARAPHRASE 块；QUOTE 标签口径缺口另记 O1 |
 | narrator_disguise | **NOT_COVERED** | 场景 1 无 NARRATOR 输入；离线 vs1b-sem-001/005/006 已有规则覆盖，不计入真实生成通过 |
-| intent（内心转可观察动作） | **PASS**（观察 O4） | 块 `block:screenplay-scene:proj_golden:0001:0009`；判定见 §4 |
+| intent（v0.1 来源支持的内心呈现） | **PASS，旧版兼容**（观察 O4）；视觉化 **NOT_COVERED** | 块 `block:screenplay-scene:proj_golden:0001:0009`；按 A 的 ADR-015 澄清，判定见 §4 |
 | completeness / omission | **PASS** | 冻结 beats 三条（休假被召 / 摊旁听闻 / 判断儿童游乐场）分别由块 0002–0004、0005–0016、0017 落点；删句清单见 O2，均非关键拍 |
 | addition_guard | **PASS** | 无 ADDITION 块；场景标题地点/时段来自冻结 `scene.location` 与 `time_of_day=DAY`，非新增事实 |
 | reassigned_speaker | **NOT_COVERED** | 场景 1 无人工改派；离线 vs1b-sem-003/004 覆盖规则 |
@@ -51,11 +55,11 @@
 ## 4. 候选 INNER_VOICE 结论（line 0012 / 块 0009）
 
 - **候选标注：接受。** span 0:10 含显式内心动作标记，归属具体角色，符合 `non_character_line_annotation_v0.1` §2 全部判据。这是候选标注（B1 交付）首次经受真实输出检验，通过。
-- **输出处理：接受。** 契约将 INNER_VOICE 固定映射为 ACTION + 空 speaker；块正文承载台词文本是 exactly-once 引用与 QUOTE 逐字校验的必然载体。该处理与离线正例 vs1b-sem-001 的既定样例一致（内心话入 ACTION 块正文，配可观察细节），不构成 vs1b-sem-006 型违规——本块无任何内容被挂到角色名下。
-- **观察 O4（不构成 FAIL）：** a) 视觉锚在相邻块 0007（报纸与标题）而非同块；b) 模型 rationale 自称「画外音动作块」——在现行契约下 ACTION 块并非画外音通道，该自称不严谨；但 B 已于 2026-09-30 定向：内心话的期望呈现正是画外音（见 §7-2），若通道引入后该自称方向即正确。
-- **给 A 的裁量说明与 B 的定向：** 现行验收说明 §3 写有「需视觉化而非心理直述」，其严格读法（同块锚定为硬性要求）将使块 0009 判 intent FAIL。B 作为该标准 owner 于 2026-09-30 裁定：不再以视觉化为默认取向，改为**默认画外音（V.O.）＋视觉化细分选项**（详见 §7-2）；标准文本与离线样例的修订随 §7-2 交 A 复核。修订生效前，本记录按现行契约与正例样例的既定处理对块 0009 维持 PASS，本次运行不以严格读法改判。
+- **输出处理：按 A 澄清后的旧版兼容政策接受。** INNER_VOICE 仍映射为 ACTION + 空 speaker。exactly-once 只要求 line_id 引用一次；本块选择 QUOTE，才另受正文逐字一致校验。非 QUOTE 的 VISUALIZE/PARAPHRASE 可以保留同一 line_id 而改写正文，不能以引用规则证明复制原文是必然要求。
+- **观察 O4：** 块 0007 的视觉内容提供上下文，但不使块 0009 的心理问句成为可观察动作；本样本的视觉化能力记 NOT_COVERED。模型 rationale 中的「画外音动作块」不建立正式 V.O. 通道，也不证明配音归属、前端或导出支持。
+- **版本裁定：** 原验收标准的视觉化要求与 v0.1 Prompt 允许心理文本的规则存在冲突。A 于 2026-09-30 通过 ADR-015 明确旧版兼容政策并修订验收说明。本次接受依据为该政策，不声称原视觉化标准已通过，不引用未来 V.O. 默认值倒推当前通过。B 的「默认 V.O.」是提案，A 未采纳为全局默认；下一版需显式选择新模式，具体设计见 ADR-015。
 
-## 5. 观察项与口径缺口（均不阻塞放行）
+## 5. 观察项与口径缺口（旧版兼容验收下不阻塞）
 
 - **O1 QUOTE 标签口径缺口**：验收标准只对引用 `line_id` 的块定义 QUOTE 逐字校验；无台词块的 QUOTE 是模型自报标签，无定义无校验（验收说明 §8.1 已交代）。本场景 5 个此类块（0002/0004/0007/0008/0012）在删句或拆引语后仍标 QUOTE。当前无下游消费者、不含误导性事实，记口径缺口；建议以独立变更定义非台词块标签语义。
 - **O2 删句清单（均判非关键拍）**：块 0002（0:1 末两句读书细节＋两处措辞压缩）、0003（设施列举/公园规模句/西布施分局背景）、0004（0:5 末句）、0007（标题后小字句）。其中西布施分局背景对后续章节或有价值，属上游结构提取层议题，不在本场景扣分。
@@ -70,11 +74,11 @@
 ## 7. 独立变更建议（交 A 复核，不阻塞放行）
 
 1. 为无 `line_id` 块定义 `transformation_type` 语义与校验（如 QUOTE 仅限逐字、压缩转写用 COMPRESS/PARAPHRASE），或收窄该字段在 ACTION/SCENE_HEADING 块上的合法取值域；需 A 评估对 normalizer 与现有测试的影响。
-2. **B 已定向（2026-09-30，待 A 评估实施）：内心话呈现改为「默认画外音（V.O.）＋视觉化细分选项」。** B 的理由：剧本语境下内心话的自然形态是 V.O.；视觉化适用于舞台剧/话剧剧本或有明确要求的改编剧本（且舞台剧亦常有旁白说明），不应作为唯一取向。建议形态：两项作为用户可选的细分选项，默认 V.O.，两个方向都要支持。涉及面（需 A 评估后版本化实施，B 不自行改动）：`screenplay_generate` prompt 规则与 `notes/eval/vs1b_scene_acceptance_v0.1.md` §3 文本、Domain `ScreenplayBlock` 的 V.O. 呈现表达（新块类型或标记字段，二选一由 A 定）、normalizer 的 INNER_VOICE 映射与校验（「DIALOGUE 必有 cast 内 speaker」的铁律需保留等价约束，防旁白伪装通道被滥用）、前端渲染、离线正例 vs1b-sem-001 的 SEM-001-3 及相关 fixture。本次验收不受影响：块 0009 按现行契约维持 PASS。
-   - **扩展（2026-09-30 晚）：本条已与「旁白声部构成细分」（纯角色内心旁白 / 纯第三者旁白 / 混合，默认混合）及「目标剧本类型 profile」合并为体系化提案，见 Issue [#37](https://github.com/Thereleaves/Novel-to-Screenplay-Agent/issues/37)，待 A 审阅。**
+2. **B 原提案：默认 V.O.＋可选视觉化；A 已完成方向裁定。** 两种呈现方式均进入下一版设计；采用独立 VOICE_OVER 块，新模式需显式选择，缺省 LEGACY，不设置全局 V.O. 或混合旁白默认。Schema/Prompt/API/前端的实际接入仍待协同实现，不能向 v0.1 路径发送新字段。详见 [ADR-015](../../docs/adr/ADR-015-inner-voice-presentation.md)。
+   - 体系化提案见 Issue [#37](https://github.com/Thereleaves/Novel-to-Screenplay-Agent/issues/37)。四轴 profile 和层级合成作为调研方向接受，默认表尚未批准。B 下一步交付要求见 [A 回复](../handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md)。
 
 ## 8. 结论与边界
 
-- **场景 1 单场景语义验收：PASS，B 侧放行。** 可与 C 的 PR #34 保存/API 结论独立汇合，进入单场景端到端联合验收。
+- **场景 1 单场景语义验收：B 原报 PASS；A 按 ADR-015 旧版兼容政策接受并记录限制。** 可以继续与 C 的保存/API 及 D 接入结果联合验收；本记录不证明 PR #34 或端到端流程已经通过。
 - 边界：单次运行、单场景；不构成整章运行、上游结构提取质量或语义质量分布的结论；未计算任何 F1；候选标注的正式化与 §7 变更建议须经 A 复核后方可作为门禁依据。
-- 本次未发现语义失败项，"最小问题样本/影响 ID/失败类别/修复假设"四要素不适用；保持 `STOP_PROMPT_ONLY`，未改动 Golden 期望与 Prompt。
+- 本次发现验收政策冲突和文档论证错误，已由 A 修订；并未证明旧视觉化判据通过。保持 `STOP_PROMPT_ONLY`，Golden 期望与 Prompt 未改动；新模式实现和 B 的复核签署仍是后续工作。

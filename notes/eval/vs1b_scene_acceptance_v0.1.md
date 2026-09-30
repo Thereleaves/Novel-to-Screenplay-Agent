@@ -2,7 +2,11 @@
 
 > Owner: B · 日期: 2026-09-26 · 基线: `main@8076ce9`（PR #27/#29/#30/#32 已合并）
 > 依据：A《需求清单 9.25》§三 B1；评审门 `notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`
-> 状态：`B1_DELIVERED / 离线可重放 / 待真实场景（B2）`
+> 状态：`B1_DELIVERED / 离线可重放 / B2_SCENE1_ACCEPTED_LEGACY_POLICY`
+
+> 2026-09-30 A 修订：按 [ADR-015](../../docs/adr/ADR-015-inner-voice-presentation.md)
+> 澄清 v0.1 的内心话兼容验收；B2 场景 1 已按此口径接受并记录呈现限制。
+> 此修订是验收政策澄清，不是旧视觉化标准已通过的证明；Prompt/runtime 未变更。
 
 ## 1. 目标与范围
 
@@ -40,7 +44,7 @@
 |---|---|---|
 | `fidelity` | `PARAPHRASE` 的改写是否保义（`QUOTE` 已由硬门禁逐字校验，见 §2.1） | 门禁不判断改写质量，只保证 `QUOTE` 不被滥用 |
 | `narrator_disguise` | 旁白不得成为角色开口说话的内容 | 形式检查只看 `block_type` / `speaker_id`，不看正文口吻 |
-| `intent` | 心理活动转为可观察动作，不虚构原文没有的心理 | 需要理解语义等价性 |
+| `intent` | v0.1 允许 ACTION/null 保留有来源的内心文本，或采用有来源的可观察表达；不得虚构心理、动机或行为，不得伪装角色开口 | 需要理解语义等价性；保留心理文本不能计作视觉化通过 |
 | `completeness` / `omission` | `beats` 与关键动作/情节必须有落点 | 门禁只保证 `line_id` 覆盖，动作块无 `line_id`，缺失不被发现 |
 | `addition_guard` / `unsupported_addition` | `ADDITION` 必须有剧情依据，不能凭空造事实 | 门禁只要求 `rationale` 非空 |
 | `reassigned_speaker` | 改派后归属与指称必须一致，置信度不得被抬高 | speaker/confidence 逐字一致是确定性检查，但**指称与语气**的一致性仍需语义判断 |
@@ -52,7 +56,7 @@
 |---|---|---|
 | 人物台词（CHARACTER） | `vs1b-sem-001` / `003` / `009` | 归属、逐字保真、confidence 照抄 |
 | 旁白（NARRATOR） | `vs1b-sem-001` / `005` / `006` | 只能 `ACTION` + 空 speaker；正文不得变成台词 |
-| 内心活动（INNER_VOICE） | `vs1b-sem-001` / `003` | 同上，且需视觉化而非心理直述 |
+| 内心活动（INNER_VOICE） | `vs1b-sem-001` / `003` | ACTION + 空 speaker；允许来源支持的心理直述或可观察表达，分开记录保真与呈现方式；不等于正式 V.O. 通道 |
 | 动作 | `vs1b-sem-001` / `007` / `008` | 可观察表达；关键拍不得缺失；不得凭空新增 |
 | 人工改派后台词 | `vs1b-sem-003` / `004` | 归属保留、置信度不抬高、不得退回旁白 |
 
@@ -79,6 +83,9 @@
 - `semantic`：硬门禁放行、语义上应判失败（`semantic_verdict = FAIL`），且 `deterministic_error_code` 必须为 `null`——测试强制该性质，分类标错会立刻失败。
 
 ## 5. 判定口径
+
+- **v0.1 内心话兼容政策（A，2026-09-30）**：来源支持的心理文本不因未视觉化单独判 FAIL；原先视觉化要求由 ADR-015 澄清替代，保留本修订日期和适用版本。内心活动不能写成角色实际开口说话，也不能凭空增加动作。相邻视觉锚不能证明心理直述已视觉化。未来 VISUALIZE 模式使用独立版本判据。
+- **引用与正文分别验收**：exactly-once 只约束 line_id 各出现一次；选择 QUOTE 才触发逐字一致守卫。VISUALIZE/PARAPHRASE 的 line_id 不允许遗漏，但正文不被要求复制原句。无 line_id 的 QUOTE 缺口维持现状。
 
 - **确定性判据**：单次判定且必须 100% 满足（重放测试强制）。
 - **语义判据**：逐项人工/评审判定，报「语义通过样例数 / 语义样例总数」，**不报单一总分**。

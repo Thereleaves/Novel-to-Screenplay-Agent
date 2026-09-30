@@ -37,7 +37,7 @@ clarification:
   status: MERGED_MAIN_VERIFIED
 review:
   b_semantic_matrix: COMPLETE
-  b_vs1b_scene1_semantic: PASS_2026-09-30 / SEE_NOTES_REVIEWS_B_VS1B_SCENE1_SEMANTIC_REVIEW
+  b_vs1b_scene1_semantic: B_REPORTED_PASS / A_ACCEPTED_ADR015_LEGACY_POLICY / VISUALIZATION_NOT_COVERED
   b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
   c_final_review: PR7_MERGED_MAIN_VERIFIED
@@ -221,15 +221,22 @@ vs1a_real_structure_extraction:
   cross_owner_diff: ZERO
   real_provider: OFFICIAL_STRUCTURE_TRANSPORT_AND_SCHEMA_PASS / NORMALIZATION_VARIANCE_OBSERVED
   semantic_quality: CHARACTER_ALIAS_GATES_FAIL / PROMPT_ONLY_ROUTE_STOPPED
-  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING / FULL_CHAPTER_PENDING
+  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY / FULL_CHAPTER_PENDING
 vs1b:
   prompt_runtime: PR27_MERGED_MAIN_VERIFIED
   raw_normalizer_review_gate: PR29_MERGED_MAIN_VERIFIED
   one_scene_fake_integration: PR30_MERGED_MAIN_VERIFIED
   merged_main: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
   real_provider_calls: 1
-  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / B_SEMANTIC_PENDING
+  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
+issue37:
+  design: ADR015_ACCEPTED_LOCAL / NOT_PUBLISHED_OR_MERGED
+  legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNATURE_PENDING
+  future_contract: VOICE_OVER_BLOCK / EXPLICIT_MODES / LEGACY_DEFAULT / REVIEWED_INNER_OWNER
+  new_modes_runtime: NOT_IMPLEMENTED_OR_ENABLED
+  profile_defaults: RESEARCH_ONLY / NOT_APPROVED
+  reply: notes/handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md
 a_review_acceptance:
   status: IMPLEMENTED / PR32_MERGED_MAIN_VERIFIED
   pr: 32
@@ -757,7 +764,7 @@ Evidence Coverage       target ≈ 0.95+
 - [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
 - [ ] Baseline B0 ready —— 既有口径，本批未变更
 - [x] Baseline B1 ready —— **PR #33 已合并**：9 个可重放样例、验收说明、alias/character 失败分类及 Golden 非人物台词候选标注；候选语义标注须经 A 确认后才作为正式门禁依据
-- [x] Agent B2 ready —— B 的场景 1 语义复核已完成（2026-09-30）：逐判据 PASS / NOT_COVERED，无语义失败项；候选 INNER_VOICE（场景 1 line 0012）首次真实检验通过；私有输出经受控渠道交接并核对 SHA-256。记录见 `notes/reviews/B_VS1B_SCENE1_SEMANTIC_REVIEW_2026-09-30.md`。此结果不替代整章或上游结构提取质量验收
+- [x] Agent B2 场景 1 评审已交付 —— B 原报 PASS；A 按 ADR-015 的旧版兼容政策接受，内心来源保真通过、视觉化 NOT_COVERED，正式 V.O. 尚未实现。A 修订已落文档，待 B 复核签署；不替代整章、上游抽取或端到端验收
 - [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属）；首批回填：场景 1 真实样本确定性错误 0、语义失败 0（观察项与口径缺口见 B 记录 §5）；整章运行后继续回填
 
 # 10. Decisions / ADR Status
