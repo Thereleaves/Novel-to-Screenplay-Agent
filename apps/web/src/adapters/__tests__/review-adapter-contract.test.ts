@@ -17,7 +17,7 @@ import type {
   ReviewItemsResponse,
   ReviewAcceptResponse,
   RunStatusResponse,
-} from '@/api/generated'
+} from '@/api/types'
 import {
   toSourceSpanVM,
   toSourceSpanVMList,

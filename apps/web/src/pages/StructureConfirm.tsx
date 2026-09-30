@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Card, Row, Col, Tree, Table, Tag, Space, Button, Input, Select, Tabs, Badge, Modal,
-  Typography, Empty, message, Alert, Spin, Tooltip,
+  Typography, Empty, message, Alert, Spin, Tooltip, Result,
 } from 'antd'
 import {
   ApartmentOutlined, TeamOutlined, MessageOutlined, WarningOutlined,
@@ -11,7 +11,7 @@ import {
 } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
-import { getStoryStructure, getSourceSpans } from '@/services/structureService'
+import { getSourceSpans } from '@/services/structureService'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
 import ImpactPreview from '@/components/ImpactPreview'
@@ -30,6 +30,7 @@ export default function StructureConfirm() {
     storyStructure,
     loadStoryStructure,
     structureLoading,
+    storyStructureNotAvailable,
     currentProject,
     projectLoading,
     loadProject,
@@ -37,6 +38,7 @@ export default function StructureConfirm() {
     reviewLoading,
     reviewSubmitting,
     reviewConflict,
+    reviewItemsNotAvailable,
     loadReviewItems,
     submitReviewDecision,
     clearReviewConflict,
@@ -64,25 +66,33 @@ export default function StructureConfirm() {
     const loadAll = async () => {
       setDataLoading(true)
       try {
-        const [structure, sourceSpans] = await Promise.all([
-          storyStructure ? Promise.resolve(storyStructure) : getStoryStructure(projectId),
-          getSourceSpans(projectId),
-        ])
-        if (!storyStructure) {
-          useStore.getState().setStoryStructure(structure)
+        // Load story structure via store (sets storyStructureNotAvailable on feature_not_available)
+        await loadStoryStructure(projectId)
+
+        if (useStore.getState().storyStructureNotAvailable) {
+          setDataLoading(false)
+          return
         }
+
+        const structure = useStore.getState().storyStructure
+        if (!structure) throw new Error('加载结构失败')
+
+        const sourceSpans = await getSourceSpans(projectId)
         setCharacters(structure.characters)
         setDialogues(structure.dialogues)
         setSpans(sourceSpans)
         setSelectedSceneId(structure.scenes[0]?.id ?? '')
       } catch (err) {
-        message.error(err instanceof Error ? err.message : '加载失败')
+        const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+        if (!isNotAvailable) {
+          message.error(err instanceof Error ? err.message : '加载失败')
+        }
       } finally {
         setDataLoading(false)
       }
     }
     loadAll()
-  }, [projectId, currentProject, loadProject, storyStructure])
+  }, [projectId, currentProject, loadProject, loadStoryStructure])
 
   const structure: MockStoryStructure | null = storyStructure
 
@@ -314,6 +324,18 @@ export default function StructureConfirm() {
     )
   }
 
+  if (storyStructureNotAvailable) {
+    return (
+      <div className="page-container" style={{ paddingTop: 80 }}>
+        <Result
+          status="info"
+          title="该功能暂未接通后端"
+          subTitle="结构分析功能正在开发中，敬请期待"
+        />
+      </div>
+    )
+  }
+
   if (!structure) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
@@ -476,253 +498,264 @@ export default function StructureConfirm() {
             {/* ── Review Tab (D2) ────────────────────────────────────────── */}
             {activeTab === 'review' && (
               <div>
-                {/* Mock mode badge */}
-                <Alert
-                  type="info"
-                  showIcon
-                  icon={<FileTextOutlined />}
-                  message={
-                    <Space>
-                      <Tag color="blue">Mock 模式</Tag>
-                      <Text type="secondary">评审接口当前使用 Mock 数据，后端实现后将自动切换</Text>
-                    </Space>
-                  }
-                  style={{ marginBottom: 16 }}
-                />
-
-                {/* Conflict alert */}
-                {(reviewConflict || showConflictModal) && (
-                  <Alert
-                    type="error"
-                    showIcon
-                    icon={<ExclamationCircleOutlined />}
-                    message="版本冲突"
-                    description={
-                      <Space>
-                        <Text>结构快照已被其他操作更新，请刷新后重试。</Text>
-                        <Button
-                          type="primary"
-                          size="small"
-                          icon={<ReloadOutlined />}
-                          onClick={handleReloadReview}
-                          loading={reviewLoading}
-                        >
-                          重新加载
-                        </Button>
-                      </Space>
-                    }
-                    style={{ marginBottom: 16 }}
+                {reviewItemsNotAvailable ? (
+                  <Result
+                    status="info"
+                    title="该功能暂未接通后端"
+                    subTitle="评审功能正在开发中，敬请期待"
+                    style={{ padding: '40px 0' }}
                   />
-                )}
-
-                {/* Review summary */}
-                <Card size="small" style={{ marginBottom: 16 }}>
-                  <Space wrap>
-                    <Badge
-                      status="warning"
-                      text={`待评审项：${reviewItems?.pendingCount ?? 0}`}
-                    />
-                    {reviewItems && (
-                      <>
-                        <Tag color="default">结构版本：{reviewItems.structureArtifactId}</Tag>
-                        <Button
-                          size="small"
-                          icon={<ReloadOutlined />}
-                          onClick={handleLoadReviewItems}
-                          loading={reviewLoading}
-                        >
-                          刷新
-                        </Button>
-                      </>
-                    )}
-                  </Space>
-                </Card>
-
-                {/* Review items list */}
-                {reviewLoading ? (
-                  <div style={{ textAlign: 'center', padding: '40px 0' }}>
-                    <Spin tip="加载评审项..." />
-                  </div>
-                ) : !reviewItems || reviewItems.items.length === 0 ? (
-                  <Empty description="暂无待评审项">
-                    <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 48 }} />
-                    <p style={{ marginTop: 12 }}>所有评审项已处理完毕</p>
-                  </Empty>
                 ) : (
-                  <Space direction="vertical" style={{ width: '100%' }} size="middle">
-                    {reviewItems.items.map((item) => (
-                      <Card
-                        key={item.decisionId}
-                        size="small"
-                        className="review-item-card"
-                        style={{
-                          borderLeft: item.isUnknownSpeaker ? '4px solid #ff4d4f' : '4px solid #faad14',
-                        }}
-                      >
-                        <Row gutter={16}>
-                          {/* Left: Dialogue text + evidence */}
-                          <Col xs={24} md={14}>
-                            <Space direction="vertical" style={{ width: '100%' }} size="small">
-                              {/* Dialogue text */}
-                              <div>
-                                <Text type="secondary" style={{ fontSize: 12 }}>
-                                  台词内容
-                                </Text>
-                                <div style={{
-                                  marginTop: 4,
-                                  padding: '8px 12px',
-                                  background: 'rgba(255,255,255,0.05)',
-                                  borderRadius: 4,
-                                  borderLeft: '3px solid #6c8aff',
-                                }}>
-                                  <Text style={{ fontSize: 14 }}>{item.text}</Text>
-                                </div>
-                              </div>
+                  <>
+                    {/* Mock mode badge */}
+                    <Alert
+                      type="info"
+                      showIcon
+                      icon={<FileTextOutlined />}
+                      message={
+                        <Space>
+                          <Tag color="blue">Mock 模式</Tag>
+                          <Text type="secondary">评审接口当前使用 Mock 数据，后端实现后将自动切换</Text>
+                        </Space>
+                      }
+                      style={{ marginBottom: 16 }}
+                    />
 
-                              {/* Source spans (original text evidence) */}
-                              <div>
-                                <Text type="secondary" style={{ fontSize: 12 }}>
-                                  <FileTextOutlined /> 原文证据 ({item.sourceSpans.length})
-                                </Text>
-                                {item.sourceSpans.map((span) => (
-                                  <div
-                                    key={span.id}
-                                    style={{
-                                      marginTop: 4,
-                                      padding: '6px 10px',
-                                      background: 'rgba(255,255,255,0.03)',
-                                      borderRadius: 4,
-                                      fontSize: 12,
-                                    }}
-                                  >
-                                    <div style={{ marginBottom: 2 }}>
-                                      <Tag color="default" style={{ fontSize: 11 }}>
-                                        第{span.chapterIndex}章 · 第{span.paragraphIndex}段
-                                      </Tag>
-                                      <Text type="secondary" style={{ fontSize: 11 }}>
-                                        位置：{span.rawCharStart}-{span.rawCharEnd}
-                                      </Text>
-                                    </div>
-                                    <Text style={{ fontSize: 12, color: '#b8bdd1' }}>
-                                      "{span.originalText}"
-                                    </Text>
-                                  </div>
-                                ))}
-                              </div>
-                            </Space>
-                          </Col>
+                    {/* Conflict alert */}
+                    {(reviewConflict || showConflictModal) && (
+                      <Alert
+                        type="error"
+                        showIcon
+                        icon={<ExclamationCircleOutlined />}
+                        message="版本冲突"
+                        description={
+                          <Space>
+                            <Text>结构快照已被其他操作更新，请刷新后重试。</Text>
+                            <Button
+                              type="primary"
+                              size="small"
+                              icon={<ReloadOutlined />}
+                              onClick={handleReloadReview}
+                              loading={reviewLoading}
+                            >
+                              重新加载
+                            </Button>
+                          </Space>
+                        }
+                        style={{ marginBottom: 16 }}
+                      />
+                    )}
 
-                          {/* Right: Speaker info + actions */}
-                          <Col xs={24} md={10}>
-                            <Space direction="vertical" style={{ width: '100%' }} size="small">
-                              {/* Current speaker */}
-                              <div>
-                                <Text type="secondary" style={{ fontSize: 12 }}>
-                                  当前说话人
-                                </Text>
-                                <div style={{ marginTop: 4 }}>
-                                  <Space>
-                                    <Text strong style={{ fontSize: 15 }}>
-                                      {item.speakerName}
-                                    </Text>
-                                    <Tag color={
-                                      item.speakerType === 'UNKNOWN' ? 'red' :
-                                      item.speakerType === 'CHARACTER' ? 'blue' :
-                                      item.speakerType === 'INNER_VOICE' ? 'purple' : 'default'
-                                    }>
-                                      {item.speakerType === 'CHARACTER' ? '角色' :
-                                       item.speakerType === 'INNER_VOICE' ? '内心' :
-                                       item.speakerType === 'NARRATOR' ? '旁白' : '未知'}
-                                    </Tag>
-                                    <ConfidenceBadge confidence={item.confidence} />
-                                    <EvidenceLevelTag level={item.evidenceLevel as any} />
-                                  </Space>
-                                </div>
-                              </div>
+                    {/* Review summary */}
+                    <Card size="small" style={{ marginBottom: 16 }}>
+                      <Space wrap>
+                        <Badge
+                          status="warning"
+                          text={`待评审项：${reviewItems?.pendingCount ?? 0}`}
+                        />
+                        {reviewItems && (
+                          <>
+                            <Tag color="default">结构版本：{reviewItems.structureArtifactId}</Tag>
+                            <Button
+                              size="small"
+                              icon={<ReloadOutlined />}
+                              onClick={handleLoadReviewItems}
+                              loading={reviewLoading}
+                            >
+                              刷新
+                            </Button>
+                          </>
+                        )}
+                      </Space>
+                    </Card>
 
-                              {/* UNKNOWN warning */}
-                              {item.isUnknownSpeaker && (
-                                <Alert
-                                  type="warning"
-                                  showIcon
-                                  message="未知说话人不能直接确认，请先改派到具体角色"
-                                  style={{ fontSize: 12, padding: '8px 12px' }}
-                                />
-                              )}
-
-                              {/* Action buttons */}
-                              {selectedReassignId !== item.decisionId ? (
-                                <Space wrap style={{ marginTop: 8 }}>
-                                  <Tooltip title={item.isUnknownSpeaker ? '未知说话人不能直接确认' : '确认当前说话人正确'}>
-                                    <Button
-                                      type="primary"
-                                      size="small"
-                                      icon={<CheckOutlined />}
-                                      onClick={() => handleConfirm(item)}
-                                      disabled={item.isUnknownSpeaker || reviewSubmitting}
-                                      loading={reviewSubmitting}
-                                    >
-                                      确认
-                                    </Button>
-                                  </Tooltip>
-                                  <Button
-                                    size="small"
-                                    icon={<SwapOutlined />}
-                                    onClick={() => {
-                                      setSelectedReassignId(item.decisionId)
-                                      setReassignTargetId(item.candidateCharacters[0]?.id ?? '')
-                                    }}
-                                    disabled={reviewSubmitting}
-                                  >
-                                    改派说话人
-                                  </Button>
-                                </Space>
-                              ) : (
+                    {/* Review items list */}
+                    {reviewLoading ? (
+                      <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                        <Spin tip="加载评审项..." />
+                      </div>
+                    ) : !reviewItems || reviewItems.items.length === 0 ? (
+                      <Empty description="暂无待评审项">
+                        <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 48 }} />
+                        <p style={{ marginTop: 12 }}>所有评审项已处理完毕</p>
+                      </Empty>
+                    ) : (
+                      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                        {reviewItems.items.map((item) => (
+                          <Card
+                            key={item.decisionId}
+                            size="small"
+                            className="review-item-card"
+                            style={{
+                              borderLeft: item.isUnknownSpeaker ? '4px solid #ff4d4f' : '4px solid #faad14',
+                            }}
+                          >
+                            <Row gutter={16}>
+                              {/* Left: Dialogue text + evidence */}
+                              <Col xs={24} md={14}>
                                 <Space direction="vertical" style={{ width: '100%' }} size="small">
-                                  <Text type="secondary" style={{ fontSize: 12 }}>
-                                    选择目标角色：
-                                  </Text>
-                                  <Select
-                                    size="small"
-                                    style={{ width: '100%' }}
-                                    value={reassignTargetId || undefined}
-                                    onChange={(val) => setReassignTargetId(val)}
-                                    options={item.candidateCharacters.map((c) => ({
-                                      label: `${c.canonicalName} (${c.roleType === 'protagonist' ? '主角' : c.roleType === 'supporting' ? '配角' : '路人'})`,
-                                      value: c.id,
-                                    }))}
-                                    placeholder="选择角色..."
-                                  />
-                                  <Space>
-                                    <Button
-                                      type="primary"
-                                      size="small"
-                                      icon={<CheckOutlined />}
-                                      onClick={() => handleReassign(item, reassignTargetId)}
-                                      disabled={!reassignTargetId || reviewSubmitting}
-                                      loading={reviewSubmitting}
-                                    >
-                                      确认改派
-                                    </Button>
-                                    <Button
-                                      size="small"
-                                      onClick={() => {
-                                        setSelectedReassignId(null)
-                                        setReassignTargetId('')
-                                      }}
-                                      disabled={reviewSubmitting}
-                                    >
-                                      取消
-                                    </Button>
-                                  </Space>
+                                  {/* Dialogue text */}
+                                  <div>
+                                    <Text type="secondary" style={{ fontSize: 12 }}>
+                                      台词内容
+                                    </Text>
+                                    <div style={{
+                                      marginTop: 4,
+                                      padding: '8px 12px',
+                                      background: 'rgba(255,255,255,0.05)',
+                                      borderRadius: 4,
+                                      borderLeft: '3px solid #6c8aff',
+                                    }}>
+                                      <Text style={{ fontSize: 14 }}>{item.text}</Text>
+                                    </div>
+                                  </div>
+
+                                  {/* Source spans (original text evidence) */}
+                                  <div>
+                                    <Text type="secondary" style={{ fontSize: 12 }}>
+                                      <FileTextOutlined /> 原文证据 ({item.sourceSpans.length})
+                                    </Text>
+                                    {item.sourceSpans.map((span) => (
+                                      <div
+                                        key={span.id}
+                                        style={{
+                                          marginTop: 4,
+                                          padding: '6px 10px',
+                                          background: 'rgba(255,255,255,0.03)',
+                                          borderRadius: 4,
+                                          fontSize: 12,
+                                        }}
+                                      >
+                                        <div style={{ marginBottom: 2 }}>
+                                          <Tag color="default" style={{ fontSize: 11 }}>
+                                            第{span.chapterIndex}章 · 第{span.paragraphIndex}段
+                                          </Tag>
+                                          <Text type="secondary" style={{ fontSize: 11 }}>
+                                            位置：{span.rawCharStart}-{span.rawCharEnd}
+                                          </Text>
+                                        </div>
+                                        <Text style={{ fontSize: 12, color: '#b8bdd1' }}>
+                                          "{span.originalText}"
+                                        </Text>
+                                      </div>
+                                    ))}
+                                  </div>
                                 </Space>
-                              )}
-                            </Space>
-                          </Col>
-                        </Row>
-                      </Card>
-                    ))}
-                  </Space>
+                              </Col>
+
+                              {/* Right: Speaker info + actions */}
+                              <Col xs={24} md={10}>
+                                <Space direction="vertical" style={{ width: '100%' }} size="small">
+                                  {/* Current speaker */}
+                                  <div>
+                                    <Text type="secondary" style={{ fontSize: 12 }}>
+                                      当前说话人
+                                    </Text>
+                                    <div style={{ marginTop: 4 }}>
+                                      <Space>
+                                        <Text strong style={{ fontSize: 15 }}>
+                                          {item.speakerName}
+                                        </Text>
+                                        <Tag color={
+                                          item.speakerType === 'UNKNOWN' ? 'red' :
+                                          item.speakerType === 'CHARACTER' ? 'blue' :
+                                          item.speakerType === 'INNER_VOICE' ? 'purple' : 'default'
+                                        }>
+                                          {item.speakerType === 'CHARACTER' ? '角色' :
+                                           item.speakerType === 'INNER_VOICE' ? '内心' :
+                                           item.speakerType === 'NARRATOR' ? '旁白' : '未知'}
+                                        </Tag>
+                                        <ConfidenceBadge confidence={item.confidence} />
+                                        <EvidenceLevelTag level={item.evidenceLevel as any} />
+                                      </Space>
+                                    </div>
+                                  </div>
+
+                                  {/* UNKNOWN warning */}
+                                  {item.isUnknownSpeaker && (
+                                    <Alert
+                                      type="warning"
+                                      showIcon
+                                      message="未知说话人不能直接确认，请先改派到具体角色"
+                                      style={{ fontSize: 12, padding: '8px 12px' }}
+                                    />
+                                  )}
+
+                                  {/* Action buttons */}
+                                  {selectedReassignId !== item.decisionId ? (
+                                    <Space wrap style={{ marginTop: 8 }}>
+                                      <Tooltip title={item.isUnknownSpeaker ? '未知说话人不能直接确认' : '确认当前说话人正确'}>
+                                        <Button
+                                          type="primary"
+                                          size="small"
+                                          icon={<CheckOutlined />}
+                                          onClick={() => handleConfirm(item)}
+                                          disabled={item.isUnknownSpeaker || reviewSubmitting}
+                                          loading={reviewSubmitting}
+                                        >
+                                          确认
+                                        </Button>
+                                      </Tooltip>
+                                      <Button
+                                        size="small"
+                                        icon={<SwapOutlined />}
+                                        onClick={() => {
+                                          setSelectedReassignId(item.decisionId)
+                                          setReassignTargetId(item.candidateCharacters[0]?.id ?? '')
+                                        }}
+                                        disabled={reviewSubmitting}
+                                      >
+                                        改派说话人
+                                      </Button>
+                                    </Space>
+                                  ) : (
+                                    <Space direction="vertical" style={{ width: '100%' }} size="small">
+                                      <Text type="secondary" style={{ fontSize: 12 }}>
+                                        选择目标角色：
+                                      </Text>
+                                      <Select
+                                        size="small"
+                                        style={{ width: '100%' }}
+                                        value={reassignTargetId || undefined}
+                                        onChange={(val) => setReassignTargetId(val)}
+                                        options={item.candidateCharacters.map((c) => ({
+                                          label: `${c.canonicalName} (${c.roleType === 'protagonist' ? '主角' : c.roleType === 'supporting' ? '配角' : '路人'})`,
+                                          value: c.id,
+                                        }))}
+                                        placeholder="选择角色..."
+                                      />
+                                      <Space>
+                                        <Button
+                                          type="primary"
+                                          size="small"
+                                          icon={<CheckOutlined />}
+                                          onClick={() => handleReassign(item, reassignTargetId)}
+                                          disabled={!reassignTargetId || reviewSubmitting}
+                                          loading={reviewSubmitting}
+                                        >
+                                          确认改派
+                                        </Button>
+                                        <Button
+                                          size="small"
+                                          onClick={() => {
+                                            setSelectedReassignId(null)
+                                            setReassignTargetId('')
+                                          }}
+                                          disabled={reviewSubmitting}
+                                        >
+                                          取消
+                                        </Button>
+                                      </Space>
+                                    </Space>
+                                  )}
+                                </Space>
+                              </Col>
+                            </Row>
+                          </Card>
+                        ))}
+                      </Space>
+                    )}
+                  </>
                 )}
               </div>
             )}

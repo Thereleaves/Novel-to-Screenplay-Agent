@@ -3,7 +3,7 @@
  *
  * Wraps review API endpoints, returning view models.
  * Pages should only consume these view models — they must NOT import
- * from `@/api/generated.ts` or `@/api/client.ts` directly.
+ * from `@/api/types.ts` or `@/api/client.ts` directly.
  *
  * ⚠️ Currently uses mock-only API endpoints (backend not yet implemented).
  * Replace with real API calls once backend Phase C review endpoints are live.
@@ -13,7 +13,7 @@ import {
   getReviewItems as apiGetReviewItems,
   acceptReviewDecision as apiAcceptReviewDecision,
 } from '@/api/client'
-import type { ReviewAcceptRequest } from '@/api/generated'
+import type { ReviewAcceptRequest } from '@/api/types'
 import {
   toReviewItemsVM,
   toReviewAcceptResultVM,

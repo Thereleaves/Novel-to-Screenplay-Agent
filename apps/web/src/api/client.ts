@@ -6,9 +6,9 @@
  *
  * Rules:
  * - Phase-1 endpoints (projects / source / run) use **generated types**
- *   from `src/api/generated.ts` and return raw DTOs.
+ *   from `src/api/types.ts` and return raw DTOs.
  * - Services MUST convert DTOs to view models via `src/adapters/`.
- * - Pages MUST NOT import from this file or from `generated.ts`.
+ * - Pages MUST NOT import from this file or from `types.ts`.
  * - Mock-only endpoints (structure / screenplay / rolebook / validation /
  *   export) are kept in `_mockEndpoints` section, clearly labeled.
  * - The `USE_MOCK_API` flag switches the **Phase-1 endpoints** between
@@ -26,7 +26,7 @@ import type {
   ReviewAcceptResponse,
   ReviewItemDTO,
   SourceSpanDTO,
-} from './generated'
+} from './types'
 import {
   mockProjects,
   mockAgentRun,
@@ -61,7 +61,11 @@ import {
  * hitting the real backend.  Set to `false` once the backend is running.
  *
  * Mock-only endpoints (structure, screenplay, rolebook, validation,
- * export) always return mock data — they are not affected by this flag.
+ * review, export) behave differently based on this flag:
+ * - USE_MOCK_API === true: return mock/demo data (demo mode)
+ * - USE_MOCK_API === false: throw ApiError "该功能暂未接通后端" so the
+ *   UI can show a clear "not available" placeholder instead of silently
+ *   mixing mock data with real project data.
  *
  * D1 default: `false` — use real backend.  Toggle to `true` for offline
  * development.  The UI displays a clear "Mock Mode" banner when active.
@@ -92,6 +96,15 @@ export class ApiError extends Error {
     this.detail = detail
     this.errorCode = errorCode
     this.retryable = retryable
+  }
+
+  /**
+   * Returns true if this error indicates a feature that is not yet
+   * connected to the backend (mock-only endpoint called in real mode).
+   * Used by pages to show a "暂未接通" placeholder instead of a generic error.
+   */
+  get isFeatureNotAvailable(): boolean {
+    return this.status === 501 && this.errorCode === 'NOT_IMPLEMENTED'
   }
 }
 
@@ -204,7 +217,7 @@ function delay<T>(data: T, ms = 200): Promise<T> {
 /* =========================================================================
  * PHASE 1 ENDPOINTS — real backend + mock fixture
  *
- * These endpoints use types from `generated.ts` (the OpenAPI contract).
+ * These endpoints use types from `types.ts` (the OpenAPI contract).
  * When USE_MOCK_API is true, they return mock fixtures shaped exactly
  * like the real DTOs.
  * ======================================================================= */
@@ -306,12 +319,17 @@ export async function uploadSource(params: {
 /* ─── Agent Run (analyze) ──────────────────────────────────────────────── */
 
 /**
- * In-memory mock run state registry.
+ * MOCK-ONLY - In-memory mock run state registry.
  *
- * Simulates server-side progress: each call to getRun() advances the run's
- * progress a bit.  This is NOT a client-side timer — it simulates what a
- * real backend would return when polled.  Progress is per-run and persists
- * across calls for the same run_id.
+ * This registry ONLY runs when USE_MOCK_API = true. It simulates
+ * server-side progress: each call to getRun() advances the run's
+ * progress a bit and eventually returns COMPLETED after ~15 s.
+ *
+ * When USE_MOCK_API = false (real backend), this registry is NEVER used.
+ * The real getRun() calls GET /api/runs/{run_id} and returns whatever the
+ * backend reports. The backend is responsible for advancing the run to
+ * completion - the frontend must show the real status (e.g. RUNNING) and
+ * must NOT fake completion.
  */
 const mockRunRegistry = new Map<
   string,
@@ -373,7 +391,7 @@ export async function getRun(runId: string): Promise<RunStatusResponse> {
       mockRunRegistry.set(runId, run)
     }
 
-    // Simulate server-side progress advance
+    // MOCK-ONLY: Simulate server-side progress advance (never used in real backend mode)
     const elapsed = Date.now() - run.started_at
     const totalDuration = 15000 // 15 seconds total simulated run time
     const newProgress = Math.min(1.0, elapsed / totalDuration)
@@ -430,16 +448,39 @@ export async function getRun(runId: string): Promise<RunStatusResponse> {
     }
     return delay(dto, 100)
   }
+  // REAL BACKEND: returns the actual run status from the server.
+  // The backend is responsible for advancing the run - we do NOT fake completion.
   return apiRequest<RunStatusResponse>(`/runs/${encodeURIComponent(runId)}`)
 }
 
 /* =========================================================================
- * MOCK-ONLY ENDPOINTS — waiting for Phase 2 backend
+ * MOCK-ONLY / DEMO ENDPOINTS - waiting for Phase 2 backend
  *
  * These endpoints do NOT have real backend implementations yet.
- * They always return mock data and use Mock* types.
- * DO NOT use in production pages — only in demo/mock mode.
+ *
+ * ⚠️  CRITICAL BEHAVIOR:
+ * - When USE_MOCK_API === true (mock/demo mode): return mock data as before
+ * - When USE_MOCK_API === false (real backend mode): throw ApiError with
+ *   "该功能暂未接通后端" so the UI can show a clear "not available" state
+ *   instead of silently displaying mock data mixed with real project data.
  * ======================================================================= */
+
+/**
+ * Throws an ApiError when not in mock mode.
+ * Called at the top of every mock-only endpoint to enforce the
+ * "no mock data in real backend mode" rule.
+ */
+function requireMockMode(featureName: string): void {
+  if (!USE_MOCK_API) {
+    throw new ApiError(
+      `该功能暂未接通后端，敬请期待（${featureName}）`,
+      501,
+      'feature_not_available',
+      'NOT_IMPLEMENTED',
+      false,
+    )
+  }
+}
 
 // ---- Demo / Misc ----
 
@@ -449,26 +490,34 @@ export async function getDemoNovelText(): Promise<string> {
 
 // ---- Structure (Phase 2) ----
 
+/** MOCK-ONLY / DEMO DATA - returns mock story structure, not real backend data. */
 export async function getStoryStructure(projectId: string): Promise<MockStoryStructure> {
+  requireMockMode('story structure')
   if (mockStoryStructure.project_id !== projectId) {
     return delay({ ...mockStoryStructure, project_id: projectId })
   }
   return delay({ ...mockStoryStructure })
 }
 
+/** MOCK-ONLY / DEMO DATA - returns mock source spans, not real backend data. */
 export async function getSourceSpans(projectId: string): Promise<MockSourceSpan[]> {
+  requireMockMode('source spans')
   projectId
   return delay([...mockSourceSpans])
 }
 
+/** MOCK-ONLY / DEMO DATA - returns mock characters, not real backend data. */
 export async function getCharacters(projectId: string): Promise<MockCharacter[]> {
+  requireMockMode('characters')
   projectId
   return delay([...mockCharacters])
 }
 
 // ---- Screenplay (Phase 2) ----
 
+/** MOCK-ONLY / DEMO DATA - returns mock screenplay, not real backend data. */
 export async function getScreenplay(projectId: string): Promise<MockScreenplay> {
+  requireMockMode('screenplay')
   if (mockScreenplay.project_id !== projectId) {
     return delay({ ...mockScreenplay, project_id: projectId })
   }
@@ -477,15 +526,19 @@ export async function getScreenplay(projectId: string): Promise<MockScreenplay> 
 
 // ---- Rolebooks (Phase 2) ----
 
+/** MOCK-ONLY / DEMO DATA - returns mock rolebook list, not real backend data. */
 export async function listRolebooks(projectId: string): Promise<MockRolebook[]> {
+  requireMockMode('rolebooks')
   projectId
   return delay(Object.values(mockRolebooks))
 }
 
+/** MOCK-ONLY / DEMO DATA - returns mock rolebook, not real backend data. */
 export async function getRolebook(
   projectId: string,
   characterId: string,
 ): Promise<MockRolebook | null> {
+  requireMockMode('rolebook')
   projectId
   const rb = mockRolebooks[characterId] ?? null
   return delay(rb)
@@ -493,9 +546,11 @@ export async function getRolebook(
 
 // ---- Validation (Phase 2) ----
 
+/** MOCK-ONLY / DEMO DATA - returns mock validation report, not real backend data. */
 export async function getValidationReport(
   projectId: string,
 ): Promise<MockValidationReport> {
+  requireMockMode('validation report')
   projectId
   return delay({
     ...mockValidationReport,
@@ -645,12 +700,13 @@ function ensureMockReviewState(projectId: string, runId: string) {
 /**
  * GET /api/projects/{project_id}/runs/{run_id}/review/items
  *
- * ⚠️ MOCK-ONLY — returns mock review items.
+ * MOCK-ONLY / DEMO DATA - returns mock review items, not real backend data.
  */
 export async function getReviewItems(
   projectId: string,
   runId: string,
 ): Promise<ReviewItemsResponse> {
+  requireMockMode('review items')
   const state = ensureMockReviewState(projectId, runId)
   const pendingItems = state.items.filter(
     (i) => i.review_status === 'PENDING' || i.review_required,
@@ -667,14 +723,15 @@ export async function getReviewItems(
 /**
  * POST /api/projects/{project_id}/runs/{run_id}/review/accept
  *
- * ⚠️ MOCK-ONLY — simulates accept/reassign with mock state.
- * Supports 409 conflict simulation by toggling version mismatch.
+ * MOCK-ONLY / DEMO DATA - simulates accept/reassign with mock state.
+ * Not real backend data. Supports 409 conflict simulation.
  */
 export async function acceptReviewDecision(
   projectId: string,
   runId: string,
   body: ReviewAcceptRequest,
 ): Promise<ReviewAcceptResponse> {
+  requireMockMode('review decision')
   const state = ensureMockReviewState(projectId, runId)
 
   // Simulate 409 version conflict if expected artifact doesn't match
@@ -807,6 +864,7 @@ export async function getProject(projectId: string): Promise<MockProject | null>
 // ---- Exports (Phase 2) ----
 
 export async function requestExport(req: MockExportRequest): Promise<MockExportResult> {
+  requireMockMode('export')
   const result: MockExportResult = {
     export_id: `export_${Date.now()}`,
     project_id: req.project_id,
@@ -821,11 +879,13 @@ export async function requestExport(req: MockExportRequest): Promise<MockExportR
 }
 
 export async function getExport(exportId: string): Promise<MockExportResult> {
+  requireMockMode('export')
   exportId
   throw new ApiError('Not found', 404)
 }
 
 export async function listExports(projectId: string): Promise<MockExportResult[]> {
+  requireMockMode('export list')
   projectId
   return delay([])
 }

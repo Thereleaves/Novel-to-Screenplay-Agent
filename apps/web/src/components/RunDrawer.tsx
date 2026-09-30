@@ -56,6 +56,13 @@ export default function RunDrawer() {
     }
   }, [drawerOpen, currentRun, stopRunPolling])
 
+  // Stop polling on component unmount (e.g. navigating away while run is active)
+  useEffect(() => {
+    return () => {
+      stopRunPolling()
+    }
+  }, [stopRunPolling])
+
   if (!currentRun) return null
 
   const run: RunStatusVM = currentRun

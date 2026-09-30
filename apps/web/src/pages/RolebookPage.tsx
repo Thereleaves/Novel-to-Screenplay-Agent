@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { Card, Row, Col, Select, Space, Tag, Typography, Empty, Button, Table, Tooltip, Spin, message } from 'antd'
+import { Card, Row, Col, Select, Space, Tag, Typography, Empty, Button, Table, Tooltip, Spin, message, Result } from 'antd'
 import {
   BookOutlined, UserOutlined, FilterOutlined, DownloadOutlined,
   EnvironmentOutlined, AimOutlined,
 } from '@ant-design/icons'
 import { useParams } from 'react-router-dom'
-import { getRolebooks } from '@/services/screenplayService'
-import { getCharacters } from '@/services/structureService'
+import { useStore } from '@/store/useStore'
+import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import type { MockRolebook, MockCharacter } from '@/mock/types'
 
@@ -14,8 +14,16 @@ const { Title, Text, Paragraph } = Typography
 
 export default function RolebookPage() {
   const { projectId } = useParams<{ projectId: string }>()
-  const [rolebooks, setRolebooks] = useState<MockRolebook[]>([])
-  const [characters, setCharacters] = useState<MockCharacter[]>([])
+  const {
+    rolebooks,
+    rolebookLoading,
+    rolebookNotAvailable,
+    loadRolebooks,
+    characters,
+    charactersLoading,
+    charactersNotAvailable,
+    loadCharacters,
+  } = useStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedCharId, setSelectedCharId] = useState('')
@@ -27,37 +35,58 @@ export default function RolebookPage() {
       setLoading(true)
       setError(null)
       try {
-        const [rbs, chars] = await Promise.all([
-          getRolebooks(projectId),
-          getCharacters(projectId),
+        // Load rolebooks and characters via store (sets notAvailable flags on feature_not_available)
+        await Promise.all([
+          loadRolebooks(projectId),
+          loadCharacters(projectId),
         ])
-        setRolebooks(rbs)
-        setCharacters(chars)
-        if (rbs.length > 0) {
-          setSelectedCharId(rbs[0].character_id)
+
+        const state = useStore.getState()
+        if (state.rolebookNotAvailable || state.charactersNotAvailable) {
+          setLoading(false)
+          return
+        }
+
+        if (state.rolebooks.length > 0) {
+          setSelectedCharId(state.rolebooks[0].character_id)
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : '加载角色本失败'
-        setError(msg)
-        message.error(msg)
+        const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+        if (!isNotAvailable) {
+          const msg = err instanceof Error ? err.message : '加载角色本失败'
+          setError(msg)
+          message.error(msg)
+        }
       } finally {
         setLoading(false)
       }
     }
     loadData()
-  }, [projectId])
+  }, [projectId, loadRolebooks, loadCharacters])
 
-  const availableCharacters = characters.filter((c) =>
+  const availableCharacters = (characters ?? []).filter((c) =>
     rolebooks.some((r) => r.character_id === c.id),
   )
 
   const rolebook: MockRolebook | undefined = rolebooks.find((r) => r.character_id === selectedCharId)
-  const character = characters.find((c) => c.id === selectedCharId)
+  const character = (characters ?? []).find((c) => c.id === selectedCharId)
 
-  if (loading) {
+  if (loading || rolebookLoading || charactersLoading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
         <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (rolebookNotAvailable || charactersNotAvailable) {
+    return (
+      <div className="page-container" style={{ paddingTop: 80 }}>
+        <Result
+          status="info"
+          title="该功能暂未接通后端"
+          subTitle="角色本生成功能正在开发中，敬请期待"
+        />
       </div>
     )
   }
@@ -70,7 +99,7 @@ export default function RolebookPage() {
     )
   }
 
-  if (!rolebook || !character) {
+  if (!rolebook || !character || !characters) {
     return (
       <div className="page-container">
         <Empty description="暂无角色本数据" />

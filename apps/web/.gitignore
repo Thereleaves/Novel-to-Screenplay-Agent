@@ -37,3 +37,6 @@ test-results
 playwright-report
 *.vite/
 .vite/
+
+# OpenAPI schema (temporary file used for type generation)
+openapi-schema.json

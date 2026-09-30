@@ -58,6 +58,10 @@ export default function ImportPage() {
 
   const inRange = charCount.chinese >= 3000 && charCount.chinese <= 10000
 
+  // DOCX files are binary ZIP archives — they cannot be read or validated as
+  // text client-side. The backend parses and validates DOCX content.
+  const isDocx = uploadedFile?.name.toLowerCase().endsWith('.docx') ?? false
+
   const handlePasteDemo = async () => {
     setDemoLoading(true)
     try {
@@ -77,19 +81,27 @@ export default function ImportPage() {
     setUploadedFile(file)
     setFileName(file.name)
 
-    // Still read text for preview / character count display
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      setText(e.target?.result as string)
+    // For .docx files, do NOT read as text — DOCX is a binary ZIP archive,
+    // reading it as text produces garbage. The backend parses and validates
+    // DOCX content. For .txt files, read as text for preview / character count.
+    if (file.name.toLowerCase().endsWith('.docx')) {
+      setText('')
+    } else {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        setText(e.target?.result as string)
+      }
+      reader.readAsText(file)
     }
-    reader.readAsText(file)
 
     // Return false to prevent antd's default upload behavior
     return false
   }
 
   const handleAnalyze = async () => {
-    if (charCount.chinese < 300) {
+    // Character count pre-check applies only to pasted text and .txt files.
+    // DOCX files are parsed and validated by the backend.
+    if (!isDocx && charCount.chinese < 300) {
       message.warning('文本过短，请至少输入 300 汉字')
       return
     }
@@ -99,10 +111,11 @@ export default function ImportPage() {
     }
 
     setAnalyzing(true)
-    try {
-      // Step 1: Upload source document
-      setUploading(true)
 
+    // Step 1: Upload source document (separate try/catch — if this fails,
+    // we must NOT start a run. e.g. 409 "project already has source document")
+    setUploading(true)
+    try {
       if (uploadedFile) {
         // D1-2: Send the actual File object via FormData (multipart upload)
         // The browser sets the multipart boundary automatically.
@@ -120,17 +133,25 @@ export default function ImportPage() {
           filename: fileName,
         })
       }
+    } catch (uploadErr) {
+      // Upload failed — show the FastAPI error detail (e.g. 409) and abort.
+      message.error(uploadErr instanceof Error ? uploadErr.message : '上传源文档失败')
       setUploading(false)
+      setAnalyzing(false)
+      return
+    }
+    setUploading(false)
 
-      // Step 2: Trigger analyze run (starts polling automatically)
+    // Step 2: Trigger analyze run (only after upload succeeds).
+    // startRun starts polling for status updates automatically.
+    try {
       await startRun(projectId)
       message.success('解析任务已创建，正在运行 INGEST → ANALYZE...')
       navigate(`/projects/${projectId}/structure`)
-    } catch (err) {
-      message.error(err instanceof Error ? err.message : '启动失败')
+    } catch (runErr) {
+      message.error(runErr instanceof Error ? runErr.message : '启动解析失败')
     } finally {
       setAnalyzing(false)
-      setUploading(false)
     }
   }
 
@@ -201,7 +222,7 @@ export default function ImportPage() {
                   size="large"
                   loading={analyzing}
                   onClick={handleAnalyze}
-                  disabled={charCount.chinese < 1}
+                  disabled={!isDocx && charCount.chinese < 1}
                 >
                   {uploading ? '上传源文档…' : '开始解析'}
                 </Button>
@@ -219,7 +240,9 @@ export default function ImportPage() {
               <div>
                 <Text type="secondary">P0 约束</Text>
                 <div style={{ marginTop: 8 }}>
-                  {inRange ? (
+                  {isDocx ? (
+                    <Tag color="processing">DOCX 由后端解析</Tag>
+                  ) : inRange ? (
                     <Tag color="success">在 3,000–10,000 汉字范围内</Tag>
                   ) : charCount.chinese === 0 ? (
                     <Tag>等待输入…</Tag>

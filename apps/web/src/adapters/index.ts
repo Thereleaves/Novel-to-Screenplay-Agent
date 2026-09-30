@@ -10,7 +10,6 @@
 
 import type {
   ProjectResponse,
-  ProjectStatus,
   SourceUploadResponse,
   SourceChapter,
   RunStatusResponse,
@@ -20,7 +19,7 @@ import type {
   ReviewCandidateCharacterDTO,
   ReviewItemsResponse,
   ReviewAcceptResponse,
-} from '../api/generated'
+} from '../api/types'
 import type {
   ProjectVM,
   ProjectStatusVM,
@@ -37,10 +36,10 @@ import type {
 
 /* ─── helpers ───────────────────────────────────────────────────────────── */
 
-function mapProjectStatus(status: ProjectStatus): ProjectStatusVM {
+function mapProjectStatus(status: string): ProjectStatusVM {
   // Backend uses upper-case with underscores — UI uses lower snake_case
   // (kept consistent with existing MockProjectStatus semantics)
-  const map: Record<ProjectStatus, ProjectStatusVM> = {
+  const map: Record<string, ProjectStatusVM> = {
     DRAFT: 'draft',
     SOURCE_UPLOADED: 'source_uploaded',
     ANALYZED: 'analyzed',
@@ -96,7 +95,7 @@ function toRunErrorVM(dto: AgentError): RunErrorVM {
     code: dto.code,
     message: dto.message,
     phase: dto.phase,
-    task: dto.task,
+    task: dto.task ?? undefined,
     retryable: dto.retryable,
     detail: dto.detail,
   }
@@ -107,11 +106,11 @@ export function toRunStatusVM(dto: RunStatusResponse): RunStatusVM {
     runId: dto.run_id,
     projectId: dto.project_id,
     phase: dto.phase,
-    task: dto.task,
+    task: dto.task ?? undefined,
     status: dto.status,
     progress: dto.progress,
     reviewRequired: dto.review_required,
-    resultArtifactId: dto.result_artifact_id,
+    resultArtifactId: dto.result_artifact_id ?? undefined,
     error: dto.error ? toRunErrorVM(dto.error) : undefined,
   }
 }

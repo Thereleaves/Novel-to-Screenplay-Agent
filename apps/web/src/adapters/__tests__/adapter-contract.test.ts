@@ -16,7 +16,7 @@ import type {
   SourceChapter,
   RunStatusResponse,
   AgentError,
-} from '@/api/generated'
+} from '@/api/types'
 import {
   toProjectVM,
   toProjectVMList,

@@ -2,10 +2,10 @@
  * UI View Models
  *
  * These are the types consumed by React pages and components.
- * They are produced by the adapter layer from raw API DTOs (`src/api/generated.ts`)
+ * They are produced by the adapter layer from raw API DTOs (`src/api/types.ts`)
  * or from mock fixtures.
  *
- * Pages MUST NOT import from `src/api/generated.ts` or `src/mock/types.ts`
+ * Pages MUST NOT import from `src/api/types.ts` or `src/mock/types.ts`
  * directly — they should only use these view model types.
  */
 

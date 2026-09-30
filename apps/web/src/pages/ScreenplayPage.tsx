@@ -1,12 +1,13 @@
 ﻿import { useState, useEffect } from 'react'
-import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip, Spin, message } from 'antd'
+import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip, Spin, message, Result } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
   FileTextOutlined, ScissorOutlined, DownloadOutlined,
 } from '@ant-design/icons'
 import { useParams } from 'react-router-dom'
-import { getScreenplay } from '@/services/screenplayService'
-import { getSourceSpans, getCharacters } from '@/services/structureService'
+import { useStore } from '@/store/useStore'
+import { getSourceSpans } from '@/services/structureService'
+import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
@@ -23,8 +24,16 @@ const blockStyleMap: Record<MockBlockType, { fontWeight: string; fontSize: strin
 
 export default function ScreenplayPage() {
   const { projectId } = useParams<{ projectId: string }>()
-  const [screenplay, setScreenplay] = useState<MockScreenplay | null>(null)
-  const [characters, setCharacters] = useState<MockCharacter[]>([])
+  const {
+    screenplay,
+    screenplayLoading,
+    screenplayNotAvailable,
+    loadScreenplay,
+    characters,
+    charactersLoading,
+    charactersNotAvailable,
+    loadCharacters,
+  } = useStore()
   const [sourceSpans, setSourceSpans] = useState<MockSourceSpan[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -37,26 +46,37 @@ export default function ScreenplayPage() {
       setLoading(true)
       setError(null)
       try {
-        const [sp, spans, chars] = await Promise.all([
-          getScreenplay(projectId),
-          getSourceSpans(projectId),
-          getCharacters(projectId),
+        // Load screenplay and characters via store (sets notAvailable flags on feature_not_available)
+        await Promise.all([
+          loadScreenplay(projectId),
+          loadCharacters(projectId),
         ])
-        setScreenplay(sp)
+
+        const state = useStore.getState()
+        if (state.screenplayNotAvailable || state.charactersNotAvailable) {
+          setLoading(false)
+          return
+        }
+
+        if (!state.screenplay) throw new Error('加载剧本失败')
+
+        const spans = await getSourceSpans(projectId)
         setSourceSpans(spans)
-        setCharacters(chars)
       } catch (err) {
-        const msg = err instanceof Error ? err.message : '加载剧本失败'
-        setError(msg)
-        message.error(msg)
+        const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+        if (!isNotAvailable) {
+          const msg = err instanceof Error ? err.message : '加载剧本失败'
+          setError(msg)
+          message.error(msg)
+        }
       } finally {
         setLoading(false)
       }
     }
     loadData()
-  }, [projectId])
+  }, [projectId, loadScreenplay, loadCharacters])
 
-  if (loading) {
+  if (loading || screenplayLoading || charactersLoading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
         <Spin tip="加载中..." />
@@ -64,7 +84,19 @@ export default function ScreenplayPage() {
     )
   }
 
-  if (error || !screenplay) {
+  if (screenplayNotAvailable || charactersNotAvailable) {
+    return (
+      <div className="page-container" style={{ paddingTop: 80 }}>
+        <Result
+          status="info"
+          title="该功能暂未接通后端"
+          subTitle="剧本生成功能正在开发中，敬请期待"
+        />
+      </div>
+    )
+  }
+
+  if (error || !screenplay || !characters) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
         <Empty description={error || '加载失败'} />
