@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "openapi:generate": "openapi-typescript http://localhost:8000/openapi.json -o src/api/generated-schema.d.ts"
+    "openapi:generate": "openapi-typescript http://localhost:8000/openapi.json -o src/api/generated-schema.d.ts",
+    "openapi:generate:contract": "openapi-typescript openapi-contract.json -o src/api/generated-schema.d.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^5.5.1",

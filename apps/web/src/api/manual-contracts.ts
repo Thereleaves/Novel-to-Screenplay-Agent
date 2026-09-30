@@ -7,12 +7,20 @@
  *    (e.g. SourceUploadResponse — the backend returns a structured object
  *     but the schema only declares `unknown`).
  *
- * 2. Frontend-only mock contracts for endpoints not yet implemented on the
- *    backend (all Review-related types). These will be replaced by generated
- *    types once the backend Phase C review endpoints are live.
+ * 2. Frontend-only mock contracts for endpoints that are NOT part of the
+ *    Runtime five-endpoint contract (see .dumate/inbox/C_D_RUNTIME_OPENAPI_RESPONSE_MODELS.md).
+ *    Only the review *items* listing DTO remains here — it is not covered by
+ *    the Runtime contract and still awaits a C-side items contract.
  *
- * Once the backend exposes proper schemas for these, they should be removed
- * and consumers should switch to the generated types in `generated-schema.d.ts`.
+ * 3. Request bodies for review accept / resume (the contract issue only
+ *    publishes *response* models; requests are derived from the existing
+ *    D2 review flow).
+ *
+ * Anything declared by the generated OpenAPI schema (five Runtime endpoints:
+ * structure / spans / review-accept / resume / results, plus the shared
+ * StoryStructure / SourceSpan / RunStatus models) MUST be imported from
+ * `generated-schema.d.ts` — never duplicated here.  Consumers should use the
+ * aliases re-exported from `./types.ts`.
  */
 
 import type { components } from './generated-schema'
@@ -22,6 +30,10 @@ import type { components } from './generated-schema'
 export type Phase = components['schemas']['Phase']
 export type Task = components['schemas']['Task']
 export type RunLifecycleStatus = components['schemas']['RunLifecycleStatus']
+/** Canonical SourceSpan — generated from the OpenAPI contract (no raw_char_* drift) */
+export type SourceSpan = components['schemas']['SourceSpan']
+/** Canonical SpeakerType — generated from the OpenAPI contract */
+export type SpeakerType = components['schemas']['SpeakerType']
 
 /* ─── ProjectStatus (not in OpenAPI schema — backend returns plain string) ── */
 
@@ -58,28 +70,19 @@ export interface ApiErrorResponse {
   detail: string
 }
 
-/* ─── Review enums (D2 — frontend-only mock contracts) ──────────────────── */
+/* ─── Review enums (review-items listing only — awaiting C-side contract) ── */
 
 export type ReviewAction = 'CONFIRM' | 'REASSIGN_SPEAKER'
 
+/**
+ * Review queue status for the (not-yet-contracted) review items listing.
+ * NOTE: The Runtime accept response uses the generated `RunStatus.review_status`
+ * fields; this local enum only describes the pending-queue state of the
+ * frontend review panel.  To be replaced once C publishes a review items contract.
+ */
 export type ReviewItemStatus = 'PENDING' | 'CONFIRMED' | 'DISMISSED'
 
-export type SpeakerType = 'CHARACTER' | 'INNER_VOICE' | 'NARRATOR' | 'UNKNOWN'
-
-/* ─── Review DTOs (D2 — pending backend Phase C) ────────────────────────── */
-
-/** SourceSpan as returned by the backend — original text evidence */
-export interface SourceSpanDTO {
-  id: string
-  document_id: string
-  chapter_index: number
-  paragraph_index: number
-  original_text: string
-  normalized_text: string
-  raw_char_start: number
-  raw_char_end: number
-  source_version: number
-}
+/* ─── Review DTOs (review items listing — awaiting C-side items contract) ── */
 
 /** Candidate character for speaker reassignment */
 export interface ReviewCandidateCharacterDTO {
@@ -102,34 +105,22 @@ export interface ReviewItemDTO {
   evidence_level: string
   review_status: ReviewItemStatus
   review_required: boolean
-  source_spans: SourceSpanDTO[]
+  /** Generated contract shape — spans use the canonical SourceSpan model */
+  source_spans: SourceSpan[]
   candidate_characters: ReviewCandidateCharacterDTO[]
 }
 
-/** Structure snapshot containing scenes, characters, dialogues */
-export interface StructureSnapshotDTO {
-  artifact_id: string
-  schema_version: string
-  project_id: string
-  version: number
-  characters: Array<{
-    id: string
-    canonical_name: string
-    role_type: string
-    confidence: number
-    review_status: ReviewItemStatus
-  }>
-  scenes: Array<{
-    id: string
-    location: string
-    time_of_day: string
-    cast_ids: string[]
-    summary: string
-    confidence: number
-  }>
+/** GET review items — response (local shape, awaiting C-side items contract) */
+export interface ReviewItemsResponse {
+  run_id: string
+  structure_artifact_id: string
+  pending_count: number
+  items: ReviewItemDTO[]
 }
 
-/** POST /api/projects/{project_id}/runs/{run_id}/review/accept — request */
+/* ─── Runtime request bodies (contract issue publishes responses only) ───── */
+
+/** POST /api/runs/{run_id}/reviews/{review_id}/accept — request body */
 export interface ReviewAcceptRequest {
   decision_id: string
   expected_structure_artifact_id: string
@@ -137,21 +128,4 @@ export interface ReviewAcceptRequest {
   action: ReviewAction
   /** Required when action is REASSIGN_SPEAKER */
   to_character_id?: string
-}
-
-/** POST /api/projects/{project_id}/runs/{run_id}/review/accept — response */
-export interface ReviewAcceptResponse {
-  success: boolean
-  new_structure_artifact_id: string
-  new_version: number
-  remaining_pending_count: number
-  run_status: components['schemas']['RunStatus']
-}
-
-/** GET /api/projects/{project_id}/runs/{run_id}/review/items — response */
-export interface ReviewItemsResponse {
-  run_id: string
-  structure_artifact_id: string
-  pending_count: number
-  items: ReviewItemDTO[]
 }

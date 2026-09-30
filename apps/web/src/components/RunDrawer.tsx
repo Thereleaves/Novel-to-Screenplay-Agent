@@ -10,22 +10,23 @@ import {
 } from '@ant-design/icons'
 import { useStore } from '@/store/useStore'
 import StageProgress from './StageProgress'
-import { USE_MOCK_API } from '@/api/client'
-import { getValidationReport } from '@/services/screenplayService'
-import type { RunStatusVM } from '@/types/viewModels'
-import type { MockIssueSeverity as IssueSeverity, MockValidationIssue } from '@/mock/types'
+import { USE_MOCK_API, ApiError } from '@/api/client'
+import type { RunStatusVM, ValidationIssueVM } from '@/types/viewModels'
 
 const { Text, Title } = Typography
 
-const severityConfig: Record<IssueSeverity, { color: string; icon: React.ReactNode; label: string }> = {
+const severityConfig: Record<ValidationIssueVM['severity'], { color: string; icon: React.ReactNode; label: string }> = {
   error: { color: 'red', icon: <ExclamationCircleOutlined />, label: '错误' },
   warning: { color: 'orange', icon: <WarningOutlined />, label: '警告' },
   info: { color: 'blue', icon: <InfoCircleOutlined />, label: '提示' },
 }
 
 export default function RunDrawer() {
-  const { drawerOpen, setDrawerOpen, currentRun, stopRunPolling, runPollingInterval } = useStore()
-  const [issues, setIssues] = useState<MockValidationIssue[]>([])
+  const {
+    drawerOpen, setDrawerOpen, currentRun, stopRunPolling, runPollingInterval,
+    loadRunResults,
+  } = useStore()
+  const [issues, setIssues] = useState<ValidationIssueVM[]>([])
   const [issuesLoading, setIssuesLoading] = useState(false)
 
   useEffect(() => {
@@ -34,17 +35,20 @@ export default function RunDrawer() {
     const loadReport = async () => {
       setIssuesLoading(true)
       try {
-        const report = await getValidationReport(currentRun.projectId)
-        setIssues(report.issues)
+        await loadRunResults(currentRun.runId)
+        setIssues(useStore.getState().validationReport?.issues ?? [])
       } catch (err) {
-        message.error(err instanceof Error ? err.message : '加载验证报告失败')
+        // Not ready / feature_not_available — the drawer renders an empty list
+        if (!(err instanceof ApiError && err.isFeatureNotAvailable)) {
+          message.error(err instanceof Error ? err.message : '加载验证报告失败')
+        }
       } finally {
         setIssuesLoading(false)
       }
     }
 
     loadReport()
-  }, [drawerOpen, currentRun])
+  }, [drawerOpen, currentRun, loadRunResults])
 
   // Clean up polling when drawer closes and run is terminal
   useEffect(() => {

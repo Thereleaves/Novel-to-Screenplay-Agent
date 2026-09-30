@@ -25,7 +25,13 @@ import type {
   ReviewAcceptRequest,
   ReviewAcceptResponse,
   ReviewItemDTO,
-  SourceSpanDTO,
+  SourceSpan,
+  StructureSnapshotResponse,
+  SourceSpansResponse,
+  RunResultsResponse,
+  ResumeResponse,
+  ReviewStatus,
+  Scene,
 } from './types'
 import {
   mockProjects,
@@ -38,7 +44,6 @@ import type {
   MockScreenplay,
   MockRolebook,
   MockAgentRun,
-  MockSourceSpan,
   MockCharacter,
   MockValidationReport,
   MockExportRequest,
@@ -48,7 +53,9 @@ import {
   mockStoryStructure,
   mockSourceSpans,
   mockCharacters,
+  mockScenes,
   mockScreenplay,
+  mockScreenplayScenes,
   mockRolebooks,
   mockValidationReport,
   mockDialogueLines,
@@ -454,6 +461,382 @@ export async function getRun(runId: string): Promise<RunStatusResponse> {
 }
 
 /* =========================================================================
+ * RUNTIME FIVE-ENDPOINT CONTRACT (D side — generated types)
+ *
+ * Contract source: .dumate/inbox/C_D_RUNTIME_OPENAPI_RESPONSE_MODELS.md
+ * All responses use the **generated** types from `@/api/types` — no hand
+ * written second contract.  Until C's feat/c-runtime-persistence branch
+ * lands, the mock branches return contract-shaped fixtures; once the real
+ * backend exposes these routes, the same frontend code path consumes them.
+ * ======================================================================= */
+
+/** Build a mock RunStatusResponse from the demo run state. */
+function buildMockRunStatus(runId: string, overrides: Partial<RunStatusResponse> = {}): RunStatusResponse {
+  return {
+    run_id: runId,
+    project_id: mockAgentRun.project_id,
+    phase: mockAgentRun.phase as RunStatusResponse['phase'],
+    status: mockAgentRun.status as RunStatusResponse['status'],
+    progress: mockAgentRun.progress,
+    review_required: mockAgentRun.review_required,
+    result_artifact_id: mockAgentRun.result_artifact_id ?? undefined,
+    ...overrides,
+  }
+}
+
+/** Build a mock dialog review_status (contract ReviewStatus enum) from mock data. */
+function mockReviewStatus(status: string): ReviewStatus {
+  // Map UI queue status back to the canonical contract enum for the demo fixture.
+  if (status === 'PENDING') return 'PENDING'
+  if (status === 'CONFIRMED') return 'APPROVED'
+  return 'NOT_REQUIRED'
+}
+
+/**
+ * GET /api/runs/{run_id}/structure — 200
+ */
+export async function getRunStructure(runId: string): Promise<StructureSnapshotResponse> {
+  if (USE_MOCK_API) {
+    const projectId = mockStoryStructure.project_id
+    const artifactId = mockAgentRun.result_artifact_id ?? `struct:${projectId}:v001`
+    const dto: StructureSnapshotResponse = {
+      artifact_id: artifactId,
+      version: mockStoryStructure.version,
+      schema_version: mockStoryStructure.schema_version,
+      structure: {
+        schema_version: mockStoryStructure.schema_version,
+        characters: mockCharacters.map((c) => ({
+          id: c.id,
+          canonical_name: c.canonical_name,
+          aliases: c.aliases,
+          role_type: c.role_type,
+          traits: c.traits,
+        })),
+        scenes: mockScenes.map((s) => ({
+          id: s.id,
+          chapter_id: s.chapter_id,
+          source_span_ids: s.source_span_ids,
+          location: s.location,
+          time_of_day: s.time_of_day as Scene['time_of_day'],
+          cast_ids: s.cast_ids,
+          summary: s.summary,
+          beats: s.beats.map((b) => b.text),
+          boundary_reason: s.boundary_reason,
+          confidence: s.confidence,
+        })),
+        dialogues: mockDialogueLines.map((d) => ({
+          id: d.id,
+          scene_id: d.scene_id,
+          speaker_id: d.speaker_id,
+          speaker_type: d.speaker_type,
+          text: d.text,
+          emotion: d.emotion,
+          cue_before: d.cue_before,
+          source_span_ids: d.source_span_ids,
+          evidence_level: d.evidence_level,
+          confidence: d.confidence,
+          review_status: mockReviewStatus(d.review_status),
+        })),
+      },
+      run_status: buildMockRunStatus(runId, {
+        project_id: projectId,
+        phase: 'ANALYZE',
+        status: 'COMPLETED',
+        progress: 1.0,
+        review_required: false,
+        result_artifact_id: artifactId,
+      }),
+    }
+    return delay(dto, 300)
+  }
+  return apiRequest<StructureSnapshotResponse>(
+    `/runs/${encodeURIComponent(runId)}/structure`,
+  )
+}
+
+/**
+ * GET /api/projects/{project_id}/sources/{source_id}/spans — 200
+ */
+export async function getSourceSpans(
+  projectId: string,
+  sourceId: string,
+): Promise<SourceSpansResponse> {
+  if (USE_MOCK_API) {
+    const dto: SourceSpansResponse = {
+      source_id: sourceId,
+      project_id: projectId,
+      spans: mockSourceSpans.map((ms) => ({
+        id: ms.id,
+        document_id: ms.document_id,
+        chapter_index: ms.chapter_index,
+        paragraph_index: ms.paragraph_index,
+        original_text: ms.original_text,
+        normalized_text: ms.normalized_text,
+      })),
+    }
+    return delay(dto, 200)
+  }
+  return apiRequest<SourceSpansResponse>(
+    `/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/spans`,
+  )
+}
+
+/**
+ * POST /api/runs/{run_id}/reviews/{review_id}/accept — 200
+ *
+ * Contract response: decision_id / structure_artifact_id / run_status /
+ * stale_artifact_ids / replayed.  The mock branch preserves the D2 demo
+ * behavior (409 conflict / UNKNOWN speaker / reassign) but returns the
+ * contract shape.
+ */
+export async function acceptReviewDecision(
+  runId: string,
+  reviewId: string,
+  body: ReviewAcceptRequest,
+): Promise<ReviewAcceptResponse> {
+  if (USE_MOCK_API) {
+    const state = ensureMockReviewState(mockAgentRun.project_id, runId)
+
+    // Simulate 409 version conflict if expected artifact doesn't match
+    if (body.expected_structure_artifact_id !== state.structureArtifactId) {
+      throw new ApiError(
+        '版本冲突：结构快照已更新，请刷新页面后重试',
+        409,
+        '结构快照版本不匹配，可能已有其他用户提交了修改',
+        'VERSION_CONFLICT',
+        false,
+      )
+    }
+
+    const itemIndex = state.items.findIndex(
+      (i) => i.decision_id === body.decision_id,
+    )
+    if (itemIndex === -1) {
+      throw new ApiError('评审项不存在', 404, 'decision_id not found')
+    }
+
+    const item = state.items[itemIndex]
+
+    // Verify expected speaker matches current state
+    if (body.expected_speaker_id !== item.speaker_id) {
+      throw new ApiError(
+        '说话人已变更，请刷新页面',
+        409,
+        'expected_speaker_id 与当前状态不匹配',
+        'SPEAKER_MISMATCH',
+        false,
+      )
+    }
+
+    if (body.action === 'CONFIRM') {
+      // UNKNOWN speaker cannot be directly confirmed
+      if (item.speaker_type === 'UNKNOWN') {
+        throw new ApiError(
+          '未知说话人不能直接确认',
+          400,
+          'UNKNOWN speaker must be reassigned before confirming',
+          'UNKNOWN_SPEAKER_CONFIRM',
+          false,
+        )
+      }
+      item.review_status = 'CONFIRMED'
+      item.review_required = false
+    } else if (body.action === 'REASSIGN_SPEAKER') {
+      if (!body.to_character_id) {
+        throw new ApiError(
+          '改派操作需要指定目标角色',
+          400,
+          'to_character_id is required for REASSIGN_SPEAKER',
+        )
+      }
+      const candidate = item.candidate_characters.find(
+        (c) => c.id === body.to_character_id,
+      )
+      if (!candidate) {
+        throw new ApiError(
+          '目标角色不在候选列表中',
+          400,
+          'to_character_id not in candidate_characters',
+        )
+      }
+      item.speaker_id = candidate.id
+      item.speaker_name = candidate.canonical_name
+      item.speaker_type = 'CHARACTER'
+      item.review_status = 'CONFIRMED'
+      item.review_required = false
+      item.confidence = Math.max(item.confidence, 0.85)
+    }
+
+    // Bump version
+    state.version += 1
+    state.structureArtifactId = `struct:${state.projectId}:v${String(state.version).padStart(3, '0')}`
+
+    const remainingPending = state.items.filter(
+      (i) => i.review_status === 'PENDING' || i.review_required,
+    ).length
+
+    // Build run status response
+    const runStatus: RunStatusResponse = {
+      run_id: runId,
+      project_id: state.projectId,
+      phase: 'REVIEW',
+      status: remainingPending === 0 ? 'COMPLETED' : 'WAITING_REVIEW',
+      progress: 1.0 - remainingPending / Math.max(state.items.length, 1),
+      review_required: remainingPending > 0,
+      result_artifact_id: state.structureArtifactId,
+    }
+
+    const response: ReviewAcceptResponse = {
+      decision_id: body.decision_id,
+      structure_artifact_id: state.structureArtifactId,
+      run_status: runStatus,
+      stale_artifact_ids: [],
+      replayed: false,
+    }
+
+    return delay(response, 400)
+  }
+  return apiRequest<ReviewAcceptResponse>(
+    `/runs/${encodeURIComponent(runId)}/reviews/${encodeURIComponent(reviewId)}/accept`,
+    { method: 'POST', body: JSON.stringify(body) },
+  )
+}
+
+/**
+ * POST /api/runs/{run_id}/resume — 202 (scheduling accepted)
+ *
+ * The backend contract keeps HTTP 202; the frontend renders the returned
+ * run_status without claiming the task is already (re)completed.
+ */
+export async function resumeRun(runId: string): Promise<ResumeResponse> {
+  if (USE_MOCK_API) {
+    const run = mockRunRegistry.get(runId)
+    const projectId = run?.project_id ?? mockAgentRun.project_id
+    const dto: ResumeResponse = {
+      accepted: true,
+      run_status: buildMockRunStatus(runId, {
+        project_id: projectId,
+        phase: 'ANALYZE',
+        status: 'RUNNING',
+        progress: mockAgentRun.progress,
+        review_required: false,
+        result_artifact_id: undefined,
+      }),
+    }
+    return delay(dto, 300)
+  }
+  return apiRequest<ResumeResponse>(
+    `/runs/${encodeURIComponent(runId)}/resume`,
+    { method: 'POST' },
+  )
+}
+
+/**
+ * GET /api/runs/{run_id}/results — 200
+ *
+ * Unmaterialized artifacts are explicit: screenplay/validation null,
+ * rolebooks empty list.  The UI renders "not ready" instead of claiming
+ * the task completed.
+ */
+export async function getRunResults(runId: string): Promise<RunResultsResponse> {
+  if (USE_MOCK_API) {
+    const projectId = mockScreenplay.project_id ?? mockAgentRun.project_id
+    const dto: RunResultsResponse = {
+      run_status: buildMockRunStatus(runId, {
+        project_id: projectId,
+        phase: 'VERIFY',
+        status: 'COMPLETED',
+        progress: 1.0,
+        review_required: false,
+        result_artifact_id: `struct:${projectId}:v001`,
+      }),
+      screenplay: {
+        artifact_id: `screenplay:${projectId}:v001`,
+        type: 'SCREENPLAY',
+        version: 1,
+        schema_version: '0.1',
+        content: {
+          id: `screenplay:${projectId}:v1`,
+          project_id: projectId,
+          schema_version: '0.1',
+          scenes: mockScreenplayScenes.map((s) => ({
+            id: s.id,
+            source_scene_id: s.source_scene_id,
+            cast_ids: s.cast_ids,
+            blocks: s.blocks.map((b) => ({
+              id: b.id,
+              scene_id: b.scene_id,
+              block_type:
+                b.block_type === 'heading' ? 'SCENE_HEADING'
+                : b.block_type === 'action' ? 'ACTION'
+                : b.block_type === 'dialogue' ? 'DIALOGUE'
+                : 'PARENTHETICAL',
+              line_id: b.line_id,
+              speaker_id: b.speaker_id,
+              text: b.text,
+              source_span_ids: b.source_span_ids,
+              transformation_type: b.transformation_type,
+              confidence: b.confidence,
+              rationale: b.rationale,
+            })),
+          })),
+        },
+      },
+      rolebooks: Object.values(mockRolebooks).map((rb) => ({
+        artifact_id: `rolebook:${rb.character_id}:v${rb.version}`,
+        type: 'ROLEBOOK',
+        version: rb.version,
+        schema_version: '0.1',
+        content: {
+          id: `rolebook:${rb.character_id}:${rb.version}`,
+          project_id: projectId,
+          character_id: rb.character_id,
+          schema_version: '0.1',
+          scenes: rb.scene_entries.map((entry) => ({
+            core: {
+              character_id: rb.character_id,
+              scene_id: entry.scene_id,
+              scene_order: entry.scene_number,
+              line_ids: rb.lines.filter((l) => l.scene_id === entry.scene_id).map((l) => l.line_id),
+              lines: rb.lines.filter((l) => l.scene_id === entry.scene_id).map((l) => ({
+                line_id: l.line_id,
+                text: l.text,
+                cue_anchor: l.cue_before ? { text: l.cue_before } : null,
+              })),
+            },
+            enrichment: {
+              scene_summary: entry.location,
+              objective: entry.goal,
+            },
+          })),
+        },
+      })),
+      validation: {
+        artifact_id: `validation:${projectId}:v001`,
+        type: 'VALIDATION',
+        version: 1,
+        schema_version: '0.1',
+        content: {
+          issues: mockValidationReport.issues.map((i) => ({
+            issue_code: i.code,
+            severity: (i.severity.toUpperCase() as 'ERROR' | 'WARNING' | 'INFO'),
+            message: i.message,
+            affected_ids: [],
+            repairable: !!i.suggestion,
+          })),
+          passed: mockValidationReport.issues.length === 0,
+          schema_version: '0.1',
+        },
+      },
+    }
+    return delay(dto, 300)
+  }
+  return apiRequest<RunResultsResponse>(
+    `/runs/${encodeURIComponent(runId)}/results`,
+  )
+}
+
+/* =========================================================================
  * MOCK-ONLY / DEMO ENDPOINTS - waiting for Phase 2 backend
  *
  * These endpoints do NOT have real backend implementations yet.
@@ -497,13 +880,6 @@ export async function getStoryStructure(projectId: string): Promise<MockStoryStr
     return delay({ ...mockStoryStructure, project_id: projectId })
   }
   return delay({ ...mockStoryStructure })
-}
-
-/** MOCK-ONLY / DEMO DATA - returns mock source spans, not real backend data. */
-export async function getSourceSpans(projectId: string): Promise<MockSourceSpan[]> {
-  requireMockMode('source spans')
-  projectId
-  return delay([...mockSourceSpans])
 }
 
 /** MOCK-ONLY / DEMO DATA - returns mock characters, not real backend data. */
@@ -588,7 +964,7 @@ function ensureMockReviewState(projectId: string, runId: string) {
     )
 
     const items: ReviewItemDTO[] = pendingDialogues.map((d, idx) => {
-      const sourceSpans: SourceSpanDTO[] = d.source_span_ids
+      const sourceSpans: SourceSpan[] = d.source_span_ids
         .map((sid) => {
           const ms = mockSourceSpans.find((s) => s.id === sid)
           if (!ms) return null
@@ -599,12 +975,9 @@ function ensureMockReviewState(projectId: string, runId: string) {
             paragraph_index: ms.paragraph_index,
             original_text: ms.original_text,
             normalized_text: ms.normalized_text,
-            raw_char_start: ms.raw_char_start,
-            raw_char_end: ms.raw_char_end,
-            source_version: ms.source_version,
-          } as SourceSpanDTO
+          } as SourceSpan
         })
-        .filter(Boolean) as SourceSpanDTO[]
+        .filter(Boolean) as SourceSpan[]
 
       // If no source spans (like line_006 ADDITION), add a placeholder
       if (sourceSpans.length === 0) {
@@ -615,9 +988,6 @@ function ensureMockReviewState(projectId: string, runId: string) {
           paragraph_index: 44,
           original_text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
           normalized_text: '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
-          raw_char_start: 1660,
-          raw_char_end: 1760,
-          source_version: 1,
         })
       }
 
@@ -672,9 +1042,6 @@ function ensureMockReviewState(projectId: string, runId: string) {
             '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
           normalized_text:
             '巷口传来手电光柱，追兵已到。林澈一把将苏晚推到墙后阴影中，自己迎了出去。',
-          raw_char_start: 1660,
-          raw_char_end: 1760,
-          source_version: 1,
         },
       ],
       candidate_characters: mockCharacters.map((c) => ({
@@ -721,121 +1088,7 @@ export async function getReviewItems(
 }
 
 /**
- * POST /api/projects/{project_id}/runs/{run_id}/review/accept
- *
- * MOCK-ONLY / DEMO DATA - simulates accept/reassign with mock state.
- * Not real backend data. Supports 409 conflict simulation.
- */
-export async function acceptReviewDecision(
-  projectId: string,
-  runId: string,
-  body: ReviewAcceptRequest,
-): Promise<ReviewAcceptResponse> {
-  requireMockMode('review decision')
-  const state = ensureMockReviewState(projectId, runId)
-
-  // Simulate 409 version conflict if expected artifact doesn't match
-  if (body.expected_structure_artifact_id !== state.structureArtifactId) {
-    throw new ApiError(
-      '版本冲突：结构快照已更新，请刷新页面后重试',
-      409,
-      '结构快照版本不匹配，可能已有其他用户提交了修改',
-      'VERSION_CONFLICT',
-      false,
-    )
-  }
-
-  const itemIndex = state.items.findIndex(
-    (i) => i.decision_id === body.decision_id,
-  )
-  if (itemIndex === -1) {
-    throw new ApiError('评审项不存在', 404, 'decision_id not found')
-  }
-
-  const item = state.items[itemIndex]
-
-  // Verify expected speaker matches current state
-  if (body.expected_speaker_id !== item.speaker_id) {
-    throw new ApiError(
-      '说话人已变更，请刷新页面',
-      409,
-      'expected_speaker_id 与当前状态不匹配',
-      'SPEAKER_MISMATCH',
-      false,
-    )
-  }
-
-  if (body.action === 'CONFIRM') {
-    // UNKNOWN speaker cannot be directly confirmed
-    if (item.speaker_type === 'UNKNOWN') {
-      throw new ApiError(
-        '未知说话人不能直接确认',
-        400,
-        'UNKNOWN speaker must be reassigned before confirming',
-        'UNKNOWN_SPEAKER_CONFIRM',
-        false,
-      )
-    }
-    item.review_status = 'CONFIRMED'
-    item.review_required = false
-  } else if (body.action === 'REASSIGN_SPEAKER') {
-    if (!body.to_character_id) {
-      throw new ApiError(
-        '改派操作需要指定目标角色',
-        400,
-        'to_character_id is required for REASSIGN_SPEAKER',
-      )
-    }
-    const candidate = item.candidate_characters.find(
-      (c) => c.id === body.to_character_id,
-    )
-    if (!candidate) {
-      throw new ApiError(
-        '目标角色不在候选列表中',
-        400,
-        'to_character_id not in candidate_characters',
-      )
-    }
-    item.speaker_id = candidate.id
-    item.speaker_name = candidate.canonical_name
-    item.speaker_type = 'CHARACTER'
-    item.review_status = 'CONFIRMED'
-    item.review_required = false
-    item.confidence = Math.max(item.confidence, 0.85)
-  }
-
-  // Bump version
-  state.version += 1
-  state.structureArtifactId = `struct:${projectId}:v${String(state.version).padStart(3, '0')}`
-
-  const remainingPending = state.items.filter(
-    (i) => i.review_status === 'PENDING' || i.review_required,
-  ).length
-
-  // Build run status response
-  const runStatus: RunStatusResponse = {
-    run_id: runId,
-    project_id: projectId,
-    phase: 'REVIEW',
-    task: undefined,
-    status: remainingPending === 0 ? 'COMPLETED' : 'WAITING_REVIEW',
-    progress: 1.0 - remainingPending / Math.max(state.items.length, 1),
-    review_required: remainingPending > 0,
-    result_artifact_id: state.structureArtifactId,
-  }
-
-  const response: ReviewAcceptResponse = {
-    success: true,
-    new_structure_artifact_id: state.structureArtifactId,
-    new_version: state.version,
-    remaining_pending_count: remainingPending,
-    run_status: runStatus,
-  }
-
-  return delay(response, 400)
-}
-
-// ---- Legacy run endpoints (replaced by startAnalyzeRun / getRun) ----
+ * ---- Legacy run endpoints (replaced by startAnalyzeRun / getRun) ----
 
 /** @deprecated Use startAnalyzeRun instead — returns MockAgentRun shape. */
 export async function triggerRun(projectId: string): Promise<MockAgentRun> {

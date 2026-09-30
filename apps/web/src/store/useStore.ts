@@ -1,22 +1,40 @@
 import { create } from 'zustand'
-import type { ProjectVM, RunStatusVM, ReviewItemsVM, ReviewAcceptResultVM } from '@/types/viewModels'
-import type { MockStoryStructure, MockCharacter, MockScreenplay, MockRolebook, MockValidationReport } from '@/mock/types'
+import type {
+  ProjectVM,
+  RunStatusVM,
+  ReviewItemsVM,
+  ReviewAcceptResultVM,
+  StructureVM,
+  CharacterVM,
+  ScreenplayVM,
+  RolebookVM,
+  ValidationReportVM,
+  SourceSpanVM,
+  ReviewActionVM,
+} from '@/types/viewModels'
 import { getProjects, createProject } from '@/services/projectService'
 import { startAnalyzeRun, getRunStatus } from '@/services/runService'
-import { getStoryStructure, getCharacters } from '@/services/structureService'
+import {
+  getStoryStructure,
+  getSourceSpans,
+  getRunResults,
+} from '@/services/structureService'
 import { getReviewItems, acceptReviewDecision } from '@/services/reviewService'
-import { getScreenplay, getRolebooks, getValidationReport } from '@/services/screenplayService'
-import type { ReviewActionVM } from '@/types/viewModels'
+import { resumeRun } from '@/services/screenplayService'
 import { ApiError } from '@/api/client'
 
 /**
- * App State — Phase 1
+ * App State — Phase 1 + Runtime five-endpoint consumption
  *
- * Phase-1 state (projects, runs) uses view models from `@/types/viewModels`.
- * Phase-2 state (storyStructure, screenplay, rolebook, validation) still
- * uses Mock* types — those will be migrated once the backend provides them.
+ * All domain data is stored as view models produced by the adapter layer
+ * (`@/adapters`) from the **generated** contract DTOs — no Mock* types and
+ * no hand-written second contract are consumed by pages.
  *
- * Data flows:  Pages → Store → Services → API Client → Backend / Mock
+ * Backend not scheduled (no runId / no sourceId) ⇒ the corresponding
+ * `*NotAvailable` flag is set and pages render "暂未接通" instead of
+ * claiming the task completed.
+ *
+ * Data flows:  Pages → Store → Services (thin adapters) → API Client → Backend / Mock
  */
 interface AppState {
   // ── Data: Phase 1 (view models) ────────────────────────────────────────
@@ -24,40 +42,47 @@ interface AppState {
   currentProject: ProjectVM | null
   currentRun: RunStatusVM | null
 
-  // ── Data: Phase 2 (mock types, pending backend) ────────────────────────
-  storyStructure: MockStoryStructure | null
+  // ── Data: Runtime five endpoints (view models from generated contract) ──
+  /** Story structure snapshot (GET /runs/{run_id}/structure) + its characters */
+  storyStructure: StructureVM | null
   /** True when storyStructure comes from mock/demo endpoints (not real backend) */
   storyStructureIsMock: boolean
   /** True when the story structure feature is not yet connected to the real backend */
   storyStructureNotAvailable: boolean
 
-  // ── Data: Characters (Phase 2, mock) ───────────────────────────────────
-  characters: MockCharacter[] | null
+  // ── Data: Characters (derived from structure snapshot) ──────────────────
+  characters: CharacterVM[] | null
   /** True when characters come from mock/demo endpoints (not real backend) */
   charactersIsMock: boolean
   /** True when the characters feature is not yet connected to the real backend */
   charactersNotAvailable: boolean
 
-  // ── Data: Screenplay (Phase 2, mock) ───────────────────────────────────
-  screenplay: MockScreenplay | null
+  // ── Data: Screenplay (derived from run results) ─────────────────────────
+  screenplay: ScreenplayVM | null
   /** True when screenplay comes from mock/demo endpoints (not real backend) */
   screenplayIsMock: boolean
   /** True when the screenplay feature is not yet connected to the real backend */
   screenplayNotAvailable: boolean
 
-  // ── Data: Rolebooks (Phase 2, mock) ────────────────────────────────────
-  rolebooks: MockRolebook[]
+  // ── Data: Rolebooks (derived from run results) ──────────────────────────
+  rolebooks: RolebookVM[]
   /** True when rolebooks come from mock/demo endpoints (not real backend) */
   rolebooksIsMock: boolean
   /** True when the rolebook feature is not yet connected to the real backend */
   rolebookNotAvailable: boolean
 
-  // ── Data: Validation Report (Phase 2, mock) ────────────────────────────
-  validationReport: MockValidationReport | null
+  // ── Data: Validation Report (derived from run results) ──────────────────
+  validationReport: ValidationReportVM | null
   /** True when validation report comes from mock/demo endpoints (not real backend) */
   validationIsMock: boolean
   /** True when the validation feature is not yet connected to the real backend */
   validationNotAvailable: boolean
+
+  // ── Data: Source spans (GET /projects/{project_id}/sources/{source_id}/spans) ──
+  sourceSpans: SourceSpanVM[]
+  sourceSpansLoading: boolean
+  /** Document id of the uploaded source; null until a source was uploaded this session */
+  currentSourceId: string | null
 
   // ── Data: Review (D2, view models) ─────────────────────────────────────
   reviewItems: ReviewItemsVM | null
@@ -102,12 +127,13 @@ interface AppState {
   createProject: (name: string, targetFormat?: string) => Promise<ProjectVM>
   setCurrentProject: (project: ProjectVM | null) => void
   loadProject: (projectId: string) => Promise<void>
-  loadStoryStructure: (projectId: string) => Promise<void>
-  setStoryStructure: (structure: MockStoryStructure | null) => void
-  loadCharacters: (projectId: string) => Promise<void>
-  loadScreenplay: (projectId: string) => Promise<void>
-  loadRolebooks: (projectId: string) => Promise<void>
-  loadValidationReport: (projectId: string) => Promise<void>
+  loadStoryStructure: (runId: string) => Promise<void>
+  setStoryStructure: (structure: StructureVM | null) => void
+  /** Loads screenplay/rolebooks/validationReport (+ characters) from run results endpoint */
+  loadRunResults: (runId: string) => Promise<void>
+  loadSourceSpans: (projectId: string, sourceId: string) => Promise<void>
+  setSourceDocumentId: (sourceId: string | null) => void
+  resumeCurrentRun: () => Promise<void>
   startRun: (projectId: string) => Promise<void>
   loadCurrentRun: (runId: string) => Promise<void>
   setCurrentRun: (run: RunStatusVM | null) => void
@@ -157,6 +183,9 @@ export const useStore = create<AppState>((set, get) => ({
   validationReport: null,
   validationIsMock: false,
   validationNotAvailable: false,
+  sourceSpans: [],
+  sourceSpansLoading: false,
+  currentSourceId: null,
   reviewItems: null,
   reviewItemsIsMock: false,
   reviewItemsNotAvailable: false,
@@ -235,19 +264,42 @@ export const useStore = create<AppState>((set, get) => ({
     }
   },
 
-  /* ─── Story Structure (Phase 2, mock) ──────────────────────────────── */
+  /* ─── Runtime five endpoints (view models from generated contract) ────── */
 
-  loadStoryStructure: async (projectId: string) => {
+  /**
+   * Load story structure snapshot (and its characters) for a run.
+   * runId missing ⇒ feature not available (backend not scheduled) —
+   * pages must NOT claim the run completed in that case.
+   */
+  loadStoryStructure: async (runId: string) => {
     set({ structureLoading: true, error: null, storyStructureNotAvailable: false })
+    if (!runId) {
+      set({
+        structureLoading: false,
+        storyStructureNotAvailable: true,
+        storyStructure: null,
+        characters: null,
+        charactersNotAvailable: true,
+      })
+      return
+    }
     try {
-      const structure = await getStoryStructure(projectId)
-      // Mark as mock data - getStoryStructure returns demo data, not real backend results
-      set({ storyStructure: structure, storyStructureIsMock: true, structureLoading: false })
+      const structure = await getStoryStructure(runId)
+      set({
+        storyStructure: structure,
+        characters: structure.characters,
+        storyStructureIsMock: true,
+        charactersIsMock: true,
+        structureLoading: false,
+        charactersLoading: false,
+      })
     } catch (err) {
       const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
       set({
         structureLoading: false,
+        charactersLoading: false,
         storyStructureNotAvailable: isNotAvailable,
+        charactersNotAvailable: isNotAvailable,
         error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载结构失败'),
       })
     }
@@ -256,71 +308,100 @@ export const useStore = create<AppState>((set, get) => ({
   setStoryStructure: (structure) =>
     set({ storyStructure: structure, storyStructureIsMock: true, storyStructureNotAvailable: false }),
 
-  /* ─── Characters (Phase 2, mock) ─────────────────────────────────────── */
-
-  loadCharacters: async (projectId: string) => {
-    set({ charactersLoading: true, error: null, charactersNotAvailable: false })
-    try {
-      const chars = await getCharacters(projectId)
-      set({ characters: chars, charactersIsMock: true, charactersLoading: false })
-    } catch (err) {
-      const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
-      set({
-        charactersLoading: false,
-        charactersNotAvailable: isNotAvailable,
-        error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载角色失败'),
-      })
-    }
-  },
-
-  /* ─── Screenplay (Phase 2, mock) ─────────────────────────────────────── */
-
-  loadScreenplay: async (projectId: string) => {
-    set({ screenplayLoading: true, error: null, screenplayNotAvailable: false })
-    try {
-      const sp = await getScreenplay(projectId)
-      set({ screenplay: sp, screenplayIsMock: true, screenplayLoading: false })
-    } catch (err) {
-      const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+  /**
+   * Load screenplay / rolebooks / validation report (+ characters fallback)
+   * from the run results endpoint.  When the run has no finished result,
+   * the contract returns NotAvailable semantics (null / []) so pages render
+   * "empty / not ready" instead of a fabricated completed state.
+   */
+  loadRunResults: async (runId: string) => {
+    set({
+      screenplayLoading: true,
+      rolebookLoading: true,
+      validationLoading: true,
+      error: null,
+      screenplayNotAvailable: false,
+      rolebookNotAvailable: false,
+      validationNotAvailable: false,
+    })
+    if (!runId) {
       set({
         screenplayLoading: false,
-        screenplayNotAvailable: isNotAvailable,
-        error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载剧本失败'),
-      })
-    }
-  },
-
-  /* ─── Rolebooks (Phase 2, mock) ──────────────────────────────────────── */
-
-  loadRolebooks: async (projectId: string) => {
-    set({ rolebookLoading: true, error: null, rolebookNotAvailable: false })
-    try {
-      const rbs = await getRolebooks(projectId)
-      set({ rolebooks: rbs, rolebooksIsMock: true, rolebookLoading: false })
-    } catch (err) {
-      const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
-      set({
         rolebookLoading: false,
+        validationLoading: false,
+        screenplayNotAvailable: true,
+        rolebookNotAvailable: true,
+        validationNotAvailable: true,
+        screenplay: null,
+        rolebooks: [],
+        validationReport: null,
+      })
+      return
+    }
+    try {
+      const results = await getRunResults(runId)
+      set({
+        screenplay: results.screenplay,
+        rolebooks: results.rolebooks,
+        validationReport: results.validationReport,
+        currentRun: results.runStatus ?? get().currentRun,
+        screenplayIsMock: true,
+        rolebooksIsMock: true,
+        validationIsMock: true,
+        screenplayLoading: false,
+        rolebookLoading: false,
+        validationLoading: false,
+      })
+    } catch (err) {
+      const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+      const msg = err instanceof Error ? err.message : '加载运行结果失败'
+      set({
+        screenplayLoading: false,
+        rolebookLoading: false,
+        validationLoading: false,
+        screenplayNotAvailable: isNotAvailable,
         rolebookNotAvailable: isNotAvailable,
-        error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载角色本失败'),
+        validationNotAvailable: isNotAvailable,
+        error: isNotAvailable ? null : msg,
       })
     }
   },
 
-  /* ─── Validation Report (Phase 2, mock) ──────────────────────────────── */
-
-  loadValidationReport: async (projectId: string) => {
-    set({ validationLoading: true, error: null, validationNotAvailable: false })
+  /** Load source spans for the given source document of a project. */
+  loadSourceSpans: async (projectId: string, sourceId: string) => {
+    set({ sourceSpansLoading: true, error: null })
+    if (!sourceId) {
+      set({ sourceSpansLoading: false, sourceSpans: [] })
+      return
+    }
     try {
-      const report = await getValidationReport(projectId)
-      set({ validationReport: report, validationIsMock: true, validationLoading: false })
+      const spans = await getSourceSpans(projectId, sourceId)
+      set({ sourceSpans: spans.spans, sourceSpansLoading: false })
     } catch (err) {
-      const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
       set({
-        validationLoading: false,
-        validationNotAvailable: isNotAvailable,
-        error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载验证报告失败'),
+        sourceSpansLoading: false,
+        error: err instanceof Error ? err.message : '加载原文片段失败',
       })
+    }
+  },
+
+  setSourceDocumentId: (sourceId) => set({ currentSourceId: sourceId }),
+
+  /** Resume the current run after review confirmation (202-accepted contract). */
+  resumeCurrentRun: async () => {
+    const runId = get().currentRun?.runId
+    if (!runId) return
+    set({ runLoading: true, error: null })
+    try {
+      const result = await resumeRun(runId)
+      set({ currentRun: result.runStatus, runLoading: false })
+      get().startRunPolling(result.runStatus.runId)
+    } catch (err) {
+      set({
+        runLoading: false,
+        error: err instanceof Error ? err.message : '恢复运行失败',
+      })
+      throw err
     }
   },
 
@@ -492,8 +573,8 @@ export const useStore = create<AppState>((set, get) => ({
         set({
           reviewItems: {
             ...current,
-            structureArtifactId: result.newStructureArtifactId,
-            pendingCount: result.remainingPendingCount,
+            structureArtifactId: result.structureArtifactId,
+            pendingCount: current.pendingCount - 1,
             items: updatedItems,
           },
         })

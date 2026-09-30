@@ -5,8 +5,9 @@
  * Pages should only consume these view models — they must NOT import
  * from `@/api/types.ts` or `@/api/client.ts` directly.
  *
- * ⚠️ Currently uses mock-only API endpoints (backend not yet implemented).
- * Replace with real API calls once backend Phase C review endpoints are live.
+ * acceptReviewDecision uses the Runtime endpoint
+ * POST /api/runs/{run_id}/reviews/{review_id}/accept (review_id = decision_id).
+ * review items listing is still mock-only (awaiting C's items contract).
  */
 
 import {
@@ -57,8 +58,8 @@ export async function acceptReviewDecision(
     to_character_id: params.toCharacterId,
   }
   const dto = await apiAcceptReviewDecision(
-    params.projectId,
     params.runId,
+    params.decisionId,
     body,
   )
   return toReviewAcceptResultVM(dto)

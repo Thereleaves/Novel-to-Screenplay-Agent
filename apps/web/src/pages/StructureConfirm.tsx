@@ -11,11 +11,10 @@ import {
 } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
-import { getSourceSpans } from '@/services/structureService'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
 import ImpactPreview from '@/components/ImpactPreview'
-import type { MockCharacter, MockDialogueLine, MockStoryStructure, MockSourceSpan } from '@/mock/types'
+import type { CharacterVM, DialogueLineVM, StructureVM } from '@/types/viewModels'
 import type { ReviewItemVM } from '@/types/viewModels'
 import { ApiError } from '@/api/client'
 
@@ -44,14 +43,13 @@ export default function StructureConfirm() {
     clearReviewConflict,
     currentRun,
   } = useStore()
-  const [spans, setSpans] = useState<MockSourceSpan[]>([])
+  const [characters, setCharacters] = useState<CharacterVM[]>([])
+  const [dialogues, setDialogues] = useState<DialogueLineVM[]>([])
   const [dataLoading, setDataLoading] = useState(true)
+  const [showImpact, setShowImpact] = useState(false)
 
   const [activeTab, setActiveTab] = useState<TabKey>('scenes')
   const [selectedSceneId, setSelectedSceneId] = useState<string>('')
-  const [characters, setCharacters] = useState<MockCharacter[]>([])
-  const [dialogues, setDialogues] = useState<MockDialogueLine[]>([])
-  const [showImpact, setShowImpact] = useState(false)
 
   // ── Review state ────────────────────────────────────────────────────────
   const [selectedReassignId, setSelectedReassignId] = useState<string | null>(null)
@@ -66,8 +64,10 @@ export default function StructureConfirm() {
     const loadAll = async () => {
       setDataLoading(true)
       try {
-        // Load story structure via store (sets storyStructureNotAvailable on feature_not_available)
-        await loadStoryStructure(projectId)
+        // Load story structure via store — runId comes from the current run.
+        // With no scheduled run, loadStoryStructure sets storyStructureNotAvailable
+        // so the page renders "暂未接通" instead of claiming completion.
+        await loadStoryStructure(currentRun?.runId ?? '')
 
         if (useStore.getState().storyStructureNotAvailable) {
           setDataLoading(false)
@@ -77,10 +77,8 @@ export default function StructureConfirm() {
         const structure = useStore.getState().storyStructure
         if (!structure) throw new Error('加载结构失败')
 
-        const sourceSpans = await getSourceSpans(projectId)
         setCharacters(structure.characters)
         setDialogues(structure.dialogues)
-        setSpans(sourceSpans)
         setSelectedSceneId(structure.scenes[0]?.id ?? '')
       } catch (err) {
         const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
@@ -92,9 +90,9 @@ export default function StructureConfirm() {
       }
     }
     loadAll()
-  }, [projectId, currentProject, loadProject, loadStoryStructure])
+  }, [projectId, currentProject, currentRun?.runId, loadProject, loadStoryStructure])
 
-  const structure: MockStoryStructure | null = storyStructure
+  const structure: StructureVM | null = storyStructure
 
   const selectedScene = structure?.scenes.find((s) => s.id === selectedSceneId)
   const sceneDialogues = dialogues.filter((d) => d.scene_id === selectedSceneId)
@@ -219,7 +217,7 @@ export default function StructureConfirm() {
       title: '角色',
       dataIndex: 'name',
       key: 'name',
-      render: (_: string, record: MockCharacter) => (
+      render: (_: string, record: CharacterVM) => (
         <Space>
           <Text strong>{record.canonical_name}</Text>
           <ConfidenceBadge confidence={record.confidence} />
@@ -268,7 +266,7 @@ export default function StructureConfirm() {
       title: '说话人',
       dataIndex: 'speaker_id',
       key: 'speaker_id',
-      render: (speakerId: string, record: MockDialogueLine) => {
+      render: (speakerId: string, record: DialogueLineVM) => {
         const char = characters.find((c) => c.id === speakerId)
         return (
           <Space>
@@ -296,13 +294,13 @@ export default function StructureConfirm() {
       dataIndex: 'evidence_level',
       key: 'evidence_level',
       width: 100,
-      render: (val: string) => <EvidenceLevelTag level={val as any} />,
+      render: (val: string) => <EvidenceLevelTag level={val} />,
     },
     {
       title: '操作',
       key: 'action',
       width: 120,
-      render: (_: unknown, record: MockDialogueLine) => (
+      render: (_: unknown, record: DialogueLineVM) => (
         <Select
           size="small"
           style={{ width: '100%' }}
@@ -630,9 +628,6 @@ export default function StructureConfirm() {
                                           <Tag color="default" style={{ fontSize: 11 }}>
                                             第{span.chapterIndex}章 · 第{span.paragraphIndex}段
                                           </Tag>
-                                          <Text type="secondary" style={{ fontSize: 11 }}>
-                                            位置：{span.rawCharStart}-{span.rawCharEnd}
-                                          </Text>
                                         </div>
                                         <Text style={{ fontSize: 12, color: '#b8bdd1' }}>
                                           "{span.originalText}"
@@ -666,7 +661,7 @@ export default function StructureConfirm() {
                                            item.speakerType === 'NARRATOR' ? '旁白' : '未知'}
                                         </Tag>
                                         <ConfidenceBadge confidence={item.confidence} />
-                                        <EvidenceLevelTag level={item.evidenceLevel as any} />
+                                        <EvidenceLevelTag level={item.evidenceLevel} />
                                       </Space>
                                     </div>
                                   </div>

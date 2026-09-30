@@ -120,18 +120,20 @@ export default function ImportPage() {
         // D1-2: Send the actual File object via FormData (multipart upload)
         // The browser sets the multipart boundary automatically.
         // We do NOT read file text as a substitute — we pass the File directly.
-        await uploadSource({
+        const result = await uploadSource({
           projectId,
           file: uploadedFile,
           filename: fileName,
         })
+        useStore.getState().setSourceDocumentId(result.documentId)
       } else {
         // Text paste mode — send as text field
-        await uploadSource({
+        const result = await uploadSource({
           projectId,
           text,
           filename: fileName,
         })
+        useStore.getState().setSourceDocumentId(result.documentId)
       }
     } catch (uploadErr) {
       // Upload failed — show the FastAPI error detail (e.g. 409) and abort.

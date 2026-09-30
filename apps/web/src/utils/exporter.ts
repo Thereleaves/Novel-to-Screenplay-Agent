@@ -1,13 +1,14 @@
 import type {
-  MockScreenplay,
-  MockScreenplayBlock,
-  MockRolebook,
-  MockCharacter,
-  MockExportFormat,
-  MockExportScope,
-} from '@/mock/types'
+  ScreenplayVM,
+  ScreenplayBlockVM,
+  RolebookVM,
+  CharacterVM,
+} from '@/types/viewModels'
 
-function speakerLabel(block: MockScreenplayBlock, characters: MockCharacter[]): string {
+export type ExportFormat = 'markdown' | 'docx' | 'json'
+export type ExportScope = 'screenplay' | 'rolebook' | 'full'
+
+function speakerLabel(block: ScreenplayBlockVM, characters: CharacterVM[]): string {
   if (!block.speaker_id) return ''
   const ch = characters.find((c) => c.id === block.speaker_id)
   return ch ? ch.name : block.speaker_id
@@ -20,8 +21,8 @@ function escapeMd(text: string): string {
 // ============= Markdown =============
 
 export function screenplayToMarkdown(
-  screenplay: MockScreenplay,
-  characters: MockCharacter[],
+  screenplay: ScreenplayVM,
+  characters: CharacterVM[],
   options: { includeEvidence?: boolean; includeMetadata?: boolean } = {},
 ): string {
   const lines: string[] = []
@@ -58,6 +59,14 @@ export function screenplayToMarkdown(
           lines.push(`*${speakerLabel(block, characters)}（旁白）*：${block.text}`)
           lines.push('')
           break
+        case 'parenthetical':
+          lines.push(`*（${block.text}）*`)
+          lines.push('')
+          break
+        case 'transition':
+          lines.push(`**${block.text.toUpperCase()} →**`)
+          lines.push('')
+          break
       }
 
       if (options.includeEvidence && block.source_span_ids.length > 0) {
@@ -76,7 +85,7 @@ export function screenplayToMarkdown(
 }
 
 export function rolebookToMarkdown(
-  rolebook: MockRolebook,
+  rolebook: RolebookVM,
   options: { includeMetadata?: boolean } = {},
 ): string {
   const lines: string[] = []
@@ -122,8 +131,8 @@ export function rolebookToMarkdown(
 // ============= Word (HTML-based, opens in Word) =============
 
 export function screenplayToWord(
-  screenplay: MockScreenplay,
-  characters: MockCharacter[],
+  screenplay: ScreenplayVM,
+  characters: CharacterVM[],
   options: { includeEvidence?: boolean; includeMetadata?: boolean } = {},
 ): string {
   const blocks: string[] = []
@@ -165,6 +174,12 @@ export function screenplayToWord(
         case 'voice_over':
           blocks.push(`<div class="dialogue voice-over"><span class="speaker">${speakerLabel(block, characters)}</span>（旁白）：${block.text}</div>`)
           break
+        case 'parenthetical':
+          blocks.push(`<div class="action" style="font-style: italic;">（${block.text}）</div>`)
+          break
+        case 'transition':
+          blocks.push(`<div class="action" style="font-weight: bold;">${block.text.toUpperCase()} →</div>`)
+          break
       }
 
       if (options.includeEvidence && block.source_span_ids.length > 0) {
@@ -183,7 +198,7 @@ export function screenplayToWord(
 }
 
 export function rolebookToWord(
-  rolebook: MockRolebook,
+  rolebook: RolebookVM,
   options: { includeMetadata?: boolean } = {},
 ): string {
   const blocks: string[] = []
@@ -232,7 +247,7 @@ export function rolebookToWord(
 // ============= JSON =============
 
 export function exportJSON(
-  data: MockScreenplay | MockRolebook,
+  data: ScreenplayVM | RolebookVM,
   metadata?: Record<string, unknown>,
 ): string {
   const payload = {
@@ -247,7 +262,7 @@ export function exportJSON(
 
 // ============= Download =============
 
-function getMimeAndExt(format: MockExportFormat): { mime: string; ext: string } {
+function getMimeAndExt(format: ExportFormat): { mime: string; ext: string } {
   switch (format) {
     case 'docx':
       return { mime: 'application/msword', ext: 'doc' }
@@ -258,7 +273,7 @@ function getMimeAndExt(format: MockExportFormat): { mime: string; ext: string } 
   }
 }
 
-export function downloadFile(content: string, filename: string, format: MockExportFormat): void {
+export function downloadFile(content: string, filename: string, format: ExportFormat): void {
   const { mime, ext } = getMimeAndExt(format)
   const fullFilename = filename.endsWith(`.${ext}`) ? filename : `${filename}.${ext}`
   const blob = new Blob([content], { type: `${mime};charset=utf-8` })
@@ -275,12 +290,12 @@ export function downloadFile(content: string, filename: string, format: MockExpo
 // ============= Main entry =============
 
 export function generateExport(
-  format: MockExportFormat,
-  scope: MockExportScope,
+  format: ExportFormat,
+  scope: ExportScope,
   data: {
-    screenplay: MockScreenplay
-    characters: MockCharacter[]
-    rolebook?: MockRolebook
+    screenplay: ScreenplayVM
+    characters: CharacterVM[]
+    rolebook?: RolebookVM
   },
   options: { includeEvidence?: boolean; includeMetadata?: boolean } = {},
 ): { content: string; filename: string } {

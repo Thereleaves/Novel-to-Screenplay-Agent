@@ -8,21 +8,21 @@ import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
-import type { MockRolebook, MockCharacter } from '@/mock/types'
 
 const { Title, Text, Paragraph } = Typography
 
 export default function RolebookPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const {
+    currentRun,
     rolebooks,
     rolebookLoading,
     rolebookNotAvailable,
-    loadRolebooks,
     characters,
     charactersLoading,
     charactersNotAvailable,
-    loadCharacters,
+    loadRunResults,
+    loadStoryStructure,
   } = useStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -35,10 +35,12 @@ export default function RolebookPage() {
       setLoading(true)
       setError(null)
       try {
-        // Load rolebooks and characters via store (sets notAvailable flags on feature_not_available)
+        // Runtime five-endpoint consumption via store: run results → rolebooks,
+        // structure snapshot → characters.  No scheduled run (no runId) sets
+        // the *NotAvailable flags so the page renders "暂未接通".
         await Promise.all([
-          loadRolebooks(projectId),
-          loadCharacters(projectId),
+          loadRunResults(currentRun?.runId ?? ''),
+          loadStoryStructure(currentRun?.runId ?? ''),
         ])
 
         const state = useStore.getState()
@@ -62,13 +64,13 @@ export default function RolebookPage() {
       }
     }
     loadData()
-  }, [projectId, loadRolebooks, loadCharacters])
+  }, [projectId, currentRun?.runId, loadRunResults, loadStoryStructure])
 
   const availableCharacters = (characters ?? []).filter((c) =>
     rolebooks.some((r) => r.character_id === c.id),
   )
 
-  const rolebook: MockRolebook | undefined = rolebooks.find((r) => r.character_id === selectedCharId)
+  const rolebook = rolebooks.find((r) => r.character_id === selectedCharId)
   const character = (characters ?? []).find((c) => c.id === selectedCharId)
 
   if (loading || rolebookLoading || charactersLoading) {

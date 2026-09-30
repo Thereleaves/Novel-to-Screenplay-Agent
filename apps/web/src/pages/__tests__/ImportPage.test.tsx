@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
   startRun: vi.fn(),
   loadProject: vi.fn(),
   navigate: vi.fn(),
+  setSourceDocumentId: vi.fn(),
 }))
 
 vi.mock('react-router-dom', () => ({
@@ -37,8 +38,8 @@ vi.mock('@/services/runService', () => ({
   uploadSource: mocks.uploadSource,
 }))
 
-vi.mock('@/store/useStore', () => ({
-  useStore: () => ({
+vi.mock('@/store/useStore', () => {
+  const state = {
     currentProject: {
       id: 'proj_test_001',
       name: '测试项目',
@@ -49,8 +50,13 @@ vi.mock('@/store/useStore', () => ({
     startRun: mocks.startRun,
     loadProject: mocks.loadProject,
     projectLoading: false,
-  }),
-}))
+    setSourceDocumentId: mocks.setSourceDocumentId,
+  }
+  // Page code uses both useStore() (hook) and useStore.getState() (imperative)
+  const useStore = () => state
+  useStore.getState = () => state
+  return { useStore }
+})
 
 // antd renders in jsdom only with matchMedia polyfilled
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -114,7 +120,7 @@ describe('ImportPage: file import behaviour', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.uploadSource.mockResolvedValue({ document_id: 'doc_1' })
+    mocks.uploadSource.mockResolvedValue({ documentId: 'doc_1' })
     mocks.startRun.mockResolvedValue(undefined)
     cleanup()
   })

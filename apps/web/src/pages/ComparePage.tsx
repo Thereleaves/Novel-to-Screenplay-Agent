@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button, Spin, message, Result } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
@@ -7,35 +7,36 @@ import {
 } from '@ant-design/icons'
 import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
-import { getSourceSpans } from '@/services/structureService'
 import { ApiError } from '@/api/client'
 import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
-import type { MockScreenplayBlock, MockScreenplay, MockSourceSpan, MockCharacter, MockValidationReport, MockRolebook } from '@/mock/types'
+import type { ScreenplayBlockVM, SourceSpanVM } from '@/types/viewModels'
 
 const { Title, Text, Paragraph } = Typography
 
 export default function ComparePage() {
   const { projectId } = useParams<{ projectId: string }>()
   const {
+    currentRun,
+    currentSourceId,
     screenplay,
     screenplayLoading,
     screenplayNotAvailable,
-    loadScreenplay,
     validationReport,
     validationLoading,
     validationNotAvailable,
-    loadValidationReport,
     rolebooks,
     rolebookLoading,
     rolebookNotAvailable,
-    loadRolebooks,
     characters,
     charactersLoading,
     charactersNotAvailable,
-    loadCharacters,
+    sourceSpans,
+    sourceSpansLoading,
+    loadRunResults,
+    loadStoryStructure,
+    loadSourceSpans,
   } = useStore()
-  const [sourceSpans, setSourceSpans] = useState<MockSourceSpan[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
@@ -48,29 +49,40 @@ export default function ComparePage() {
       setLoading(true)
       setError(null)
       try {
-        // Load data via store (sets notAvailable flags on feature_not_available)
+        // Runtime five-endpoint consumption via store:
+        // - getRunResults → screenplay / validationReport / rolebooks
+        // - getRunStructure → characters (via the structure snapshot)
+        // - getSourceSpans  → original-text spans for the uploaded source.
+        // With no scheduled run (no runId) the store sets the *NotAvailable
+        // flags so this page shows "暂未接通" instead of claiming completion.
+        const runId = currentRun?.runId ?? ''
+        const sourceId = currentSourceId ?? ''
         await Promise.all([
-          loadScreenplay(projectId),
-          loadValidationReport(projectId),
-          loadCharacters(projectId),
-          loadRolebooks(projectId),
+          loadRunResults(runId),
+          loadStoryStructure(runId),
+          loadSourceSpans(projectId, sourceId),
         ])
 
         const state = useStore.getState()
         if (
           state.screenplayNotAvailable ||
           state.validationNotAvailable ||
-          state.charactersNotAvailable ||
-          state.rolebookNotAvailable
+          state.rolebookNotAvailable ||
+          state.storyStructureNotAvailable ||
+          state.charactersNotAvailable
         ) {
           setLoading(false)
           return
         }
 
-        if (!state.screenplay || !state.validationReport) throw new Error('加载对照数据失败')
-
-        const spans = await getSourceSpans(projectId)
-        setSourceSpans(spans)
+        if (
+          !state.screenplay ||
+          !state.validationReport ||
+          !state.characters ||
+          state.characters.length === 0
+        ) {
+          throw new Error('加载对照数据失败')
+        }
       } catch (err) {
         const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
         if (!isNotAvailable) {
@@ -83,9 +95,9 @@ export default function ComparePage() {
       }
     }
     loadData()
-  }, [projectId, loadScreenplay, loadValidationReport, loadCharacters, loadRolebooks])
+  }, [projectId, currentRun?.runId, currentSourceId, loadRunResults, loadStoryStructure, loadSourceSpans])
 
-  if (loading || screenplayLoading || validationLoading || charactersLoading || rolebookLoading) {
+  if (loading || screenplayLoading || validationLoading || charactersLoading || rolebookLoading || sourceSpansLoading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
         <Spin tip="加载中..." />
@@ -93,7 +105,12 @@ export default function ComparePage() {
     )
   }
 
-  if (validationNotAvailable || screenplayNotAvailable || rolebookNotAvailable || charactersNotAvailable) {
+  if (
+    validationNotAvailable ||
+    screenplayNotAvailable ||
+    rolebookNotAvailable ||
+    charactersNotAvailable
+  ) {
     return (
       <div className="page-container" style={{ paddingTop: 80 }}>
         <Result
@@ -105,7 +122,7 @@ export default function ComparePage() {
     )
   }
 
-  if (error || !screenplay || !validationReport || !characters) {
+  if (error || !screenplay || !validationReport || !characters || characters.length === 0) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
         <Empty description={error || '加载失败'} />
@@ -116,7 +133,7 @@ export default function ComparePage() {
   const allBlocks = screenplay.scenes.flatMap((s) => s.blocks)
 
   const selectedBlock = allBlocks.find((b) => b.id === selectedBlockId)
-  const selectedSpan = sourceSpans.find((s) => s.id === selectedSpanId)
+  const selectedSpan: SourceSpanVM | undefined = sourceSpans.find((s) => s.id === selectedSpanId)
 
   const blockSpanIds = selectedBlock?.source_span_ids ?? []
   const relatedBlocks = selectedSpan
@@ -125,7 +142,7 @@ export default function ComparePage() {
 
   const issues = validationReport.issues
 
-  const renderBlock = (block: MockScreenplayBlock) => {
+  const renderBlock = (block: ScreenplayBlockVM) => {
     const isHighlighted = selectedSpan && block.source_span_ids.includes(selectedSpan.id)
     const isSelected = block.id === selectedBlockId
     const speaker = block.speaker_id
@@ -164,6 +181,12 @@ export default function ComparePage() {
         )}
         {block.block_type === 'action' && (
           <Text type="secondary" style={{ fontSize: 13 }}>{block.text}</Text>
+        )}
+        {block.block_type === 'parenthetical' && (
+          <Text type="secondary" style={{ fontSize: 13, fontStyle: 'italic' }}>（{block.text}）</Text>
+        )}
+        {block.block_type === 'transition' && (
+          <Text strong style={{ fontSize: 12, color: '#b8bdd1' }}>{block.text}</Text>
         )}
         {block.block_type === 'dialogue' && (
           <div>

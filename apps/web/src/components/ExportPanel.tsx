@@ -7,30 +7,30 @@ import {
   DownloadOutlined, FileMarkdownOutlined, FileWordOutlined,
   FileTextOutlined, EyeOutlined, CheckCircleOutlined,
 } from '@ant-design/icons'
-import type { MockExportFormat, MockExportScope, MockScreenplay, MockRolebook, MockCharacter } from '@/mock/types'
-import { generateExport, downloadFile } from '@/utils/exporter'
+import type { ScreenplayVM, RolebookVM, CharacterVM } from '@/types/viewModels'
+import { generateExport, downloadFile, type ExportFormat, type ExportScope } from '@/utils/exporter'
 
 const { Text, Paragraph } = Typography
 
 interface ExportPanelProps {
-  screenplay: MockScreenplay
-  characters: MockCharacter[]
-  rolebook?: MockRolebook
+  screenplay: ScreenplayVM
+  characters: CharacterVM[]
+  rolebook?: RolebookVM
   projectId: string
 }
 
 export default function ExportPanel({
   screenplay, characters, rolebook, projectId,
 }: ExportPanelProps) {
-  const [format, setFormat] = useState<MockExportFormat>('markdown')
-  const [scope, setScope] = useState<MockExportScope>('screenplay')
+  const [format, setFormat] = useState<ExportFormat>('markdown')
+  const [scope, setScope] = useState<ExportScope>('screenplay')
   const [roleId, setRoleId] = useState<string | undefined>(rolebook?.character_id)
   const [includeEvidence, setIncludeEvidence] = useState(true)
   const [includeMetadata, setIncludeMetadata] = useState(true)
   const [preview, setPreview] = useState<string | null>(null)
   const [exported, setExported] = useState(false)
 
-  const rolebooks: MockRolebook[] = rolebook ? [rolebook] : []
+  const rolebooks: RolebookVM[] = rolebook ? [rolebook] : []
 
   const handlePreview = () => {
     const rb = scope === 'rolebook' ? rolebooks.find((r) => r.character_id === roleId) : undefined
@@ -52,7 +52,7 @@ export default function ExportPanel({
     message.success(`已导出: ${result.filename}`)
   }
 
-  const formatIcon = (fmt: MockExportFormat) => {
+  const formatIcon = (fmt: ExportFormat) => {
     switch (fmt) {
       case 'markdown': return <FileMarkdownOutlined />
       case 'docx': return <FileWordOutlined />

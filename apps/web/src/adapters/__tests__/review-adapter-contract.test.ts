@@ -11,7 +11,7 @@
 
 import { describe, it, expect } from 'vitest'
 import type {
-  SourceSpanDTO,
+  SourceSpan,
   ReviewItemDTO,
   ReviewCandidateCharacterDTO,
   ReviewItemsResponse,
@@ -38,16 +38,13 @@ import type {
 
 /* ─── fixtures ──────────────────────────────────────────────────────────── */
 
-const sampleSourceSpan: SourceSpanDTO = {
+const sampleSourceSpan: SourceSpan = {
   id: 'src:doc_01:001:0039',
   document_id: 'doc_01',
   chapter_index: 1,
   paragraph_index: 39,
   original_text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？"',
   normalized_text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？"',
-  raw_char_start: 1120,
-  raw_char_end: 1210,
-  source_version: 1,
 }
 
 const sampleCandidate: ReviewCandidateCharacterDTO = {
@@ -108,11 +105,11 @@ const sampleReviewItemsResponse: ReviewItemsResponse = {
 }
 
 const sampleReviewAcceptResponse: ReviewAcceptResponse = {
-  success: true,
-  new_structure_artifact_id: 'struct:proj_demo:v002',
-  new_version: 2,
-  remaining_pending_count: 1,
+  decision_id: 'dec_line_006_0',
+  structure_artifact_id: 'struct:proj_demo:v002',
   run_status: sampleRunStatus,
+  stale_artifact_ids: [],
+  replayed: false,
 }
 
 /* ─── tests: SourceSpan ────────────────────────────────────────────────── */
@@ -127,9 +124,7 @@ describe('adapters: source span (D2 review)', () => {
       paragraphIndex: 39,
       originalText: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？"',
       normalizedText: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？"',
-      rawCharStart: 1120,
-      rawCharEnd: 1210,
-      sourceVersion: 1,
+      text: '苏晚甩开林澈的手，背靠墙壁喘息，"你到底惹了什么人？"',
     }
     expect(vm).toEqual(expected)
   })
@@ -308,11 +303,11 @@ describe('adapters: review accept response (D2 review)', () => {
   it('toReviewAcceptResultVM maps all fields correctly', () => {
     const vm = toReviewAcceptResultVM(sampleReviewAcceptResponse)
     const expected: ReviewAcceptResultVM = {
-      success: true,
-      newStructureArtifactId: 'struct:proj_demo:v002',
-      newVersion: 2,
-      remainingPendingCount: 1,
+      decisionId: 'dec_line_006_0',
+      structureArtifactId: 'struct:proj_demo:v002',
       runStatus: expect.any(Object),
+      staleArtifactIds: [],
+      replayed: false,
     }
     expect(vm).toMatchObject(expected)
   })
@@ -327,10 +322,11 @@ describe('adapters: review accept response (D2 review)', () => {
     expect(vm.runStatus.resultArtifactId).toBe('struct:proj_demo:v002')
   })
 
-  it('toReviewAcceptResultVM handles completed status (no remaining pending)', () => {
+  it('toReviewAcceptResultVM surfaces stale artifacts and replay flag', () => {
     const dto: ReviewAcceptResponse = {
       ...sampleReviewAcceptResponse,
-      remaining_pending_count: 0,
+      stale_artifact_ids: ['screenplay:proj_demo:v001'],
+      replayed: true,
       run_status: {
         ...sampleRunStatus,
         status: 'COMPLETED',
@@ -339,7 +335,8 @@ describe('adapters: review accept response (D2 review)', () => {
       },
     }
     const vm = toReviewAcceptResultVM(dto)
-    expect(vm.remainingPendingCount).toBe(0)
+    expect(vm.staleArtifactIds).toEqual(['screenplay:proj_demo:v001'])
+    expect(vm.replayed).toBe(true)
     expect(vm.runStatus.status).toBe('COMPLETED')
     expect(vm.runStatus.reviewRequired).toBe(false)
   })
@@ -360,20 +357,27 @@ describe('contract: review DTO types are stable', () => {
     expect(Array.isArray(item.candidate_characters)).toBe(true)
   })
 
-  it('SourceSpanDTO has original_text and position fields', () => {
-    const span: SourceSpanDTO = sampleSourceSpan
+  it('SourceSpan has the canonical six-field contract shape', () => {
+    const span: SourceSpan = sampleSourceSpan
     expect(span.original_text).toBeTruthy()
-    expect(typeof span.raw_char_start).toBe('number')
-    expect(typeof span.raw_char_end).toBe('number')
-    expect(span.source_version).toBeGreaterThan(0)
+    expect(span.normalized_text).toBeTruthy()
+    expect(typeof span.chapter_index).toBe('number')
+    expect(typeof span.paragraph_index).toBe('number')
+    expect(span.document_id).toBeTruthy()
+    expect(span.id).toBeTruthy()
+    // raw_char_* / source_version are NOT part of the canonical contract —
+    // asserting they are absent keeps the frontend from depending on them.
+    expect('raw_char_start' in span).toBe(false)
+    expect('source_version' in span).toBe(false)
   })
 
   it('ReviewAcceptRequest requires decision_id and action (structural check)', () => {
     // This test validates the shape via the response DTO
     // The request shape is implicitly tested through the mock API client
-    expect(sampleReviewAcceptResponse.success).toBe(true)
-    expect(sampleReviewAcceptResponse.new_structure_artifact_id).toBeTruthy()
-    expect(typeof sampleReviewAcceptResponse.new_version).toBe('number')
-    expect(typeof sampleReviewAcceptResponse.remaining_pending_count).toBe('number')
+    expect(sampleReviewAcceptResponse.decision_id).toBeTruthy()
+    expect(sampleReviewAcceptResponse.structure_artifact_id).toBeTruthy()
+    expect(Array.isArray(sampleReviewAcceptResponse.stale_artifact_ids)).toBe(true)
+    expect(typeof sampleReviewAcceptResponse.replayed).toBe('boolean')
+    expect(sampleReviewAcceptResponse.run_status).toBeTruthy()
   })
 })
