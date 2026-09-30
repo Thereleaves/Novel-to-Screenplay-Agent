@@ -37,6 +37,7 @@ clarification:
   status: MERGED_MAIN_VERIFIED
 review:
   b_semantic_matrix: COMPLETE
+  b_vs1b_scene1_semantic: PASS_2026-09-30 / SEE_NOTES_REVIEWS_B_VS1B_SCENE1_SEMANTIC_REVIEW
   b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
   c_final_review: PR7_MERGED_MAIN_VERIFIED
@@ -756,8 +757,8 @@ Evidence Coverage       target ≈ 0.95+
 - [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
 - [ ] Baseline B0 ready —— 既有口径，本批未变更
 - [x] Baseline B1 ready —— **PR #33 已合并**：9 个可重放样例、验收说明、alias/character 失败分类及 Golden 非人物台词候选标注；候选语义标注须经 A 确认后才作为正式门禁依据
-- [ ] Agent B2 ready —— Golden 场景 1 已有一份真实输出且 A 的确定性门禁通过；B 的语义复核仍待进行，私有输出需通过受控方式提供给 B。此结果不替代整章或上游结构提取质量验收
-- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属），`actual / reason` 待 B2 回填
+- [x] Agent B2 ready —— B 的场景 1 语义复核已完成（2026-09-30）：逐判据 PASS / NOT_COVERED，无语义失败项；候选 INNER_VOICE（场景 1 line 0012）首次真实检验通过；私有输出经受控渠道交接并核对 SHA-256。记录见 `notes/reviews/B_VS1B_SCENE1_SEMANTIC_REVIEW_2026-09-30.md`。此结果不替代整章或上游结构提取质量验收
+- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属）；首批回填：场景 1 真实样本确定性错误 0、语义失败 0（观察项与口径缺口见 B 记录 §5）；整章运行后继续回填
 
 # 10. Decisions / ADR Status
 
