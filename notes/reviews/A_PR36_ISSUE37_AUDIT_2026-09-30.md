@@ -2,9 +2,10 @@
 
 日期：2026-09-30。审计基线：`main@8f84bb4`；PR #36 head：`a3f5becf07022d43133b2fc0ca7213a548d150c3`。
 
-最新状态：用户已提供 Issue #37 完整正文并接受分阶段处理方向。A 的本地修复已完成：
-ADR-015、验收说明、SEM-001-3、B 评审论证与当前状态已对齐。原发现保留供追溯；
-远端 PR #36 尚未修改/合并，Issue #37 尚未发布回复或关闭。新呈现模式尚未实现。
+最新状态：用户已提供 Issue #37 完整正文并接受分阶段处理方向。ADR-015、验收说明、
+SEM-001-3、B 评审论证与当前状态已对齐；追加修复 O1 下游影响描述并补齐未来实施规格。
+原发现保留供追溯。本轮准备发布 A 分支并快进同步 PR #36；发布状态以 project_state 为准。
+Issue #37 尚未直接发布评论或关闭；新呈现模式尚未实现。
 
 ## 已核实的材料
 
@@ -36,6 +37,19 @@ O1 无 line_id 块的 QUOTE 缺少强制校验是现有已知边界，本次不�
   前端和导出必须协调验证后才启用。这是契约设计，并非代码已具备这些能力。
 - profile 四轴与分层组合进入小范围调研；分支、多视角、分镜不扩入当前 P0。
 
+## 复审补充与本轮修复
+
+1. O1 的「无下游消费者」与现有 TransformationBadge/exporter 不符，已修正为展示风险。
+   既有消费者将 QUOTE 用于 UI/导出，当前 mock-first 不证明实际产物已经接入，也不能
+   据此否认消费代码存在。IV-Q-01 跟踪风险，未扩展本轮保真守卫或改 D 代码。
+2. 「契约设计已确定」原表述缺少 owner 复核接口/状态和角色本字段，本轮新增
+   [实施契约](../contracts/inner_voice_v0.2_implementation_contract.md)：明确独立 owner
+   status/evidence、暂停 ID、SET_INNER_VOICE_OWNER/reopen、HTTP codes、receipt/事务、
+   失效集合、显式 resume、RolebookLineReference.block_id/presentation 和启用验收。
+   新规格与既有 RunStatus 字段对齐；工程实现/OpenAPI/新版测试仍待对应任务。
+3. 后续任务使用仓库内 ID 追踪，并在回复中区分产品裁定、实施规格、代码完成三种状态。
+   不伪称已经创建外部 issue，不将旧版 123 项通过作为新版验收证据。
+
 ## 验证与访问状态
 
 使用既有虚拟环境运行：
@@ -50,7 +64,8 @@ python -m pytest -o addopts='' -q tests/agent/test_screenplay_normalization.py t
 Ruff 对修改的 Python 测试通过；`git diff --check` 通过。
 既有私有产物的机械复核结论不变，无新真实 Provider 调用。
 
-本轮 SSH fetch 再次确认 main 为 8f84bb4、PR #36 head 为 a3f5bec；修复仅在 A 的
-`codex/a-pr36-issue37-audit` 分支。此前连接器访问返回 404，本轮未重试或发布外部消息。
-Issue 内容阻塞已由用户粘贴正文解除。设计和本地验收冲突已解决，发布、B 签署、
-新模式实现及 C/D 联合验收分别待后续，不把本地修复写成远端完成。
+本轮发布前 SSH 确认 main 为 8f84bb4、PR #36/source branch 为 a3f5bec。
+连接器 get_pr_info 重试仍返回 404，SSH 可读写；通过非 force 的快进 push 发布，
+若 source branch 并行推进导致拒绝则先重新核对，不覆盖 B 提交。发布后 remote ref
+复核状态记录在 project_state。不能通过 SSH ref 推定 CI 或合并状态。
+Issue 内容阻塞已由用户粘贴正文解除；B 签署、新模式代码及 C/D 联合验收分别待后续。

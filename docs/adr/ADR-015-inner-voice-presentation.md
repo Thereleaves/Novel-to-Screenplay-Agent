@@ -8,6 +8,10 @@ Accepted design decision. The v0.1 acceptance clarification is applied in this b
 the v0.2 shape below is a contract baseline, **not implemented or enabled**.
 P0 remains single-chapter, linear screenplay. No production Prompt change is made.
 
+The concrete future request/state/error/rolebook specification and owner task index are
+in [the v0.2 implementation contract](../../notes/contracts/inner_voice_v0.2_implementation_contract.md).
+It is a written implementation specification, not implemented runtime or generated OpenAPI.
+
 ## Context
 
 `screenplay_generate@v0.1` explicitly places NARRATOR / INNER_VOICE in ACTION with
@@ -29,6 +33,8 @@ The legacy positive fixture also contains explicit psychological text.
    separately requires text equality after removing whitespace; punctuation is significant.
    VISUALIZE/PARAPHRASE need semantic review, not forced copying of the line text.
    No-line QUOTE validation remains the existing known limitation.
+   UI/export already consume these labels, so unverified no-line QUOTE has a display
+   risk. Track it as IV-Q-01; do not claim no consumers or verified verbatim fidelity.
 5. The archived PR #36 block 0009 is accepted for source fidelity under this explicitly
    clarified legacy policy; visualization is NOT_COVERED. This is an A policy clarification,
    not evidence that the original visualization-only criterion passed. The scene is
@@ -76,6 +82,11 @@ The v0.2 DialogueLine adds `inner_voice_owner_id: str | null = null`:
 - If attribution is changed later, invalidate the affected screenplay and old/new owner
   rolebooks through the existing fixed correction mapping.
 
+The paired `inner_voice_owner_review_status` (NOT_REQUIRED/PENDING/APPROVED) and
+`inner_voice_owner_evidence_span_ids` fields, approval/reopen operations and fixed
+invalidation are specified in the implementation contract. Source speaker review is
+separate. Only a trusted review operation may establish APPROVED ownership.
+
 Add `ScreenplayBlockType.VOICE_OVER` in v0.2; use existing line_id and speaker_id:
 
 | Source | Selected mode | Block | Output speaker |
@@ -97,7 +108,8 @@ Add `ScreenplayBlockType.VOICE_OVER` in v0.2; use existing line_id and speaker_i
 - QUOTE fidelity still applies independently to any line-linked block. A VOICE_OVER
   block may be QUOTE or a semantically reviewed rewrite; voice channel does not dictate
   the fidelity label. Do not expand the no-line QUOTE rule as part of this change.
-- Rolebook derivation includes character-owned VOICE_OVER, retaining a voice-over marker
+- RolebookLineReference v0.2 requires `block_id` and `presentation` (DIALOGUE/VOICE_OVER).
+  Rolebook derivation includes character-owned VOICE_OVER, retaining this voice-over marker
   and source line reference; narrator voices stay outside character rolebooks. Rolebook
   text consistency is against the canonical block, without independently regenerating it.
 - Rendering/Markdown/Word distinguish VOICE_OVER from ACTION and spoken DIALOGUE,
@@ -133,3 +145,6 @@ A has made the scope/default/representation decisions; B can independently prepa
 examples and research now. Implementation of new modes remains version-gated. Issue #37
 may close as a design decision once this record is published and follow-up tasks are
 tracked; neither the external issue nor PR #36 is closed/merged by this local change.
+
+Repository task IDs IV-A-01/02, IV-B-01, IV-C-01, IV-D-01 and IV-Q-01 track implementation,
+research and label display risk without implying external GitHub issues already exist.

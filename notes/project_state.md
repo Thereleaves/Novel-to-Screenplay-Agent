@@ -230,8 +230,16 @@ vs1b:
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
 issue37:
   design: ADR015_ACCEPTED_LOCAL / NOT_PUBLISHED_OR_MERGED
+  publication: READY_TO_PUSH / TARGET_A_BRANCH_AND_PR36_FAST_FORWARD
+  remote_a_branch: codex/a-pr36-issue37-audit
+  remote_pr36_branch: workbuddy/b-4a27757d
   legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNATURE_PENDING
   future_contract: VOICE_OVER_BLOCK / EXPLICIT_MODES / LEGACY_DEFAULT / REVIEWED_INNER_OWNER
+  implementation_spec: WRITTEN_NOT_IMPLEMENTED / notes/contracts/inner_voice_v0.2_implementation_contract.md
+  owner_review: SEPARATE_STATUS_EVIDENCE / SET_INNER_VOICE_OWNER_AND_REOPEN_SPECIFIED
+  rolebook_marker: BLOCK_ID_PRESENTATION_SPECIFIED / NOT_IMPLEMENTED
+  quote_display_risk: EXISTING_UI_EXPORT_CONSUMERS / TRACKED_IV_Q_01 / GUARD_SCOPE_UNCHANGED
+  followup_tasks: IV_A_01_02 / IV_B_01 / IV_C_01 / IV_D_01 / IV_Q_01
   new_modes_runtime: NOT_IMPLEMENTED_OR_ENABLED
   profile_defaults: RESEARCH_ONLY / NOT_APPROVED
   reply: notes/handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md
@@ -834,6 +842,11 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 # 14. Update Log
 
 ## 2026-09-30
+
+- 复审修正 O1 的下游影响：TransformationBadge 与导出代码已消费 QUOTE，未校验标签存在
+  展示风险，登记 IV-Q-01；保真守卫范围不变。新增 v0.2 实施规格，补齐归属审核状态/证据、
+  接受与 reopen、错误/receipt/事务/显式 resume、失效传播及角色本 block_id/presentation。
+  本次补充仅改文档；新运行能力和 OpenAPI 仍待实现，旧版回归通过数不抵充新版验收。
 
 - A 已读取 Issue #37 完整正文并通过 ADR-015 做出裁定：v0.1 允许有来源的内心文本
   作为 ACTION/null 保留，视觉化单独记录；场景 1 按此兼容政策接受，不追认原视觉化判据通过。
