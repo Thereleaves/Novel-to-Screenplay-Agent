@@ -232,8 +232,16 @@ vs1b:
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
 issue37:
   design: ADR015_ACCEPTED_LOCAL / NOT_PUBLISHED_OR_MERGED
+  publication: READY_TO_PUSH / TARGET_A_BRANCH_AND_PR36_FAST_FORWARD
+  remote_a_branch: codex/a-pr36-issue37-audit
+  remote_pr36_branch: workbuddy/b-4a27757d
   legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNATURE_PENDING
   future_contract: VOICE_OVER_BLOCK / EXPLICIT_MODES / LEGACY_DEFAULT / REVIEWED_INNER_OWNER
+  implementation_spec: WRITTEN_NOT_IMPLEMENTED / notes/contracts/inner_voice_v0.2_implementation_contract.md
+  owner_review: SEPARATE_STATUS_EVIDENCE / SET_INNER_VOICE_OWNER_AND_REOPEN_SPECIFIED
+  rolebook_marker: BLOCK_ID_PRESENTATION_SPECIFIED / NOT_IMPLEMENTED
+  quote_display_risk: EXISTING_UI_EXPORT_CONSUMERS / TRACKED_IV_Q_01 / GUARD_SCOPE_UNCHANGED
+  followup_tasks: IV_A_01_02 / IV_B_01 / IV_C_01 / IV_D_01 / IV_Q_01
   new_modes_runtime: NOT_IMPLEMENTED_OR_ENABLED
   profile_defaults: RESEARCH_ONLY / NOT_APPROVED
   reply: notes/handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md
