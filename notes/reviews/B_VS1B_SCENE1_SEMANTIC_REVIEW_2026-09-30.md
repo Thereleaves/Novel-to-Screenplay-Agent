@@ -71,6 +71,7 @@
 
 1. 为无 `line_id` 块定义 `transformation_type` 语义与校验（如 QUOTE 仅限逐字、压缩转写用 COMPRESS/PARAPHRASE），或收窄该字段在 ACTION/SCENE_HEADING 块上的合法取值域；需 A 评估对 normalizer 与现有测试的影响。
 2. **B 已定向（2026-09-30，待 A 评估实施）：内心话呈现改为「默认画外音（V.O.）＋视觉化细分选项」。** B 的理由：剧本语境下内心话的自然形态是 V.O.；视觉化适用于舞台剧/话剧剧本或有明确要求的改编剧本（且舞台剧亦常有旁白说明），不应作为唯一取向。建议形态：两项作为用户可选的细分选项，默认 V.O.，两个方向都要支持。涉及面（需 A 评估后版本化实施，B 不自行改动）：`screenplay_generate` prompt 规则与 `notes/eval/vs1b_scene_acceptance_v0.1.md` §3 文本、Domain `ScreenplayBlock` 的 V.O. 呈现表达（新块类型或标记字段，二选一由 A 定）、normalizer 的 INNER_VOICE 映射与校验（「DIALOGUE 必有 cast 内 speaker」的铁律需保留等价约束，防旁白伪装通道被滥用）、前端渲染、离线正例 vs1b-sem-001 的 SEM-001-3 及相关 fixture。本次验收不受影响：块 0009 按现行契约维持 PASS。
+   - **扩展（2026-09-30 晚）：本条已与「旁白声部构成细分」（纯角色内心旁白 / 纯第三者旁白 / 混合，默认混合）及「目标剧本类型 profile」合并为体系化提案，见 Issue [#37](https://github.com/Thereleaves/Novel-to-Screenplay-Agent/issues/37)，待 A 审阅。**
 
 ## 8. 结论与边界
 
