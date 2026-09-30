@@ -12,13 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-30
-status: A_JOINT_ACCEPTANCE_LOCAL_VERIFIED / C_PR34_REASSIGN_FIX_REQUIRED / RESUME_SCHEDULING_DEFERRED
+status: A_JOINT_ACCEPTANCE_CODE_PUSHED_VERIFIED / C_PR34_REASSIGN_FIX_REQUIRED / RESUME_SCHEDULING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_THROUGH_PR33_MERGED
+  push_status: A_JOINT_ACCEPTANCE_CODE_PUSHED_VERIFIED / MAIN_C_D_B_HEADS_UNCHANGED
+  published_code_commit: 9599f57d65ffca0a4fd2403a4052579841f50dac
   inspected: true
   default_branch: main
   inspected_branch: origin/pr34
@@ -847,6 +848,8 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   npm audit 0 vulnerabilities。不是对 D 旧分支的全量门禁，不冒充远端 CI 或真实端到端联调。
 - C PR #34 的远端 head、D 分支及 main 未被本轮自动修改；A 的补丁、边界与 C/D 接收步骤
   写入 `notes/handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md`。
+- A 补丁提交 `9599f57` 已推送到独立 A 分支，经 `git ls-remote` 核实；同次核实 main、
+  C、D 与 B PR #36 的源分支 head 均保持不变。PR 创建、远端 CI 与合并状态未冒称完成。
 
 ## 2026-09-29
 
