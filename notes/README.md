@@ -27,3 +27,5 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 - [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)
 - [A Mainline Integration Handoff — 2026-09-23](handoffs/a-mainline-integration-2026-09-23.md)
+- [A 回复 B：Issue #37 裁定与交付](handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md)
+- [ADR-015：内心话呈现与旧版验收](../docs/adr/ADR-015-inner-voice-presentation.md)

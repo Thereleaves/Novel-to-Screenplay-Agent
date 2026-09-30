@@ -1,6 +1,10 @@
-# A：PR #36 审计与 Issue #37 待核对项
+# A：PR #36 审计与 Issue #37 裁定修复记录
 
 日期：2026-09-30。审计基线：`main@8f84bb4`；PR #36 head：`a3f5becf07022d43133b2fc0ca7213a548d150c3`。
+
+最新状态：用户已提供 Issue #37 完整正文并接受分阶段处理方向。A 的本地修复已完成：
+ADR-015、验收说明、SEM-001-3、B 评审论证与当前状态已对齐。原发现保留供追溯；
+远端 PR #36 尚未修改/合并，Issue #37 尚未发布回复或关闭。新呈现模式尚未实现。
 
 ## 已核实的材料
 
@@ -16,18 +20,37 @@ A 独立复核结果：19 个块，12/12 台词引用各一次，11/11 人物台
 
 O1 无 line_id 块的 QUOTE 缺少强制校验是现有已知边界，本次不自行扩展已接受的保真规则。候选 INNER_VOICE 是否成为正式标注与输出是否满足某种呈现方式，是两个分别需要裁定的结论。
 
-## Issue #37 实施前需核对的内容
+## Issue #37 裁定与修复
 
-PR §7 只摘要了「默认 V.O. / 可选视觉化」「纯角色内心旁白 / 纯第三者旁白 / 混合」「目标剧本类型 profile」。Issue 正文尚未读到，不能依据摘要宣称已完成设计或实现。取得正文后至少核对以下共享契约影响：
+完整正文已读取。决策见 [ADR-015](../../docs/adr/ADR-015-inner-voice-presentation.md)，
+可发送给 B 的完整回复见 [handoff](../handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md)。
 
-- 目标剧本类型、声部构成和内心呈现方式应分别表达，定义默认值和组合合法性。
-- DIALOGUE 的非空 cast 内 speaker 约束应保留；不能用空 speaker 的 DIALOGUE 伪装新画外音通道。
-- 当前 INNER_VOICE 的 canonical speaker_id 为 null，没有确定性的「内心所属角色」字段。若新模式要求角色署名，须说明可信归属来源及未确认归属的处理，不能自动猜测角色。
-- 单一声部模式如何处理另一类已确认台词，需要与 exactly-once 对齐；不能为满足模式直接删除 line_id 或改写原始 speaker_type。
-- Prompt、normalizer、Domain、OpenAPI、前端渲染、Rolebook/导出和 fixture 的兼容性与版本门槛需明确；旧 v0.1 产物不能被静默当成新呈现通道。
+- 原 P1 已解决为明确的 A 兼容政策：允许来源支持的心理文本通过 v0.1 intent，
+  但视觉化记 NOT_COVERED；不以未来默认值或相邻动作宣称旧视觉化判据通过。
+- 原 P2 引用论证已修正：exactly-once 和 QUOTE 逐字校验分别成立。
+- 原 P2 当前状态已同步为 A_ACCEPTED_LEGACY_POLICY；B 对本次 A 修订的复核签署仍待交付。
+- 下一版设计采用 VOICE_OVER 块、独立的 inner_voice_mode/narrator_mode、LEGACY 默认，
+  来源复核的 inner_voice_owner_id。DIALOGUE invariant 保留；未确认内心归属零调用暂停；
+  不引入混合旁白默认或按目标类型自动切换；选项需冻结到 run/产物。
+- 新 shape 使用 0.2，旧路径保留 0.1；Domain、raw、Prompt、OpenAPI、存储、角色本、
+  前端和导出必须协调验证后才启用。这是契约设计，并非代码已具备这些能力。
+- profile 四轴与分层组合进入小范围调研；分支、多视角、分镜不扩入当前 P0。
 
 ## 验证与访问状态
 
-`git diff --check origin/main...HEAD` 通过；VS1B 语义 fixture 与 runner 相关测试通过（环境条件跳过项仍为跳过）。私有产物的机械计数及人物台词逐字/归属/置信度复核通过。
+使用既有虚拟环境运行：
 
-当前 GitHub 连接器身份为 authurlord；其可访问仓库列表没有 Novel-to-Screenplay-Agent，对 PR #36 / Issue #37 返回 404。代码通过既有 SSH 访问取得。需提供 Issue #37 正文或恢复该仓库的连接器访问后继续具体修复；本记录不表示 Issue 已解决，也不作合并动作。
+```bash
+python -m pytest -o addopts='' -q tests/agent/test_screenplay_normalization.py tests/agent/test_vs1b_semantic_fixtures.py tests/test_vs1b_runner.py tests/domain tests/agent/test_public_contract.py
+```
+
+结果：123 passed、16 skipped。跳过来自参数化测试仅适用部分 fixture 的条件，
+不是新模式已经通过的证明。新增检查覆盖旧版内心 QUOTE / VISUALIZE 引用、QUOTE
+不允许改写、源结构不被修改，以及 v0.1 raw 拒绝未来 VOICE_OVER 类型。
+Ruff 对修改的 Python 测试通过；`git diff --check` 通过。
+既有私有产物的机械复核结论不变，无新真实 Provider 调用。
+
+本轮 SSH fetch 再次确认 main 为 8f84bb4、PR #36 head 为 a3f5bec；修复仅在 A 的
+`codex/a-pr36-issue37-audit` 分支。此前连接器访问返回 404，本轮未重试或发布外部消息。
+Issue 内容阻塞已由用户粘贴正文解除。设计和本地验收冲突已解决，发布、B 签署、
+新模式实现及 C/D 联合验收分别待后续，不把本地修复写成远端完成。

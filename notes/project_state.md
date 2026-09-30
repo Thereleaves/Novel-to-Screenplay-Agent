@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-09-30
-status: MAINLINE_RECONCILED / PR31_PR32_PR33_MERGED / VS1B_ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_SCENE1_PASS
+status: MAINLINE_RECONCILED / VS1B_SCENE1_ACCEPTED_LEGACY_POLICY / ISSUE37_DESIGN_DECIDED_LOCAL / NEW_MODES_NOT_IMPLEMENTED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -35,7 +35,7 @@ clarification:
   status: MERGED_MAIN_VERIFIED
 review:
   b_semantic_matrix: COMPLETE
-  b_vs1b_scene1_semantic: PASS_2026-09-30 / SEE_NOTES_REVIEWS_B_VS1B_SCENE1_SEMANTIC_REVIEW
+  b_vs1b_scene1_semantic: B_REPORTED_PASS / A_ACCEPTED_ADR015_LEGACY_POLICY / VISUALIZATION_NOT_COVERED
   b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
   c_final_review: PR7_MERGED_MAIN_VERIFIED
@@ -219,15 +219,22 @@ vs1a_real_structure_extraction:
   cross_owner_diff: ZERO
   real_provider: OFFICIAL_STRUCTURE_TRANSPORT_AND_SCHEMA_PASS / NORMALIZATION_VARIANCE_OBSERVED
   semantic_quality: CHARACTER_ALIAS_GATES_FAIL / PROMPT_ONLY_ROUTE_STOPPED
-  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING / FULL_CHAPTER_PENDING
+  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY / FULL_CHAPTER_PENDING
 vs1b:
   prompt_runtime: PR27_MERGED_MAIN_VERIFIED
   raw_normalizer_review_gate: PR29_MERGED_MAIN_VERIFIED
   one_scene_fake_integration: PR30_MERGED_MAIN_VERIFIED
   merged_main: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
   real_provider_calls: 1
-  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / B_SEMANTIC_PENDING
+  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
+issue37:
+  design: ADR015_ACCEPTED_LOCAL / NOT_PUBLISHED_OR_MERGED
+  legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNATURE_PENDING
+  future_contract: VOICE_OVER_BLOCK / EXPLICIT_MODES / LEGACY_DEFAULT / REVIEWED_INNER_OWNER
+  new_modes_runtime: NOT_IMPLEMENTED_OR_ENABLED
+  profile_defaults: RESEARCH_ONLY / NOT_APPROVED
+  reply: notes/handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md
 a_review_acceptance:
   status: IMPLEMENTED / PR32_MERGED_MAIN_VERIFIED
   pr: 32
@@ -694,7 +701,7 @@ Evidence Coverage       target ≈ 0.95+
 - [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
 - [ ] Baseline B0 ready —— 既有口径，本批未变更
 - [x] Baseline B1 ready —— **PR #33 已合并**：9 个可重放样例、验收说明、alias/character 失败分类及 Golden 非人物台词候选标注；候选语义标注须经 A 确认后才作为正式门禁依据
-- [x] Agent B2 ready —— B 的场景 1 语义复核已完成（2026-09-30）：逐判据 PASS / NOT_COVERED，无语义失败项；候选 INNER_VOICE（场景 1 line 0012）首次真实检验通过；私有输出经受控渠道交接并核对 SHA-256。记录见 `notes/reviews/B_VS1B_SCENE1_SEMANTIC_REVIEW_2026-09-30.md`。此结果不替代整章或上游结构提取质量验收
+- [x] Agent B2 场景 1 评审已交付 —— B 原报 PASS；A 按 ADR-015 的旧版兼容政策接受，内心来源保真通过、视觉化 NOT_COVERED，正式 V.O. 尚未实现。A 修订已落文档，待 B 复核签署；不替代整章、上游抽取或端到端验收
 - [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属）；首批回填：场景 1 真实样本确定性错误 0、语义失败 0（观察项与口径缺口见 B 记录 §5）；整章运行后继续回填
 
 # 10. Decisions / ADR Status
@@ -819,13 +826,23 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **A 已完成 Golden 场景 1 的真实诊断与确定性复核；由 B 按 B1 标准验收语义。
-> C 完成原子保存、接口响应契约及后续实际调度，D 在已发布的 API 上接入；
-> 完整章节主流程须等单场景联合验收。**
+> **A 已明确 ADR-015 旧版兼容规则并接受场景 1，视觉化与正式画外音能力未获验证。
+> B 复核本次文档修订，独立准备成对样例和小范围类型调研；A 后续实施新版本契约。
+> 当前优先验收 C 的保存/API 与 D 的接入，单场景端到端通过后再推进整章。
+> Issue #37 裁定与回复仅在本地 feature branch，未发布、未关闭 issue、未合并 PR #36。**
 
 # 14. Update Log
 
 ## 2026-09-30
+
+- A 已读取 Issue #37 完整正文并通过 ADR-015 做出裁定：v0.1 允许有来源的内心文本
+  作为 ACTION/null 保留，视觉化单独记录；场景 1 按此兼容政策接受，不追认原视觉化判据通过。
+- A 跨 owner 修订 B 的验收说明、SEM-001-3 与 PR #36 记录，修正 exactly-once/QUOTE
+  混淆与全局 V.O. 默认论证；Prompt/runtime/Golden 均未修改。B 后续复核签署。
+- 下一版契约确定独立 VOICE_OVER、显式呈现选项、LEGACY 默认及来源审核的内心归属；
+  四轴 profile 暂作调研。运行实现/API/UI/export 接入仍未完成，当前 scope 保持 P0。
+- 新增旧版内心引用/保真与未来块拒绝的回归检查；详细测试结果见 A 审计记录。
+  回复文件：`notes/handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md`。本次不产生新真实模型调用。
 
 - B 完成场景 1 真实样本语义验收：产物 SHA-256 与 A 诊断记录一致；冻结 beats 三条全部落点；
   逐判据 PASS / NOT_COVERED，无语义失败项；候选 INNER_VOICE（场景 1 line 0012）首次真实
