@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -26,6 +26,23 @@ from packages.domain import (
     ValidationReport,
 )
 from packages.infra.llm import LLMProvider
+
+
+class _BoundedInvocation:
+    """Observe actual logical dispatch, including unclassified helper failures."""
+
+    def __init__(self, provider: LLMProvider) -> None:
+        self.provider = provider
+        self.logical_calls: Literal[0, 1] = 0
+
+    async def generate_json(self, **kwargs: Any) -> BaseModel:
+        if self.logical_calls:
+            raise RuntimeError("Single-scene execution permits one logical call")
+        self.logical_calls = 1
+        return await self.provider.generate_json(**kwargs)
+
+    async def generate_text(self, **kwargs: Any) -> str:
+        raise RuntimeError("Single-scene execution requires structured output")
 
 
 class SingleSceneCandidate(BaseModel):
@@ -184,6 +201,7 @@ async def execute_single_scene(
     current = AgentState.model_validate(state.model_dump(mode="python"))
     canonical = StoryStructure.model_validate(structure.model_dump(mode="python"))
     spans = [SourceSpan.model_validate(span.model_dump(mode="python")) for span in source_spans]
+    invocation = _BoundedInvocation(provider)
     calls: Literal[0, 1] = 0
     try:
         if (
@@ -248,16 +266,15 @@ async def execute_single_scene(
             )
 
         current = _with_state(current, task=Task.ADAPT_SCENE)
-        calls = 1  # VS1B's classified context failures override this with zero.
         adapted = await run_vs1b_one_scene(
-            provider,
+            invocation,
             canonical,
             spans,
             scene_id=scene_id,
             state=current,
             target_format=target_format,
         )
-        calls = adapted.logical_calls
+        calls = invocation.logical_calls
         current = adapted.state
         if adapted.task_status == "NOT_RUN":
             return SingleSceneExecutionResult(
@@ -301,12 +318,15 @@ async def execute_single_scene(
         )
     except VS1BExecutionError as exc:
         return _failure(
-            current, code=exc.code, logical_calls=exc.logical_calls, cause_type=exc.cause_type
+            current,
+            code=exc.code,
+            logical_calls=invocation.logical_calls,
+            cause_type=exc.cause_type,
         )
     except Exception as exc:  # noqa: BLE001 -- Safe workflow boundary, not cancellation handling.
         return _failure(
             current,
             code="SINGLE_SCENE_STAGE_FAILED",
-            logical_calls=calls,
+            logical_calls=invocation.logical_calls,
             cause_type=type(exc).__name__,
         )
