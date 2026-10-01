@@ -10,9 +10,10 @@ A 的内存执行链已实现并通过 fake-first 验证：
 
 - 分支：`codex/a-single-scene-orchestration-20261001`。
 - 基线：A 后端联合验收分支 `fc2821a`；包含 C PR #34 基线及 A 改派/decision_id 修复。
-- 已推送代码：`6004aa929a59f74bac018d9c6e9440e10513445e`。
+- 功能代码：`6004aa929a59f74bac018d9c6e9440e10513445e`；最新调用计数修复：
+  `ac3f035762d8c4a1f3034aa049cadbd9fbce1a6a`。
 - 不混入待 D 验收的前端代码；没有修改 C 的 storage/API、Domain、Prompt 或 CI。
-- 43 新测试；全量 524 passed / 16 skipped，Ruff、compileall、pip check 通过。
+- 45 新测试；全量 526 passed / 16 skipped，Ruff、compileall、pip check 通过。
 - 没有真实模型调用、PR 创建、远端 CI 通过或 main 合并的完成声明。
 
 ## 最小阅读顺序

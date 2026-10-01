@@ -19,7 +19,7 @@ repository:
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: A_CANDIDATE_CODE_PUSHED / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
-  published_code_commit: 6004aa929a59f74bac018d9c6e9440e10513445e
+  published_code_commit: ac3f035762d8c4a1f3034aa049cadbd9fbce1a6a
   inspected: true
   default_branch: main
   inspected_branch: origin/codex/a-single-scene-joint-acceptance-20260930
@@ -585,7 +585,7 @@ Stretch:
 ## A5 — Integration
 
 2026-10-01 增量：A 内部 `execute_single_scene()` 已完成 ADAPT → DERIVE → VERIFY，
-返回完整但未发布的候选包。新增 43 测试；全量 524 passed / 16 skipped。
+返回完整但未发布的候选包。新增 45 测试；全量 526 passed / 16 skipped。
 生产 resume 仍未调用该入口，原子发布和 validation/run 绑定待 C 确认接入；
 不宣称完整生产闭环、多场景或真实模型验证已完成。材料见
 `notes/handoffs/A_SINGLE_SCENE_ORCHESTRATION_2026-10-01.md`。
@@ -848,10 +848,11 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 - 用户已把完整 A/C/D 分工文档发给组员；没有将发送通知等同于组员确认接收。
 - 查询远端 main/C/D 源分支没有新提交，从后端 `fc2821a` 创建独立 A 工作树/分支，
   避免依赖未合入的 D UI，也保留原工作树用户 notes 的全部未提交改动。
-- 新增 A-owned typed candidate pipeline、原创合成 fixture 和 43 失败/成功门禁测试，
+- 新增 A-owned typed candidate pipeline、原创合成 fixture 和 45 失败/成功门禁测试，
   只接受整个结构为一个场景；不改 C storage/API、共享 Domain/Prompt 或前端。
-- 通过全量 524 passed / 16 skipped、Ruff、compileall、pip check 与 diff 检查。
-- 代码 `6004aa9` 已推送本 A 分支；新增 AI_HANDOFF、内部契约和 C 接入 handoff。
+- 通过全量 526 passed / 16 skipped、Ruff、compileall、pip check 与 diff 检查。
+- 功能 `6004aa9`、调用计数修复 `ac3f035` 已推送本 A 分支；新增 AI_HANDOFF、
+  内部契约和 C 接入 handoff。实际 logical dispatch 计数与第二次调用拒绝有回归证明。
 - READY_TO_PUBLISH 仍为 VERIFY/RUNNING；生产 resume、原子发布、validation 绑定
   与 D 真后端验收未完成，没有新 PR、远端 CI 或 main merge 的完成声明。
 
