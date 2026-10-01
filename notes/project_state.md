@@ -18,8 +18,8 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: D_FRONTEND_FIX_LOCAL_VERIFIED_PENDING_PUSH / SOURCE_BRANCHES_UNCHANGED
-  published_code_commit: PENDING_CURRENT_BRANCH_COMMIT
+  push_status: D_FRONTEND_FIX_PUSHED_SSH_VERIFIED / SOURCE_BRANCHES_UNCHANGED
+  published_code_commit: a2c68e67b978c560e0dc5e30e3dbafb9b4cdf490
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -867,6 +867,8 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   npm audit 0 vulnerabilities。保留大 chunk 和上游 deprecation 警告，不冒充远端 CI。
 - 新增审计报告与 AI_HANDOFF，更新前端 README 和全局 Next Action；真实生产调度、
   原子发布、刷新恢复、C/A 合并与远端验收仍在后续范围。
+- 实现提交 `a2c68e6` 推送到独立 A 修复分支，经 SSH refs 核实；main、D `29a935c`、
+  C `c580323` 和 B `0211131` 均未改变。提交后再次生成 OpenAPI，无 tracked diff。
 
 ## 2026-09-30
 

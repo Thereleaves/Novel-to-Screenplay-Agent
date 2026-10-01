@@ -23,6 +23,8 @@ D 新分支相对 main 为 **100 behind / 4 ahead**；相对 C/A 联合验收分
 
 修复交付分支：`codex/a-d-frontend-audit-20261001`。原工作树未提交的 notes/PDF 等
 保留；不覆盖 D/C/B 源分支，不修改 main，不声称发现或创建了 D 的新 PR。
+实现提交 `a2c68e67b978c560e0dc5e30e3dbafb9b4cdf490` 已推送并通过 SSH refs 核实；
+同时核实 main/D/C/B 源分支仍为表中 revision。后续文档同步不改变已验证代码。
 
 ## 2. 发现、影响与修复
 

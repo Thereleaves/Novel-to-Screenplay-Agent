@@ -7,7 +7,9 @@
 D `codex/frontend-integration@29a935c` 原交付不能原样合并。A 已在独立分支
 `codex/a-d-frontend-audit-20261001` 修复真实队列、幂等身份、契约生成、显式 resume、
 Drawer 请求循环、null validation、异步串项目和缺失角色本导出等问题。
-本地验收通过；本文件首次记录时尚待 commit/push 的远端核实，见发布同步记录。
+本地验收通过；实现提交 `a2c68e67b978c560e0dc5e30e3dbafb9b4cdf490` 已推送，经 SSH
+`git ls-remote` 核实修复分支 head。随后交接文档同步不改变已验证的实现。main、D、C、
+B 源分支仍为下述/审计报告的原 revision，未被本轮修改。未创建或合并 PR。
 
 基线：main `8f84bb4`；C PR #34 原 head `c580323`；A 联合验收 `fc2821a`。
 前端修复分支包含 C/A 联合验收先决代码，**不是 main 已合并状态**。后端/Domain/
