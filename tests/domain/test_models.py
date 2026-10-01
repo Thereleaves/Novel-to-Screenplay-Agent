@@ -13,10 +13,35 @@ from packages.domain import (
     Scene,
     ScreenplayBlock,
     SourceSpan,
+    Task,
     ValidationReport,
 )
 
 correction_rule_adapter = TypeAdapter(CorrectionRule)
+
+
+def test_extract_structure_task_additive_contract() -> None:
+    previous_values = {
+        "PARSE_SOURCE",
+        "INDEX_SOURCE_SPANS",
+        "RESOLVE_CHARACTERS",
+        "SPLIT_SCENES",
+        "ATTRIBUTE_DIALOGUE",
+        "ADAPT_SCENE",
+        "DERIVE_ROLEBOOK",
+        "VALIDATE_REFERENCES",
+        "VALIDATE_EVIDENCE",
+        "VALIDATE_ROLEBOOK",
+        "REPAIR_SCENE",
+        "EXPORT_MARKDOWN",
+        "EXPORT_DOCX",
+    }
+    adapter = TypeAdapter(Task)
+
+    assert Task.EXTRACT_STRUCTURE.value == "EXTRACT_STRUCTURE"
+    assert adapter.dump_json(Task.EXTRACT_STRUCTURE) == b'"EXTRACT_STRUCTURE"'
+    assert adapter.validate_python("EXTRACT_STRUCTURE") is Task.EXTRACT_STRUCTURE
+    assert {task.value for task in Task if task is not Task.EXTRACT_STRUCTURE} == previous_values
 
 
 def make_block(**overrides: object) -> ScreenplayBlock:

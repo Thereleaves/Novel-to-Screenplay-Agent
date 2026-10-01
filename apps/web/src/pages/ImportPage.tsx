@@ -26,7 +26,7 @@ import { useStore } from '@/store/useStore'
 import { getDemoNovelText, uploadSource } from '@/services/runService'
 
 const { TextArea } = Input
-const { Title, Text } = Typography
+const { Text } = Typography
 const { Dragger } = Upload
 
 export default function ImportPage() {
@@ -42,7 +42,7 @@ export default function ImportPage() {
 
   // Load project if not already set (handles page refresh)
   useEffect(() => {
-    if (projectId && !currentProject) {
+    if (projectId && currentProject?.id !== projectId) {
       loadProject(projectId)
     }
   }, [projectId, currentProject, loadProject])
@@ -111,6 +111,7 @@ export default function ImportPage() {
     }
 
     setAnalyzing(true)
+    const epoch = useStore.getState().workspaceEpoch
 
     // Step 1: Upload source document (separate try/catch — if this fails,
     // we must NOT start a run. e.g. 409 "project already has source document")
@@ -125,6 +126,11 @@ export default function ImportPage() {
           file: uploadedFile,
           filename: fileName,
         })
+        if (useStore.getState().workspaceEpoch !== epoch) {
+          setUploading(false)
+          setAnalyzing(false)
+          return
+        }
         useStore.getState().setSourceDocumentId(result.documentId)
       } else {
         // Text paste mode — send as text field
@@ -133,6 +139,11 @@ export default function ImportPage() {
           text,
           filename: fileName,
         })
+        if (useStore.getState().workspaceEpoch !== epoch) {
+          setUploading(false)
+          setAnalyzing(false)
+          return
+        }
         useStore.getState().setSourceDocumentId(result.documentId)
       }
     } catch (uploadErr) {
@@ -148,6 +159,7 @@ export default function ImportPage() {
     // startRun starts polling for status updates automatically.
     try {
       await startRun(projectId)
+      if (useStore.getState().currentRun?.projectId !== projectId) return
       message.success('解析任务已创建，正在运行 INGEST → ANALYZE...')
       navigate(`/projects/${projectId}/structure`)
     } catch (runErr) {
@@ -157,7 +169,7 @@ export default function ImportPage() {
     }
   }
 
-  if ((!currentProject && projectId) || projectLoading) {
+  if ((currentProject?.id !== projectId && projectId) || projectLoading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
         <Spin tip="加载中..." />

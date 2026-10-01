@@ -9,12 +9,8 @@
  *
  * 2. Frontend-only mock contracts for endpoints that are NOT part of the
  *    Runtime five-endpoint contract (see .dumate/inbox/C_D_RUNTIME_OPENAPI_RESPONSE_MODELS.md).
- *    Only the review *items* listing DTO remains here — it is not covered by
- *    the Runtime contract and still awaits a C-side items contract.
- *
- * 3. Request bodies for review accept / resume (the contract issue only
- *    publishes *response* models; requests are derived from the existing
- *    D2 review flow).
+ *    The legacy review-items DTO is used only by Mock mode. Real mode derives
+ *    its queue from canonical structure, without an unpublished listing API.
  *
  * Anything declared by the generated OpenAPI schema (five Runtime endpoints:
  * structure / spans / review-accept / resume / results, plus the shared
@@ -116,16 +112,4 @@ export interface ReviewItemsResponse {
   structure_artifact_id: string
   pending_count: number
   items: ReviewItemDTO[]
-}
-
-/* ─── Runtime request bodies (contract issue publishes responses only) ───── */
-
-/** POST /api/runs/{run_id}/reviews/{review_id}/accept — request body */
-export interface ReviewAcceptRequest {
-  decision_id: string
-  expected_structure_artifact_id: string
-  expected_speaker_id: string
-  action: ReviewAction
-  /** Required when action is REASSIGN_SPEAKER */
-  to_character_id?: string
 }

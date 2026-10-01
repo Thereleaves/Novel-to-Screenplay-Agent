@@ -9,11 +9,10 @@
  *   from `src/api/types.ts` and return raw DTOs.
  * - Services MUST convert DTOs to view models via `src/adapters/`.
  * - Pages MUST NOT import from this file or from `types.ts`.
- * - Mock-only endpoints (structure / screenplay / rolebook / validation /
- *   export) are kept in `_mockEndpoints` section, clearly labeled.
- * - The `USE_MOCK_API` flag switches the **Phase-1 endpoints** between
- *   real fetch and a mock-server fixture.  Mock-only endpoints always
- *   return mock data regardless of this flag.
+ * - Runtime structure / spans / accept / resume / results use the actual
+ *   FastAPI OpenAPI types and fetch when USE_MOCK_API is false.
+ * - Legacy mock-only convenience methods are retained for demo callers;
+ *   production pages consume the canonical runtime paths through services.
  */
 
 import type {
@@ -32,6 +31,7 @@ import type {
   ResumeResponse,
   ReviewStatus,
   Scene,
+  ScreenplayBlock,
 } from './types'
 import {
   mockProjects,
@@ -67,12 +67,8 @@ import {
  * When `true`, Phase-1 endpoints return mock-server fixtures instead of
  * hitting the real backend.  Set to `false` once the backend is running.
  *
- * Mock-only endpoints (structure, screenplay, rolebook, validation,
- * review, export) behave differently based on this flag:
- * - USE_MOCK_API === true: return mock/demo data (demo mode)
- * - USE_MOCK_API === false: throw ApiError "该功能暂未接通后端" so the
- *   UI can show a clear "not available" placeholder instead of silently
- *   mixing mock data with real project data.
+ * Runtime paths use real fetch when false. Legacy mock-only convenience
+ * endpoints explicitly reject real mode rather than silently mixing data.
  *
  * D1 default: `false` — use real backend.  Toggle to `true` for offline
  * development.  The UI displays a clear "Mock Mode" banner when active.
@@ -206,7 +202,8 @@ async function apiRequest<T>(
       message,
       res.status,
       bodyObj.detail,
-      bodyObj.error_code as string | undefined,
+      ((bodyObj.detail && typeof bodyObj.detail === 'object' && !Array.isArray(bodyObj.detail))
+        ? (bodyObj.detail as Record<string, unknown>).code : bodyObj.error_code) as string | undefined,
       res.status >= 500 || bodyObj.retryable === true,
     )
   }
@@ -608,9 +605,7 @@ export async function acceptReviewDecision(
       )
     }
 
-    const itemIndex = state.items.findIndex(
-      (i) => i.decision_id === body.decision_id,
-    )
+    const itemIndex = state.items.findIndex((i) => i.dialogue_line_id === reviewId)
     if (itemIndex === -1) {
       throw new ApiError('评审项不存在', 404, 'decision_id not found')
     }
@@ -664,7 +659,6 @@ export async function acceptReviewDecision(
       item.speaker_type = 'CHARACTER'
       item.review_status = 'CONFIRMED'
       item.review_required = false
-      item.confidence = Math.max(item.confidence, 0.85)
     }
 
     // Bump version
@@ -679,8 +673,8 @@ export async function acceptReviewDecision(
     const runStatus: RunStatusResponse = {
       run_id: runId,
       project_id: state.projectId,
-      phase: 'REVIEW',
-      status: remainingPending === 0 ? 'COMPLETED' : 'WAITING_REVIEW',
+      phase: remainingPending === 0 ? 'ADAPT' : 'REVIEW',
+      status: remainingPending === 0 ? 'PENDING' : 'WAITING_REVIEW',
       progress: 1.0 - remainingPending / Math.max(state.items.length, 1),
       review_required: remainingPending > 0,
       result_artifact_id: state.structureArtifactId,
@@ -752,7 +746,7 @@ export async function getRunResults(runId: string): Promise<RunResultsResponse> 
       }),
       screenplay: {
         artifact_id: `screenplay:${projectId}:v001`,
-        type: 'SCREENPLAY',
+        type: 'screenplay',
         version: 1,
         schema_version: '0.1',
         content: {
@@ -763,7 +757,7 @@ export async function getRunResults(runId: string): Promise<RunResultsResponse> 
             id: s.id,
             source_scene_id: s.source_scene_id,
             cast_ids: s.cast_ids,
-            blocks: s.blocks.map((b) => ({
+            blocks: s.blocks.map((b): ScreenplayBlock => ({
               id: b.id,
               scene_id: b.scene_id,
               block_type:
@@ -784,7 +778,7 @@ export async function getRunResults(runId: string): Promise<RunResultsResponse> 
       },
       rolebooks: Object.values(mockRolebooks).map((rb) => ({
         artifact_id: `rolebook:${rb.character_id}:v${rb.version}`,
-        type: 'ROLEBOOK',
+        type: 'rolebook',
         version: rb.version,
         schema_version: '0.1',
         content: {
@@ -796,7 +790,7 @@ export async function getRunResults(runId: string): Promise<RunResultsResponse> 
             core: {
               character_id: rb.character_id,
               scene_id: entry.scene_id,
-              scene_order: entry.scene_number,
+              scene_order: Math.max(0, entry.scene_number - 1),
               line_ids: rb.lines.filter((l) => l.scene_id === entry.scene_id).map((l) => l.line_id),
               lines: rb.lines.filter((l) => l.scene_id === entry.scene_id).map((l) => ({
                 line_id: l.line_id,
@@ -813,7 +807,7 @@ export async function getRunResults(runId: string): Promise<RunResultsResponse> 
       })),
       validation: {
         artifact_id: `validation:${projectId}:v001`,
-        type: 'VALIDATION',
+        type: 'validation',
         version: 1,
         schema_version: '0.1',
         content: {

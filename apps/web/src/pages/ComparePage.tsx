@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Card, Row, Col, Typography, Space, Tag, Empty, Divider, Tooltip, Alert, Button, Spin, message, Result } from 'antd'
+import { Card, Row, Col, Typography, Space, Tag, Empty, Tooltip, Alert, Button, Spin, message, Result } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
   WarningOutlined, ExclamationCircleOutlined, InfoCircleOutlined,
@@ -12,7 +12,7 @@ import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
 import type { ScreenplayBlockVM, SourceSpanVM } from '@/types/viewModels'
 
-const { Title, Text, Paragraph } = Typography
+const { Text } = Typography
 
 export default function ComparePage() {
   const { projectId } = useParams<{ projectId: string }>()
@@ -36,6 +36,7 @@ export default function ComparePage() {
     loadRunResults,
     loadStoryStructure,
     loadSourceSpans,
+    error: runtimeError,
   } = useStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -55,7 +56,7 @@ export default function ComparePage() {
         // - getSourceSpans  → original-text spans for the uploaded source.
         // With no scheduled run (no runId) the store sets the *NotAvailable
         // flags so this page shows "暂未接通" instead of claiming completion.
-        const runId = currentRun?.runId ?? ''
+        const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
         const sourceId = currentSourceId ?? ''
         await Promise.all([
           loadRunResults(runId),
@@ -75,14 +76,6 @@ export default function ComparePage() {
           return
         }
 
-        if (
-          !state.screenplay ||
-          !state.validationReport ||
-          !state.characters ||
-          state.characters.length === 0
-        ) {
-          throw new Error('加载对照数据失败')
-        }
       } catch (err) {
         const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
         if (!isNotAvailable) {
@@ -122,10 +115,10 @@ export default function ComparePage() {
     )
   }
 
-  if (error || !screenplay || !validationReport || !characters || characters.length === 0) {
+  if (error || runtimeError || !screenplay || !characters || characters.length === 0) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Empty description={error || '加载失败'} />
+        <Empty description={error || runtimeError || '剧本尚未就绪，请先完成复核并继续生成'} />
       </div>
     )
   }
@@ -140,7 +133,7 @@ export default function ComparePage() {
     ? allBlocks.filter((b) => b.source_span_ids.includes(selectedSpan.id))
     : []
 
-  const issues = validationReport.issues
+  const issues = validationReport?.issues ?? []
 
   const renderBlock = (block: ScreenplayBlockVM) => {
     const isHighlighted = selectedSpan && block.source_span_ids.includes(selectedSpan.id)
@@ -241,7 +234,7 @@ export default function ComparePage() {
         <ExportPanel
           screenplay={screenplay}
           characters={characters}
-          rolebook={rolebooks[0]}
+          rolebooks={rolebooks}
           projectId={projectId ?? 'proj_demo'}
         />
       )}
@@ -334,6 +327,7 @@ export default function ComparePage() {
             styles={{ body: { maxHeight: 600, overflow: 'auto' } }}
           >
             <Space direction="vertical" size="small" style={{ width: '100%' }}>
+              {!validationReport && <Text type="secondary">校验报告尚未就绪</Text>}
               {issues.map((issue, idx) => {
                 const colorMap = {
                   error: 'red',

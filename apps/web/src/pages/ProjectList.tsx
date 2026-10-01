@@ -21,6 +21,7 @@ import {
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
+import { USE_MOCK_API } from '@/api/client'
 import { useEffect, useState } from 'react'
 import type { ProjectVM, ProjectStatusVM } from '@/types/viewModels'
 
@@ -131,6 +132,7 @@ export default function ProjectList() {
                     />,
                     <Popconfirm
                       key="delete"
+                      disabled={!USE_MOCK_API}
                       title="删除项目"
                       description="将删除所有数据与文件，不可恢复。确认删除？"
                       onConfirm={(e) => {
@@ -142,7 +144,8 @@ export default function ProjectList() {
                       okButtonProps={{ danger: true }}
                     >
                       <DeleteOutlined
-                        style={{ color: '#e05555' }}
+                        title={USE_MOCK_API ? '仅从 Mock 列表移除' : '删除项目尚未接入后端'}
+                        style={{ color: USE_MOCK_API ? '#e05555' : '#6b7080', cursor: USE_MOCK_API ? 'pointer' : 'not-allowed' }}
                         onClick={(e) => e.stopPropagation()}
                       />
                     </Popconfirm>,

@@ -169,12 +169,34 @@ const span: SourceSpanVM = {
 /* ─── tests ─────────────────────────────────────────────────────────────── */
 
 describe('ComparePage: runtime consumption', () => {
+  it('renders evidence and screenplay when the validation report is still null', async () => {
+    Object.assign(mocks.state, {
+      currentRun: run, currentSourceId: 'doc_01', screenplay, validationReport: null,
+      characters: [char], sourceSpans: [span], rolebooks: [],
+      screenplayNotAvailable: false, validationNotAvailable: false,
+      rolebookNotAvailable: false, charactersNotAvailable: false,
+    })
+    render(<ComparePage />)
+    expect(await screen.findByText('校验报告尚未就绪')).toBeInTheDocument()
+    expect(screen.getAllByText(/你们追得还真紧/).length).toBeGreaterThan(0)
+  })
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(mocks.state.loadRunResults as ReturnType<typeof vi.fn>).mockResolvedValue(undefined)
     vi.mocked(mocks.state.loadStoryStructure as ReturnType<typeof vi.fn>).mockResolvedValue(undefined)
     vi.mocked(mocks.state.loadSourceSpans as ReturnType<typeof vi.fn>).mockResolvedValue(undefined)
     cleanup()
+    mocks.state.error = null
+  })
+
+  it('shows a real request failure instead of calling it a not-ready artifact', async () => {
+    Object.assign(mocks.state, { currentRun: run, currentSourceId: 'doc_01',
+      screenplay: null, characters: [char], error: '读取产物失败：500',
+      screenplayNotAvailable: false, validationNotAvailable: false,
+      rolebookNotAvailable: false, charactersNotAvailable: false })
+    render(<ComparePage />)
+    expect(await screen.findByText('读取产物失败：500')).toBeInTheDocument()
+    expect(screen.queryByText('剧本尚未就绪，请先完成复核并继续生成')).not.toBeInTheDocument()
   })
 
   it('renders "暂未接通" when the backend has not scheduled a run', async () => {

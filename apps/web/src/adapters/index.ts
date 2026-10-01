@@ -267,10 +267,10 @@ function toCharacterVM(dto: Character): CharacterVM {
     role_type: (dto.role_type as CharacterVM['role_type']) ?? 'supporting',
     traits: dto.traits ?? [],
     // Backend Contract has no knowledge/confidence/review_status per character.
-    // Default to an empty knowledge boundary and high confidence — the UI must
+    // Default to an empty knowledge boundary and unknown confidence — the UI must
     // NOT fabricate pending-review items for data the backend doesn't express.
     knowledge: [],
-    confidence: 1,
+    confidence: null,
     review_status: 'CONFIRMED',
   }
 }
@@ -279,7 +279,7 @@ function toCharacterVMList(dtos: Character[] | undefined): CharacterVM[] {
   return (dtos ?? []).map(toCharacterVM)
 }
 
-function toSceneVM(dto: Scene, index: number): SceneVM {
+function toSceneVM(dto: Scene, _index: number): SceneVM {
   return {
     id: dto.id,
     chapter_id: dto.chapter_id,
@@ -321,6 +321,7 @@ function toDialogueLineVMList(dtos: DialogueLine[] | undefined): DialogueLineVM[
 
 export function toStructureVM(dto: StructureSnapshotResponse): StructureVM {
   return {
+    runStatus: toRunStatusVM(dto.run_status),
     artifactId: dto.artifact_id,
     version: dto.version,
     schemaVersion: dto.schema_version,
@@ -355,7 +356,7 @@ function toScreenplaySceneVM(scene: ScreenplayScene): ScreenplaySceneVM {
       text: b.text,
       source_span_ids: b.source_span_ids ?? [],
       transformation_type: b.transformation_type,
-      confidence: b.confidence ?? 1,
+      confidence: b.confidence ?? null,
       rationale: b.rationale ?? null,
     })),
   }
@@ -376,7 +377,7 @@ function toRolebookVM(envelope: RolebookEnvelope): RolebookVM {
   const scenes = content.scenes ?? []
   const sceneEntries: RolebookSceneEntryVM[] = scenes.map((s) => ({
     scene_id: s.core.scene_id,
-    scene_number: s.core.scene_order,
+    scene_number: s.core.scene_order + 1,
     goal: s.enrichment?.objective ?? '',
     location: s.enrichment?.scene_summary ?? '',
   }))
@@ -425,10 +426,17 @@ function toValidationReportVM(envelope: ValidationEnvelope): ValidationReportVM 
 export function toRunResultsVM(dto: RunResultsResponse): RunResultsVM {
   return {
     runStatus: dto.run_status ? toRunStatusVM(dto.run_status) : null,
-    screenplay: dto.screenplay ? toScreenplayVM(dto.screenplay) : null,
-    rolebooks: (dto.rolebooks ?? []).map(toRolebookVM),
-    validationReport: dto.validation ? toValidationReportVM(dto.validation) : null,
+    screenplay: dto.screenplay ? toScreenplayVM(asEnvelope<ScreenplayEnvelope>(dto.screenplay, 'screenplay', 'scenes')) : null,
+    rolebooks: (dto.rolebooks ?? []).map((item) => toRolebookVM(asEnvelope<RolebookEnvelope>(item, 'rolebook', 'character_id'))),
+    validationReport: dto.validation ? toValidationReportVM(asEnvelope<ValidationEnvelope>(dto.validation, 'validation', 'issues')) : null,
   }
+}
+
+function asEnvelope<T>(envelope: RunResultsResponse['rolebooks'][number], type: string, key: string): T {
+  if (envelope.type !== type || !(key in envelope.content)) {
+    throw new Error(`Invalid ${type} artifact envelope`)
+  }
+  return envelope as T
 }
 
 /* ─── Runtime: POST /runs/{run_id}/resume (202) ─────────────────────────── */

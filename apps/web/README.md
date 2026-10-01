@@ -1,213 +1,95 @@
 # 小说转剧本 Agent · 前端
 
-> P0 前端 Foundation — Mock-first 开发中
+截至 2026-10-01：D runtime 接线已由 A 审计修复，五个 Runtime endpoint 使用正式
+FastAPI OpenAPI。浏览器模拟回归通过，不代表生产调度或真实 LLM 端到端验收完成。
 
-## 当前状态
+## 基线与启动
 
-| 模块 | 状态 | 说明 |
-|------|------|------|
-| React + TypeScript + Vite | IMPLEMENTED | 基础框架搭建完成 |
-| Ant Design 5 暗色主题 | IMPLEMENTED | 主题配置完成 |
-| Zustand 状态管理 | IMPLEMENTED | 全局状态已接入 |
-| Mock 数据 | IMPLEMENTED / MOCK | 所有页面均可 mock 浏览 |
-| Import / Project 页 | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
-| Structure Review | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
-| Screenplay | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
-| Rolebook | IMPLEMENTED / MOCK | 静态交互可用，未接真实 API |
-| Evidence / Export | IMPLEMENTED / MOCK | 浏览器端纯函数实现，未接后端导出 API |
-| Domain Types | PROVISIONAL | 使用 Mock types，对齐 v0.1.2 核心字段 |
-| RunStatus | PROVISIONAL / WAITING_FOR_A2_OPENAPI | Phase/Task mock，等 A2 正式 contract |
-| Real backend integration | NOT_IMPLEMENTED | 待 OpenAPI 接入 |
-| Service / Adapter 层 | IMPLEMENTED | Import、Structure、RunStatus 主路径已抽到 service |
-| Vitest 单元测试 | IMPLEMENTED | exporter + mock contract 纯函数测试 |
-| Playwright E2E | PLANNED | smoke 测试已编写，待浏览器环境就绪 |
-| SSE | STRETCH | 已预留接口，P0 不承诺可用 |
-| Idempotency | STRETCH | 已预留接口，P0 不承诺可用 |
-| TipTap 编辑器 | PLANNED | P1 实现，当前为静态展示 |
-| OpenAPI generated client | WAITING_FOR_OPENAPI | 待 C 提供 openapi.json |
+本交付分支 `codex/a-d-frontend-audit-20261001` 合并了 D 的
+`codex/frontend-integration@29a935c` 与 C/A 单场景联合验收分支 `fc2821a`。
+后者仍未进入 main；部署时前后端必须采用相同基线，不能只把本前端接到旧 main API。
 
-## 技术栈
-
-- React 18 + TypeScript
-- Vite 5 构建
-- Ant Design 5（暗色主题）
-- Zustand 状态管理
-- React Router 6
-- Vitest 单元测试
-- Playwright E2E（PLANNED）
-
-## 目录结构
-
-```
-apps/web/
-├── src/
-│   ├── api/              # API 客户端（预留 OpenAPI 接入点）
-│   ├── components/       # 公共组件
-│   ├── layouts/          # 主布局
-│   ├── mock/             # Mock 数据 + Provisional types
-│   │   ├── types.ts      # Mock/Provisional 类型（非 canonical）
-│   │   ├── data.ts       # Mock 数据
-│   │   └── __tests__/    # Mock contract 单元测试
-│   ├── pages/            # 6 个页面
-│   ├── services/         # Service/Adapter 层（当前 → mock，未来 → OpenAPI）
-│   ├── store/            # Zustand 全局状态
-│   ├── utils/            # 工具函数（exporter 等）
-│   │   └── __tests__/    # exporter 单元测试
-│   ├── App.tsx           # 路由配置
-│   ├── main.tsx          # 入口文件
-│   └── index.css         # 全局样式
-├── tests/
-│   └── e2e/              # Playwright smoke 测试（PLANNED）
-├── index.html
-├── package.json
-├── vite.config.ts
-├── vitest.config.ts
-├── playwright.config.ts
-├── tsconfig.json
-├── .eslintrc.cjs
-└── .gitignore
-```
-
-## 快速开始
+技术栈：React 18、TypeScript、Vite 8、React Router 7、Ant Design 5、Zustand。
+这些工具版本沿用已验证的 main/recovery 工程链；未引入新框架或 P1 编辑器。
 
 ```bash
-# 安装依赖
 cd apps/web
-npm install
-
-# 启动开发服务器
+npm ci
 npm run dev
-# → http://localhost:5173
+```
 
-# 构建
-npm run build
+默认使用真实 API，开发代理指向 `http://localhost:8000`。`src/api/client.ts` 的
+`USE_MOCK_API` 目前显式为 false；离线演示需在本地改为 true，不把该改动提交为
+生产接线结果。Mock 页面不是集成验收凭证。环境文件、密钥不可提交。
 
-# Lint
+路由：`/projects`，以及 `/projects/:projectId/{import,structure,screenplay,rolebook,compare}`。
+当前 run/source ID 来自本次导入会话；刷新页面不具备恢复已运行项目的 discovery API。
+缺少 run 时页面显式显示未接通，不推断运行已完成。
+
+## 类型和数据流
+
+```text
+真实 FastAPI app
+  → openapi.json
+  → src/api/generated-schema.d.ts
+  → API client → Service/Adapter → ViewModel → 页面
+```
+
+生成命令（需要安装后端 Python 依赖）：
+
+```bash
+PYTHON=/path/to/project/.venv/bin/python npm run openapi:generate
+git diff --exit-code -- openapi.json src/api/generated-schema.d.ts
+```
+
+不使用临时 `openapi-schema.json` 或手写假路由构造契约。
+请求 `AcceptReviewRequest` 与五个响应模型均从真实 OpenAPI 导入；`manual-contracts.ts`
+仅保留上传 unknown 响应及 legacy Mock queue 等尚未发布的本地类型。
+`mock/types.ts` 与 ViewModel 不是第二套 Domain contract。
+
+## Runtime 行为
+
+| 能力 | 当前行为 |
+|---|---|
+| 结构 | GET run structure，返回 canonical Characters/Scenes/DialogueLine |
+| 证据 | GET source spans，按 source_span_ids 精确关联 |
+| 复核队列 | 从 canonical `review_status=PENDING` 推导，不调用 Mock-only 列表 API |
+| 确认/改派 | POST canonical dialogue review ID；独立 decision_id，同会话相同请求重试复用 |
+| 版本冲突 | 409 后刷新当前结构版本，不无条件重放旧请求 |
+| 继续生成 | 仅 ADAPT/PENDING 且无未决 review 时允许，显式 POST resume |
+| 202 | 仅表示请求被接受；不表示产物生成或校验完成 |
+| 结果 | GET results；支持 lowercase ArtifactEnvelope，null/[] 为未就绪 |
+| 校验 | validation=null 时仍可展示已有剧本/证据，不捏造校验通过 |
+| 切换项目/运行 | 清理旧数据，丢弃切换前的异步响应与轮询回调 |
+
+APPROVED 的低 confidence 台词不会再次进入复核队列。缺少置信度时显示未提供，
+不填 1.0、不因人工审批抬高分数。UNKNOWN 的 expected_speaker_id 可为 null。
+改派候选限制在当前 scene.cast_ids 内；最终合法性由服务端验证。
+
+真实模式禁用未接后端的删除项目；合并/拆分场景、legacy inline 归属编辑和失败阶段
+重试也不伪装成可保存的操作。人物/场景级其他 review 没有对应 acceptance 接口时
+仍会阻挡 resume，不把空的台词队列称作全部完成。
+
+## 导出边界
+
+浏览器本地导出 Markdown、HTML-based Word `.doc`、ViewModel JSON。
+Word 不是原生 DOCX，JSON 不是持久化的 canonical ArtifactEnvelope。
+角色本列表来自 runtime results；缺失角色本时禁止预览/下载，不能回退导出剧本。
+当前没有后端导出 API，不修改项目为 EXPORTED，不新增 P1 导出框架。
+
+## 验证
+
+```bash
 npm run lint
-
-# 单元测试
-npm run test
-
-# E2E 测试（需安装 Playwright 浏览器）
-# npx playwright install chromium
+npm test
+npm run build
+npm audit --audit-level=high
+npx playwright install chromium
 npm run e2e
 ```
 
-> 当前使用 Mock 数据，无需后端即可浏览全部页面交互。
-> 接入真实 API 后，service 层将替换 mock 调用为 OpenAPI client。
+Runtime 浏览器回归通过 Playwright route 提供合成响应；对应 JSON fixture 同时由
+Python 的真实 C response models 和 A validators 验证。该测试不调用 LLM、SQLite
+生产发布事务或真实调度器。本机 Node 25 的通过不能替代远端 Node 24 CI。
 
-## 页面列表
-
-| 页面 | 路径 | 状态 |
-|------|------|------|
-| 项目首页 | `/projects` | IMPLEMENTED / MOCK |
-| 导入页 | `/import` | IMPLEMENTED / MOCK |
-| 结构确认页 | `/structure` | IMPLEMENTED / MOCK |
-| 剧本页 | `/screenplay` | IMPLEMENTED / MOCK |
-| 角色本页 | `/rolebook` | IMPLEMENTED / MOCK |
-| 对照页 / 导出 | `/compare` | IMPLEMENTED / MOCK |
-
-> 路由当前为静态路径，未实现 `:projectId` 参数化路由。
-> 接入真实 API 后将改为参数化路由。
-
-## 公共组件
-
-| 组件 | 状态 |
-|------|------|
-| RunDrawer | MOCK（含 Phase/Task 展示） |
-| StageProgress | MOCK |
-| ConfidenceBadge | MOCK |
-| EvidenceLevelTag | MOCK |
-| TransformationBadge | MOCK |
-| SourceSpanLink | MOCK |
-| VersionMeta | MOCK |
-| ImpactPreview | MOCK |
-| ExportPanel | MOCK（浏览器端纯函数导出） |
-
-## Service / Adapter 层
-
-| Service | 覆盖页面 | 状态 |
-|---------|----------|------|
-| projectService | Import, ProjectList | IMPLEMENTED → mock |
-| structureService | StructureConfirm | IMPLEMENTED → mock |
-| screenplayService | Screenplay, Rolebook, Compare, RunDrawer | IMPLEMENTED → mock |
-
-> 当前 service 层返回 mock 数据，后续接入 OpenAPI 后替换为 generated client 调用。
-
-## Mock 类型说明
-
-### 为什么类型在 `mock/types.ts`？
-
-当前前端类型为 Mock / Provisional，不是 canonical Domain Contract。
-
-- 正式类型将从后端 OpenAPI 生成（FastAPI → openapi.json → TypeScript）
-- 当前字段尽量与 Domain Contract v0.1.2 对齐
-- 页面通过 service 层消费数据，后续可直接替换为 OpenAPI client
-- 所有 Mock 类型保留 `Mock` 前缀，不伪装为 canonical contract
-
-### 已对齐 v0.1.2 的核心字段
-
-- `schema_version = "0.1"`
-- `Character.canonical_name`
-- `StoryStructure.dialogues`（非 dialogue_lines）
-- `ScreenplayBlock.id`（非 block_id）
-- `SourceSpan.original_text / normalized_text`
-- P0 Correction: `ALIAS_REMAP` / `REASSIGN_SPEAKER`（typed payload）
-- `CorrectionRule.payload`: `MockAliasRemapPayload | MockReassignSpeakerPayload`
-- DIALOGUE block → `speaker_id` 非空
-- Evidence: `source_span_ids` 或 `ADDITION + rationale`
-- `ValidationIssue.block_id`（非 id）
-
-### 已对齐 A2 canonical runtime contract 的字段
-
-- `MockRunStatus`: `PENDING | RUNNING | WAITING_REVIEW | COMPLETED | FAILED`
-- `MockAgentRun.run_id`（非 id）
-- `MockAgentRun.review_required` / `result_artifact_id`
-- `MockAgentRun.phase` / `task` 分离
-- Phase: `INGEST | ANALYZE | REVIEW | ADAPT | DERIVE | VERIFY | REPAIR | EXPORT`
-
-### Mock / Provisional 的内容
-
-- RunStatus / AgentRun — 等 A2 正式 Phase/Task 设计
-- SSE 事件接口 — Stretch，P0 不承诺
-- Idempotency-Key — Stretch，P0 不承诺
-- 409 / expected_version — Stretch
-
-## 导出功能
-
-**当前状态：IMPLEMENTED / MOCK（浏览器端纯函数实现）**
-
-支持 3 种格式 × 3 种范围：
-
-| 格式 | 范围 | 状态 |
-|------|------|------|
-| Markdown | 完整剧本 / 角色本 / 全部 | 浏览器端生成 |
-| Word (.doc) | 完整剧本 / 角色本 | HTML-based，Word 可打开 |
-| JSON | 全部 | 完整结构化数据 |
-
-后端导出 API 接入后，将切换为服务端生成。
-
-## 配色规范
-
-- 置信度：绿 ≥0.85 / 黄 0.70-0.85 / 红 <0.70
-- 变换类型：QUOTE 绿 / PARAPHRASE 黄 / VISUALIZE 蓝 / COMPRESS 紫 / ADDITION 红
-- 证据等级：E1 深绿 → E5 浅红
-
-## 后续计划
-
-### P0 待接入
-- [ ] C 提供 OpenAPI schema → 生成 TypeScript client
-- [ ] A2 完成 → 正式 Phase/Task 运行状态
-- [ ] 替换 service 层 mock 为真实 API 调用
-- [ ] Playwright 浏览器环境就绪 → smoke test PASS
-
-### P1
-- [ ] TipTap 富文本编辑器集成
-- [ ] 用户触发的局部重写
-- [ ] 完整 E2E 测试覆盖
-- [ ] 项目级记忆 / 跨章节
-
-### Stretch
-- [ ] SSE 实时事件
-- [ ] Idempotency-Key 幂等
-- [ ] 乐观锁 / 409 冲突处理
+详见 `notes/reviews/A_D_FRONTEND_AUDIT_2026-10-01.md` 与 `notes/AI_HANDOFF.md`。

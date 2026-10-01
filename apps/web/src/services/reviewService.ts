@@ -6,18 +6,23 @@
  * from `@/api/types.ts` or `@/api/client.ts` directly.
  *
  * acceptReviewDecision uses the Runtime endpoint
- * POST /api/runs/{run_id}/reviews/{review_id}/accept (review_id = decision_id).
- * review items listing is still mock-only (awaiting C's items contract).
+ * POST /api/runs/{run_id}/reviews/{review_id}/accept.
+ * The queue is derived from the canonical structure; review identity is NOT
+ * the request decision_id (which is an independent idempotency key).
  */
 
 import {
   getReviewItems as apiGetReviewItems,
   acceptReviewDecision as apiAcceptReviewDecision,
+  getRunStructure,
+  getSourceSpans,
+  USE_MOCK_API,
 } from '@/api/client'
 import type { ReviewAcceptRequest } from '@/api/types'
 import {
   toReviewItemsVM,
   toReviewAcceptResultVM,
+  toSourceSpanVM,
 } from '@/adapters'
 import type {
   ReviewItemsVM,
@@ -30,9 +35,36 @@ import type {
 export async function getReviewItems(
   projectId: string,
   runId: string,
+  sourceId?: string | null,
 ): Promise<ReviewItemsVM> {
-  const dto = await apiGetReviewItems(projectId, runId)
-  return toReviewItemsVM(dto)
+  if (USE_MOCK_API) return toReviewItemsVM(await apiGetReviewItems(projectId, runId))
+  const snapshot = await getRunStructure(runId)
+  if (snapshot.run_status.project_id !== projectId) throw new Error('运行不属于当前项目')
+  const spans = sourceId ? (await getSourceSpans(projectId, sourceId)).spans : []
+  const story = snapshot.structure
+  const items = (story.dialogues ?? []).filter((line) => line.review_status === 'PENDING').map((line) => {
+    const scene = (story.scenes ?? []).find((item) => item.id === line.scene_id)
+    return {
+      // UI row identity only. submitReviewDecision generates the actual decision_id.
+      decisionId: line.id,
+      dialogueLineId: line.id,
+      sceneId: line.scene_id,
+      text: line.text,
+      speakerId: line.speaker_id ?? null,
+      speakerName: story.characters?.find((c) => c.id === line.speaker_id)?.canonical_name ?? line.speaker_type,
+      speakerType: line.speaker_type,
+      confidence: line.confidence,
+      evidenceLevel: line.evidence_level,
+      reviewStatus: 'PENDING' as const,
+      reviewRequired: true,
+      sourceSpans: spans.filter((span) => line.source_span_ids?.includes(span.id)).map(toSourceSpanVM),
+      candidateCharacters: (story.characters ?? []).filter((c) => scene?.cast_ids?.includes(c.id)).map((c) => ({
+        id: c.id, canonicalName: c.canonical_name, roleType: c.role_type ?? '', confidence: null,
+      })),
+      isUnknownSpeaker: line.speaker_type === 'UNKNOWN',
+    }
+  })
+  return {runId, structureArtifactId: snapshot.artifact_id, pendingCount: items.length, items}
 }
 
 /* ─── Accept review decision ────────────────────────────────────────────── */
@@ -40,9 +72,10 @@ export async function getReviewItems(
 export interface AcceptReviewParams {
   projectId: string
   runId: string
+  reviewId: string
   decisionId: string
   expectedStructureArtifactId: string
-  expectedSpeakerId: string
+  expectedSpeakerId: string | null
   action: ReviewActionVM
   toCharacterId?: string
 }
@@ -59,7 +92,7 @@ export async function acceptReviewDecision(
   }
   const dto = await apiAcceptReviewDecision(
     params.runId,
-    params.decisionId,
+    params.reviewId,
     body,
   )
   return toReviewAcceptResultVM(dto)

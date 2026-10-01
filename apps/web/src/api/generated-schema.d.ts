@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health */
-        get: operations["health_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/projects": {
         parameters: {
             query?: never;
@@ -33,23 +16,6 @@ export interface paths {
         put?: never;
         /** Create Project */
         post: operations["create_project_api_projects_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/projects/{project_id}/sources": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Source */
-        post: operations["create_source_api_projects__project_id__sources_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -76,6 +42,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Source */
+        post: operations["create_source_api_projects__project_id__sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/sources/{source_id}/spans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Source Spans
+         * @description 原文证据：canonical SourceSpan 集合；校验 project/source 所属关系。
+         */
+        get: operations["get_source_spans_api_projects__project_id__sources__source_id__spans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -96,51 +99,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/runs/{run_id}/structure": {
+    "/api/runs/{run_id}/results": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Structure */
-        get: operations["_structure_api_runs__run_id__structure_get"];
+        /**
+         * Get Run Results
+         * @description 当前有效产物：screenplay / rolebooks / validation 引用及规范内容；未就绪不返回 mock。
+         */
+        get: operations["get_run_results_api_runs__run_id__results_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/projects/{project_id}/sources/{source_id}/spans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Spans */
-        get: operations["_spans_api_projects__project_id__sources__source_id__spans_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/runs/{run_id}/reviews/{review_id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Accept */
-        post: operations["_accept_api_runs__run_id__reviews__review_id__accept_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -156,23 +128,69 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Resume */
-        post: operations["_resume_api_runs__run_id__resume_post"];
+        /**
+         * Resume Run
+         * @description 显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。
+         *
+         *     202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度
+         *     由后续集成 PR 接线，本响应不代表剧本已生成。
+         */
+        post: operations["resume_run_api_runs__run_id__resume_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/runs/{run_id}/results": {
+    "/api/runs/{run_id}/reviews/{review_id}/accept": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Results */
-        get: operations["_results_api_runs__run_id__results_get"];
+        get?: never;
+        put?: never;
+        /**
+         * Accept Review
+         * @description 接受台词复核：receipt 重放 → 纯函数 → 原子提交 → 显式结果。
+         */
+        post: operations["accept_review_api_runs__run_id__reviews__review_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run Structure
+         * @description 结构快照：当前绑定 artifact 元数据 + canonical StoryStructure + RunStatus。
+         */
+        get: operations["get_run_structure_api_runs__run_id__structure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -186,118 +204,87 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AcceptReviewRequest
+         * @description 接受台词复核请求体（契约 §2 请求示例的严格化）。
+         */
+        AcceptReviewRequest: {
+            /**
+             * Action
+             * @default CONFIRM
+             */
+            action: string;
+            /** Decision Id */
+            decision_id: string;
+            /** Expected Speaker Id */
+            expected_speaker_id?: string | null;
+            /** Expected Structure Artifact Id */
+            expected_structure_artifact_id: string;
+            /** To Character Id */
+            to_character_id?: string | null;
+        };
+        /**
+         * AcceptReviewResponse
+         * @description ``POST /api/runs/{run_id}/reviews/{review_id}/accept``：首次提交与重放同形。
+         */
+        AcceptReviewResponse: {
+            /** Decision Id */
+            decision_id: string;
+            /** Replayed */
+            replayed: boolean;
+            run_status: components["schemas"]["RunStatus"];
+            /** Stale Artifact Ids */
+            stale_artifact_ids: string[];
+            /** Structure Artifact Id */
+            structure_artifact_id: string;
+        };
+        /**
          * AgentError
          * @description A runtime, tool, or workflow failure distinct from artifact validation.
          */
         AgentError: {
             /** Code */
             code: string;
+            detail?: components["schemas"]["JsonValue"] | null;
             /** Message */
             message: string;
             phase: components["schemas"]["Phase"];
-            task?: components["schemas"]["Task"] | null;
             /**
              * Retryable
              * @default false
              */
             retryable: boolean;
-            detail?: components["schemas"]["JsonValue"] | null;
+            task?: components["schemas"]["Task"] | null;
+        };
+        /**
+         * ArtifactEnvelope
+         * @description 产物引用 + 规范内容的统一包装；内容类型按 artifact type 区分。
+         */
+        ArtifactEnvelope: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** Content */
+            content: components["schemas"]["StoryStructure"] | components["schemas"]["CanonicalScreenplay"] | components["schemas"]["Rolebook"] | components["schemas"]["ValidationReport"];
+            /** Schema Version */
+            schema_version: string;
+            /** Type */
+            type: string;
+            /** Version */
+            version: number;
         };
         /** Body_create_source_api_projects__project_id__sources_post */
         Body_create_source_api_projects__project_id__sources_post: {
             /** File */
             file?: string | null;
             /**
-             * Text
-             * @default
-             */
-            text: string;
-            /**
              * Filename
              * @default pasted.txt
              */
             filename: string;
-        };
-        /** CreateProjectRequest */
-        CreateProjectRequest: {
-            /** Name */
-            name: string;
             /**
-             * Target Format
-             * @default short_drama
+             * Text
+             * @default
              */
-            target_format: string;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        JsonValue: unknown;
-        /**
-         * Phase
-         * @enum {string}
-         */
-        Phase: "INGEST" | "ANALYZE" | "REVIEW" | "ADAPT" | "DERIVE" | "VERIFY" | "REPAIR" | "EXPORT";
-        /** ProjectResponse */
-        ProjectResponse: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Target Format */
-            target_format: string;
-            /** Status */
-            status: string;
-            /** Current Version */
-            current_version: number;
-        };
-        /**
-         * RunLifecycleStatus
-         * @description Canonical lifecycle values shared by persistence and API adapters.
-         * @enum {string}
-         */
-        RunLifecycleStatus: "PENDING" | "RUNNING" | "WAITING_REVIEW" | "COMPLETED" | "FAILED";
-        /**
-         * RunStatus
-         * @description External projection returned by future run API endpoints.
-         */
-        RunStatus: {
-            /** Run Id */
-            run_id: string;
-            /** Project Id */
-            project_id: string;
-            phase: components["schemas"]["Phase"];
-            task?: components["schemas"]["Task"] | null;
-            status: components["schemas"]["RunLifecycleStatus"];
-            /**
-             * Progress
-             * @default 0
-             */
-            progress: number;
-            /** Review Required */
-            review_required: boolean;
-            /** Result Artifact Id */
-            result_artifact_id?: string | null;
-            error?: components["schemas"]["AgentError"] | null;
-        };
-        /**
-         * Task
-         * @enum {string}
-         */
-        Task: "PARSE_SOURCE" | "INDEX_SOURCE_SPANS" | "RESOLVE_CHARACTERS" | "SPLIT_SCENES" | "ATTRIBUTE_DIALOGUE" | "ADAPT_SCENE" | "DERIVE_ROLEBOOK" | "VALIDATE_REFERENCES" | "VALIDATE_EVIDENCE" | "VALIDATE_ROLEBOOK" | "REPAIR_SCENE" | "EXPORT_MARKDOWN" | "EXPORT_DOCX";
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
+            text: string;
         };
         /** CanonicalScreenplay */
         CanonicalScreenplay: {
@@ -316,16 +303,26 @@ export interface components {
         };
         /** Character */
         Character: {
-            /** Id */
-            id: string;
-            /** Canonical Name */
-            canonical_name: string;
             /** Aliases */
             aliases?: string[];
+            /** Canonical Name */
+            canonical_name: string;
+            /** Id */
+            id: string;
             /** Role Type */
             role_type?: string | null;
             /** Traits */
             traits?: string[];
+        };
+        /** CreateProjectRequest */
+        CreateProjectRequest: {
+            /** Name */
+            name: string;
+            /**
+             * Target Format
+             * @default short_drama
+             */
+            target_format: string;
         };
         /** CueAnchor */
         CueAnchor: {
@@ -336,54 +333,66 @@ export interface components {
         };
         /** DialogueLine */
         DialogueLine: {
+            /** Confidence */
+            confidence: number;
+            /** Cue Before */
+            cue_before?: string | null;
+            /** Emotion */
+            emotion?: string | null;
+            evidence_level: components["schemas"]["EvidenceLevel"];
             /** Id */
             id: string;
+            review_status: components["schemas"]["ReviewStatus"];
             /** Scene Id */
             scene_id: string;
+            /** Source Span Ids */
+            source_span_ids?: string[];
             /** Speaker Id */
             speaker_id?: string | null;
             speaker_type: components["schemas"]["SpeakerType"];
             /** Text */
             text: string;
-            /** Emotion */
-            emotion?: string | null;
-            /** Cue Before */
-            cue_before?: string | null;
-            /** Source Span Ids */
-            source_span_ids?: string[];
-            evidence_level: components["schemas"]["EvidenceLevel"];
-            /** Confidence */
-            confidence: number;
-            review_status: components["schemas"]["ReviewStatus"];
         };
         /**
          * EvidenceLevel
          * @enum {string}
          */
         EvidenceLevel: "E1" | "E2" | "E3" | "E4" | "E5";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        JsonValue: unknown;
         /**
-         * ResumeResponse
-         * @description POST /api/runs/{run_id}/resume — 202 (scheduling accepted)
+         * Phase
+         * @enum {string}
          */
-        ResumeResponse: {
+        Phase: "INGEST" | "ANALYZE" | "REVIEW" | "ADAPT" | "DERIVE" | "VERIFY" | "REPAIR" | "EXPORT";
+        /** ProjectResponse */
+        ProjectResponse: {
+            /** Current Version */
+            current_version: number;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Target Format */
+            target_format: string;
+        };
+        /**
+         * ResumeAcceptedResponse
+         * @description ``POST /api/runs/{run_id}/resume``（202）。
+         *
+         *     ``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT
+         *     调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。
+         */
+        ResumeAcceptedResponse: {
             /** Accepted */
             accepted: boolean;
             run_status: components["schemas"]["RunStatus"];
-        };
-        /**
-         * ReviewAcceptResponse
-         * @description POST /api/runs/{run_id}/reviews/{review_id}/accept — 200
-         */
-        ReviewAcceptResponse: {
-            /** Decision Id */
-            decision_id: string;
-            /** Structure Artifact Id */
-            structure_artifact_id: string;
-            run_status: components["schemas"]["RunStatus"];
-            /** Stale Artifact Ids */
-            stale_artifact_ids?: string[];
-            /** Replayed */
-            replayed: boolean;
         };
         /**
          * ReviewStatus
@@ -392,12 +401,12 @@ export interface components {
         ReviewStatus: "NOT_REQUIRED" | "PENDING" | "APPROVED" | "CORRECTED";
         /** Rolebook */
         Rolebook: {
+            /** Character Id */
+            character_id: string;
             /** Id */
             id: string;
             /** Project Id */
             project_id: string;
-            /** Character Id */
-            character_id: string;
             /** Scenes */
             scenes?: components["schemas"]["RolebookScene"][];
             /**
@@ -407,36 +416,13 @@ export interface components {
              */
             schema_version: "0.1";
         };
-        /**
-         * RolebookEnvelope
-         * @description Materialized rolebook result (empty list in RunResults when not ready).
-         */
-        RolebookEnvelope: {
-            /** Artifact Id */
-            artifact_id: string;
-            /**
-             * Type
-             * @default ROLEBOOK
-             * @constant
-             */
-            type: "ROLEBOOK";
-            /** Version */
-            version: number;
-            /**
-             * Schema Version
-             * @default 0.1
-             * @constant
-             */
-            schema_version: "0.1";
-            content: components["schemas"]["Rolebook"];
-        };
         /** RolebookLineReference */
         RolebookLineReference: {
+            cue_anchor?: components["schemas"]["CueAnchor"] | null;
             /** Line Id */
             line_id: string;
             /** Text */
             text: string;
-            cue_anchor?: components["schemas"]["CueAnchor"] | null;
         };
         /** RolebookScene */
         RolebookScene: {
@@ -447,147 +433,152 @@ export interface components {
         RolebookSceneCore: {
             /** Character Id */
             character_id: string;
-            /** Scene Id */
-            scene_id: string;
-            /** Scene Order */
-            scene_order: number;
             /** Line Ids */
             line_ids?: string[];
             /** Lines */
             lines?: components["schemas"]["RolebookLineReference"][];
+            /** Scene Id */
+            scene_id: string;
+            /** Scene Order */
+            scene_order: number;
         };
         /** RolebookSceneEnrichment */
         RolebookSceneEnrichment: {
-            /** Scene Summary */
-            scene_summary?: string | null;
-            /** Objective */
-            objective?: string | null;
             /** Emotion */
             emotion?: string | null;
+            /** Objective */
+            objective?: string | null;
             /** Opponent Cues */
             opponent_cues?: components["schemas"]["CueAnchor"][];
+            /** Scene Summary */
+            scene_summary?: string | null;
         };
         /**
+         * RunLifecycleStatus
+         * @description Canonical lifecycle values shared by persistence and API adapters.
+         * @enum {string}
+         */
+        RunLifecycleStatus: "PENDING" | "RUNNING" | "WAITING_REVIEW" | "COMPLETED" | "FAILED";
+        /**
          * RunResultsResponse
-         * @description GET /api/runs/{run_id}/results — 200
+         * @description ``GET /api/runs/{run_id}/results``：当前有效产物。
          *
-         *     Unmaterialized artifacts are explicit: screenplay/validation are null,
-         *     rolebooks is an empty list. Consumers must render "not ready" instead of
-         *     claiming the task completed.
+         *     未就绪语义：``screenplay=None`` 表示尚未生成；``rolebooks=[]`` 表示尚无
+         *     任何角色本；``validation=None`` 表示验证报告产物未物化（P0 现状）。
          */
         RunResultsResponse: {
-            run_status: components["schemas"]["RunStatus"];
-            screenplay?: components["schemas"]["ScreenplayEnvelope"] | null;
             /** Rolebooks */
-            rolebooks?: components["schemas"]["RolebookEnvelope"][];
-            validation?: components["schemas"]["ValidationEnvelope"] | null;
+            rolebooks: components["schemas"]["ArtifactEnvelope"][];
+            run_status: components["schemas"]["RunStatus"];
+            screenplay: components["schemas"]["ArtifactEnvelope"] | null;
+            validation: components["schemas"]["ArtifactEnvelope"] | null;
+        };
+        /**
+         * RunStatus
+         * @description External projection returned by future run API endpoints.
+         */
+        RunStatus: {
+            error?: components["schemas"]["AgentError"] | null;
+            phase: components["schemas"]["Phase"];
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /** Project Id */
+            project_id: string;
+            /** Result Artifact Id */
+            result_artifact_id?: string | null;
+            /** Review Required */
+            review_required: boolean;
+            /** Run Id */
+            run_id: string;
+            status: components["schemas"]["RunLifecycleStatus"];
+            task?: components["schemas"]["Task"] | null;
         };
         /** Scene */
         Scene: {
-            /** Id */
-            id: string;
-            /** Chapter Id */
-            chapter_id: string;
-            /** Source Span Ids */
-            source_span_ids?: string[];
-            /** Location */
-            location?: string | null;
-            time_of_day?: components["schemas"]["TimeOfDay"] | null;
-            /** Cast Ids */
-            cast_ids?: string[];
-            /** Summary */
-            summary: string;
             /** Beats */
             beats?: string[];
             /** Boundary Reason */
             boundary_reason?: string | null;
+            /** Cast Ids */
+            cast_ids?: string[];
+            /** Chapter Id */
+            chapter_id: string;
             /** Confidence */
             confidence: number;
+            /** Id */
+            id: string;
+            /** Location */
+            location?: string | null;
+            /** Source Span Ids */
+            source_span_ids?: string[];
+            /** Summary */
+            summary: string;
+            time_of_day?: components["schemas"]["TimeOfDay"] | null;
         };
         /** ScreenplayBlock */
         ScreenplayBlock: {
+            block_type: components["schemas"]["ScreenplayBlockType"];
+            /** Confidence */
+            confidence?: number | null;
             /** Id */
             id: string;
-            /** Scene Id */
-            scene_id: string;
-            block_type: components["schemas"]["ScreenplayBlockType"];
             /** Line Id */
             line_id?: string | null;
+            /** Rationale */
+            rationale?: string | null;
+            /** Scene Id */
+            scene_id: string;
+            /** Source Span Ids */
+            source_span_ids?: string[];
             /** Speaker Id */
             speaker_id?: string | null;
             /** Text */
             text: string;
-            /** Source Span Ids */
-            source_span_ids?: string[];
             transformation_type: components["schemas"]["TransformationType"];
-            /** Confidence */
-            confidence?: number | null;
-            /** Rationale */
-            rationale?: string | null;
         };
         /**
          * ScreenplayBlockType
          * @enum {string}
          */
         ScreenplayBlockType: "SCENE_HEADING" | "ACTION" | "DIALOGUE" | "PARENTHETICAL" | "TRANSITION";
-        /**
-         * ScreenplayEnvelope
-         * @description Materialized screenplay result (null in RunResults when not ready).
-         */
-        ScreenplayEnvelope: {
-            /** Artifact Id */
-            artifact_id: string;
-            /**
-             * Type
-             * @default SCREENPLAY
-             * @constant
-             */
-            type: "SCREENPLAY";
-            /** Version */
-            version: number;
-            /**
-             * Schema Version
-             * @default 0.1
-             * @constant
-             */
-            schema_version: "0.1";
-            content: components["schemas"]["CanonicalScreenplay"];
-        };
         /** ScreenplayScene */
         ScreenplayScene: {
+            /** Blocks */
+            blocks?: components["schemas"]["ScreenplayBlock"][];
+            /** Cast Ids */
+            cast_ids?: string[];
             /** Id */
             id: string;
             /** Source Scene Id */
             source_scene_id: string;
-            /** Cast Ids */
-            cast_ids?: string[];
-            /** Blocks */
-            blocks?: components["schemas"]["ScreenplayBlock"][];
         };
         /** SourceSpan */
         SourceSpan: {
-            /** Id */
-            id: string;
-            /** Document Id */
-            document_id: string;
             /** Chapter Index */
             chapter_index: number;
-            /** Paragraph Index */
-            paragraph_index: number;
-            /** Original Text */
-            original_text: string;
+            /** Document Id */
+            document_id: string;
+            /** Id */
+            id: string;
             /** Normalized Text */
             normalized_text: string;
+            /** Original Text */
+            original_text: string;
+            /** Paragraph Index */
+            paragraph_index: number;
         };
         /**
          * SourceSpansResponse
-         * @description GET /api/projects/{project_id}/sources/{source_id}/spans — 200
+         * @description ``GET /api/projects/{project_id}/sources/{source_id}/spans``：原文证据集合。
          */
         SourceSpansResponse: {
-            /** Source Id */
-            source_id: string;
             /** Project Id */
             project_id: string;
+            /** Source Id */
+            source_id: string;
             /** Spans */
             spans: components["schemas"]["SourceSpan"][];
         };
@@ -600,10 +591,10 @@ export interface components {
         StoryStructure: {
             /** Characters */
             characters?: components["schemas"]["Character"][];
-            /** Scenes */
-            scenes?: components["schemas"]["Scene"][];
             /** Dialogues */
             dialogues?: components["schemas"]["DialogueLine"][];
+            /** Scenes */
+            scenes?: components["schemas"]["Scene"][];
             /**
              * Schema Version
              * @default 0.1
@@ -613,18 +604,23 @@ export interface components {
         };
         /**
          * StructureSnapshotResponse
-         * @description GET /api/runs/{run_id}/structure — 200
+         * @description ``GET /api/runs/{run_id}/structure``：结构快照。
          */
         StructureSnapshotResponse: {
             /** Artifact Id */
             artifact_id: string;
-            /** Version */
-            version: number;
+            run_status: components["schemas"]["RunStatus"];
             /** Schema Version */
             schema_version: string;
             structure: components["schemas"]["StoryStructure"];
-            run_status: components["schemas"]["RunStatus"];
+            /** Version */
+            version: number;
         };
+        /**
+         * Task
+         * @enum {string}
+         */
+        Task: "PARSE_SOURCE" | "INDEX_SOURCE_SPANS" | "EXTRACT_STRUCTURE" | "RESOLVE_CHARACTERS" | "SPLIT_SCENES" | "ATTRIBUTE_DIALOGUE" | "ADAPT_SCENE" | "DERIVE_ROLEBOOK" | "VALIDATE_REFERENCES" | "VALIDATE_EVIDENCE" | "VALIDATE_ROLEBOOK" | "REPAIR_SCENE" | "EXPORT_MARKDOWN" | "EXPORT_DOCX";
         /**
          * TimeOfDay
          * @enum {string}
@@ -635,40 +631,30 @@ export interface components {
          * @enum {string}
          */
         TransformationType: "QUOTE" | "PARAPHRASE" | "VISUALIZE" | "COMPRESS" | "ADDITION";
-        /**
-         * ValidationEnvelope
-         * @description Materialized validation result (null in RunResults when not ready).
-         */
-        ValidationEnvelope: {
-            /** Artifact Id */
-            artifact_id: string;
-            /**
-             * Type
-             * @default VALIDATION
-             * @constant
-             */
-            type: "VALIDATION";
-            /** Version */
-            version: number;
-            /**
-             * Schema Version
-             * @default 0.1
-             * @constant
-             */
-            schema_version: "0.1";
-            content: components["schemas"]["ValidationReport"];
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
         };
         /** ValidationIssue */
         ValidationIssue: {
-            /** Issue Code */
-            issue_code: string;
-            severity: components["schemas"]["ValidationSeverity"];
-            /** Message */
-            message: string;
             /** Affected Ids */
             affected_ids?: string[];
+            /** Issue Code */
+            issue_code: string;
+            /** Message */
+            message: string;
             /** Repairable */
             repairable: boolean;
+            severity: components["schemas"]["ValidationSeverity"];
         };
         /** ValidationReport */
         ValidationReport: {
@@ -700,28 +686,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
     list_projects_api_projects_get: {
         parameters: {
             query?: never;
@@ -775,6 +739,37 @@ export interface operations {
             };
         };
     };
+    create_analyze_run_api_projects__project_id__runs_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_source_api_projects__project_id__sources_post: {
         parameters: {
             query?: never;
@@ -810,24 +805,25 @@ export interface operations {
             };
         };
     };
-    create_analyze_run_api_projects__project_id__runs_analyze_post: {
+    get_source_spans_api_projects__project_id__sources__source_id__spans_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 project_id: string;
+                source_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RunStatus"];
+                    "application/json": components["schemas"]["SourceSpansResponse"];
                 };
             };
             /** @description Validation Error */
@@ -872,7 +868,105 @@ export interface operations {
             };
         };
     };
-    _structure_api_runs__run_id__structure_get: {
+    get_run_results_api_runs__run_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResultsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_run_api_runs__run_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeAcceptedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_review_api_runs__run_id__reviews__review_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_structure_api_runs__run_id__structure_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -903,14 +997,11 @@ export interface operations {
             };
         };
     };
-    _spans_api_projects__project_id__sources__source_id__spans_get: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                project_id: string;
-                source_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -921,110 +1012,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceSpansResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    _accept_api_runs__run_id__reviews__review_id__accept_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-                review_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewAcceptResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    _resume_api_runs__run_id__resume_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResumeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    _results_api_runs__run_id__results_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunResultsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

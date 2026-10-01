@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Card, Row, Col, Tree, Table, Tag, Space, Button, Input, Select, Tabs, Badge, Modal,
+  Card, Row, Col, Tree, Table, Tag, Space, Button, Select, Badge, Modal,
   Typography, Empty, message, Alert, Spin, Tooltip, Result,
 } from 'antd'
 import {
@@ -9,21 +9,19 @@ import {
   ExclamationCircleOutlined, ReloadOutlined, CheckOutlined, SwapOutlined,
   FileTextOutlined,
 } from '@ant-design/icons'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
-import ImpactPreview from '@/components/ImpactPreview'
 import type { CharacterVM, DialogueLineVM, StructureVM } from '@/types/viewModels'
 import type { ReviewItemVM } from '@/types/viewModels'
 import { ApiError } from '@/api/client'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 
 type TabKey = 'scenes' | 'characters' | 'dialogues' | 'pending' | 'review'
 
 export default function StructureConfirm() {
-  const navigate = useNavigate()
   const { projectId } = useParams<{ projectId: string }>()
   const {
     storyStructure,
@@ -42,9 +40,11 @@ export default function StructureConfirm() {
     submitReviewDecision,
     clearReviewConflict,
     currentRun,
+    resumeCurrentRun,
+    runLoading,
   } = useStore()
-  const [characters, setCharacters] = useState<CharacterVM[]>([])
-  const [dialogues, setDialogues] = useState<DialogueLineVM[]>([])
+  const characters = storyStructure?.characters ?? []
+  const dialogues = storyStructure?.dialogues ?? []
   const [dataLoading, setDataLoading] = useState(true)
   const [showImpact, setShowImpact] = useState(false)
 
@@ -67,7 +67,7 @@ export default function StructureConfirm() {
         // Load story structure via store — runId comes from the current run.
         // With no scheduled run, loadStoryStructure sets storyStructureNotAvailable
         // so the page renders "暂未接通" instead of claiming completion.
-        await loadStoryStructure(currentRun?.runId ?? '')
+        await loadStoryStructure(currentRun?.projectId === projectId ? currentRun.runId : '')
 
         if (useStore.getState().storyStructureNotAvailable) {
           setDataLoading(false)
@@ -77,8 +77,6 @@ export default function StructureConfirm() {
         const structure = useStore.getState().storyStructure
         if (!structure) throw new Error('加载结构失败')
 
-        setCharacters(structure.characters)
-        setDialogues(structure.dialogues)
         setSelectedSceneId(structure.scenes[0]?.id ?? '')
       } catch (err) {
         const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
@@ -96,8 +94,8 @@ export default function StructureConfirm() {
 
   const selectedScene = structure?.scenes.find((s) => s.id === selectedSceneId)
   const sceneDialogues = dialogues.filter((d) => d.scene_id === selectedSceneId)
-  const pendingItems = dialogues.filter((d) => d.confidence < 0.7 || d.review_status === 'PENDING')
-  const pendingCharacters = characters.filter((c) => c.confidence < 0.8 || c.review_status === 'PENDING')
+  const pendingItems = dialogues.filter((d) => d.review_status === 'PENDING')
+  const pendingCharacters = characters.filter((c) => c.review_status === 'PENDING')
   const allPending = [...pendingItems, ...pendingCharacters]
 
   const sceneTreeData = (structure?.scenes ?? []).map((scene, idx) => ({
@@ -111,38 +109,23 @@ export default function StructureConfirm() {
     ),
   }))
 
-  const handleReassignSpeaker = (lineId: string, newSpeakerId: string) => {
-    setDialogues((prev) =>
-      prev.map((d) =>
-        d.id === lineId ? { ...d, speaker_id: newSpeakerId, review_status: 'CONFIRMED' } : d,
-      ),
-    )
-    message.success(`台词 ${lineId} 已改派`)
-  }
-
-  const handleRenameCharacter = (charId: string, newName: string) => {
-    setCharacters((prev) =>
-      prev.map((c) => (c.id === charId ? { ...c, canonical_name: newName, name: newName } : c)),
-    )
-    message.success('角色名已更新')
-  }
-
-  const handleAliasChange = (charId: string, aliases: string[]) => {
-    setCharacters((prev) =>
-      prev.map((c) => (c.id === charId ? { ...c, aliases } : c)),
-    )
-  }
-
-  const handleSaveCorrections = () => {
-    message.success('修正规则已保存，正在重算受影响产物…')
-    useStore.getState().setDrawerOpen(true)
+  const handleSaveCorrections = async () => {
+    try {
+      await resumeCurrentRun()
+      setShowImpact(false)
+      message.success('已接受执行请求，产物生成仍需等待后端调度')
+      useStore.getState().setDrawerOpen(true)
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '继续执行失败')
+    }
   }
 
   // ── Review handlers (D2) ────────────────────────────────────────────────
 
   const handleLoadReviewItems = async () => {
     if (!projectId) return
-    const runId = currentRun?.runId ?? 'run:review:demo'
+    const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
+    if (!runId) return
     await loadReviewItems(projectId, runId)
   }
 
@@ -150,13 +133,14 @@ export default function StructureConfirm() {
     if (!projectId || !reviewItems) return
     if (item.isUnknownSpeaker) return // Safety: UNKNOWN cannot be confirmed
 
-    const runId = currentRun?.runId ?? 'run:review:demo'
+    const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
+    if (!runId) return
 
     try {
       await submitReviewDecision({
         projectId,
         runId,
-        decisionId: item.decisionId,
+        reviewId: item.dialogueLineId,
         expectedStructureArtifactId: reviewItems.structureArtifactId,
         expectedSpeakerId: item.speakerId,
         action: 'CONFIRM',
@@ -174,13 +158,14 @@ export default function StructureConfirm() {
   const handleReassign = async (item: ReviewItemVM, toCharacterId: string) => {
     if (!projectId || !reviewItems) return
 
-    const runId = currentRun?.runId ?? 'run:review:demo'
+    const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
+    if (!runId) return
 
     try {
       await submitReviewDecision({
         projectId,
         runId,
-        decisionId: item.decisionId,
+        reviewId: item.dialogueLineId,
         expectedStructureArtifactId: reviewItems.structureArtifactId,
         expectedSpeakerId: item.speakerId,
         action: 'REASSIGN_SPEAKER',
@@ -207,8 +192,8 @@ export default function StructureConfirm() {
 
   // Load review items when switching to review tab
   useEffect(() => {
-    if (activeTab === 'review' && projectId && !reviewItems && !reviewLoading) {
-      handleLoadReviewItems()
+    if (activeTab === 'review' && projectId && !reviewItems && !reviewLoading && currentRun?.runId) {
+      handleLoadReviewItems().catch((err) => message.error(err instanceof Error ? err.message : '加载复核失败'))
     }
   }, [activeTab])
 
@@ -305,7 +290,7 @@ export default function StructureConfirm() {
           size="small"
           style={{ width: '100%' }}
           value={record.speaker_id}
-          onChange={(val) => handleReassignSpeaker(record.id, val)}
+          disabled
           options={characters.map((c) => ({ label: c.canonical_name, value: c.id }))}
         />
       ),
@@ -347,14 +332,16 @@ export default function StructureConfirm() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 className="page-title" style={{ margin: 0 }}>结构确认</h1>
         <Space>
-          <Button icon={<MergeOutlined />}>合并场景</Button>
-          <Button icon={<ForkOutlined />}>拆分场景</Button>
+          <Button disabled title="场景编辑尚未接入后端" icon={<MergeOutlined />}>合并场景</Button>
+          <Button disabled title="场景编辑尚未接入后端" icon={<ForkOutlined />}>拆分场景</Button>
           <Button
             type="primary"
             icon={<SaveOutlined />}
+            disabled={!currentRun || currentRun.projectId !== projectId || currentRun.reviewRequired ||
+              currentRun.phase !== 'ADAPT' || currentRun.status !== 'PENDING'}
             onClick={() => setShowImpact(true)}
           >
-            保存并继续
+            继续生成
           </Button>
         </Space>
       </div>
@@ -575,7 +562,9 @@ export default function StructureConfirm() {
                     ) : !reviewItems || reviewItems.items.length === 0 ? (
                       <Empty description="暂无待评审项">
                         <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 48 }} />
-                        <p style={{ marginTop: 12 }}>所有评审项已处理完毕</p>
+                        <p style={{ marginTop: 12 }}>{currentRun?.reviewRequired
+                          ? '仍有结构复核待处理，当前台词列表无法解除该门禁'
+                          : reviewItems ? '所有评审项已处理完毕' : '复核数据尚未载入'}</p>
                       </Empty>
                     ) : (
                       <Space direction="vertical" style={{ width: '100%' }} size="middle">
@@ -759,19 +748,16 @@ export default function StructureConfirm() {
       </Row>
 
       <Modal
-        title="修正影响范围预估"
+        title="继续生成（202 仅代表接受执行请求）"
         open={showImpact}
         onCancel={() => setShowImpact(false)}
         onOk={handleSaveCorrections}
-        okText="确认保存"
+        okText="继续执行"
+        confirmLoading={runLoading}
         cancelText="取消"
       >
-        <ImpactPreview
-          impacts={[
-            { type: '场景', count: selectedScene ? 1 : 0 },
-            { type: '台词', count: sceneDialogues.length },
-          ]}
-        />
+        <Alert type="info" showIcon message="提交继续执行请求"
+          description="复核决定已单独提交。本操作仅请求后端继续执行；202 不表示剧本已生成，产物就绪与校验结果以服务端后续响应为准。" />
       </Modal>
 
       {/* 409 Conflict Modal */}

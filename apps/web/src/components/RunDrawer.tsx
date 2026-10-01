@@ -25,8 +25,9 @@ export default function RunDrawer() {
   const {
     drawerOpen, setDrawerOpen, currentRun, stopRunPolling, runPollingInterval,
     loadRunResults,
+    validationReport, error: runtimeError,
   } = useStore()
-  const [issues, setIssues] = useState<ValidationIssueVM[]>([])
+  const issues = validationReport?.issues ?? []
   const [issuesLoading, setIssuesLoading] = useState(false)
 
   useEffect(() => {
@@ -36,7 +37,6 @@ export default function RunDrawer() {
       setIssuesLoading(true)
       try {
         await loadRunResults(currentRun.runId)
-        setIssues(useStore.getState().validationReport?.issues ?? [])
       } catch (err) {
         // Not ready / feature_not_available — the drawer renders an empty list
         if (!(err instanceof ApiError && err.isFeatureNotAvailable)) {
@@ -48,7 +48,7 @@ export default function RunDrawer() {
     }
 
     loadReport()
-  }, [drawerOpen, currentRun, loadRunResults])
+  }, [drawerOpen, currentRun?.runId, currentRun?.phase, currentRun?.status, loadRunResults])
 
   // Clean up polling when drawer closes and run is terminal
   useEffect(() => {
@@ -80,6 +80,8 @@ export default function RunDrawer() {
     try {
       const { loadCurrentRun } = useStore.getState()
       await loadCurrentRun(run.runId)
+      const error = useStore.getState().error
+      if (error) throw new Error(error)
       message.success('状态已刷新')
     } catch (err) {
       message.error(err instanceof Error ? err.message : '刷新失败')
@@ -171,6 +173,10 @@ export default function RunDrawer() {
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
             <Spin size="small" tip="加载中..." />
           </div>
+        ) : runtimeError ? (
+          <Alert type="error" message={runtimeError} showIcon />
+        ) : !validationReport ? (
+          <p>校验报告尚未就绪</p>
         ) : issues.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '24px 0', color: '#6b7080' }}>
             <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 32 }} />
@@ -219,6 +225,8 @@ export default function RunDrawer() {
           />
           {run.error.retryable && (
             <Button
+              disabled
+              title="重试失败阶段尚未接入后端"
               type="primary"
               icon={<ReloadOutlined />}
               style={{ marginTop: 12, width: '100%' }}

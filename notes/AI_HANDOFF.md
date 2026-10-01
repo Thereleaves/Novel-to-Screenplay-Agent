@@ -1,0 +1,43 @@
+# AI 交接入口：A 审计并修复 D 新前端
+
+更新时间：2026-10-01；角色：A — Tech Lead / Agent & Integration。
+
+## 当前结论
+
+D `codex/frontend-integration@29a935c` 原交付不能原样合并。A 已在独立分支
+`codex/a-d-frontend-audit-20261001` 修复真实队列、幂等身份、契约生成、显式 resume、
+Drawer 请求循环、null validation、异步串项目和缺失角色本导出等问题。
+本地验收通过；本文件首次记录时尚待 commit/push 的远端核实，见发布同步记录。
+
+基线：main `8f84bb4`；C PR #34 原 head `c580323`；A 联合验收 `fc2821a`。
+前端修复分支包含 C/A 联合验收先决代码，**不是 main 已合并状态**。后端/Domain/
+Storage/Prompt/CI 相对 `fc2821a` 无新增实现变更。原工作树用户未提交文件未改动。
+
+## 凭证
+
+- 前端 186 单元测试、4 浏览器回归、build、lint（0 errors / 0 warnings）通过。
+- Python 482 passed / 16 skipped；Ruff、compileall、pip check 通过。
+- npm audit 0 vulnerabilities；OpenAPI 生成稳定。
+- 浏览器使用合成 response route，不是真实后端/LLM 闭环；同一 fixture 经 C models
+  和 A validators 验证。远端 CI、PR 创建/审批/合并尚未独立证实。
+- 详细审计与 D 接收步骤：[审计报告](reviews/A_D_FRONTEND_AUDIT_2026-10-01.md)。
+- 当前全局状态与唯一优先级：[project_state](project_state.md)。
+
+## 唯一 Next Action
+
+先推动 C 接收 A `fc2821a` 中已验证的改派/decision_id 修复并完成 PR #34 的 CI/合并，
+然后更新 D 集成分支基线、审查本轮前端 delta，拿到远端门禁再合并。实际代码优先级
+仍是 C/A 的单场景生产调度及原子产物发布；B PR #36 重新签字可并行等待。
+
+不把 resume=202 写成生成完成，不新增 v0.2 profile/VOICE_OVER，不绕过 review、
+不抬高 confidence、不擅自变更现行保真规则。没有用户明确授权，不直接合并 main。
+
+## 可给下一次 Codex 的精简 Prompt
+
+> 继续作为 A。先读 notes/agent.md、notes/AI_HANDOFF.md、notes/project_state.md 和
+> notes/reviews/A_D_FRONTEND_AUDIT_2026-10-01.md，检查 worktree 和远端 refs。确认
+> C PR #34 是否吸收 fc2821a 的修复及是否进入 main，再审查 D 修复分支相对最新
+> 基线的 delta，运行现有门禁。不把旧报告或口头完成当作 PR/CI 凭证；不覆盖用户
+> 未提交文件，不提前实施 v0.2，不直接合并 main。若依赖仍未交付，报告实际 blocker
+> 和 C/D 接收步骤；若准备实施生产调度，先明确单场景范围、原子发布与失败不落库
+> 验收，再修改并测试。完成后同步并 push AI_HANDOFF 和 project_state。

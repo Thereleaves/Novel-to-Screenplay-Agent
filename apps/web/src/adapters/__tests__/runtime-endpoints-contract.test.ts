@@ -150,7 +150,7 @@ describe('adapters: toStructureVM (GET /runs/{id}/structure)', () => {
     const vm = toStructureVM(sampleStructure)
     // Backend Contract has no per-character confidence/review_status.
     // Adapter must not fabricate pending-review items.
-    expect(vm.characters[0].confidence).toBe(1)
+    expect(vm.characters[0].confidence).toBeNull()
     expect(vm.characters[0].review_status).toBe('CONFIRMED')
     expect(vm.characters[0].knowledge).toEqual([])
   })
@@ -242,7 +242,7 @@ describe('adapters: toSourceSpansVM (GET .../sources/{id}/spans)', () => {
 describe('adapters: toRunResultsVM (GET /runs/{id}/results)', () => {
   const sampleScreenplayEnvelope: ScreenplayEnvelope = {
     artifact_id: 'screenplay:proj_demo:v001',
-    type: 'SCREENPLAY',
+    type: 'screenplay',
     version: 1,
     schema_version: '0.1',
     content: {
@@ -302,7 +302,7 @@ describe('adapters: toRunResultsVM (GET /runs/{id}/results)', () => {
 
   const sampleRolebookEnvelope: RolebookEnvelope = {
     artifact_id: 'rolebook:proj_demo:v001',
-    type: 'ROLEBOOK',
+    type: 'rolebook',
     version: 1,
     schema_version: '0.1',
     content: {
@@ -315,7 +315,7 @@ describe('adapters: toRunResultsVM (GET /runs/{id}/results)', () => {
           core: {
             character_id: 'char_linche',
             scene_id: 'scene_001',
-            scene_order: 1,
+            scene_order: 0,
             line_ids: ['dlg_001'],
             lines: [
               { line_id: 'dlg_001', text: '你们追得还真紧。', cue_anchor: { text: '林澈转过身' } },
@@ -333,7 +333,7 @@ describe('adapters: toRunResultsVM (GET /runs/{id}/results)', () => {
 
   const sampleValidationEnvelope: ValidationEnvelope = {
     artifact_id: 'validation:proj_demo:v001',
-    type: 'VALIDATION',
+    type: 'validation',
     version: 1,
     schema_version: '0.1',
     content: {

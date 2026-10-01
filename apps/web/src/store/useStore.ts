@@ -21,7 +21,7 @@ import {
 } from '@/services/structureService'
 import { getReviewItems, acceptReviewDecision } from '@/services/reviewService'
 import { resumeRun } from '@/services/screenplayService'
-import { ApiError } from '@/api/client'
+import { ApiError, USE_MOCK_API } from '@/api/client'
 
 /**
  * App State — Phase 1 + Runtime five-endpoint consumption
@@ -37,6 +37,8 @@ import { ApiError } from '@/api/client'
  * Data flows:  Pages → Store → Services (thin adapters) → API Client → Backend / Mock
  */
 interface AppState {
+  workspaceEpoch: number
+  reviewAttempts: Record<string, { fingerprint: string; decisionId: string }>
   // ── Data: Phase 1 (view models) ────────────────────────────────────────
   projects: ProjectVM[]
   currentProject: ProjectVM | null
@@ -145,9 +147,10 @@ interface AppState {
   // ── Review Actions (D2) ────────────────────────────────────────────────
   loadReviewItems: (projectId: string, runId: string) => Promise<void>
   submitReviewDecision: (params: {
-    decisionId: string
+    decisionId?: string
+    reviewId: string
     expectedStructureArtifactId: string
-    expectedSpeakerId: string
+    expectedSpeakerId: string | null
     action: ReviewActionVM
     toCharacterId?: string
     projectId: string
@@ -165,6 +168,8 @@ function isRunTerminal(status: RunStatusVM['status']): boolean {
 }
 
 export const useStore = create<AppState>((set, get) => ({
+  workspaceEpoch: 0,
+  reviewAttempts: {},
   projects: [],
   currentProject: null,
   currentRun: null,
@@ -235,6 +240,16 @@ export const useStore = create<AppState>((set, get) => ({
   setCurrentProject: (project) => {
     // Stop any active polling before switching projects
     get().stopRunPolling()
+    if (get().currentProject?.id !== project?.id) {
+      set({ workspaceEpoch: get().workspaceEpoch + 1, currentRun: null, currentSourceId: null,
+        storyStructure: null, characters: null, screenplay: null, rolebooks: [],
+        validationReport: null, sourceSpans: [], reviewItems: null, reviewAttempts: {}, error: null })
+      set({ structureLoading: false, charactersLoading: false, screenplayLoading: false,
+        rolebookLoading: false, validationLoading: false, sourceSpansLoading: false,
+        reviewLoading: false, reviewSubmitting: false, runLoading: false, reviewConflict: false,
+        storyStructureNotAvailable: false, charactersNotAvailable: false, screenplayNotAvailable: false,
+        rolebookNotAvailable: false, validationNotAvailable: false, reviewItemsNotAvailable: false })
+    }
     set({ currentProject: project })
   },
 
@@ -248,6 +263,13 @@ export const useStore = create<AppState>((set, get) => ({
   loadProject: async (projectId: string) => {
     // Stop any active polling before switching projects
     get().stopRunPolling()
+    if (get().currentProject?.id !== projectId) {
+      get().setCurrentProject(null)
+      set({ workspaceEpoch: get().workspaceEpoch + 1, currentRun: null, currentSourceId: null,
+        storyStructure: null, characters: null, screenplay: null, rolebooks: [],
+        validationReport: null, sourceSpans: [], reviewItems: null, reviewAttempts: {} })
+    }
+    const epoch = get().workspaceEpoch
     set({ projectLoading: true, error: null })
     try {
       let project = get().projects.find((p) => p.id === projectId) ?? null
@@ -255,8 +277,9 @@ export const useStore = create<AppState>((set, get) => ({
         await get().loadProjects()
         project = get().projects.find((p) => p.id === projectId) ?? null
       }
-      set({ currentProject: project, projectLoading: false })
+      if (get().workspaceEpoch === epoch) set({ currentProject: project, projectLoading: false })
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       set({
         projectLoading: false,
         error: err instanceof Error ? err.message : '加载项目失败',
@@ -272,6 +295,7 @@ export const useStore = create<AppState>((set, get) => ({
    * pages must NOT claim the run completed in that case.
    */
   loadStoryStructure: async (runId: string) => {
+    const epoch = get().workspaceEpoch
     set({ structureLoading: true, error: null, storyStructureNotAvailable: false })
     if (!runId) {
       set({
@@ -285,21 +309,25 @@ export const useStore = create<AppState>((set, get) => ({
     }
     try {
       const structure = await getStoryStructure(runId)
+      if (get().workspaceEpoch !== epoch) return
       set({
         storyStructure: structure,
+        currentRun: structure.runStatus ?? get().currentRun,
         characters: structure.characters,
-        storyStructureIsMock: true,
-        charactersIsMock: true,
+        storyStructureIsMock: USE_MOCK_API,
+        charactersIsMock: USE_MOCK_API,
         structureLoading: false,
         charactersLoading: false,
       })
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
       set({
         structureLoading: false,
         charactersLoading: false,
         storyStructureNotAvailable: isNotAvailable,
         charactersNotAvailable: isNotAvailable,
+        storyStructure: null, characters: null,
         error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载结构失败'),
       })
     }
@@ -315,6 +343,7 @@ export const useStore = create<AppState>((set, get) => ({
    * "empty / not ready" instead of a fabricated completed state.
    */
   loadRunResults: async (runId: string) => {
+    const epoch = get().workspaceEpoch
     set({
       screenplayLoading: true,
       rolebookLoading: true,
@@ -340,19 +369,21 @@ export const useStore = create<AppState>((set, get) => ({
     }
     try {
       const results = await getRunResults(runId)
+      if (get().workspaceEpoch !== epoch) return
       set({
         screenplay: results.screenplay,
         rolebooks: results.rolebooks,
         validationReport: results.validationReport,
         currentRun: results.runStatus ?? get().currentRun,
-        screenplayIsMock: true,
-        rolebooksIsMock: true,
-        validationIsMock: true,
+        screenplayIsMock: USE_MOCK_API,
+        rolebooksIsMock: USE_MOCK_API,
+        validationIsMock: USE_MOCK_API,
         screenplayLoading: false,
         rolebookLoading: false,
         validationLoading: false,
       })
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
       const msg = err instanceof Error ? err.message : '加载运行结果失败'
       set({
@@ -362,6 +393,7 @@ export const useStore = create<AppState>((set, get) => ({
         screenplayNotAvailable: isNotAvailable,
         rolebookNotAvailable: isNotAvailable,
         validationNotAvailable: isNotAvailable,
+        screenplay: null, rolebooks: [], validationReport: null,
         error: isNotAvailable ? null : msg,
       })
     }
@@ -369,6 +401,7 @@ export const useStore = create<AppState>((set, get) => ({
 
   /** Load source spans for the given source document of a project. */
   loadSourceSpans: async (projectId: string, sourceId: string) => {
+    const epoch = get().workspaceEpoch
     set({ sourceSpansLoading: true, error: null })
     if (!sourceId) {
       set({ sourceSpansLoading: false, sourceSpans: [] })
@@ -376,10 +409,13 @@ export const useStore = create<AppState>((set, get) => ({
     }
     try {
       const spans = await getSourceSpans(projectId, sourceId)
+      if (get().workspaceEpoch !== epoch) return
       set({ sourceSpans: spans.spans, sourceSpansLoading: false })
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       set({
         sourceSpansLoading: false,
+        sourceSpans: [],
         error: err instanceof Error ? err.message : '加载原文片段失败',
       })
     }
@@ -391,12 +427,19 @@ export const useStore = create<AppState>((set, get) => ({
   resumeCurrentRun: async () => {
     const runId = get().currentRun?.runId
     if (!runId) return
+    const epoch = get().workspaceEpoch
     set({ runLoading: true, error: null })
     try {
       const result = await resumeRun(runId)
-      set({ currentRun: result.runStatus, runLoading: false })
+      if (get().workspaceEpoch !== epoch) return
+      // Reads started before the accepted mutation must not regress its run status.
+      get().stopRunPolling()
+      set({ workspaceEpoch: epoch + 1, currentRun: result.runStatus, runLoading: false,
+        structureLoading: false, charactersLoading: false, screenplayLoading: false,
+        rolebookLoading: false, validationLoading: false, reviewLoading: false, sourceSpansLoading: false })
       get().startRunPolling(result.runStatus.runId)
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       set({
         runLoading: false,
         error: err instanceof Error ? err.message : '恢复运行失败',
@@ -408,13 +451,17 @@ export const useStore = create<AppState>((set, get) => ({
   /* ─── Agent Run (Phase 1) ──────────────────────────────────────────── */
 
   startRun: async (projectId: string) => {
+    const epoch = get().workspaceEpoch
     set({ runLoading: true, error: null })
     try {
       const run = await startAnalyzeRun(projectId)
-      set({ currentRun: run, runLoading: false, drawerOpen: true })
+      if (get().workspaceEpoch !== epoch) return
+      get().setCurrentRun(run)
+      set({ runLoading: false, drawerOpen: true })
       // Start polling for status updates
       get().startRunPolling(run.runId)
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       set({
         runLoading: false,
         error: err instanceof Error ? err.message : '启动运行失败',
@@ -425,15 +472,19 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   loadCurrentRun: async (runId: string) => {
+    const epoch = get().workspaceEpoch
     set({ runLoading: true, error: null })
     try {
       const run = await getRunStatus(runId)
-      set({ currentRun: run, runLoading: false })
+      if (get().workspaceEpoch !== epoch) return
+      get().setCurrentRun(run)
+      set({ runLoading: false })
       // If run is still active, start polling
       if (!isRunTerminal(run.status)) {
         get().startRunPolling(runId)
       }
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       set({
         runLoading: false,
         error: err instanceof Error ? err.message : '加载运行状态失败',
@@ -441,7 +492,18 @@ export const useStore = create<AppState>((set, get) => ({
     }
   },
 
-  setCurrentRun: (run) => set({ currentRun: run }),
+  setCurrentRun: (run) => {
+    if (get().currentRun?.runId !== run?.runId) {
+      get().stopRunPolling()
+      set({ workspaceEpoch: get().workspaceEpoch + 1, storyStructure: null, characters: null,
+        screenplay: null, rolebooks: [], validationReport: null, reviewItems: null, reviewAttempts: {},
+        structureLoading: false, charactersLoading: false, screenplayLoading: false,
+        rolebookLoading: false, validationLoading: false, reviewLoading: false, reviewSubmitting: false,
+        storyStructureNotAvailable: false, charactersNotAvailable: false, screenplayNotAvailable: false,
+        rolebookNotAvailable: false, validationNotAvailable: false, reviewItemsNotAvailable: false })
+    }
+    set({ currentRun: run })
+  },
 
   /**
    * Start polling for run status updates.
@@ -464,6 +526,7 @@ export const useStore = create<AppState>((set, get) => ({
     const intervalMs = get().runPollingIntervalMs
     const maxDurationMs = get().runPollingMaxDurationMs
     const maxErrors = get().runPollingMaxErrors
+    const epoch = get().workspaceEpoch
 
     // Reset error count and record start time
     set({ runPollingErrorCount: 0, runPollingStartedAt: Date.now() })
@@ -471,14 +534,17 @@ export const useStore = create<AppState>((set, get) => ({
     const interval = setInterval(async () => {
       try {
         const run = await getRunStatus(runId)
+        if (get().workspaceEpoch !== epoch || get().runPollingInterval !== interval) return
         // Success - reset consecutive error count
         set({ currentRun: run, runPollingErrorCount: 0 })
 
         // Stop polling when run reaches a terminal state
         if (isRunTerminal(run.status)) {
           get().stopRunPolling()
+          if (run.status === 'COMPLETED') await get().loadRunResults(runId)
         }
       } catch (err) {
+        if (get().workspaceEpoch !== epoch || get().runPollingInterval !== interval) return
         const errorCount = get().runPollingErrorCount + 1
         set({ runPollingErrorCount: errorCount })
 
@@ -532,15 +598,19 @@ export const useStore = create<AppState>((set, get) => ({
   /* ─── Review (D2) ───────────────────────────────────────────────────── */
 
   loadReviewItems: async (projectId: string, runId: string) => {
+    const epoch = get().workspaceEpoch
     set({ reviewLoading: true, error: null, reviewConflict: false, reviewItemsNotAvailable: false })
     try {
-      const items = await getReviewItems(projectId, runId)
-      // Mark as mock data - getReviewItems returns demo data, not real backend results
-      set({ reviewItems: items, reviewItemsIsMock: true, reviewLoading: false })
+      const items = await getReviewItems(projectId, runId, get().currentSourceId)
+      if (get().workspaceEpoch !== epoch) return
+      // Real queue is derived from canonical dialogues, not a second review-list API.
+      set({ reviewItems: items, reviewItemsIsMock: USE_MOCK_API, reviewLoading: false })
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) return
       const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
       set({
         reviewLoading: false,
+        reviewItems: null,
         reviewItemsNotAvailable: isNotAvailable,
         error: isNotAvailable ? null : (err instanceof Error ? err.message : '加载评审项失败'),
       })
@@ -549,40 +619,62 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   submitReviewDecision: async (params) => {
+    const epoch = get().workspaceEpoch
+    const key = `${params.runId}:${params.reviewId}`
+    const fingerprint = JSON.stringify([params.expectedStructureArtifactId, params.expectedSpeakerId,
+      params.action, params.toCharacterId ?? null])
+    const previous = get().reviewAttempts[key]
+    const decisionId = params.decisionId ?? (previous?.fingerprint === fingerprint
+      ? previous.decisionId : crypto.randomUUID())
+    set({ reviewAttempts: { ...get().reviewAttempts, [key]: { fingerprint, decisionId } } })
     set({ reviewSubmitting: true, error: null, reviewConflict: false })
     try {
       const result = await acceptReviewDecision({
         projectId: params.projectId,
         runId: params.runId,
-        decisionId: params.decisionId,
+        decisionId,
+        reviewId: params.reviewId,
         expectedStructureArtifactId: params.expectedStructureArtifactId,
         expectedSpeakerId: params.expectedSpeakerId,
         action: params.action,
         toCharacterId: params.toCharacterId,
       })
+      if (get().workspaceEpoch !== epoch) return result
 
       // Update current run status from server response
-      set({ currentRun: result.runStatus })
+      get().stopRunPolling()
+      set({ workspaceEpoch: epoch + 1, currentRun: result.runStatus,
+        screenplay: null, rolebooks: [], validationReport: null,
+        storyStructure: null, characters: null,
+        structureLoading: false, charactersLoading: false, screenplayLoading: false,
+        rolebookLoading: false, validationLoading: false, sourceSpansLoading: false })
 
       // Remove the resolved item from the local review list
       const current = get().reviewItems
       if (current) {
         const updatedItems = current.items.filter(
-          (item) => item.decisionId !== params.decisionId,
+          (item) => item.dialogueLineId !== params.reviewId,
         )
         set({
           reviewItems: {
             ...current,
             structureArtifactId: result.structureArtifactId,
-            pendingCount: current.pendingCount - 1,
+            pendingCount: updatedItems.length,
             items: updatedItems,
           },
         })
       }
 
       set({ reviewSubmitting: false })
+      const attempts = { ...get().reviewAttempts }
+      delete attempts[key]
+      set({ reviewAttempts: attempts })
+      await Promise.allSettled([
+        get().loadStoryStructure(params.runId), get().loadReviewItems(params.projectId, params.runId),
+      ])
       return result
     } catch (err) {
+      if (get().workspaceEpoch !== epoch) throw err
       const isConflict =
         err instanceof Error &&
         'status' in err &&
@@ -590,6 +682,9 @@ export const useStore = create<AppState>((set, get) => ({
 
       if (isConflict) {
         set({ reviewConflict: true, reviewSubmitting: false })
+        const attempts = { ...get().reviewAttempts }
+        delete attempts[key]
+        set({ reviewAttempts: attempts })
       } else {
         set({
           reviewSubmitting: false,

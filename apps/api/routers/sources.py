@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from apps.api.config import settings
 from apps.api.deps import get_db
-from packages.infra.parsing import parse_file, parse_text
+from packages.infra.parsing import count_hanzi, parse_file, parse_text
 from packages.storage.models import Project, SourceDocument
 
 router = APIRouter(prefix="/api/projects", tags=["sources"])
@@ -43,10 +43,11 @@ async def create_source(
     else:
         raise HTTPException(status_code=400, detail="请上传文件或粘贴文本")
 
-    if len(doc.text) > settings.max_source_chars:
+    hanzi = count_hanzi(doc.text)
+    if hanzi > settings.max_source_hanzi:
         raise HTTPException(
             status_code=413,
-            detail=f"文本过长（{len(doc.text)} 字），P0 单章上限 {settings.max_source_chars} 字",
+            detail=f"文本过长（{hanzi} 汉字），P0 单章上限 {settings.max_source_hanzi} 汉字",
         )
 
     base = Path(settings.project_data_dir) / project_id / "source"

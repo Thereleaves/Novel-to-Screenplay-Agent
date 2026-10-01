@@ -20,7 +20,13 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 - `handoffs/`：跨 owner 临时修改、责任返还与后续事项。
 - `requirements/`：发给各 owner 的交付要求。
 - `reviews/`：只读审计与复审证据；最新状态仍以 `project_state.md` 为准。
+- `eval/`：B 的评测素材与验收说明（标注片段、失败分类、语义验收）。
+- `fixtures/`：共享 fixture（Golden 章节的结构与 span）。
 
 当前 runtime handoff：
 
+- [AI 交接入口：当前结论与下一步](AI_HANDOFF.md)
+- [A 对 D 新前端的审计与修复 — 2026-10-01](reviews/A_D_FRONTEND_AUDIT_2026-10-01.md)
 - [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)
+- [A Mainline Integration Handoff — 2026-09-23](handoffs/a-mainline-integration-2026-09-23.md)
+- [A 单场景联合验收与 C/D 交接 — 2026-09-30](handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md)

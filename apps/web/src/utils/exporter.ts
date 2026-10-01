@@ -302,6 +302,9 @@ export function generateExport(
   const ts = new Date().toISOString().slice(0, 10)
   const projectId = data.screenplay.project_id
 
+  if (scope === 'rolebook' && !data.rolebook) {
+    throw new Error('角色本尚未就绪，不能替换为剧本导出')
+  }
   if (scope === 'rolebook' && data.rolebook) {
     const rb = data.rolebook
     const filename = `rolebook_${rb.character_name}_${ts}`

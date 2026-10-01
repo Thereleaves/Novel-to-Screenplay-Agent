@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Card, Row, Col, Select, Space, Tag, Typography, Empty, Button, Table, Tooltip, Spin, message, Result } from 'antd'
+import { Card, Row, Col, Space, Tag, Typography, Empty, Button, Table, Spin, message, Result } from 'antd'
 import {
-  BookOutlined, UserOutlined, FilterOutlined, DownloadOutlined,
+  BookOutlined, UserOutlined, DownloadOutlined,
   EnvironmentOutlined, AimOutlined,
 } from '@ant-design/icons'
 import { useParams } from 'react-router-dom'
@@ -9,7 +9,7 @@ import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 
 export default function RolebookPage() {
   const { projectId } = useParams<{ projectId: string }>()
@@ -23,6 +23,7 @@ export default function RolebookPage() {
     charactersNotAvailable,
     loadRunResults,
     loadStoryStructure,
+    error: runtimeError,
   } = useStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -39,8 +40,8 @@ export default function RolebookPage() {
         // structure snapshot → characters.  No scheduled run (no runId) sets
         // the *NotAvailable flags so the page renders "暂未接通".
         await Promise.all([
-          loadRunResults(currentRun?.runId ?? ''),
-          loadStoryStructure(currentRun?.runId ?? ''),
+          loadRunResults(currentRun?.projectId === projectId ? currentRun.runId : ''),
+          loadStoryStructure(currentRun?.projectId === projectId ? currentRun.runId : ''),
         ])
 
         const state = useStore.getState()
@@ -93,10 +94,10 @@ export default function RolebookPage() {
     )
   }
 
-  if (error) {
+  if (error || runtimeError) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Empty description={error} />
+        <Empty description={error || runtimeError} />
       </div>
     )
   }

@@ -6,14 +6,14 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-09 · C runtime compatibility fix + D frontend delta re-audit |
+| 最近状态复核 | 2026-09-19 · VS1A independent audit passed; merge-ready |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A2 merged to main；C runtime alignment fixed/tested；PR #7 review pending |
+| 当前里程碑 | VS1A AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
 
-本版本基于 v1.3。v1.3 中未被本文件修改的产品目标、P0/P1/P2 范围、Domain v0.1.2、
+本版本基于 v1.3。v1.3 中未被本文件修改的产品目标、P0/P1/P2 范围、Domain v0.1.3、
 Evidence、Correction、评测指标、团队 ownership 和非功能要求继续有效；发生冲突时以 v1.4
 为准。v1.3 保留为历史基线，不回写已经发生的状态变化。
 
@@ -27,9 +27,24 @@ v1.4 的实质变化：
   已合并 main。
 - REVIEW bypass、VERIFY 分流和外部状态投影已由纯确定性 helper 实现。
 - run API 精确方向冻结为直接返回 `RunStatus`，不引入空壳 `RunEnvelope`。
-- C 的数据库和 FastAPI 适配已实现；A 临时完成 SQLite compatibility blocker 修复，等待
-  PR #7 最终 review/merge。
-- B 的即时 P0 AI 交付要求已经单独发出。
+- C 的数据库和 FastAPI 适配及 SQLite compatibility fix 已通过 PR #7 合并 main；长期
+  storage/API ownership 已返回 C。
+- A4-min correction runtime 已通过 PR #12 合并并在 main 回归验证。
+- B Batch 1 已通过 PR #9 合并，Golden/StoryStructure 已被 VS-0 重新消费验证。
+- PR #13 runtime fixes 已合并 main；`MAX_SOURCE_HANZI` 配置、Hanzi 阈值及主线回归已验证。
+- fixture-driven VS-0 已跑通 parser、StoryStructure、Human Review correction/confirmation、
+  REVIEW → ADAPT 与 test-only ScreenplayScene evidence validation；同步 PR #13 后 final gate
+  再次通过并已由 PR #15 合并 main，真实模型改编仍待 VS-1。
+- Domain Contract v0.1.3 additive extension 增加 `Task.EXTRACT_STRUCTURE`，不改变 artifact
+  `schema_version = "0.1"`、Phase、Pydantic artifact fields 或 persistence schema。
+- Issue #10 已通过 PR #16 合并；B structure/dialogue/cast/alias contract closure 已通过 PR #17
+  合并并验证。
+- A5.1a 与 A5.1b 已分别通过 PR #18、PR #19 合并 main；B Prompt Runtime 已通过 PR #20
+  合并，`structure_extract@v0.1` 与 `dialogue_attribute@v0.1` 均为
+  `APPROVED_FOR_RUNTIME`，`PROMPT_RUNTIME_ASSET_MISSING` 已解除。
+- VS1A 已实现 `LLMProvider` dependency-injected orchestration、recording-fake S0/S1/FULL、
+  完整 Scene spans/cast guard、失败传播、call trace 和 REVIEW/ADAPT routing；真实 Provider
+  因 `DEEPSEEK_API_KEY` 缺失尚未验证，VS1B 与 A3 未开始。
 
 ## 1. 当前 P0 北极星
 
@@ -48,7 +63,7 @@ artifact DAG、用户主动局部改写、TipTap、迁移框架和生产级恢�
 
 | 层 | Owner | 当前职责 |
 |---|---|---|
-| `packages.domain` | A | 业务 artifact contract；Domain revision v0.1.2 已冻结 |
+| `packages.domain` | A | 业务 artifact contract；Domain revision v0.1.3 additive patch |
 | `packages.agent` | A | runtime state、lifecycle、确定性路由、公共投影 |
 | `packages.infra` / `packages.storage` / `apps.api` | C | parser、provider、persistence、FastAPI adapter |
 | AI prompts / fixtures / eval | B | 语义任务、Golden 数据、Prompt Contract、指标 |
@@ -283,7 +298,7 @@ A 因 C 暂时不可投入、PR #7 blocker 阻塞主线而临时修改 C-owned p
 
 ## 8. B Immediate Deliverables
 
-AI Semantic Contract Matrix 已完成。B 当前交付：
+AI Semantic Contract Matrix 已完成。B 的首次提交已包含：
 
 - Golden Chapter；
 - expected `structure.json`；
@@ -292,7 +307,14 @@ AI Semantic Contract Matrix 已完成。B 当前交付：
 - `dialogue_attribute@v0.1`；
 - `screenplay_generate@v0.1`。
 
-全部输出必须通过 Domain v0.1.2，不允许 free-form canonical IDs，必须保留 SourceSpan
+修订版 delta re-audit 已证实 C parser 可稳定生成 219 个合法且唯一的 SourceSpan，
+`expected_structure.json` 与 Domain v0.1.3 兼容，且所有 canonical ID 和引用合法。
+RawCharacter mapping、screenplay REVIEW-first 和 annotation metadata 已修复，Batch 1
+已通过 PR #9 合并并在 VS-0 中消费，不再要求 B 提交该批次修改。
+
+Golden/标注数据的 rights-safe 替换仍是公开或课程发布前风险，但不阻塞内部 P0。
+screenplay 在无法解析 speaker 时的 schema-valid pause response 留作 VS-1 follow-up。
+全部输出仍必须通过 Domain v0.1.3，不允许 free-form canonical IDs，必须保留 SourceSpan
 evidence，低置信度必须进入 review。详细边界与验收见
 `notes/requirements/B_P0_AI_DELIVERABLES.md`。
 
@@ -300,7 +322,7 @@ evidence，低置信度必须进入 review。详细边界与验收见
 
 D 的 partial frontend foundation 仍在 `feat/frontend` / PR #5 独立修复，当前未合并。
 2026-09-09 delta re-audit 已确认 conflict marker 与 lint blocker 关闭，但 lockfile/`npm ci`、
-production build、Vitest、Playwright、Domain v0.1.2 mock alignment 和 A2 runtime mock alignment
+production build、Vitest、Playwright、Domain v0.1.3 mock alignment 和 A2 runtime mock alignment
 仍未通过。当前 synthetic merge 无冲突，D branch 落后 main 两个提交；这不等于 merge-ready。
 D 必须继续修复、同步 main、重跑门禁后再次请求审计；A2 不 checkout、不修改、不合并 D
 分支。完整动态证据见 `notes/reviews/D_FRONTEND_PR5_DELTA_REAUDIT.md`。
@@ -313,12 +335,19 @@ flowchart TD
     C0["C Runtime Foundation\nmerged + verified"] --> CR["A/C Runtime Contract Review"]
     A2 --> CR
     CR --> CAPI["C aligns persistence + implements RunStatus APIs"]
-    BM["B Semantic Matrix complete"] --> BD["B Golden Chapter + prompts + annotations"]
-    BD --> VS["First Vertical Slice"]
-    CAPI --> VS
+    BM["B Semantic Matrix complete"] --> BD["B Batch 1 merged\nmain verified"]
+    BD --> VS0["VS-0 fixture slice\nmerged + main verified"]
+    VS0 --> I10["Issue #10 / PR #16\nEXTRACT_STRUCTURE merged"]
+    I10 --> BC["PR #17\nB contract complete"]
+    BC --> NORM["A5.1a structure core\nmerged + main verified"]
+    NORM --> DLG["A5.1b dialogue normalization\nmerged + main verified"]
+    DLG --> PR20["PR #20 Prompt Runtime\nmerged + approved"]
+    PR20 --> VS1A["VS1A fake S0/S1/FULL\nimplemented + tested"]
+    VS1A --> VS1REAL["VS1A real S0 → S1 → FULL\ncredential gated"]
     DF["D PR #5 independent fixes"] --> DAPI["D regenerates OpenAPI types"]
     CAPI --> DAPI
-    DAPI --> VS
+    CAPI --> VS0
+    DAPI --> VS1REAL
 ```
 
 ## 11. A2 Milestone Status
@@ -334,9 +363,14 @@ flowchart TD
 | REVIEW bypass | `IMPLEMENTED_TESTED` |
 | VERIFY routing | `IMPLEMENTED_TESTED` |
 | public import contract | `IMPLEMENTED_TESTED` |
-| C persistence/API alignment | `FIXED_TESTED / PR7_REVIEW_PENDING` |
+| C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
-| A3/A4/A5 | `NOT_STARTED` |
+| A3 | `NOT_STARTED` |
+| A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
+| A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / NORMALIZATION_COMPLETE` |
+| Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / APPROVED_FOR_RUNTIME` |
+| VS1A | `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING` |
+| VS1B | `NOT_STARTED` |
 
 ## 12. Quality Gates
 
@@ -366,7 +400,216 @@ The dynamic command results, branch, commit, PR, and blocker state are recorded 
 
 ## 14. Next Engineering Gate
 
-A/C review the canonical runtime contract. In parallel, B delivers the Golden Chapter, prompt
-fixtures, and annotations; D independently clears PR #5 blockers. After C alignment, the team can
-enter A5 vertical-slice integration. A3 deterministic validation and A4 correction propagation remain
-separate scoped tasks and are not implied by A2 completion.
+创建并合并 VS1A PR。提供现有 `DEEPSEEK_API_KEY` 后严格按 real S0 → S1 → FULL 执行；
+FULL 通过后才消费 real pending reviews、进入 Human Review/A4。VS1B one-scene adaptation、
+A3 deterministic validation 与 stretch correction types 仍是后续独立任务。
+
+## 15. A4-min Correction Runtime
+
+P0 Human Review 使用已有 typed `CorrectionRule` 驱动纯确定性应用：
+
+```text
+StoryStructure
+  ↓ apply_correction(ALIAS_REMAP | REASSIGN_SPEAKER)
+corrected StoryStructure
+  ↓ record_correction_resolution(review_id, rule.id)
+pending_review_ids
+  ↓ needs_review / next_phase
+REVIEW（仍有待审）或 ADAPT（全部清空）
+```
+
+`ALIAS_REMAP` 验证 source/target Character 和 stale source，移动指定 alias，不改变 Character ID、
+canonical name、Scene、Dialogue 或 provenance。未提供 source 时不猜测 alias 全局唯一，只确保
+target 包含 alias。
+
+`REASSIGN_SPEAKER` 验证 DialogueLine、source/target Character 和 stale speaker，把目标 line 的
+`speaker_id` 指向 target 并设为 `CHARACTER`；line ID、text、scene、evidence、confidence 和其他
+dialogue 保持不变。两类 correction 重复应用均产生相同语义结果。
+
+Review resolution 只移除指定 `pending_review_id` 并去重记录 `correction_rule_id`，不直接改变
+phase 或 lifecycle。既有 `needs_review()`/`next_phase()` 决定多 review 保持 REVIEW、最后一个
+review 清空后进入 ADAPT。
+
+### Affected artifact policy
+
+P0 使用固定 mapping，不建立 generic DAG：source 与当前 structure 不作为下游 stale artifact；
+若已物化，则按 screenplay → rolebooks 原顺序返回并去重。`get_affected_artifacts()` 只识别 ID，
+不删除数据库记录、不重写 artifact、不调用 C API。真正 invalidation/re-run 由 A5 integration
+消费这些 stale IDs。
+
+## 16. VS-0 Fixture-driven Vertical Slice
+
+VS-0 使用合并到 main 的真实 C parser、B Golden fixture 和 A4-min correction runtime，建立
+可重复的确定性联调路径：
+
+```text
+Golden Chapter
+  → parse_text()
+  → exact Golden SourceSpans (219 unique)
+  → expected StoryStructure (12 Characters / 4 Scenes / 173 Dialogues)
+  → AgentState(REVIEW, ATTRIBUTE_DIALOGUE)
+  → 3 fixture PENDING reviews
+  → 1 confirmation + 2 REASSIGN_SPEAKER corrections
+  → pending_review_ids cleared
+  → next_phase() == ADAPT
+  → test-only ScreenplayScene validation
+```
+
+已验证：parser 输出精确匹配、Domain schema、fixture 内 ID 引用、A4 correction 的保护字段、
+逐条 review bookkeeping、REVIEW → ADAPT，以及 11 个 test-only screenplay blocks 的 speaker
+和 SourceSpan evidence 不变量。
+
+在 PR #13 合并后，VS-0 分支已无冲突同步最新 main，并重新通过 semantic、demo、focused、
+full regression、Ruff、compileall、依赖完整性与 diff gate；同步没有引入 Domain、C production、
+D frontend 或 B fixture mutation。VS-0 随后通过 PR #15 合并 main，并在主线复现通过。
+
+未验证：真实 LLM/Provider、API/DB orchestration、candidate normalization、真实
+`adapt_scene`、模型输出 repair 和 CanonicalScreenplay 生成。test-only
+ScreenplayScene 明确不是模型输出，因此不得将 VS-0 解释为真实 ADAPT 或完整 First Vertical
+Slice 已完成；这些能力属于后续 VS-1 gate。
+
+## 17. Issue #10 Shared Structure Task Contract
+
+P0 runtime 将 `structure_extract@v0.1` 冻结为一次 monolithic AI structure extraction：
+
+```text
+SourceSpan[]
+  → phase = ANALYZE
+  → task = EXTRACT_STRUCTURE
+  → prompt_version = structure_extract@v0.1
+  → raw semantic structure candidate
+  → A5.1a deterministic structure-core normalization（MERGED_MAIN_VERIFIED）
+  → A5.1b deterministic dialogue normalization / assembly（MERGED_MAIN_VERIFIED）
+  → StoryStructure
+  → REVIEW or ADAPT
+```
+
+同一次 Provider 调用只记录一个 `EXTRACT_STRUCTURE` task。`RESOLVE_CHARACTERS`、
+`SPLIT_SCENES`、`ATTRIBUTE_DIALOGUE` 不删除，保留为 future fine-grained orchestration、
+alternative pipeline 和 debug/eval decomposition；当前 monolithic route 不重复执行或记录这些
+task，避免 latency、token/cost、retry_count 与 AgentState.task 重复计账。
+
+`alternative_speakers` 是 raw/review-only metadata，不是 canonical `DialogueLine` 字段。候选可在
+raw/review/eval 层保留，但必须在 canonical normalization 前剥离；共享层用 `review_status` 和
+pending review workflow 表达歧义。历史 v1.3 原文保留并附 `SUPERSEDED` 注释。
+
+### B/C/D impact
+
+| Owner | Required change | Effect |
+|---|---|---|
+| B | `NO_SHAPE_CHANGE` | `structure_extract@v0.1` 映射 `Task.EXTRACT_STRUCTURE`；当前 Prompt 无需修改 |
+| C | `NO_IMPLEMENTATION_CHANGE / NO_DB_CHANGE` | 未来调用传 task/prompt_version；Task 仍仅在 checkpoint JSON |
+| D | 当前无需修改 | 下次基于 OpenAPI regenerate types 时自动获得 `EXTRACT_STRUCTURE` |
+
+Domain Contract revision 为 v0.1.3；所有 artifact `schema_version` 保持 `"0.1"`，无需 migration。
+PR #16 已合并 Issue #10，PR #17 已合并 B contract closure，PR #18 已合并 A5.1a，PR #19
+已合并 A5.1b，PR #20 已合并 B Prompt Runtime。A5.1 deterministic normalization 已完成。
+
+## 18. A5.1a Deterministic Structure-Core Adapter
+
+公共入口位于 `packages.agent`：严格的 `RawCharacter`、`RawScene`、`RawUnresolved`、
+`RawStoryStructure` 以及 `normalize_structure_core()`。Raw 类型是 B prompt 与应用层之间的
+adapter contract，不是第二套 shared Domain schema。
+
+确定性流水线冻结为：
+
+```text
+RawStoryStructure + SourceSpan[] + project/chapter context
+  → strict raw validation
+  → exact SourceSpan reference and scene-coverage validation
+  → RawCharacter grouping
+  → normalized-whitespace alias ownership scan
+  → ALIAS_CONFLICT detection
+  → conflict alias filtering
+  → canonical Character materialization
+  → normalized exact cast resolution
+  → canonical Scene materialization
+  → StoryStructure(dialogues=[])
+```
+
+所有 Character/Scene ID 复用 `packages.domain.ids`。alias normalization 只执行首尾 whitespace
+移除与内部连续 whitespace 折叠；multi-owner 或显式 conflict alias 在人工/Local Canon 明确解决
+前不得进入任何 `Character.aliases`。unknown cast 被丢弃并生成 `ENTITY_UNSURE` diagnostic；
+conflict cast 不任意选择 owner。低置信度实体及受歧义影响的 canonical artifacts 进入
+`pending_review_ids`，normalizer 本身不推进 lifecycle。
+
+场景边界必须引用已提供的 SourceSpan，连续、互不重叠并完整覆盖输入；unknown/stale span
+hard fail。Raw-only metadata 在 materialization 时剥离，输入保持不变，结果可重复。fixture
+regression 机械消费现有 B Golden，验证 12 Characters、4 Scenes、canonical IDs/cast_ids、
+`老板娘` canonical alias owners = 0 与 invalid refs = 0，未修改 Golden。
+
+明确不在 A5.1a：RawDialogueSet、DialogueLine、ATTRIBUTE_DIALOGUE runtime、真实 Provider/LLM、
+repair、storage/DB/API/frontend、LangGraph、通用 entity resolution。A5.1a 已通过 PR #18 合并
+main，其 Character/Scene/cast 输出是 A5.1b 的唯一 canonical authority。
+
+## 19. A5.1b Deterministic Dialogue Adapter and Assembly
+
+A5.1b 按 canonical Scene 逐场处理，不引入 aggregate raw schema 或第二套 Scene authority：
+
+```text
+RawDialogueSet + canonical Scene/Characters + SourceSpan[]
+  → strict raw/source/speaker validation
+  → earliest evidence rank + raw-order tie-break
+  → make_dialogue_line_id(scene.id, ordinal)
+  → DialogueLine[] + canonical pending_review_ids
+  → assemble onto unchanged A5.1a structure core
+  → StoryStructure
+```
+
+Speaker policy 冻结为：`CHARACTER` 必须指向当前 Scene cast 内 canonical Character；
+`UNKNOWN` 必须为 null 并进入 PENDING；`NARRATOR`/`INNER_VOICE` 必须为 null 且
+NOT_REQUIRED。任何越界 speaker、unknown/stale/cross-scene SourceSpan 或非法组合均 hard fail，
+不自动扩大 cast、不回退 alias lookup、不编造 evidence。
+
+Raw `reasoning`/`alternative_speakers`/`review_reason` 仅保留在 adapter-local review payload，
+不进入 shared Domain。pending identity 使用最终 DialogueLine ID，因此可直接复用 A4
+`REASSIGN_SPEAKER`；待审清空后既有 `next_phase()` 进入 ADAPT。assembly 只附加
+DialogueLine，不重建 Character/Scene、不修改 cast 或 alias。
+
+A5.1b 已通过 focused、A5.1a regression、A4 bridge、B contract、VS-0、Golden mechanical 和
+full quality gates，且未修改 Domain、Prompt、Golden、C/D production code；当前状态为
+`MERGED_MAIN_VERIFIED`。
+
+## 20. VS1A Provider Orchestration
+
+VS1A 只贯通真实 structure pipeline 所需的最小 A-owned orchestration，不实现通用 pipeline
+engine、LangGraph、storage/API run orchestration 或 screenplay generation：
+
+```text
+SourceSpan[]
+  → B structure_extract runtime
+  → LLMProvider.generate_json(EXTRACT_STRUCTURE)
+  → RawStoryStructure → A5.1a
+  → canonical Characters / Scenes / cast_ids
+  → per canonical Scene:
+      full cast + full Scene SourceSpans
+      → B dialogue_attribute runtime
+      → LLMProvider.generate_json(ATTRIBUTE_DIALOGUE)
+      → RawDialogueSet → A5.1b
+  → assemble_story_structure
+  → pending_review_ids → REVIEW or ADAPT
+```
+
+公共入口与 VS1A-local result/trace types 位于 `packages.agent`。structure、one-scene、full 三种
+checkpoint 模式复用同一实现；one-scene 稳定选择第一个至少有两个 cast 的 Scene，否则选择
+第一个 Scene。full 的 dialogue 调用数来自实际 canonical Scene 数量，不写死 Golden 4。
+
+A orchestration 主动确保每次 dialogue builder 收到 `Scene.source_span_ids` 对应的完整、有序
+SourceSpan 和与 `Scene.cast_ids` 一一对应的完整 canonical Character；任何 duplicate、missing、
+unknown 或 cross-scene 引用 hard fail。speaker name/alias fallback、fuzzy matching、cast expansion、
+evidence invention 与坏 Scene 跳过均禁止。structure pending 后接 Scene 顺序 dialogue pending，
+稳定去重并写入 AgentState；路由复用既有 `needs_review()`/`next_phase()`。
+
+测试使用 test-only recording fake 实现当前 `LLMProvider` Protocol，覆盖 S0/S1/FULL、动态
+`1 + N` 调用、完整上下文、六类 fail-fast、pending merge、REVIEW/ADAPT 与 no-screenplay gate。
+runner 只打印 counts、phase 和 Provider 已提供 telemetry，不打印 API key、完整原文或 raw
+response；未暴露的 telemetry 保持 `None`，不估算。
+
+当前实现与全量 regression 均通过。独立只读审计进一步确认：orchestration scope、test-only
+Recording Fake、canonical Scene 驱动的动态 `1 + N`、完整 Scene spans/cast、fail-fast、既有
+transition helper routing 与 no-screenplay boundary 全部满足；synthetic merge 与 cross-owner
+scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
+
+credential gate 未发现 `DEEPSEEK_API_KEY`，所以真实 S0/S1/FULL 尚未执行，也没有生成或提交
+真实 raw response。下一步是创建并合并 VS1A PR；凭据可用后按 S0 → S1 → FULL 验证，成功后
+才进入 Human Review/A4，VS1B 与 A3 继续保持 `NOT_STARTED`。

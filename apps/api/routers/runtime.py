@@ -1,0 +1,562 @@
+"""A/C Runtime 契约 HTTP 接口（成员 C）。
+
+按 ``notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md`` §2 发布五个端点：
+
+- ``GET  /api/runs/{run_id}/structure``  结构快照（artifact 元数据 + canonical 结构 + RunStatus）
+- ``GET  /api/projects/{project_id}/sources/{source_id}/spans``  原文证据 SourceSpan 集合
+- ``POST /api/runs/{run_id}/reviews/{review_id}/accept``  接受台词复核（receipt 语义）
+- ``POST /api/runs/{run_id}/resume``  显式继续执行（202）
+- ``GET  /api/runs/{run_id}/results``  当前有效产物引用及内容
+
+内容类型直接复用 Domain / Agent / RunStatus 模型，不复制第二套定义。
+错误语义：未知 run/review/artifact → 404；过期结构版本、非待复核状态、
+decision_id 内容冲突 → 409；非法 action、UNKNOWN 确认、越界角色 → 422，
+并附机器可读 ``code``。
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from apps.api.config import settings
+from apps.api.deps import get_db
+from packages.agent import (
+    AgentState,
+    RunLifecycleStatus,
+    RunStatus,
+    accept_dialogue_review,
+    to_run_status,
+)
+from packages.domain import (
+    CanonicalScreenplay,
+    Phase,
+    ReassignSpeakerCorrectionRule,
+    ReassignSpeakerPayload,
+    Rolebook,
+    SourceSpan,
+    StoryStructure,
+    ValidationReport,
+)
+from packages.storage import (
+    ReceiptConflictError,
+    VersionConflictError,
+    find_receipt,
+    fingerprint_request,
+    persist_review_acceptance,
+)
+from packages.storage.models import (
+    Artifact,
+    Project,
+    ReviewDecisionReceipt,
+    SourceDocument,
+)
+from packages.storage.runs import load_run
+
+router = APIRouter(tags=["runtime"])
+
+
+class _ErrorDetail(BaseModel):
+    """机器可读错误（契约 §2：code + detail，原文不进入异常日志）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    message: str
+
+
+class AcceptReviewRequest(BaseModel):
+    """接受台词复核请求体（契约 §2 请求示例的严格化）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    decision_id: str = Field(min_length=1, pattern=r"^\S(?:[\s\S]*\S)?$")
+    expected_structure_artifact_id: str = Field(min_length=1, pattern=r"\S")
+    expected_speaker_id: str | None = None
+    action: str = "CONFIRM"
+    to_character_id: str | None = None
+
+
+# ---- 成功响应模型（C/D OpenAPI 契约：每个 200/202 schema 非空，复用共享类型）----
+
+
+class StructureSnapshotResponse(BaseModel):
+    """``GET /api/runs/{run_id}/structure``：结构快照。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_id: str
+    version: int
+    schema_version: str
+    structure: StoryStructure
+    run_status: RunStatus
+
+
+class SourceSpansResponse(BaseModel):
+    """``GET /api/projects/{project_id}/sources/{source_id}/spans``：原文证据集合。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    project_id: str
+    spans: list[SourceSpan]
+
+
+class AcceptReviewResponse(BaseModel):
+    """``POST /api/runs/{run_id}/reviews/{review_id}/accept``：首次提交与重放同形。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    decision_id: str
+    structure_artifact_id: str
+    run_status: RunStatus
+    stale_artifact_ids: list[str]
+    replayed: bool
+
+
+class ResumeAcceptedResponse(BaseModel):
+    """``POST /api/runs/{run_id}/resume``（202）。
+
+    ``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT
+    调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    accepted: bool
+    run_status: RunStatus
+
+
+class ArtifactEnvelope(BaseModel):
+    """产物引用 + 规范内容的统一包装；内容类型按 artifact type 区分。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_id: str
+    type: str
+    version: int
+    schema_version: str
+    content: StoryStructure | CanonicalScreenplay | Rolebook | ValidationReport
+
+
+class RunResultsResponse(BaseModel):
+    """``GET /api/runs/{run_id}/results``：当前有效产物。
+
+    未就绪语义：``screenplay=None`` 表示尚未生成；``rolebooks=[]`` 表示尚无
+    任何角色本；``validation=None`` 表示验证报告产物未物化（P0 现状）。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    run_status: RunStatus
+    screenplay: ArtifactEnvelope | None
+    rolebooks: list[ArtifactEnvelope]
+    validation: ArtifactEnvelope | None
+
+
+def _load_state(db, run_id: str) -> AgentState:
+    try:
+        return load_run(db, run_id)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(code="RUN_NOT_FOUND", message=f"run not found: {run_id}").model_dump(),
+        )
+
+
+def _load_structure(db, state: AgentState) -> tuple[Artifact, StoryStructure]:
+    if state.structure_artifact_id is None:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(
+                code="STRUCTURE_NOT_READY",
+                message="run has no bound structure artifact yet",
+            ).model_dump(),
+        )
+    artifact = db.get(Artifact, state.structure_artifact_id)
+    if artifact is None or artifact.type != "structure":
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(
+                code="ARTIFACT_NOT_FOUND",
+                message=f"structure artifact not found: {state.structure_artifact_id}",
+            ).model_dump(),
+        )
+    try:
+        payload = json.loads(__import__("pathlib").Path(artifact.path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="ARTIFACT_UNREADABLE",
+                message=f"structure artifact file is unreadable: {artifact.id}",
+            ).model_dump(),
+        )
+    return artifact, StoryStructure.model_validate(payload)
+
+
+def _stale_receipt_response(receipt: ReviewDecisionReceipt) -> AcceptReviewResponse:
+    state = AgentState.model_validate_json(receipt.response)
+    return AcceptReviewResponse(
+        decision_id=receipt.decision_id,
+        structure_artifact_id=receipt.structure_artifact_id,
+        run_status=to_run_status(state),
+        stale_artifact_ids=json.loads(receipt.stale_artifact_ids),
+        replayed=True,
+    )
+
+
+@router.get(
+    "/api/runs/{run_id}/structure",
+    response_model=StructureSnapshotResponse,
+)
+def get_run_structure(run_id: str, db=Depends(get_db)) -> StructureSnapshotResponse:
+    """结构快照：当前绑定 artifact 元数据 + canonical StoryStructure + RunStatus。"""
+    state = _load_state(db, run_id)
+    artifact, structure = _load_structure(db, state)
+    return StructureSnapshotResponse(
+        artifact_id=artifact.id,
+        version=artifact.version,
+        schema_version=artifact.schema_version,
+        structure=structure,
+        run_status=to_run_status(state),
+    )
+
+
+@router.get(
+    "/api/projects/{project_id}/sources/{source_id}/spans",
+    response_model=SourceSpansResponse,
+)
+def get_source_spans(project_id: str, source_id: str, db=Depends(get_db)) -> SourceSpansResponse:
+    """原文证据：canonical SourceSpan 集合；校验 project/source 所属关系。"""
+    project = db.get(Project, project_id)
+    if project is None:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(code="PROJECT_NOT_FOUND", message=f"project not found: {project_id}").model_dump(),
+        )
+    source = db.get(SourceDocument, source_id)
+    if source is None or source.project_id != project_id:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(
+                code="SOURCE_NOT_FOUND",
+                message=f"source not found in project: {source_id}",
+            ).model_dump(),
+        )
+    spans_path = source.text_path.replace("normalized.txt", "spans.json")
+    try:
+        raw = json.loads(_read_file(spans_path))
+    except (OSError, ValueError):
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="SPANS_UNREADABLE",
+                message=f"span file is unreadable for source: {source_id}",
+            ).model_dump(),
+        )
+    spans = [SourceSpan.model_validate(item) for item in raw]
+    return SourceSpansResponse(source_id=source.id, project_id=project_id, spans=spans)
+
+
+def _read_file(path: str) -> str:
+    from pathlib import Path
+
+    return Path(path).read_text(encoding="utf-8")
+
+
+@router.post(
+    "/api/runs/{run_id}/reviews/{review_id}/accept",
+    response_model=AcceptReviewResponse,
+)
+def accept_review(
+    run_id: str, review_id: str, request: AcceptReviewRequest, db=Depends(get_db)
+) -> AcceptReviewResponse:
+    """接受台词复核：receipt 重放 → 纯函数 → 原子提交 → 显式结果。"""
+    state = _load_state(db, run_id)
+
+    payload = request.model_dump(mode="json")
+    payload["review_id"] = review_id
+
+    # 步骤 1：receipt 查重与指纹比对
+    receipt = find_receipt(db, run_id=run_id, decision_id=request.decision_id)
+    if receipt is not None:
+        if receipt.request_fingerprint != fingerprint_request(payload):
+            raise HTTPException(
+                status_code=409,
+                detail=_ErrorDetail(
+                    code="DECISION_ID_CONFLICT",
+                    message="decision_id already used with a different request body",
+                ).model_dump(),
+            )
+        return _stale_receipt_response(receipt)
+
+    # 步骤 2：版本依据校验 + 读取 canonical 结构
+    artifact, structure = _load_structure(db, state)
+    if request.expected_structure_artifact_id != artifact.id:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="STALE_STRUCTURE_VERSION",
+                message=(
+                    f"expected structure {request.expected_structure_artifact_id}, "
+                    f"current {artifact.id}"
+                ),
+            ).model_dump(),
+        )
+
+    # 语义校验提前到 HTTP 层可判定的部分（越界角色 → 422）
+    if request.action not in {"CONFIRM", "REASSIGN_SPEAKER"}:
+        raise HTTPException(
+            status_code=422,
+            detail=_ErrorDetail(
+                code="INVALID_ACTION",
+                message=f"action must be CONFIRM or REASSIGN_SPEAKER, got {request.action}",
+            ).model_dump(),
+        )
+    if request.action == "CONFIRM" and request.to_character_id is not None:
+        raise HTTPException(
+            status_code=422,
+            detail=_ErrorDetail(
+                code="CONFIRM_FORBIDS_TARGET",
+                message="CONFIRM must not carry to_character_id",
+            ).model_dump(),
+        )
+    if request.action == "REASSIGN_SPEAKER" and not (request.to_character_id or "").strip():
+        raise HTTPException(
+            status_code=422,
+            detail=_ErrorDetail(
+                code="REASSIGN_REQUIRES_TARGET",
+                message="REASSIGN_SPEAKER requires to_character_id",
+            ).model_dump(),
+        )
+
+    # 组装 CorrectionRule（改派时）并调用 A 的纯函数
+    correction: ReassignSpeakerCorrectionRule | None = None
+    if request.action == "REASSIGN_SPEAKER":
+        ordinal = _next_correction_ordinal(structure)
+        correction = ReassignSpeakerCorrectionRule(
+            id=request.decision_id,
+            type="REASSIGN_SPEAKER",
+            project_id=state.project_id,
+            scope="DIALOGUE",
+            affected_ids=[review_id],
+            created_by=request.decision_id,
+            version=1,
+            payload=ReassignSpeakerPayload(
+                dialogue_line_id=review_id,
+                from_character_id=request.expected_speaker_id,
+                to_character_id=request.to_character_id,  # type: ignore[arg-type]
+            ),
+        )
+        _ = ordinal  # decision_id 必须与 correction.id 一致；序号仅用于未来规则分配
+
+    try:
+        acceptance = accept_dialogue_review(
+            state,
+            structure,
+            review_id=review_id,
+            decision_id=request.decision_id,
+            expected_speaker_id=request.expected_speaker_id,
+            correction=correction,
+        )
+    except ValueError as exc:
+        raise _map_acceptance_error(exc) from exc
+
+    # 步骤 3-4：原子提交（结构文件 + artifact 索引 + checkpoint + receipt）
+    try:
+        outcome = persist_review_acceptance(
+            db,
+            acceptance=acceptance,
+            decision_id=request.decision_id,
+            request_payload=payload,
+            data_dir=settings.project_data_dir,
+            reviewer="user",
+        )
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(code="STALE_STRUCTURE_VERSION", message=str(exc)).model_dump(),
+        ) from exc
+    except ReceiptConflictError as exc:  # pragma: no cover - 唯一约束兜底
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(code="DECISION_ID_CONFLICT", message=str(exc)).model_dump(),
+        ) from exc
+
+    return AcceptReviewResponse(
+        decision_id=request.decision_id,
+        structure_artifact_id=outcome.structure_artifact_id,
+        run_status=to_run_status(outcome.state),
+        stale_artifact_ids=outcome.stale_artifact_ids,
+        replayed=outcome.replayed,
+    )
+
+
+def _map_acceptance_error(exc: ValueError) -> HTTPException:
+    """把 A 纯函数的 ValueError 映射为 404/409/422 + 机器可读 code。"""
+    message = str(exc)
+    if "decision" in message.lower() or "replay" in message.lower():
+        return HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(code="DECISION_ALREADY_APPLIED", message=message).model_dump(),
+        )
+    if "active REVIEW run" in message or "not pending" in message:
+        return HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(code="REVIEW_NOT_PENDING", message=message).model_dump(),
+        )
+    if "reload the current structure" in message:
+        return HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(code="STALE_REVIEW_INPUT", message=message).model_dump(),
+        )
+    if "Unknown or inconsistent speaker" in message:
+        return HTTPException(
+            status_code=422,
+            detail=_ErrorDetail(code="UNKNOWN_SPEAKER_CONFIRM", message=message).model_dump(),
+        )
+    if "another project" in message or "unique Character in the Scene cast" in message:
+        return HTTPException(
+            status_code=422,
+            detail=_ErrorDetail(code="TARGET_CHARACTER_INVALID", message=message).model_dump(),
+        )
+    if "not found" in message or "Expected one pending" in message:
+        return HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(code="REVIEW_NOT_FOUND", message=message).model_dump(),
+        )
+    return HTTPException(
+        status_code=422,
+        detail=_ErrorDetail(code="REVIEW_ACCEPTANCE_INVALID", message=message).model_dump(),
+    )
+
+
+def _next_correction_ordinal(structure: StoryStructure) -> int:
+    """结构中已有 dialogue 数量的下一位（未来通用规则分配；当前仅占位）。"""
+    return len(structure.dialogues) + 1
+
+
+@router.post(
+    "/api/runs/{run_id}/resume",
+    status_code=202,
+    response_model=ResumeAcceptedResponse,
+)
+def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
+    """显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。
+
+    202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度
+    由后续集成 PR 接线，本响应不代表剧本已生成。
+    """
+    state = _load_state(db, run_id)
+    if state.pending_review_ids:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="REVIEWS_OUTSTANDING",
+                message="resolve pending reviews before resume",
+            ).model_dump(),
+        )
+    if state.phase is not Phase.ADAPT or state.lifecycle_status is not RunLifecycleStatus.PENDING:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_NOT_AVAILABLE",
+                message=(
+                    f"resume requires ADAPT/PENDING, got "
+                    f"{state.phase.value}/{state.lifecycle_status.value}"
+                ),
+            ).model_dump(),
+        )
+    # P0：调度器（真实 Provider ADAPT 执行）由后续集成 PR 接线；当前仅确认
+    # 领取资格并把运行标记为 RUNNING，避免客户端把 202 误读为执行完成。
+    updated = state.model_copy(deep=True, update={"lifecycle_status": RunLifecycleStatus.RUNNING})
+    from packages.storage.runs import persist_run
+
+    persist_run(db, updated)
+    return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(updated))
+
+
+@router.get(
+    "/api/runs/{run_id}/results",
+    response_model=RunResultsResponse,
+)
+def get_run_results(run_id: str, db=Depends(get_db)) -> RunResultsResponse:
+    """当前有效产物：screenplay / rolebooks / validation 引用及规范内容；未就绪不返回 mock。"""
+    state = _load_state(db, run_id)
+
+    screenplay: ArtifactEnvelope | None = (
+        _artifact_payload(db, state.screenplay_artifact_id)
+        if state.screenplay_artifact_id
+        else None
+    )
+    rolebooks = [_artifact_payload(db, rid) for rid in state.rolebook_artifact_ids]
+    # P0 validation report artifact 尚未物化；字段保留真实未就绪语义（null）
+    return RunResultsResponse(
+        run_status=to_run_status(state),
+        screenplay=screenplay,
+        rolebooks=rolebooks,
+        validation=None,
+    )
+
+
+_ARTIFACT_CONTENT_MODELS: dict[str, tuple[type, ...]] = {
+    "structure": (StoryStructure,),
+    "screenplay": (CanonicalScreenplay,),
+    "rolebook": (Rolebook,),
+    "validation": (ValidationReport,),
+}
+
+
+def _artifact_payload(db, artifact_id: str) -> ArtifactEnvelope:
+    artifact = db.get(Artifact, artifact_id)
+    if artifact is None:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(
+                code="ARTIFACT_NOT_FOUND", message=f"artifact not found: {artifact_id}"
+            ).model_dump(),
+        )
+    try:
+        content = json.loads(_read_file(artifact.path))
+    except (OSError, ValueError):
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="ARTIFACT_UNREADABLE", message=f"artifact file unreadable: {artifact_id}"
+            ).model_dump(),
+        )
+    models = _ARTIFACT_CONTENT_MODELS.get(artifact.type)
+    if models is None:
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="ARTIFACT_TYPE_UNKNOWN",
+                message=f"unknown artifact type: {artifact.type}",
+            ).model_dump(),
+        )
+    validated: Any = None
+    error: Exception | None = None
+    for model in models:
+        try:
+            validated = model.model_validate(content)
+            break
+        except Exception as exc:  # noqa: BLE001  逐类型尝试，记录最后一个错误
+            error = exc
+    if validated is None:
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="ARTIFACT_CONTENT_INVALID",
+                message=f"artifact content does not match its declared type: {artifact_id}",
+            ).model_dump(),
+        ) from error
+    return ArtifactEnvelope(
+        artifact_id=artifact.id,
+        type=artifact.type,
+        version=artifact.version,
+        schema_version=artifact.schema_version,
+        content=validated,
+    )

@@ -24,7 +24,7 @@ class Settings:
     llm_quality_model: str
     database_url: str
     project_data_dir: str
-    max_source_chars: int
+    max_source_hanzi: int
     llm_timeout_seconds: int
     llm_max_stage_retries: int
     app_log_level: str
@@ -38,7 +38,7 @@ class Settings:
             llm_quality_model=os.getenv("LLM_QUALITY_MODEL", "deepseek-chat"),
             database_url=os.getenv("DATABASE_URL", "sqlite:///./data/app.db"),
             project_data_dir=os.getenv("PROJECT_DATA_DIR", "./data/projects"),
-            max_source_chars=_int("MAX_SOURCE_CHARS", 12000),
+            max_source_hanzi=_int("MAX_SOURCE_HANZI", 12000),
             llm_timeout_seconds=_int("LLM_TIMEOUT_SECONDS", 120),
             llm_max_stage_retries=_int("LLM_MAX_STAGE_RETRIES", 1),
             app_log_level=os.getenv("APP_LOG_LEVEL", "INFO"),

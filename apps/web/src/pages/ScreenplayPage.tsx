@@ -2,17 +2,16 @@ import { useState, useEffect } from 'react'
 import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip, Spin, message, Result } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
-  FileTextOutlined, ScissorOutlined, DownloadOutlined,
+  FileTextOutlined, ScissorOutlined,
 } from '@ant-design/icons'
 import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
-import ConfidenceBadge from '@/components/ConfidenceBadge'
 import type { ScreenplayBlockVM, ScreenplayBlockTypeVM, SourceSpanVM } from '@/types/viewModels'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 
 const blockStyleMap: Record<ScreenplayBlockTypeVM, { fontWeight: string; fontSize: string; padding: string; color: string; fontStyle?: string }> = {
   heading: { fontWeight: '700', fontSize: '16px', padding: '16px 0 8px', color: '#6c8aff' },
@@ -39,6 +38,7 @@ export default function ScreenplayPage() {
     loadRunResults,
     loadStoryStructure,
     loadSourceSpans,
+    error: runtimeError,
   } = useStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +54,7 @@ export default function ScreenplayPage() {
         // Runtime five-endpoint consumption via store (see ComparePage for detail):
         // run results → screenplay, structure snapshot → characters,
         // source spans endpoint → evidence for the uploaded document.
-        const runId = currentRun?.runId ?? ''
+        const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
         const sourceId = currentSourceId ?? ''
         await Promise.all([
           loadRunResults(runId),
@@ -68,9 +68,6 @@ export default function ScreenplayPage() {
           return
         }
 
-        if (!state.screenplay || !state.characters || state.characters.length === 0) {
-          throw new Error('加载剧本失败')
-        }
       } catch (err) {
         const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
         if (!isNotAvailable) {
@@ -105,10 +102,10 @@ export default function ScreenplayPage() {
     )
   }
 
-  if (error || !screenplay || !characters || characters.length === 0) {
+  if (error || runtimeError || !screenplay || !characters || characters.length === 0) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Empty description={error || '加载失败'} />
+        <Empty description={error || runtimeError || '剧本尚未就绪，请先完成复核并继续生成'} />
       </div>
     )
   }

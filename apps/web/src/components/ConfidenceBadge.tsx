@@ -16,11 +16,12 @@ const config: Record<ConfidenceLevel, { color: string; icon: React.ReactNode; la
 }
 
 interface Props {
-  confidence: number
+  confidence: number | null
   showValue?: boolean
 }
 
 export default function ConfidenceBadge({ confidence, showValue = true }: Props) {
+  if (confidence === null) return <Tag>未提供置信度</Tag>
   const level = getLevel(confidence)
   const c = config[level]
   return (

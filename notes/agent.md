@@ -249,6 +249,7 @@ EXPORT
 ```text
 PARSE_SOURCE
 INDEX_SOURCE_SPANS
+EXTRACT_STRUCTURE
 RESOLVE_CHARACTERS
 SPLIT_SCENES
 ATTRIBUTE_DIALOGUE
@@ -261,6 +262,10 @@ REPAIR_SCENE
 EXPORT_MARKDOWN
 EXPORT_DOCX
 ```
+
+P0 的 `structure_extract@v0.1` 使用一个 monolithic `EXTRACT_STRUCTURE` task，同时产生角色、
+场景和对白归属语义候选。`RESOLVE_CHARACTERS`、`SPLIT_SCENES`、`ATTRIBUTE_DIALOGUE` 保留为
+fine-grained/future/alternative tasks；同一次 monolithic 调用不得重复记录这些 task。
 
 运行日志使用：
 

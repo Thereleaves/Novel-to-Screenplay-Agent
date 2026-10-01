@@ -58,7 +58,7 @@ import {
   getRunResults,
 } from '@/services/structureService'
 import { resumeRun } from '@/services/screenplayService'
-import { acceptReviewDecision } from '@/services/reviewService'
+import { acceptReviewDecision, getReviewItems } from '@/services/reviewService'
 import { getRunStatus } from '@/services/runService'
 
 /* ─── fixtures ──────────────────────────────────────────────────────────── */
@@ -346,11 +346,18 @@ describe('useStore: runtime five-endpoint loading', () => {
   /* ─── submitReviewDecision: accept endpoint contract ───────────────── */
 
   describe('submitReviewDecision (POST .../reviews/{id}/accept)', () => {
+    beforeEach(() => {
+      vi.mocked(getStoryStructure).mockResolvedValue(sampleStructure)
+      vi.mocked(getReviewItems).mockResolvedValue({
+        ...sampleReviewItems, items: [], pendingCount: 0, structureArtifactId: 'struct:proj_test:v002',
+      })
+    })
     it('surfaces decisionId/structureArtifactId/staleArtifactIds/replayed', async () => {
       vi.mocked(acceptReviewDecision).mockResolvedValue(sampleAcceptResult)
       useStore.setState({ reviewItems: sampleReviewItems, currentRun: createRun({ status: 'WAITING_REVIEW', progress: 0.9 }) })
 
       const result = await useStore.getState().submitReviewDecision({
+        reviewId: 'line_006',
         decisionId: 'dec_line_006_0',
         expectedStructureArtifactId: 'struct:proj_test:v001',
         expectedSpeakerId: 'char_pursuer',
@@ -377,6 +384,7 @@ describe('useStore: runtime five-endpoint loading', () => {
       useStore.setState({ reviewItems: sampleReviewItems, currentRun: createRun({ status: 'WAITING_REVIEW', progress: 0.9 }) })
 
       await useStore.getState().submitReviewDecision({
+        reviewId: 'line_006',
         decisionId: 'dec_line_006_0',
         expectedStructureArtifactId: 'struct:proj_test:v001',
         expectedSpeakerId: 'char_pursuer',
@@ -401,6 +409,7 @@ describe('useStore: runtime five-endpoint loading', () => {
 
       await expect(
         useStore.getState().submitReviewDecision({
+          reviewId: 'line_006',
           decisionId: 'dec_line_006_0',
           expectedStructureArtifactId: 'struct:proj_test:v001',
           expectedSpeakerId: 'char_pursuer',
@@ -422,6 +431,7 @@ describe('useStore: runtime five-endpoint loading', () => {
 
       await expect(
         useStore.getState().submitReviewDecision({
+          reviewId: 'line_006',
           decisionId: 'dec_line_006_0',
           expectedStructureArtifactId: 'struct:proj_test:v001',
           expectedSpeakerId: 'char_pursuer',

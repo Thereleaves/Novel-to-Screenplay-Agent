@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from packages.storage.db import Base
@@ -94,6 +94,34 @@ class AgentRun(Base):
     checkpoint: Mapped[str] = mapped_column(Text, default="")  # AgentState JSON
     error: Mapped[str] = mapped_column(Text, default="")  # 最新 AgentError JSON
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+
+class ReviewDecisionReceipt(Base):
+    """台词复核接受操作的持久化回执（A/C Runtime 契约 §3）。
+
+    ``run_id + decision_id`` 唯一约束保证同一运行内同一决定只提交一次；
+    ``request_fingerprint`` 是规范化请求体的 SHA-256，用于区分"重放同一请求"
+    与"复用 decision_id 提交不同请求体"（后者必须 409）。
+    """
+
+    __tablename__ = "review_decision_receipts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(String, ForeignKey("agent_runs.id"), index=True)
+    decision_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    request_fingerprint: Mapped[str] = mapped_column(String, nullable=False)
+    review_id: Mapped[str] = mapped_column(String, nullable=False)
+    action: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer: Mapped[str] = mapped_column(String, default="")
+    structure_artifact_id: Mapped[str] = mapped_column(String, nullable=False)
+    stale_artifact_ids: Mapped[str] = mapped_column(Text, default="[]")  # JSON
+    response: Mapped[str] = mapped_column(Text, default="{}")  # 已提交响应 JSON
+    replayed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+    __table_args__ = (
+        UniqueConstraint("run_id", "decision_id", name="uq_receipt_run_decision"),
+    )
 
 
 class LLMCall(Base):

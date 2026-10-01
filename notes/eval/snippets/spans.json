@@ -1,0 +1,4726 @@
+{
+  "snip_01_txt_e9dd4afd": [
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:0",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "当问及哪方面的烦恼最多时，浪矢先生回答说，大多数都是恋爱的烦恼。",
+      "normalized_text": "当问及哪方面的烦恼最多时，浪矢先生回答说，大多数都是恋爱的烦恼。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:1",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「不瞒你说，这是我最不擅长回答的问题。」浪矢先生说，这似乎成为了他的烦恼。",
+      "normalized_text": "「不瞒你说，这是我最不擅长回答的问题。」浪矢先生说，这似乎成为了他的烦恼。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:2",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "报导旁有一张小照片，照片上出现的正是这家店，一个矮小的老人站在店门前。",
+      "normalized_text": "报导旁有一张小照片，照片上出现的正是这家店，一个矮小的老人站在店门前。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:3",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「这本周刊杂志并不是刚好留下来，因为这本周刊上登了自己家里的事，所以特地留下来。话说回来，真让人惊讶──」敦也轻声嘀咕道，「消烦解忧的浪矢杂货店吗？相隔了四十年，现在还有人上门谘商吗？」",
+      "normalized_text": "「这本周刊杂志并不是刚好留下来，因为这本周刊上登了自己家里的事，所以特地留下来。话说回来，真让人惊讶──」敦也轻声嘀咕道，「消烦解忧的浪矢杂货店吗？相隔了四十年，现在还有人上门谘商吗？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:4",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "说完，他看着「月亮兔」寄来的信。",
+      "normalized_text": "说完，他看着「月亮兔」寄来的信。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:5",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "翔太拿起信纸。",
+      "normalized_text": "翔太拿起信纸。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:6",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "「上面写着，她是听到传闻，听到关于浪矢杂货店的传闻。从信上写的内容来看，似乎是最近才听到的，所以，这代表这个传闻还在流传吗？」",
+      "normalized_text": "「上面写着，她是听到传闻，听到关于浪矢杂货店的传闻。从信上写的内容来看，似乎是最近才听到的，所以，这代表这个传闻还在流传吗？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:7",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "敦也抱着双臂，「也许吧，虽然很难想象。」",
+      "normalized_text": "敦也抱着双臂，「也许吧，虽然很难想象。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:8",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "「可能是从已经痴呆的老人口中听到的，」幸平说，「那个老人不知道浪矢杂货店现在已经变成这样，把传闻告诉了兔子小姐。」",
+      "normalized_text": "「可能是从已经痴呆的老人口中听到的，」幸平说，「那个老人不知道浪矢杂货店现在已经变成这样，把传闻告诉了兔子小姐。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:9",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "「即使真的是这样，兔子小姐看到这栋房子，应该会觉得奇怪。因为这里明显没有住人。」",
+      "normalized_text": "「即使真的是这样，兔子小姐看到这栋房子，应该会觉得奇怪。因为这里明显没有住人。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:10",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "「那就是兔子小姐脑筋有问题，她太烦恼，脑筋变得不正常了。」",
+      "normalized_text": "「那就是兔子小姐脑筋有问题，她太烦恼，脑筋变得不正常了。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:11",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "敦也摇着头，「这不像是脑筋有问题的人写的文章。」",
+      "normalized_text": "敦也摇着头，「这不像是脑筋有问题的人写的文章。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:12",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "「那是怎么一回事？」",
+      "normalized_text": "「那是怎么一回事？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:13",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "「所以我在想啊。」",
+      "normalized_text": "「所以我在想啊。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:14",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "「该不会……」翔太突然叫了起来，「还在持续？」",
+      "normalized_text": "「该不会……」翔太突然叫了起来，「还在持续？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:15",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "敦也看着翔太问：「持续甚么？」",
+      "normalized_text": "敦也看着翔太问：「持续甚么？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:16",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "「就是烦恼谘商啊，就在这里。」",
+      "normalized_text": "「就是烦恼谘商啊，就在这里。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:17",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "「这里？甚么意思？」",
+      "normalized_text": "「这里？甚么意思？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:18",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "「虽然现在这里没有住人，但可能持续进行消烦解忧的谘商。那个老头目前住在别的地方，不时回来收信，然后，把回信放在后门的牛奶箱里。这么一来，就合情合理了。」",
+      "normalized_text": "「虽然现在这里没有住人，但可能持续进行消烦解忧的谘商。那个老头目前住在别的地方，不时回来收信，然后，把回信放在后门的牛奶箱里。这么一来，就合情合理了。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:19",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "「虽然合情合理，但这代表那个老头还活着，那他就超过一百一十岁了。」",
+      "normalized_text": "「虽然合情合理，但这代表那个老头还活着，那他就超过一百一十岁了。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:20",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「是不是有人代替他？」",
+      "normalized_text": "「是不是有人代替他？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:21",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "「但这里完全不像有人出入的样子。」",
+      "normalized_text": "「但这里完全不像有人出入的样子。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:22",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「因为没有进屋啊，只要打开铁卷门就可以拿信了。」",
+      "normalized_text": "「因为没有进屋啊，只要打开铁卷门就可以拿信了。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:23",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "翔太的话不无道理。三个人决定去店面确认，结果发现铁卷门从内侧焊住了，无法打开。",
+      "normalized_text": "翔太的话不无道理。三个人决定去店面确认，结果发现铁卷门从内侧焊住了，无法打开。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:24",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「他妈的，」翔太气鼓鼓地说，「到底是怎么回事啊？」",
+      "normalized_text": "「他妈的，」翔太气鼓鼓地说，「到底是怎么回事啊？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:25",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "三个人回到和室，敦也再度看着「月亮兔子」写来的信。",
+      "normalized_text": "三个人回到和室，敦也再度看着「月亮兔子」写来的信。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:26",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「怎么办？」翔太问敦也。",
+      "normalized_text": "「怎么办？」翔太问敦也。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:27",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "「不必放在心上，反正天亮之后，我们就离开了。」敦也把信放回信封，放在榻榻米上。",
+      "normalized_text": "「不必放在心上，反正天亮之后，我们就离开了。」敦也把信放回信封，放在榻榻米上。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:28",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "一阵沉默。外面传来风声，蜡烛的火光微微晃了一下。",
+      "normalized_text": "一阵沉默。外面传来风声，蜡烛的火光微微晃了一下。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:29",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「她不知道有甚么打算。」幸平幽幽地说。",
+      "normalized_text": "「她不知道有甚么打算。」幸平幽幽地说。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:30",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「打算甚么？」敦也问。",
+      "normalized_text": "「打算甚么？」敦也问。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:31",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「就是那个啊，」幸平说，「奥运啊，不知道她会不会放弃。」",
+      "normalized_text": "「就是那个啊，」幸平说，「奥运啊，不知道她会不会放弃。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:32",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「不知道。」敦也摇了摇头。",
+      "normalized_text": "「不知道。」敦也摇了摇头。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:33",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「应该不可能吧，」回答的是翔太，「因为她男朋友希望她去参加奥运。」",
+      "normalized_text": "「应该不可能吧，」回答的是翔太，「因为她男朋友希望她去参加奥运。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:34",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「但是，她男朋友生病快死了，这种时候哪有心思训练，当然应该陪在男朋友身边啊。她男朋友心里应该也是这么想吧。」幸平难得用强烈的语气反驳道。",
+      "normalized_text": "「但是，她男朋友生病快死了，这种时候哪有心思训练，当然应该陪在男朋友身边啊。她男朋友心里应该也是这么想吧。」幸平难得用强烈的语气反驳道。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:35",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「我不觉得，她男朋友想要看到她在奥运舞台上发光，所以正在和疾病搏斗，至少希望可以活到那一天，但如果她放弃了奥运，她男朋友可能就失去了活下去的力量。」",
+      "normalized_text": "「我不觉得，她男朋友想要看到她在奥运舞台上发光，所以正在和疾病搏斗，至少希望可以活到那一天，但如果她放弃了奥运，她男朋友可能就失去了活下去的力量。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:36",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "「但她在信上写了，无论做甚么事都无法专心投入，这样下去，根本没办法去参加奥运比赛。她既见不到男朋友，又无法完成心愿，不是赔了夫人又折兵吗？」",
+      "normalized_text": "「但她在信上写了，无论做甚么事都无法专心投入，这样下去，根本没办法去参加奥运比赛。她既见不到男朋友，又无法完成心愿，不是赔了夫人又折兵吗？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:37",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "「所以她必须拚命努力啊，现在根本没时间烦恼。即使为了她男朋友，也要努力练习，无论如何，都要争取参加奥运，这是她唯一的选择。」",
+      "normalized_text": "「所以她必须拚命努力啊，现在根本没时间烦恼。即使为了她男朋友，也要努力练习，无论如何，都要争取参加奥运，这是她唯一的选择。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:38",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "「是喔，」幸平皱起眉头，「是吗？我做不到。」",
+      "normalized_text": "「是喔，」幸平皱起眉头，「是吗？我做不到。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:39",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "「又不是叫你去做，是叫这位兔子小姐去做。」",
+      "normalized_text": "「又不是叫你去做，是叫这位兔子小姐去做。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:40",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "「不，我不会要求别人去做我自己也做不到的事，翔太，你自己呢？你做得到吗？」",
+      "normalized_text": "「不，我不会要求别人去做我自己也做不到的事，翔太，你自己呢？你做得到吗？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:41",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "被幸平这么一问，翔太答不上来，一脸不悦地转头看着敦也问：「敦也，那你呢？」",
+      "normalized_text": "被幸平这么一问，翔太答不上来，一脸不悦地转头看着敦也问：「敦也，那你呢？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:42",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "敦也轮流看着他们两个人。",
+      "normalized_text": "敦也轮流看着他们两个人。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:43",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「你们干嘛这么认真讨论？我们有必要考虑这种事吗？」",
+      "normalized_text": "「你们干嘛这么认真讨论？我们有必要考虑这种事吗？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:44",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「那这封信要怎么办？」幸平问。",
+      "normalized_text": "「那这封信要怎么办？」幸平问。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:45",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "「怎么办……没怎么办啊。」",
+      "normalized_text": "「怎么办……没怎么办啊。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:46",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "「但是，要写回信啊，不能丢着不管吧。」",
+      "normalized_text": "「但是，要写回信啊，不能丢着不管吧。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:47",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "「甚么？」敦也看着幸平的圆脸，「你打算写回信吗？」",
+      "normalized_text": "「甚么？」敦也看着幸平的圆脸，「你打算写回信吗？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:48",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "幸平点点头。",
+      "normalized_text": "幸平点点头。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:49",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "「写回信比较好吧？因为我们擅自把信拆开了。」",
+      "normalized_text": "「写回信比较好吧？因为我们擅自把信拆开了。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:50",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "「你在说甚么啊，这里本来就没有人，她不应该把信丢来这里，收不到回信是理所当然的。翔太，你也同意吧？」",
+      "normalized_text": "「你在说甚么啊，这里本来就没有人，她不应该把信丢来这里，收不到回信是理所当然的。翔太，你也同意吧？」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:51",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "翔太摸着下巴，「你这么说也有道理。」",
+      "normalized_text": "翔太摸着下巴，「你这么说也有道理。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:52",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "「对吧？不用管他啦，不要多管闲事。」",
+      "normalized_text": "「对吧？不用管他啦，不要多管闲事。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:53",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "敦也走去店面，拿了几捆糊纸门的纸回来，交给另外两个人。",
+      "normalized_text": "敦也走去店面，拿了几捆糊纸门的纸回来，交给另外两个人。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:54",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "「给你们，用这个铺着，睡在上面。」",
+      "normalized_text": "「给你们，用这个铺着，睡在上面。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:55",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "翔太说了声：「谢啦。」幸平说了：「谢谢。」接了过来。",
+      "normalized_text": "翔太说了声：「谢啦。」幸平说了：「谢谢。」接了过来。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:56",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 56,
+      "original_text": "敦也把纸铺在榻榻米上，小心翼翼地躺了下来。他闭上眼睛准备睡一下，发现另外两个人没有动静，张开眼睛，把头抬了起来。",
+      "normalized_text": "敦也把纸铺在榻榻米上，小心翼翼地躺了下来。他闭上眼睛准备睡一下，发现另外两个人没有动静，张开眼睛，把头抬了起来。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:57",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 57,
+      "original_text": "两个人抱着纸，盘腿坐在榻榻米上。",
+      "normalized_text": "两个人抱着纸，盘腿坐在榻榻米上。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:58",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 58,
+      "original_text": "「不能带他去吗？」幸平嘟囔着。",
+      "normalized_text": "「不能带他去吗？」幸平嘟囔着。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:59",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 59,
+      "original_text": "「带谁？」翔太问。",
+      "normalized_text": "「带谁？」翔太问。"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:60",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 60,
+      "original_text": "「她男朋友啊，生病的那个。如果她去集训或远征时可以带男朋友同行，就可以一直在一起，她也可以训练和参加比赛。」",
+      "normalized_text": "「她男朋友啊，生病的那个。如果她去集训或远征时可以带男朋友同行，就可以一直在一起，她也可以训练和参加比赛。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:61",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 61,
+      "original_text": "「不，这不行吧？他生病了啊，而且只剩下半年。」",
+      "normalized_text": "「不，这不行吧？他生病了啊，而且只剩下半年。」"
+    },
+    {
+      "id": "src:snip_01_txt_e9dd4afd:0:62",
+      "document_id": "snip_01_txt_e9dd4afd",
+      "chapter_index": 0,
+      "paragraph_index": 62,
+      "original_text": "「但不见得不能动弹啊，搞不好可以坐轮椅，这样的话，就可以带他同行了。」",
+      "normalized_text": "「但不见得不能动弹啊，搞不好可以坐轮椅，这样的话，就可以带他同行了。」"
+    }
+  ],
+  "snip_02_txt_41ef918c": [
+    {
+      "id": "src:snip_02_txt_41ef918c:0:0",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「如果能够做到的话，她就不会来谘商了。她男朋友应该卧床不起，不能动弹吧。」",
+      "normalized_text": "「如果能够做到的话，她就不会来谘商了。她男朋友应该卧床不起，不能动弹吧。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:1",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「是吗？」",
+      "normalized_text": "「是吗？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:2",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「对啊，我想应该是这样。」",
+      "normalized_text": "「对啊，我想应该是这样。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:3",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「喂，」敦也开了口，「你们要讨论这种无聊事到甚么时候？我不是说了，别管闲事吗？」",
+      "normalized_text": "「喂，」敦也开了口，「你们要讨论这种无聊事到甚么时候？我不是说了，别管闲事吗？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:4",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "另外两个人窘迫地住了嘴，垂头丧气，但翔太立刻抬起头。",
+      "normalized_text": "另外两个人窘迫地住了嘴，垂头丧气，但翔太立刻抬起头。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:5",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "「敦也，我能理解你说的话，但不能丢着不管。因为兔子小姐很烦恼啊，要设法帮助她才行啊。」",
+      "normalized_text": "「敦也，我能理解你说的话，但不能丢着不管。因为兔子小姐很烦恼啊，要设法帮助她才行啊。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:6",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "敦也冷笑了一声坐了起来。",
+      "normalized_text": "敦也冷笑了一声坐了起来。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:7",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「设法帮助她？笑死人了，我们这种不入流的人能帮她甚么？既没钱，又没学历，也没有人脉，我们只配干这种被人唾弃的闯空门勾当，就连闯空门也无法按计划进行。好不容易偷了值钱的东西，逃跑用的车子却故障了，所以才会跑来这种积满灰尘的房子。我们连自己都顾不好，哪有甚么能力去为别人解忧？」",
+      "normalized_text": "「设法帮助她？笑死人了，我们这种不入流的人能帮她甚么？既没钱，又没学历，也没有人脉，我们只配干这种被人唾弃的闯空门勾当，就连闯空门也无法按计划进行。好不容易偷了值钱的东西，逃跑用的车子却故障了，所以才会跑来这种积满灰尘的房子。我们连自己都顾不好，哪有甚么能力去为别人解忧？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:8",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "敦也一口气说完，翔太缩着脖子，低下了头。",
+      "normalized_text": "敦也一口气说完，翔太缩着脖子，低下了头。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:9",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "「总之，赶快睡吧，天亮之后，就会有很多人出门上班，我们可以趁乱逃走。」",
+      "normalized_text": "「总之，赶快睡吧，天亮之后，就会有很多人出门上班，我们可以趁乱逃走。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:10",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "敦也说完，再度躺了下来。",
+      "normalized_text": "敦也说完，再度躺了下来。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:11",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "翔太终于开始把纸门的纸铺在地上，但他的动作很缓慢。",
+      "normalized_text": "翔太终于开始把纸门的纸铺在地上，但他的动作很缓慢。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:12",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "「我说啊，」幸平语带迟疑地开了口，「要不要写点甚么？」",
+      "normalized_text": "「我说啊，」幸平语带迟疑地开了口，「要不要写点甚么？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:13",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "「写甚么？」翔太问。",
+      "normalized_text": "「写甚么？」翔太问。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:14",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "「回信啊，不写回信，总觉得有点过意不去……」",
+      "normalized_text": "「回信啊，不写回信，总觉得有点过意不去……」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:15",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "「你是白痴喔，」敦也说，「在意这种事有屁用啊。」",
+      "normalized_text": "「你是白痴喔，」敦也说，「在意这种事有屁用啊。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:16",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "「但是，即使只是写几句话，应该总比不写好得多。有时候不是会觉得有人愿意听自己说话，就很感恩吗？心里有烦恼的时候，如果无法向别人倾诉，就会很痛苦。即使无法给她甚么实用的建议，只要说能够理解她的烦恼，请她加油，我相信她的心情就会轻松不少。」",
+      "normalized_text": "「但是，即使只是写几句话，应该总比不写好得多。有时候不是会觉得有人愿意听自己说话，就很感恩吗？心里有烦恼的时候，如果无法向别人倾诉，就会很痛苦。即使无法给她甚么实用的建议，只要说能够理解她的烦恼，请她加油，我相信她的心情就会轻松不少。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:17",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "「呿，」敦也不以为然地说：「随便你啦，真是蠢到家了。」",
+      "normalized_text": "「呿，」敦也不以为然地说：「随便你啦，真是蠢到家了。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:18",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "幸平站了起来，「有没有笔？」",
+      "normalized_text": "幸平站了起来，「有没有笔？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:19",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "「那里好像有文具。」",
+      "normalized_text": "「那里好像有文具。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:20",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "翔太和幸平走去店里，不一会儿，窸窸窣窣地走了回来。",
+      "normalized_text": "翔太和幸平走去店里，不一会儿，窸窸窣窣地走了回来。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:21",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "「找到笔了吗？」敦也问。",
+      "normalized_text": "「找到笔了吗？」敦也问。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:22",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「嗯，签字笔都写不出来，但原子笔没问题，而且还有信纸。」幸平一脸开心地回答，走去隔壁厨房，把信纸放在桌上，坐在椅子上。「写甚么呢？」",
+      "normalized_text": "「嗯，签字笔都写不出来，但原子笔没问题，而且还有信纸。」幸平一脸开心地回答，走去隔壁厨房，把信纸放在桌上，坐在椅子上。「写甚么呢？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:23",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "「你刚才不是说了吗？我了解妳的烦恼，请妳加油，这样写就好了啊。」敦也说。",
+      "normalized_text": "「你刚才不是说了吗？我了解妳的烦恼，请妳加油，这样写就好了啊。」敦也说。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:24",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「光写这样好像太冷淡了。」",
+      "normalized_text": "「光写这样好像太冷淡了。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:25",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "敦也咂了一下嘴，「懒得理你了。」",
+      "normalized_text": "敦也咂了一下嘴，「懒得理你了。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:26",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「刚才说的那个把她男友一起带去的建议怎么样？」翔太问。",
+      "normalized_text": "「刚才说的那个把她男友一起带去的建议怎么样？」翔太问。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:27",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "「你刚才不是说，如果她可以这么做，就不会来找人商量了吗？」",
+      "normalized_text": "「你刚才不是说，如果她可以这么做，就不会来找人商量了吗？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:28",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「虽然我刚才这么说，但你可以向她确认一下啊。」",
+      "normalized_text": "「虽然我刚才这么说，但你可以向她确认一下啊。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:29",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "幸平露出犹豫的表情看着敦也问：「你觉得呢？」",
+      "normalized_text": "幸平露出犹豫的表情看着敦也问：「你觉得呢？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:30",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「不要问我。」敦也把头转到一旁。",
+      "normalized_text": "「不要问我。」敦也把头转到一旁。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:31",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "幸平拿着原子笔，但在开始写之前，又看向敦也。",
+      "normalized_text": "幸平拿着原子笔，但在开始写之前，又看向敦也。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:32",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「信的开头是怎么写？」",
+      "normalized_text": "「信的开头是怎么写？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:33",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「对啊，好像有固定的格式，拜启和前略甚么的，」翔太说，「但应该不需要写这些吧，这封信上也没有写，就当作写电子邮件就好了。」",
+      "normalized_text": "「对啊，好像有固定的格式，拜启和前略甚么的，」翔太说，「但应该不需要写这些吧，这封信上也没有写，就当作写电子邮件就好了。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:34",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「喔，对喔，当作电子邮件就好。那我就写，看了妳的电子邮件，不对，是看了妳的来信。看、了、妳、的、来、信……」",
+      "normalized_text": "「喔，对喔，当作电子邮件就好。那我就写，看了妳的电子邮件，不对，是看了妳的来信。看、了、妳、的、来、信……」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:35",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「不必念出来啦。」翔太提醒他。",
+      "normalized_text": "「不必念出来啦。」翔太提醒他。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:36",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "幸平写字的声音也传入敦也的耳朵。他写字似乎很用力。",
+      "normalized_text": "幸平写字的声音也传入敦也的耳朵。他写字似乎很用力。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:37",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "不一会儿，幸平说了声「写完了」，拿着信纸走了过来。",
+      "normalized_text": "不一会儿，幸平说了声「写完了」，拿着信纸走了过来。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:38",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "翔太接过来后说：「你的字真丑。」",
+      "normalized_text": "翔太接过来后说：「你的字真丑。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:39",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "敦也从旁边探头张望。幸平的字真的很丑，而且，都是平假名。",
+      "normalized_text": "敦也从旁边探头张望。幸平的字真的很丑，而且，都是平假名。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:40",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "看了妳的来信，妳辛苦了。我很理解妳的烦恼，目前想到一个方法，妳出门集训和比赛时，是不是可以带妳男朋友同行呢？对不起，只能想到这种普通的方法。",
+      "normalized_text": "看了妳的来信，妳辛苦了。我很理解妳的烦恼，目前想到一个方法，妳出门集训和比赛时，是不是可以带妳男朋友同行呢？对不起，只能想到这种普通的方法。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:41",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "「怎么样？」幸平问。",
+      "normalized_text": "「怎么样？」幸平问。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:42",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "「不错啊，对吧？」翔太回答后，又征求敦也的同意。",
+      "normalized_text": "「不错啊，对吧？」翔太回答后，又征求敦也的同意。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:43",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「无所谓啦。」敦也回答。",
+      "normalized_text": "「无所谓啦。」敦也回答。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:44",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "幸平小心翼翼地把信纸折好，放进信封内写着「月亮兔」的信封里，「我去放进牛奶箱。」说完，他从后门走了出去。",
+      "normalized_text": "幸平小心翼翼地把信纸折好，放进信封内写着「月亮兔」的信封里，「我去放进牛奶箱。」说完，他从后门走了出去。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:45",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "敦也叹了一口气。",
+      "normalized_text": "敦也叹了一口气。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:46",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "「真搞不懂他在想甚么，现在哪有时间去理会陌生人的烦恼。连你也和他一起瞎起哄，真搞不懂你们在干甚么。」",
+      "normalized_text": "「真搞不懂他在想甚么，现在哪有时间去理会陌生人的烦恼。连你也和他一起瞎起哄，真搞不懂你们在干甚么。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:47",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "「别这么说嘛，偶尔也不错啊。」",
+      "normalized_text": "「别这么说嘛，偶尔也不错啊。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:48",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "「甚么偶尔也不错。」",
+      "normalized_text": "「甚么偶尔也不错。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:49",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "「因为别人通常不会来向我们倾诉烦恼，也不会来找我们这种人商量，恐怕一辈子都不会有这种机会。这是第一次，也可能是最后一次，所以，有一次这样的经验也不错。」",
+      "normalized_text": "「因为别人通常不会来向我们倾诉烦恼，也不会来找我们这种人商量，恐怕一辈子都不会有这种机会。这是第一次，也可能是最后一次，所以，有一次这样的经验也不错。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:50",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "「哼，」敦也又冷笑了一声，「这就叫做不自量力。」",
+      "normalized_text": "「哼，」敦也又冷笑了一声，「这就叫做不自量力。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:51",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "幸平回来了。",
+      "normalized_text": "幸平回来了。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:52",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "「牛奶箱的盖子好紧，差一点打不开，可能很久没有用了。」",
+      "normalized_text": "「牛奶箱的盖子好紧，差一点打不开，可能很久没有用了。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:53",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「那当然啊，现在哪有人送──」敦也还没有把「牛奶」两个字说出口，就住了口，「喂，幸平，你的手套呢？」",
+      "normalized_text": "「那当然啊，现在哪有人送──」敦也还没有把「牛奶」两个字说出口，就住了口，「喂，幸平，你的手套呢？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:54",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "「手套？在这里啊。」他指着桌上。",
+      "normalized_text": "「手套？在这里啊。」他指着桌上。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:55",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "「你甚么时候脱掉的？」",
+      "normalized_text": "「你甚么时候脱掉的？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:56",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 56,
+      "original_text": "「写信的时候。因为戴了手套不好写字……」",
+      "normalized_text": "「写信的时候。因为戴了手套不好写字……」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:57",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 57,
+      "original_text": "「笨蛋，」敦也站了起来，「信纸上搞不好会留下指纹。」",
+      "normalized_text": "「笨蛋，」敦也站了起来，「信纸上搞不好会留下指纹。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:58",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 58,
+      "original_text": "「指纹？有甚么关系吗？」",
+      "normalized_text": "「指纹？有甚么关系吗？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:59",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 59,
+      "original_text": "幸平一脸呆相，敦也很想对着他的圆脸狠狠甩两巴掌。",
+      "normalized_text": "幸平一脸呆相，敦也很想对着他的圆脸狠狠甩两巴掌。"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:60",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 60,
+      "original_text": "「警察早晚会知道我们躲在这里，如果那个叫『月亮兔』的女人没有去牛奶箱拿回信怎么办？警方只要一查指纹就完蛋了。你应该曾经在开车违规时留过指纹吧？」",
+      "normalized_text": "「警察早晚会知道我们躲在这里，如果那个叫『月亮兔』的女人没有去牛奶箱拿回信怎么办？警方只要一查指纹就完蛋了。你应该曾经在开车违规时留过指纹吧？」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:61",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 61,
+      "original_text": "「啊……真的有。」",
+      "normalized_text": "「啊……真的有。」"
+    },
+    {
+      "id": "src:snip_02_txt_41ef918c:0:62",
+      "document_id": "snip_02_txt_41ef918c",
+      "chapter_index": 0,
+      "paragraph_index": 62,
+      "original_text": "「呿，所以我叫你别多管闲事嘛。」敦也一把抓起手电筒，大步穿越厨房，从后门走了出去。",
+      "normalized_text": "「呿，所以我叫你别多管闲事嘛。」敦也一把抓起手电筒，大步穿越厨房，从后门走了出去。"
+    }
+  ],
+  "snip_03_txt_18fdbcb0": [
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:0",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "因为他觉得铁卷门内似乎有人的动静。",
+      "normalized_text": "因为他觉得铁卷门内似乎有人的动静。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:1",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "果真有人的话，应该会从里面把信封拉进去。于是，他打算把信塞进去一半后，停在那里观察。",
+      "normalized_text": "果真有人的话，应该会从里面把信封拉进去。于是，他打算把信塞进去一半后，停在那里观察。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:2",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "一看手表，发现是深夜十一点多。",
+      "normalized_text": "一看手表，发现是深夜十一点多。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:3",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "克郎把手伸进另一个口袋，拿出口琴，深呼吸后，对着铁卷门内缓缓吹了起来。他希望里面的人可以听到他的口琴声。",
+      "normalized_text": "克郎把手伸进另一个口袋，拿出口琴，深呼吸后，对着铁卷门内缓缓吹了起来。他希望里面的人可以听到他的口琴声。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:4",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "那是他创作的曲子中，自己最喜欢的一首。曲名叫〈重生〉，还没有写歌词，因为他还没想到适当的歌词。去 Live house 表演时，总是用口琴演奏这首曲子，旋律很悠扬抒情。",
+      "normalized_text": "那是他创作的曲子中，自己最喜欢的一首。曲名叫〈重生〉，还没有写歌词，因为他还没想到适当的歌词。去 Live house 表演时，总是用口琴演奏这首曲子，旋律很悠扬抒情。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:5",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "他演奏完一段后，把口琴从嘴边拿了下来，注视着放进投递口的信封，但是，没有人把信封拿进去。里面似乎没有人。可能回信人每天早晨来拿信。",
+      "normalized_text": "他演奏完一段后，把口琴从嘴边拿了下来，注视着放进投递口的信封，但是，没有人把信封拿进去。里面似乎没有人。可能回信人每天早晨来拿信。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:6",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "克郎用指尖把信封塞了进去，隐约听到那封信「啪答」的掉落声音。",
+      "normalized_text": "克郎用指尖把信封塞了进去，隐约听到那封信「啪答」的掉落声音。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:7",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「克郎，快起来。」",
+      "normalized_text": "「克郎，快起来。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:8",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "克郎被人用力摇着身体，立刻醒了过来，立刻看到母亲加奈子一脸铁青的样子。",
+      "normalized_text": "克郎被人用力摇着身体，立刻醒了过来，立刻看到母亲加奈子一脸铁青的样子。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:9",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "克郎皱着眉头，眨了眨眼睛。",
+      "normalized_text": "克郎皱着眉头，眨了眨眼睛。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:10",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "「干嘛啦？」他一边问，一边拿起放在枕边的手表。才七点多而已。",
+      "normalized_text": "「干嘛啦？」他一边问，一边拿起放在枕边的手表。才七点多而已。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:11",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「出事了，你爸爸在市场昏倒了。」",
+      "normalized_text": "「出事了，你爸爸在市场昏倒了。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:12",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "「甚么？」他立刻坐了起来，一下子清醒了，「甚么时候？」",
+      "normalized_text": "「甚么？」他立刻坐了起来，一下子清醒了，「甚么时候？」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:13",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "「刚才，市场的人打电话来，现在已经送去医院了。」",
+      "normalized_text": "「刚才，市场的人打电话来，现在已经送去医院了。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:14",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "克郎立刻跳下床，伸手拿起挂在椅背上的牛仔裤。",
+      "normalized_text": "克郎立刻跳下床，伸手拿起挂在椅背上的牛仔裤。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:15",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "换好衣服后，他和加奈子、荣美子一起走出家门，在铁卷门上贴了「今天临时休息」的布告。",
+      "normalized_text": "换好衣服后，他和加奈子、荣美子一起走出家门，在铁卷门上贴了「今天临时休息」的布告。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:16",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "拦了出租车后，立刻赶到医院。在鱼市场当主管的中年男子在医院等他们，他似乎认识加奈子。",
+      "normalized_text": "拦了出租车后，立刻赶到医院。在鱼市场当主管的中年男子在医院等他们，他似乎认识加奈子。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:17",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "「他在搬货时，突然觉得不舒服，所以立刻叫了救护车……」男子向他们说明情况。",
+      "normalized_text": "「他在搬货时，突然觉得不舒服，所以立刻叫了救护车……」男子向他们说明情况。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:18",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "「是吗？给你们添麻烦了，接下来就交给我们吧，你赶快回市场去忙吧。」加奈子向他道谢。",
+      "normalized_text": "「是吗？给你们添麻烦了，接下来就交给我们吧，你赶快回市场去忙吧。」加奈子向他道谢。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:19",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "急救结束后，主治医生要向家属说明情况。克郎和荣美子也一起听医生的报告。",
+      "normalized_text": "急救结束后，主治医生要向家属说明情况。克郎和荣美子也一起听医生的报告。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:20",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「总之，就是过劳对心脏造成了负担，最近有甚么事让他太疲劳吗？」一头白发，看起来风度翩翩的医生用平静的语气问。",
+      "normalized_text": "「总之，就是过劳对心脏造成了负担，最近有甚么事让他太疲劳吗？」一头白发，看起来风度翩翩的医生用平静的语气问。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:21",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "加奈子告诉他，家中刚办完丧事，医生了然于心地点点头。",
+      "normalized_text": "加奈子告诉他，家中刚办完丧事，医生了然于心地点点头。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:22",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「除了肉体疲劳以外，也许在精神上也持续紧张。他的心脏目前并不会有太大的变化，但还是要多小心，建议他可以定期来做检查。」",
+      "normalized_text": "「除了肉体疲劳以外，也许在精神上也持续紧张。他的心脏目前并不会有太大的变化，但还是要多小心，建议他可以定期来做检查。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:23",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "「我会叫他这么做的。」加奈子回答。",
+      "normalized_text": "「我会叫他这么做的。」加奈子回答。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:24",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "医生说可以探病，他们立刻去了病房。健夫躺在急诊病房的床上，看到克郎他们，露出尴尬的表情。",
+      "normalized_text": "医生说可以探病，他们立刻去了病房。健夫躺在急诊病房的床上，看到克郎他们，露出尴尬的表情。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:25",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "「一家人全都跑来这里，未免也太夸张了，我又没甚么大碍。」虽然他在逞强，但说话的声音没甚么精神。",
+      "normalized_text": "「一家人全都跑来这里，未免也太夸张了，我又没甚么大碍。」虽然他在逞强，但说话的声音没甚么精神。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:26",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「还是不应该这么早就开店，多休息两、三天比较好。」",
+      "normalized_text": "「还是不应该这么早就开店，多休息两、三天比较好。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:27",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "听到加奈子这么说，健夫面有难色地摇摇头。",
+      "normalized_text": "听到加奈子这么说，健夫面有难色地摇摇头。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:28",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「这怎么行呢？我没问题。如果我们不开门营业，客人会很不方便，有人期待买我们店里的鱼。」",
+      "normalized_text": "「这怎么行呢？我没问题。如果我们不开门营业，客人会很不方便，有人期待买我们店里的鱼。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:29",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「但如果累坏了身体，不是赔了夫人又折兵吗？」",
+      "normalized_text": "「但如果累坏了身体，不是赔了夫人又折兵吗？」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:30",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「我不是说了吗？我的身体没有大碍。」",
+      "normalized_text": "「我不是说了吗？我的身体没有大碍。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:31",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「爸，你不要太勉强了，」克郎说，「如果你非要开店，我可以帮忙啊。」",
+      "normalized_text": "「爸，你不要太勉强了，」克郎说，「如果你非要开店，我可以帮忙啊。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:32",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "其它三个人全都看着克郎的脸，每个人的眼中都带着惊讶之色。",
+      "normalized_text": "其它三个人全都看着克郎的脸，每个人的眼中都带着惊讶之色。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:33",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "短暂的沉默后，健夫不以为然地说：「你在说甚么啊？你连鱼都不会杀，能做甚么？」",
+      "normalized_text": "短暂的沉默后，健夫不以为然地说：「你在说甚么啊？你连鱼都不会杀，能做甚么？」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:34",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「那可不见得，你忘了吗？读高中之前，我每年夏天都在店里帮忙。」",
+      "normalized_text": "「那可不见得，你忘了吗？读高中之前，我每年夏天都在店里帮忙。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:35",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「那只是玩票性质。」",
+      "normalized_text": "「那只是玩票性质。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:36",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "「但是──」克郎没有说下去。因为健夫从毛毯下伸出手，制止儿子继续说下去。",
+      "normalized_text": "「但是──」克郎没有说下去。因为健夫从毛毯下伸出手，制止儿子继续说下去。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:37",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "「你的音乐怎么办？」",
+      "normalized_text": "「你的音乐怎么办？」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:38",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "「我在想，是不是该放弃……」",
+      "normalized_text": "「我在想，是不是该放弃……」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:39",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "「你说甚么？」健夫的嘴都歪了，「你要逃避吗？」",
+      "normalized_text": "「你说甚么？」健夫的嘴都歪了，「你要逃避吗？」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:40",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "「不是，只是觉得我继承鲜鱼店比较好。」",
+      "normalized_text": "「不是，只是觉得我继承鲜鱼店比较好。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:41",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "健夫咂了一下嘴。",
+      "normalized_text": "健夫咂了一下嘴。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:42",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "「三年前，你说得那么斩钉截铁，结果就是这样吗？老实说，我无意让你继承鲜鱼店。」",
+      "normalized_text": "「三年前，你说得那么斩钉截铁，结果就是这样吗？老实说，我无意让你继承鲜鱼店。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:43",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "克郎惊讶地看着父亲的脸，「老公。」加奈子也担心地叫着他。",
+      "normalized_text": "克郎惊讶地看着父亲的脸，「老公。」加奈子也担心地叫着他。"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:44",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「如果你无论如何都想继承鲜鱼店，当然就另当别论，但你现在不是这样。以你目前的心情，即使继承了鲜鱼店，也不可能把生意做得有声有色。几年之后，你又会想，早知道就应该走音乐那条路。」",
+      "normalized_text": "「如果你无论如何都想继承鲜鱼店，当然就另当别论，但你现在不是这样。以你目前的心情，即使继承了鲜鱼店，也不可能把生意做得有声有色。几年之后，你又会想，早知道就应该走音乐那条路。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:45",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "「不可能。」",
+      "normalized_text": "「不可能。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:46",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "「当然可能，我很清楚。到时候你就会找很多借口，说是因为爸爸病倒了，在无可奈何之下继承了这家店，为这个家牺牲了自己的梦想，全都怪罪别人，自己不负任何责任。」",
+      "normalized_text": "「当然可能，我很清楚。到时候你就会找很多借口，说是因为爸爸病倒了，在无可奈何之下继承了这家店，为这个家牺牲了自己的梦想，全都怪罪别人，自己不负任何责任。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:47",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "「老公，你话说得太重了。」",
+      "normalized_text": "「老公，你话说得太重了。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:48",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "「妳闭嘴。怎么样？没话可说了吧？如果你有意见就说啊。」",
+      "normalized_text": "「妳闭嘴。怎么样？没话可说了吧？如果你有意见就说啊。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:49",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "克郎抿着嘴，瞪着健夫，「为家庭着想错了吗？」",
+      "normalized_text": "克郎抿着嘴，瞪着健夫，「为家庭着想错了吗？」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:50",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "健夫用鼻子「哼」了一声：",
+      "normalized_text": "健夫用鼻子「哼」了一声："
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:51",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "「等你有成就之后，才有资格说这种话。你走音乐这条路，有甚么成就吗？还没有吧？既然你当初无视父母的劝阻，想要投入一件事，就应该留下一点成就。如果做不到，以为自己经营鲜鱼店应该没问题，简直太瞧不起人了。」",
+      "normalized_text": "「等你有成就之后，才有资格说这种话。你走音乐这条路，有甚么成就吗？还没有吧？既然你当初无视父母的劝阻，想要投入一件事，就应该留下一点成就。如果做不到，以为自己经营鲜鱼店应该没问题，简直太瞧不起人了。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:52",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "健夫一口气说完后，露出痛苦的表情按着胸口。「老公。」加奈子叫着他，「你还好吗？荣美子，快去叫医生。」",
+      "normalized_text": "健夫一口气说完后，露出痛苦的表情按着胸口。「老公。」加奈子叫着他，「你还好吗？荣美子，快去叫医生。」"
+    },
+    {
+      "id": "src:snip_03_txt_18fdbcb0:0:53",
+      "document_id": "snip_03_txt_18fdbcb0",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「不用担心，没甚么大碍。喂，克郎，你给我听好了，」健夫躺在病床上，露出严肃的眼神，「我和『鱼松』都不至于脆弱到需要你来帮忙，所以，你不必想太多，再搏命努力一次，再去东京打一仗。即使到时候打了败仗也无所谓，一定要留下自己的足迹。在做到这一点之前别回来，听到了吗？」",
+      "normalized_text": "「不用担心，没甚么大碍。喂，克郎，你给我听好了，」健夫躺在病床上，露出严肃的眼神，「我和『鱼松』都不至于脆弱到需要你来帮忙，所以，你不必想太多，再搏命努力一次，再去东京打一仗。即使到时候打了败仗也无所谓，一定要留下自己的足迹。在做到这一点之前别回来，听到了吗？」"
+    }
+  ],
+  "snip_04_txt_8a99733e": [
+    {
+      "id": "src:snip_04_txt_8a99733e:0:0",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「啊？」叔叔露出不解的表情。",
+      "normalized_text": "「啊？」叔叔露出不解的表情。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:1",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「我不读了，早就向大学提出休学申请了。」他的眼角扫到加奈子浑身紧张，又接着说，「我打算走音乐这条路。」",
+      "normalized_text": "「我不读了，早就向大学提出休学申请了。」他的眼角扫到加奈子浑身紧张，又接着说，「我打算走音乐这条路。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:2",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「音乐？」叔叔的表情好像从来没听过这两个字。",
+      "normalized_text": "「音乐？」叔叔的表情好像从来没听过这两个字。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:3",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "守灵夜开始了，所以就没有继续聊下去。叔叔一脸不解的表情，正在和其它亲戚说话。可能在确认克郎说的话是真是假。",
+      "normalized_text": "守灵夜开始了，所以就没有继续聊下去。叔叔一脸不解的表情，正在和其它亲戚说话。可能在确认克郎说的话是真是假。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:4",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "诵经之后，就是传统的守灵夜。克郎也上了香。祖母在遗像中露出亲切的笑容，克郎记得自己小时候，祖母很疼爱自己。如果她还活着，一定会支持自己。",
+      "normalized_text": "诵经之后，就是传统的守灵夜。克郎也上了香。祖母在遗像中露出亲切的笑容，克郎记得自己小时候，祖母很疼爱自己。如果她还活着，一定会支持自己。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:5",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "守灵夜结束后，去了另一个房间。那里准备了寿司和啤酒。环视室内，发现在场的都是亲戚。或许因为去世的祖母年近九十岁，每个人脸上并没有太多悲伤的表情。因为亲戚之间好久没有聚在一起了，现场反而充满了祥和的气氛。",
+      "normalized_text": "守灵夜结束后，去了另一个房间。那里准备了寿司和啤酒。环视室内，发现在场的都是亲戚。或许因为去世的祖母年近九十岁，每个人脸上并没有太多悲伤的表情。因为亲戚之间好久没有聚在一起了，现场反而充满了祥和的气氛。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:6",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "这时，突然有人大吼一声：「吵死了，别人家的事不用你们管。」克郎即使不用看，也听出是健夫的声音。",
+      "normalized_text": "这时，突然有人大吼一声：「吵死了，别人家的事不用你们管。」克郎即使不用看，也听出是健夫的声音。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:7",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「这哪里是别人家的事，在搬来现在的地方之前，是死去的爸爸的家。我也曾经住在那里。」和父亲发生争执的，正是刚才那个叔叔。或许因为喝了酒的关系，两个人的脸都涨红了。",
+      "normalized_text": "「这哪里是别人家的事，在搬来现在的地方之前，是死去的爸爸的家。我也曾经住在那里。」和父亲发生争执的，正是刚才那个叔叔。或许因为喝了酒的关系，两个人的脸都涨红了。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:8",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "「爸爸建造的房子在战争中被烧掉了，我们目前住的地方是我造的，你没资格说东道西的。」",
+      "normalized_text": "「爸爸建造的房子在战争中被烧掉了，我们目前住的地方是我造的，你没资格说东道西的。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:9",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "「你在说甚么啊，正因为有『鱼松』这块招牌，所以你才能在那里做生意，那块招牌是爸爸传给你的。这么重要的店，你怎么可以不和我们商量，说歇业就歇业呢？」",
+      "normalized_text": "「你在说甚么啊，正因为有『鱼松』这块招牌，所以你才能在那里做生意，那块招牌是爸爸传给你的。这么重要的店，你怎么可以不和我们商量，说歇业就歇业呢？」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:10",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "「谁说要歇业了，我还要继续做下去。」",
+      "normalized_text": "「谁说要歇业了，我还要继续做下去。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:11",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「以你的身体状况，能够做到甚么时候？连装渔货的箱子都搬不动了，原本让独生子去东京读大学就有问题，开鲜鱼店根本不需要甚么学问。」",
+      "normalized_text": "「以你的身体状况，能够做到甚么时候？连装渔货的箱子都搬不动了，原本让独生子去东京读大学就有问题，开鲜鱼店根本不需要甚么学问。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:12",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "「你说甚么？你看不起鲜鱼店吗？」健夫站了起来。",
+      "normalized_text": "「你说甚么？你看不起鲜鱼店吗？」健夫站了起来。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:13",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "眼看着他们快打起来了，周围的人慌忙开始劝架，健夫也坐了下来。",
+      "normalized_text": "眼看着他们快打起来了，周围的人慌忙开始劝架，健夫也坐了下来。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:14",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "「……真是莫名其妙，不知道在想甚么？」虽然叔叔压低了嗓门，但在喝酒时，仍然嘀嘀咕咕，「居然会同意儿子休学去当歌手。」",
+      "normalized_text": "「……真是莫名其妙，不知道在想甚么？」虽然叔叔压低了嗓门，但在喝酒时，仍然嘀嘀咕咕，「居然会同意儿子休学去当歌手。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:15",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "「不用你管，你少啰嗦。」健夫立刻顶了回去。",
+      "normalized_text": "「不用你管，你少啰嗦。」健夫立刻顶了回去。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:16",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "眼看着又快吵起来了，几位姑姑立刻把叔叔带去离得较远的桌子。",
+      "normalized_text": "眼看着又快吵起来了，几位姑姑立刻把叔叔带去离得较远的桌子。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:17",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "虽然兄弟两个人不再吵架，但并没有化解尴尬的气氛。「我差不多该走了。」一位亲戚起身离开后，其它亲戚也都陆续离开了。",
+      "normalized_text": "虽然兄弟两个人不再吵架，但并没有化解尴尬的气氛。「我差不多该走了。」一位亲戚起身离开后，其它亲戚也都陆续离开了。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:18",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "「你们也可以回家了。」健夫对加奈子和克郎说，「我会看着香火。」",
+      "normalized_text": "「你们也可以回家了。」健夫对加奈子和克郎说，「我会看着香火。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:19",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "「真的没问题吗？不要太勉强了。」加奈子担心地说。",
+      "normalized_text": "「真的没问题吗？不要太勉强了。」加奈子担心地说。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:20",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「不要把我当病人。」健夫不悦地说。",
+      "normalized_text": "「不要把我当病人。」健夫不悦地说。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:21",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "克郎跟着加奈子和荣美子一起离开了集会所，走了几步后，停了下来。",
+      "normalized_text": "克郎跟着加奈子和荣美子一起离开了集会所，走了几步后，停了下来。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:22",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「对不起，妳们先走吧。」他对母亲和妹妹说。",
+      "normalized_text": "「对不起，妳们先走吧。」他对母亲和妹妹说。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:23",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "「怎么了？忘了拿东西吗？」加奈子问。",
+      "normalized_text": "「怎么了？忘了拿东西吗？」加奈子问。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:24",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「不，不是……」他有点结巴。",
+      "normalized_text": "「不，不是……」他有点结巴。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:25",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "「要和爸爸谈话吗？」荣美子问。",
+      "normalized_text": "「要和爸爸谈话吗？」荣美子问。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:26",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「嗯，」他点点头，「我想，稍微聊一下比较好。」",
+      "normalized_text": "「嗯，」他点点头，「我想，稍微聊一下比较好。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:27",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "「是吗？好啊，妈妈，那我们走吧。」",
+      "normalized_text": "「是吗？好啊，妈妈，那我们走吧。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:28",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "但是，加奈子站在原地不动，低着头想了一下后，抬头看着克郎。",
+      "normalized_text": "但是，加奈子站在原地不动，低着头想了一下后，抬头看着克郎。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:29",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「你爸爸并没有生你的气，他觉得应该让你自由发展。」",
+      "normalized_text": "「你爸爸并没有生你的气，他觉得应该让你自由发展。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:30",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「……是吗？」",
+      "normalized_text": "「……是吗？」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:31",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「所以才会和叔叔吵架啊。」",
+      "normalized_text": "「所以才会和叔叔吵架啊。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:32",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「嗯……」",
+      "normalized_text": "「嗯……」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:33",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "克郎也察觉了这一点。吵死了，别人家的事不用你们管──父亲对叔叔说的这句话，是他在对外宣示，自己认自独生子的自由发展。所以，克郎才打算听健夫说出他内心真正的想法。",
+      "normalized_text": "克郎也察觉了这一点。吵死了，别人家的事不用你们管──父亲对叔叔说的这句话，是他在对外宣示，自己认自独生子的自由发展。所以，克郎才打算听健夫说出他内心真正的想法。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:34",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「爸爸也希望你能够实现梦想，」加奈子说，「他觉得我们不能妨碍你，不能因为他生病的关系，迫使你放弃自己的梦想。你要和爸爸谈一谈当然没问题，但不要忘记这一点。」",
+      "normalized_text": "「爸爸也希望你能够实现梦想，」加奈子说，「他觉得我们不能妨碍你，不能因为他生病的关系，迫使你放弃自己的梦想。你要和爸爸谈一谈当然没问题，但不要忘记这一点。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:35",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「嗯，我知道。」",
+      "normalized_text": "「嗯，我知道。」"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:36",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "克郎目送她们离开后，转身走回集会所。",
+      "normalized_text": "克郎目送她们离开后，转身走回集会所。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:37",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "他在东京车站搭车时，完全没有想到眼前这种情况。他以为父母会数落自己，亲戚也会责备自己，没想到父母挺身成为自己的挡箭牌。他不由得想起三年前，父母离开自己公寓时的情景。在说服儿子失败之后，不知道他们如何转换自己的心情。",
+      "normalized_text": "他在东京车站搭车时，完全没有想到眼前这种情况。他以为父母会数落自己，亲戚也会责备自己，没想到父母挺身成为自己的挡箭牌。他不由得想起三年前，父母离开自己公寓时的情景。在说服儿子失败之后，不知道他们如何转换自己的心情。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:38",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "集会所的灯几乎都关了，只有最后方的窗户还亮着灯光。",
+      "normalized_text": "集会所的灯几乎都关了，只有最后方的窗户还亮着灯光。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:39",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "克郎没有走去玄关，蹑手蹑脚地走向那个窗户。玻璃窗内侧有纸拉窗可以关起来，但如今打开了一条缝，可以看到里面的情况。",
+      "normalized_text": "克郎没有走去玄关，蹑手蹑脚地走向那个窗户。玻璃窗内侧有纸拉窗可以关起来，但如今打开了一条缝，可以看到里面的情况。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:40",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "那里不是刚才守灵夜的房间，而是放了棺材的葬礼会场。前方的祭坛上烧着香，健夫坐在一整排铁管椅的最前面。",
+      "normalized_text": "那里不是刚才守灵夜的房间，而是放了棺材的葬礼会场。前方的祭坛上烧着香，健夫坐在一整排铁管椅的最前面。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:41",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "克郎正纳闷父亲在干甚么，健夫站了起来，从放在旁边的皮包里拿出了甚么东西，好像用白布包了起来。",
+      "normalized_text": "克郎正纳闷父亲在干甚么，健夫站了起来，从放在旁边的皮包里拿出了甚么东西，好像用白布包了起来。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:42",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "健夫走向棺材，缓缓打开白布。白布里的东西亮了一下。克郎立刻知道那是甚么。",
+      "normalized_text": "健夫走向棺材，缓缓打开白布。白布里的东西亮了一下。克郎立刻知道那是甚么。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:43",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "是刀子，是一把旧刀。关于这把刀的故事，克郎已经听得耳朵都快长茧了。",
+      "normalized_text": "是刀子，是一把旧刀。关于这把刀的故事，克郎已经听得耳朵都快长茧了。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:44",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "那是祖父当年开「鱼松」时用的刀子。健夫决定继承家业时，祖父把这把刀传承给父亲。健夫年轻时，就是用这把刀练习。",
+      "normalized_text": "那是祖父当年开「鱼松」时用的刀子。健夫决定继承家业时，祖父把这把刀传承给父亲。健夫年轻时，就是用这把刀练习。"
+    },
+    {
+      "id": "src:snip_04_txt_8a99733e:0:45",
+      "document_id": "snip_04_txt_8a99733e",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "健夫在棺材上摊开，把刀放在上面。他抬头看着遗像后，双手合什开始祈祷。",
+      "normalized_text": "健夫在棺材上摊开，把刀放在上面。他抬头看着遗像后，双手合什开始祈祷。"
+    }
+  ],
+  "snip_05_txt_61a939b6": [
+    {
+      "id": "src:snip_05_txt_61a939b6:0:0",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「甚么事？」",
+      "normalized_text": "「甚么事？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:1",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「希望你为我保管这些信。」",
+      "normalized_text": "「希望你为我保管这些信。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:2",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「我吗？为甚么？」",
+      "normalized_text": "「我吗？为甚么？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:3",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「你应该也知道，我来日不多了。如果把这些信留在身边，万一被别人发现就糟了。因为这些信上所写的都是未来的事。」",
+      "normalized_text": "「你应该也知道，我来日不多了。如果把这些信留在身边，万一被别人发现就糟了。因为这些信上所写的都是未来的事。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:4",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "贵之发出呻吟。父亲说得有理，虽然他完全没有真实感。",
+      "normalized_text": "贵之发出呻吟。父亲说得有理，虽然他完全没有真实感。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:5",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "「要保管到甚么时候？」",
+      "normalized_text": "「要保管到甚么时候？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:6",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "「嗯。」这次轮到雄治发出呻吟，「到我死的时候吧。」",
+      "normalized_text": "「嗯。」这次轮到雄治发出呻吟，「到我死的时候吧。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:7",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「好，那就放进棺材，到时候就可以一起烧成灰了。」",
+      "normalized_text": "「好，那就放进棺材，到时候就可以一起烧成灰了。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:8",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "「好主意，」雄治拍着大腿说，「就这么办。」",
+      "normalized_text": "「好主意，」雄治拍着大腿说，「就这么办。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:9",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "贵之点点头，再度看着信。他实在无法相信这些都是来自未来的信。",
+      "normalized_text": "贵之点点头，再度看着信。他实在无法相信这些都是来自未来的信。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:10",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "「爸爸，」他问：「网络是甚么？」",
+      "normalized_text": "「爸爸，」他问：「网络是甚么？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:11",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「对啊，」雄治伸出食指，「我也完全搞不懂，刚才正在想这件事。其它好几封信都提到这个字眼，说是在网络上看到公告，还有人提到手机。」",
+      "normalized_text": "「对啊，」雄治伸出食指，「我也完全搞不懂，刚才正在想这件事。其它好几封信都提到这个字眼，说是在网络上看到公告，还有人提到手机。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:12",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "「手机？那是甚么？」",
+      "normalized_text": "「手机？那是甚么？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:13",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "「我也不知道，可能有点像未来的报纸之类的东西吧？」雄治说着，眯起眼睛看着贵之，「你看了刚才的信吧？你似乎信守了对我的承诺，在我死后第三十三个忌日当天发布了公告。」",
+      "normalized_text": "「我也不知道，可能有点像未来的报纸之类的东西吧？」雄治说着，眯起眼睛看着贵之，「你看了刚才的信吧？你似乎信守了对我的承诺，在我死后第三十三个忌日当天发布了公告。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:14",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "「在网络或是手机上吗？」",
+      "normalized_text": "「在网络或是手机上吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:15",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "「八成是吧。」",
+      "normalized_text": "「八成是吧。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:16",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "「是喔，」贵之皱着眉头，「怎么会这样？心里有点毛毛的。」",
+      "normalized_text": "「是喔，」贵之皱着眉头，「怎么会这样？心里有点毛毛的。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:17",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "「不必担心，到了未来，你自然就知道了。我们走吧。」",
+      "normalized_text": "「不必担心，到了未来，你自然就知道了。我们走吧。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:18",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "就在这时，店铺那里传来动静。啪答。好像有甚么东西掉落。贵之和雄治互看了一眼。",
+      "normalized_text": "就在这时，店铺那里传来动静。啪答。好像有甚么东西掉落。贵之和雄治互看了一眼。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:19",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "「又来了吧？」雄治说。",
+      "normalized_text": "「又来了吧？」雄治说。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:20",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「信吗？」",
+      "normalized_text": "「信吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:21",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "「嗯，」雄治点点头，「你去看看。」",
+      "normalized_text": "「嗯，」雄治点点头，「你去看看。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:22",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「好。」贵之说完，走去店铺。店铺内没有整理，货架上还放着商品。",
+      "normalized_text": "「好。」贵之说完，走去店铺。店铺内没有整理，货架上还放着商品。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:23",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "铁卷门前放了一个纸箱，贵之探头一看，里面有一张折起的纸，似乎是信纸。他捡起之后，回到和室。「是这个。」",
+      "normalized_text": "铁卷门前放了一个纸箱，贵之探头一看，里面有一张折起的纸，似乎是信纸。他捡起之后，回到和室。「是这个。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:24",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "雄治摊开信纸，立刻露出讶异的神情。",
+      "normalized_text": "雄治摊开信纸，立刻露出讶异的神情。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:25",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "「怎么了？」贵之问。",
+      "normalized_text": "「怎么了？」贵之问。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:26",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "雄治抿着嘴唇，把摊开的信纸推到贵之面前。",
+      "normalized_text": "雄治抿着嘴唇，把摊开的信纸推到贵之面前。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:27",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "「啊！」贵之忍不住惊叫了起来，因为信纸上没有写任何字。",
+      "normalized_text": "「啊！」贵之忍不住惊叫了起来，因为信纸上没有写任何字。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:28",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「这是甚么意思？」",
+      "normalized_text": "「这是甚么意思？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:29",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「不知道。」",
+      "normalized_text": "「不知道。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:30",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「恶作剧吗？」",
+      "normalized_text": "「恶作剧吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:31",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「也许吧，但是──」雄治看着信纸，「我觉得不太像。」",
+      "normalized_text": "「也许吧，但是──」雄治看着信纸，「我觉得不太像。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:32",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「那是怎么回事？」",
+      "normalized_text": "「那是怎么回事？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:33",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "雄治把信纸放在桌上，抱起了双臂。",
+      "normalized_text": "雄治把信纸放在桌上，抱起了双臂。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:34",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「也许这个人还没有得到结论，可能还在犹豫，还没有找到答案。」",
+      "normalized_text": "「也许这个人还没有得到结论，可能还在犹豫，还没有找到答案。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:35",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「所以就把空白的信纸投进来……」",
+      "normalized_text": "「所以就把空白的信纸投进来……」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:36",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "雄治看着贵之说：",
+      "normalized_text": "雄治看着贵之说："
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:37",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "「对不起，你去外面等我。」",
+      "normalized_text": "「对不起，你去外面等我。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:38",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "贵之眨了眨眼睛，「你要干甚么？」",
+      "normalized_text": "贵之眨了眨眼睛，「你要干甚么？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:39",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "「那还用问吗？当然是写回信。」",
+      "normalized_text": "「那还用问吗？当然是写回信。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:40",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "「写回信给这个人？但是，上面甚么都没写，你要怎么回答？」",
+      "normalized_text": "「写回信给这个人？但是，上面甚么都没写，你要怎么回答？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:41",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "「我接下来会思考。」",
+      "normalized_text": "「我接下来会思考。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:42",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "「接下来思考……」",
+      "normalized_text": "「接下来思考……」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:43",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「不会太久的，你先出去。」",
+      "normalized_text": "「不会太久的，你先出去。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:44",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "雄治的态度很坚定，贵之只好退让。「好，那你尽可能快一点。」",
+      "normalized_text": "雄治的态度很坚定，贵之只好退让。「好，那你尽可能快一点。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:45",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "「好。」雄治看着信纸回答，似乎已经听不到别人说话了。",
+      "normalized_text": "「好。」雄治看着信纸回答，似乎已经听不到别人说话了。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:46",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "贵之来到屋外，发现天色并没有太亮。他觉得很奇怪，因为刚才在家里坐了很久。",
+      "normalized_text": "贵之来到屋外，发现天色并没有太亮。他觉得很奇怪，因为刚才在家里坐了很久。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:47",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "回到CIVIC上，他转动着脖子，发现天空很快亮了起来。于是他知道，可能是屋内和屋外的时间流动方式不一样。",
+      "normalized_text": "回到CIVIC上，他转动着脖子，发现天空很快亮了起来。于是他知道，可能是屋内和屋外的时间流动方式不一样。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:48",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "他决定不向姊姊赖子和妻子芙美子面前提起这件事，因为即使说了，她们恐怕也不会相信。",
+      "normalized_text": "他决定不向姊姊赖子和妻子芙美子面前提起这件事，因为即使说了，她们恐怕也不会相信。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:49",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "他接二连三地打着呵欠等了很久，发现家里的方向传来动静，雄治从狭小的防火巷走了出来。他拄着拐杖，缓缓走了过来。贵之下车上前迎接。",
+      "normalized_text": "他接二连三地打着呵欠等了很久，发现家里的方向传来动静，雄治从狭小的防火巷走了出来。他拄着拐杖，缓缓走了过来。贵之下车上前迎接。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:50",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "「写好了吗？」",
+      "normalized_text": "「写好了吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:51",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "「嗯。」",
+      "normalized_text": "「嗯。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:52",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "「你怎么处理回信？」",
+      "normalized_text": "「你怎么处理回信？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:53",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「当然放进了牛奶箱里。」",
+      "normalized_text": "「当然放进了牛奶箱里。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:54",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "「这样可以吗？可以送到对方手上吗？」",
+      "normalized_text": "「这样可以吗？可以送到对方手上吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:55",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "「嗯，我觉得应该可以。」",
+      "normalized_text": "「嗯，我觉得应该可以。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:56",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 56,
+      "original_text": "贵之偏着头纳闷，觉得父亲好像变成另一种生物。",
+      "normalized_text": "贵之偏着头纳闷，觉得父亲好像变成另一种生物。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:57",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 57,
+      "original_text": "上车之后，贵之问：「你在那张白纸上写了甚么？」",
+      "normalized_text": "上车之后，贵之问：「你在那张白纸上写了甚么？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:58",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 58,
+      "original_text": "雄治摇摇头，「不能告诉你，我上次不是就说过了吗？」",
+      "normalized_text": "雄治摇摇头，「不能告诉你，我上次不是就说过了吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:59",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 59,
+      "original_text": "贵之耸了耸肩，发动了引擎，正当他要驶离时，雄治说：「等一下。」贵之慌忙踩了煞车。",
+      "normalized_text": "贵之耸了耸肩，发动了引擎，正当他要驶离时，雄治说：「等一下。」贵之慌忙踩了煞车。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:60",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 60,
+      "original_text": "坐在副驾驶座上的雄治看着店铺出了神。数十年来，他以这家店维生，一定很不舍，而且，对他来说，那里已经不光是做生意的地方而已了。",
+      "normalized_text": "坐在副驾驶座上的雄治看着店铺出了神。数十年来，他以这家店维生，一定很不舍，而且，对他来说，那里已经不光是做生意的地方而已了。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:61",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 61,
+      "original_text": "「好，」雄治低声嘀咕道，「可以了，走吧。」",
+      "normalized_text": "「好，」雄治低声嘀咕道，「可以了，走吧。」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:62",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 62,
+      "original_text": "「可以了吗？」",
+      "normalized_text": "「可以了吗？」"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:63",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 63,
+      "original_text": "「对，一切都结束了。」雄治说完，在副驾驶座上闭起眼睛。",
+      "normalized_text": "「对，一切都结束了。」雄治说完，在副驾驶座上闭起眼睛。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:64",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 64,
+      "original_text": "贵之把CIVIC开了出去。",
+      "normalized_text": "贵之把CIVIC开了出去。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:65",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 65,
+      "original_text": "因为太脏了，「浪矢杂货店」几个字看不太清楚，有点美中不足，但他还是按下了快门。然后，又改变取景角度，连续拍了几张。他不擅长拍照，完全不知道拍得是否成功，但这不重要，因为这些照片并不是要给别人看的。",
+      "normalized_text": "因为太脏了，「浪矢杂货店」几个字看不太清楚，有点美中不足，但他还是按下了快门。然后，又改变取景角度，连续拍了几张。他不擅长拍照，完全不知道拍得是否成功，但这不重要，因为这些照片并不是要给别人看的。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:66",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 66,
+      "original_text": "贵之站在马路对面，眺望着眼前的老房子，不由得想起一年前，和雄治一起在这里度过的夜晚。",
+      "normalized_text": "贵之站在马路对面，眺望着眼前的老房子，不由得想起一年前，和雄治一起在这里度过的夜晚。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:67",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 67,
+      "original_text": "回想起来，仍然觉得很不真实，他经常怀疑那是不是一场梦。收到来自未来的信，这种事真的可能发生吗？他从来没有和雄治谈过那天晚上发生的事。",
+      "normalized_text": "回想起来，仍然觉得很不真实，他经常怀疑那是不是一场梦。收到来自未来的信，这种事真的可能发生吗？他从来没有和雄治谈过那天晚上发生的事。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:68",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 68,
+      "original_text": "但是，他的确把当时收到的信放进了雄治的棺材中。赖子他们问他是甚么信的时候，他一时答不上来。",
+      "normalized_text": "但是，他的确把当时收到的信放进了雄治的棺材中。赖子他们问他是甚么信的时候，他一时答不上来。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:69",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 69,
+      "original_text": "说到奇怪，雄治的死也很奇怪。虽然医生说他随时可能离开人世，但他没有感到疼痛，他的生命之火持续微弱燃烧，就像一直拉不断的纳豆丝般，连医生也感到惊讶不已。他几乎不吃甚么东西，整天躺在床上，就这样拖了一年，好像时间在雄治的身体上流动得特别缓慢。",
+      "normalized_text": "说到奇怪，雄治的死也很奇怪。虽然医生说他随时可能离开人世，但他没有感到疼痛，他的生命之火持续微弱燃烧，就像一直拉不断的纳豆丝般，连医生也感到惊讶不已。他几乎不吃甚么东西，整天躺在床上，就这样拖了一年，好像时间在雄治的身体上流动得特别缓慢。"
+    },
+    {
+      "id": "src:snip_05_txt_61a939b6:0:70",
+      "document_id": "snip_05_txt_61a939b6",
+      "chapter_index": 0,
+      "paragraph_index": 70,
+      "original_text": "「请问……」贵之怔怔地陷入了往事的回忆，有一个声音把他拉回了现实，他慌忙转头，一个身材高瘦，穿着运动装的年轻女人推着脚踏车站在他面前，脚踏车的后车座上捆着运动袋。",
+      "normalized_text": "「请问……」贵之怔怔地陷入了往事的回忆，有一个声音把他拉回了现实，他慌忙转头，一个身材高瘦，穿着运动装的年轻女人推着脚踏车站在他面前，脚踏车的后车座上捆着运动袋。"
+    }
+  ],
+  "snip_06_txt_588c00f7": [
+    {
+      "id": "src:snip_06_txt_588c00f7:0:0",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "贵之用指尖压着太阳穴。他感到头痛。",
+      "normalized_text": "贵之用指尖压着太阳穴。他感到头痛。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:1",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「如果是我，就会回信说，妳想怎么样就怎么样。」",
+      "normalized_text": "「如果是我，就会回信说，妳想怎么样就怎么样。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:2",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「不必担心，没有人想听你的回答。总之，必须从信中了解谘商者的心理。」",
+      "normalized_text": "「不必担心，没有人想听你的回答。总之，必须从信中了解谘商者的心理。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:3",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "真辛苦啊。贵之事不关己地想道。但是，对雄治来说，思考如何回答是他的乐趣。正因为这个原因，贵之才觉得难以启齿。他今晚回到老家，并不光是为了探亲年迈的父亲。",
+      "normalized_text": "真辛苦啊。贵之事不关己地想道。但是，对雄治来说，思考如何回答是他的乐趣。正因为这个原因，贵之才觉得难以启齿。他今晚回到老家，并不光是为了探亲年迈的父亲。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:4",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "「爸爸，可以打断你一下吗？我也有事要和你谈。」",
+      "normalized_text": "「爸爸，可以打断你一下吗？我也有事要和你谈。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:5",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "「谈甚么？你也看到了，我现在很忙。」",
+      "normalized_text": "「谈甚么？你也看到了，我现在很忙。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:6",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "「不会占用你太多时间。而且，你说很忙，根本只是在沉思而已。想一些其它事，搞不好可以想出好主意。」",
+      "normalized_text": "「不会占用你太多时间。而且，你说很忙，根本只是在沉思而已。想一些其它事，搞不好可以想出好主意。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:7",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "不知道是否觉得贵之说得有道理，雄治板着脸看着儿子，「甚么事？」",
+      "normalized_text": "不知道是否觉得贵之说得有道理，雄治板着脸看着儿子，「甚么事？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:8",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "贵之坐直了身体。",
+      "normalized_text": "贵之坐直了身体。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:9",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "「我听姊姊说，店里的生意很差。」",
+      "normalized_text": "「我听姊姊说，店里的生意很差。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:10",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "雄治立刻皱着眉头，「赖子真是多话。」",
+      "normalized_text": "雄治立刻皱着眉头，「赖子真是多话。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:11",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「她是你女儿，当然会担心啊，所以才通知我。」",
+      "normalized_text": "「她是你女儿，当然会担心啊，所以才通知我。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:12",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "赖子以前在会计事务所工作。因为有当时的工作经验，所以，都由她负责为浪矢杂货店报税，前一阵子她报完今年的税，打电话给贵之。",
+      "normalized_text": "赖子以前在会计事务所工作。因为有当时的工作经验，所以，都由她负责为浪矢杂货店报税，前一阵子她报完今年的税，打电话给贵之。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:13",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "「家里杂货店的生意太清淡了，不光是赤字，而是大赤字，不管谁去报税都一样，根本不需要节税，即使照实申报，也不用付一毛钱税金。」",
+      "normalized_text": "「家里杂货店的生意太清淡了，不光是赤字，而是大赤字，不管谁去报税都一样，根本不需要节税，即使照实申报，也不用付一毛钱税金。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:14",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "贵之忍不住问：「有这么离谱吗？」赖子回答说：「如果爸爸自己去申报，税捐处的人搞不好会要求他顺便去申请低收入户补助。」",
+      "normalized_text": "贵之忍不住问：「有这么离谱吗？」赖子回答说：「如果爸爸自己去申报，税捐处的人搞不好会要求他顺便去申请低收入户补助。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:15",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "贵之看着父亲。",
+      "normalized_text": "贵之看着父亲。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:16",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "「是不是该把这家店收起来？附近的客人现在都去商店街买东西。在那个车站造好之前，因为这附近刚好有公车站，所以生意还不错，现在恐怕很难继续撑下去，不如趁早放弃。」",
+      "normalized_text": "「是不是该把这家店收起来？附近的客人现在都去商店街买东西。在那个车站造好之前，因为这附近刚好有公车站，所以生意还不错，现在恐怕很难继续撑下去，不如趁早放弃。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:17",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "雄治一脸沮丧地摸着下巴。",
+      "normalized_text": "雄治一脸沮丧地摸着下巴。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:18",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "「把店收起来，我要怎么办？」",
+      "normalized_text": "「把店收起来，我要怎么办？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:19",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "贵之停顿了一下说：「你可以去我那里住。」",
+      "normalized_text": "贵之停顿了一下说：「你可以去我那里住。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:20",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "雄治挑了一下眉毛，「你说甚么？」",
+      "normalized_text": "雄治挑了一下眉毛，「你说甚么？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:21",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "贵之巡视室内，看到墙上的裂痕。",
+      "normalized_text": "贵之巡视室内，看到墙上的裂痕。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:22",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「把这个杂货店收起来之后，就没必要继续住在这么不方便的地方，搬去和我们住吧。我已经和芙美子谈过了。」",
+      "normalized_text": "「把这个杂货店收起来之后，就没必要继续住在这么不方便的地方，搬去和我们住吧。我已经和芙美子谈过了。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:23",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "雄治「哼」了一声说：「你家那么小。」",
+      "normalized_text": "雄治「哼」了一声说：「你家那么小。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:24",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「不，其实我准备搬家，我们觉得差不多该买房子了。」",
+      "normalized_text": "「不，其实我准备搬家，我们觉得差不多该买房子了。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:25",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "戴着老花眼镜的雄治瞪大了眼睛，「你？要买房子？」",
+      "normalized_text": "戴着老花眼镜的雄治瞪大了眼睛，「你？要买房子？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:26",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「有甚么好奇怪的，我也快四十岁了，目前正在找房子，所以正在考虑你该怎么办。」",
+      "normalized_text": "「有甚么好奇怪的，我也快四十岁了，目前正在找房子，所以正在考虑你该怎么办。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:27",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "雄治把头转到一旁，轻轻摇着手，「不必考虑我。」",
+      "normalized_text": "雄治把头转到一旁，轻轻摇着手，「不必考虑我。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:28",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「为甚么？」",
+      "normalized_text": "「为甚么？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:29",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「我可以照顾自己，不会去打扰你们。」",
+      "normalized_text": "「我可以照顾自己，不会去打扰你们。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:30",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「话是这么说，但没办法的事就是没办法啊，你又没有收入，要怎么生活？」",
+      "normalized_text": "「话是这么说，但没办法的事就是没办法啊，你又没有收入，要怎么生活？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:31",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「不用你操心，我不是说了，我自己会想办法。」",
+      "normalized_text": "「不用你操心，我不是说了，我自己会想办法。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:32",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「想甚么办法──」",
+      "normalized_text": "「想甚么办法──」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:33",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「那你就别管了，」雄治大声说道，「你明天还要上班吧？那就要早起，少啰嗦了，赶快去洗澡睡觉。我很忙，还有事要做。」",
+      "normalized_text": "「那你就别管了，」雄治大声说道，「你明天还要上班吧？那就要早起，少啰嗦了，赶快去洗澡睡觉。我很忙，还有事要做。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:34",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「有甚么事？不就是要写这个吗？」贵之用下巴指了指信纸。",
+      "normalized_text": "「有甚么事？不就是要写这个吗？」贵之用下巴指了指信纸。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:35",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "雄治默默看着信纸，似乎不想再理会他。",
+      "normalized_text": "雄治默默看着信纸，似乎不想再理会他。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:36",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "贵之叹着气站了起来，「我去洗澡。」",
+      "normalized_text": "贵之叹着气站了起来，「我去洗澡。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:37",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "雄治没有回答。",
+      "normalized_text": "雄治没有回答。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:38",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "浪矢家的浴室很小，贵之双手抱膝，缩手缩脚地泡在老旧的不锈钢浴池内，看着浴室窗外。浴室旁有一棵很大的松树，可以稍微看到松树的树枝。那是他从小熟悉的景象。",
+      "normalized_text": "浪矢家的浴室很小，贵之双手抱膝，缩手缩脚地泡在老旧的不锈钢浴池内，看着浴室窗外。浴室旁有一棵很大的松树，可以稍微看到松树的树枝。那是他从小熟悉的景象。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:39",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "雄治应该不是舍不得杂货店，而是不愿意割舍为人谘商烦恼。一旦关了杂货店，离开这里，就不会有人再上门找他谘商。贵之也认为如此，那些谘商者觉得好玩，才会带着轻松的心情找父亲讨论。",
+      "normalized_text": "雄治应该不是舍不得杂货店，而是不愿意割舍为人谘商烦恼。一旦关了杂货店，离开这里，就不会有人再上门找他谘商。贵之也认为如此，那些谘商者觉得好玩，才会带着轻松的心情找父亲讨论。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:40",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "这么快就夺走父亲的乐趣未免太残酷了，贵之心想。",
+      "normalized_text": "这么快就夺走父亲的乐趣未免太残酷了，贵之心想。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:41",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "第二天清晨，发条式的古董闹钟在六点就把他叫醒了。他在二楼的房间换衣服时，听到窗户下面有动静。他轻轻打开窗户往下看，看到一个人影从牛奶箱前离开。一个长发的女人穿着白色衣服，但没看到她的脸。",
+      "normalized_text": "第二天清晨，发条式的古董闹钟在六点就把他叫醒了。他在二楼的房间换衣服时，听到窗户下面有动静。他轻轻打开窗户往下看，看到一个人影从牛奶箱前离开。一个长发的女人穿着白色衣服，但没看到她的脸。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:42",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "贵之走出房间，来到一楼。雄治已经起床了，正在厨房用锅子烧热水。",
+      "normalized_text": "贵之走出房间，来到一楼。雄治已经起床了，正在厨房用锅子烧热水。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:43",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「早安。」他向父亲打招呼。",
+      "normalized_text": "「早安。」他向父亲打招呼。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:44",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「喔，起来啦。」雄治看了一眼墙上的时钟，「要吃早餐吗？」",
+      "normalized_text": "「喔，起来啦。」雄治看了一眼墙上的时钟，「要吃早餐吗？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:45",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "「不用了，我马上要出门。那个怎么样了？就是谘商的事。」",
+      "normalized_text": "「不用了，我马上要出门。那个怎么样了？就是谘商的事。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:46",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "雄治停下正准备抓柴鱼片的手，板着脸看着贵之说：",
+      "normalized_text": "雄治停下正准备抓柴鱼片的手，板着脸看着贵之说："
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:47",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "「写好了啊，一直写到深夜。」",
+      "normalized_text": "「写好了啊，一直写到深夜。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:48",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "「你是怎么回答的？」",
+      "normalized_text": "「你是怎么回答的？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:49",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "「不能告诉你。」",
+      "normalized_text": "「不能告诉你。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:50",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "「为甚么？」",
+      "normalized_text": "「为甚么？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:51",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "「那还用问吗？这是规矩，因为事关别人的隐私。」",
+      "normalized_text": "「那还用问吗？这是规矩，因为事关别人的隐私。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:52",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "「是喔。」贵之抓了抓头，他没想到雄治竟然知道「隐私」这个字眼。",
+      "normalized_text": "「是喔。」贵之抓了抓头，他没想到雄治竟然知道「隐私」这个字眼。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:53",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「有一个女人打开了牛奶箱。」",
+      "normalized_text": "「有一个女人打开了牛奶箱。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:54",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "「甚么？你看到了吗？」雄治露出责备的表情。",
+      "normalized_text": "「甚么？你看到了吗？」雄治露出责备的表情。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:55",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "「刚好看到，从二楼的窗户瞥到的。」",
+      "normalized_text": "「刚好看到，从二楼的窗户瞥到的。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:56",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 56,
+      "original_text": "「她应该没看到你吧？」",
+      "normalized_text": "「她应该没看到你吧？」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:57",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 57,
+      "original_text": "「应该没问题，因为只是一眨眼的工夫。」",
+      "normalized_text": "「应该没问题，因为只是一眨眼的工夫。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:58",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 58,
+      "original_text": "雄治吐出下唇，摇了摇头。",
+      "normalized_text": "雄治吐出下唇，摇了摇头。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:59",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 59,
+      "original_text": "「不能偷窥谘商者长甚么样子，这也是规矩。一旦对方觉得被人看到了，就不会再上门谘商了。」",
+      "normalized_text": "「不能偷窥谘商者长甚么样子，这也是规矩。一旦对方觉得被人看到了，就不会再上门谘商了。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:60",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 60,
+      "original_text": "「又不是我故意要看的，只是刚好看到。」",
+      "normalized_text": "「又不是我故意要看的，只是刚好看到。」"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:61",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 61,
+      "original_text": "「真是的，难得回来一趟就没好事。」雄治嘟囔着，开始用柴鱼片熬高汤。",
+      "normalized_text": "「真是的，难得回来一趟就没好事。」雄治嘟囔着，开始用柴鱼片熬高汤。"
+    },
+    {
+      "id": "src:snip_06_txt_588c00f7:0:62",
+      "document_id": "snip_06_txt_588c00f7",
+      "chapter_index": 0,
+      "paragraph_index": 62,
+      "original_text": "「真对不起啊。」贵之小声说完，走进了厕所。然后去盥洗室洗脸、刷牙，漱洗完毕。雄治正在厨房做煎蛋。不知道是否一个人生活了很久的关系，他下厨的动作很利落。",
+      "normalized_text": "「真对不起啊。」贵之小声说完，走进了厕所。然后去盥洗室洗脸、刷牙，漱洗完毕。雄治正在厨房做煎蛋。不知道是否一个人生活了很久的关系，他下厨的动作很利落。"
+    }
+  ],
+  "snip_07_txt_b37aede7": [
+    {
+      "id": "src:snip_07_txt_b37aede7:0:0",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「太赞了。」同学看着纸袋内说道。「真的可以吗？我知道你费了很大的工夫搜集这些唱片。」",
+      "normalized_text": "「太赞了。」同学看着纸袋内说道。「真的可以吗？我知道你费了很大的工夫搜集这些唱片。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:1",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "浩介皱着眉头，抓了抓脖颈。",
+      "normalized_text": "浩介皱着眉头，抓了抓脖颈。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:2",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「突然感到厌倦了，觉得披头四也不过如此。其实，我去看了电影。」",
+      "normalized_text": "「突然感到厌倦了，觉得披头四也不过如此。其实，我去看了电影。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:3",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「《Let it be》吗？」",
+      "normalized_text": "「《Let it be》吗？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:4",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "「嗯。」",
+      "normalized_text": "「嗯。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:5",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "「原来如此。」那个同学露出既同意，又无法释怀的表情点点头。",
+      "normalized_text": "「原来如此。」那个同学露出既同意，又无法释怀的表情点点头。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:6",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "因为他提了两个纸袋，浩介为他开了门。「谢啦。」同学走出门外，然后对浩介说：「那就明天见啰。」",
+      "normalized_text": "因为他提了两个纸袋，浩介为他开了门。「谢啦。」同学走出门外，然后对浩介说：「那就明天见啰。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:7",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "明天？浩介愣了一下，他忘了明天是第二学期的开学日。",
+      "normalized_text": "明天？浩介愣了一下，他忘了明天是第二学期的开学日。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:8",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "看到同学露出讶异之色，他慌忙回答：「嗯，明天学校见。」",
+      "normalized_text": "看到同学露出讶异之色，他慌忙回答：「嗯，明天学校见。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:9",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "关上门之后，浩介重重地叹了一口气，好不容易才忍住没有当场蹲下来。",
+      "normalized_text": "关上门之后，浩介重重地叹了一口气，好不容易才忍住没有当场蹲下来。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:10",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "贞幸在晚上八点多回到家里，最近他很少这么晚回家。",
+      "normalized_text": "贞幸在晚上八点多回到家里，最近他很少这么晚回家。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:11",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「我在公司做最后的处理工作，尽可能拖延事迹败露的时间。」贞幸松开领带时说，汗水湿了他的衬衫，都黏在皮肤上。",
+      "normalized_text": "「我在公司做最后的处理工作，尽可能拖延事迹败露的时间。」贞幸松开领带时说，汗水湿了他的衬衫，都黏在皮肤上。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:12",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "他们一起吃了晚餐。在这个家里吃的最后一顿晚餐是昨天剩下的咖哩，冰箱里已经空了。",
+      "normalized_text": "他们一起吃了晚餐。在这个家里吃的最后一顿晚餐是昨天剩下的咖哩，冰箱里已经空了。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:13",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "吃饭时，贞幸和纪美子小声地讨论着行李的事。贵重物品、衣物和立刻需要用到的杂物、浩介的读书用品，基本上只带这些东西离开，其它东西都留在这里──他们最后一次确认已经讨论多次的内容。",
+      "normalized_text": "吃饭时，贞幸和纪美子小声地讨论着行李的事。贵重物品、衣物和立刻需要用到的杂物、浩介的读书用品，基本上只带这些东西离开，其它东西都留在这里──他们最后一次确认已经讨论多次的内容。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:14",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "中途，纪美子提起浩介卖掉唱片的事。",
+      "normalized_text": "中途，纪美子提起浩介卖掉唱片的事。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:15",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "「卖了？全都卖了？为甚么？」贞幸发自内心地感到惊讶。",
+      "normalized_text": "「卖了？全都卖了？为甚么？」贞幸发自内心地感到惊讶。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:16",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "「没有特别的原因，」浩介低着头回答，「反正家里已经没有唱机了。」",
+      "normalized_text": "「没有特别的原因，」浩介低着头回答，「反正家里已经没有唱机了。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:17",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "「是吗？原来卖掉了，嗯，这样很好，帮了大忙了，不然很占地方。」贞幸说完后又问：「卖了多少钱？」",
+      "normalized_text": "「是吗？原来卖掉了，嗯，这样很好，帮了大忙了，不然很占地方。」贞幸说完后又问：「卖了多少钱？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:18",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "浩介没有回答，纪美子代替他回答说：「一万圆。」",
+      "normalized_text": "浩介没有回答，纪美子代替他回答说：「一万圆。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:19",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "「一万圆？才一万圆而已？」贞幸的语气顿时变了，「你是傻瓜吗？总共有几张？我记得有不少黑胶唱片吧。买齐这些唱片，要花多少钱？两、三万绝对买不到吧？你居然只卖一万……你在想甚么啊？」",
+      "normalized_text": "「一万圆？才一万圆而已？」贞幸的语气顿时变了，「你是傻瓜吗？总共有几张？我记得有不少黑胶唱片吧。买齐这些唱片，要花多少钱？两、三万绝对买不到吧？你居然只卖一万……你在想甚么啊？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:20",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「我不是想靠那些唱片来赚钱，」浩介仍然低着头回答，「而且，大部份都是哲雄哥留下来的。」",
+      "normalized_text": "「我不是想靠那些唱片来赚钱，」浩介仍然低着头回答，「而且，大部份都是哲雄哥留下来的。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:21",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "贞幸用力咂着嘴。",
+      "normalized_text": "贞幸用力咂着嘴。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:22",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "「真是食米不知米价，向别人拿钱的时候，多拿十圆、二十圆也好。我们无法再过以前那种生活了，你懂不懂啊？」",
+      "normalized_text": "「真是食米不知米价，向别人拿钱的时候，多拿十圆、二十圆也好。我们无法再过以前那种生活了，你懂不懂啊？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:23",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "浩介抬起头，很想反问父亲，到底是谁搞成这样的？",
+      "normalized_text": "浩介抬起头，很想反问父亲，到底是谁搞成这样的？"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:24",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "不知道贞幸如何解释儿子的表情，他又叮咛了一句：「听到了没有？」",
+      "normalized_text": "不知道贞幸如何解释儿子的表情，他又叮咛了一句：「听到了没有？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:25",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "浩介没有点头，放下原本准备吃咖哩的汤匙。「我吃饱了。」说完，他就站了起来。",
+      "normalized_text": "浩介没有点头，放下原本准备吃咖哩的汤匙。「我吃饱了。」说完，他就站了起来。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:26",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「喂，到底听到了没有？」",
+      "normalized_text": "「喂，到底听到了没有？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:27",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "「烦死了，听到了啦。」",
+      "normalized_text": "「烦死了，听到了啦。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:28",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「甚么？你怎么对大人说话的？」",
+      "normalized_text": "「甚么？你怎么对大人说话的？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:29",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「老公，算了啦。」纪美子说。",
+      "normalized_text": "「老公，算了啦。」纪美子说。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:30",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「怎么可以算了？喂，那钱呢？」贞幸问：「那一万圆呢？」",
+      "normalized_text": "「怎么可以算了？喂，那钱呢？」贞幸问：「那一万圆呢？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:31",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "浩介低头看着父亲，贞幸的太阳穴冒着青筋。",
+      "normalized_text": "浩介低头看着父亲，贞幸的太阳穴冒着青筋。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:32",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「也不想想是用谁的钱买的唱片？你是用零用钱买的吧？是谁赚钱给你零用钱的？」",
+      "normalized_text": "「也不想想是用谁的钱买的唱片？你是用零用钱买的吧？是谁赚钱给你零用钱的？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:33",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「老公，别这样，你要向儿子拿钱吗？」",
+      "normalized_text": "「老公，别这样，你要向儿子拿钱吗？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:34",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「我要让他知道，那些钱是谁赚的。」",
+      "normalized_text": "「我要让他知道，那些钱是谁赚的。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:35",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「别说了，浩介，赶快去自己的房间收拾一下，等一下就要出发了。」",
+      "normalized_text": "「别说了，浩介，赶快去自己的房间收拾一下，等一下就要出发了。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:36",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "浩介听了纪美子的话，走出客厅，走上楼梯，一回到自己的房间，就倒在床上。他看到墙上贴的披头四海报，坐了起来，把海报撕下来后，用双手撕烂了。",
+      "normalized_text": "浩介听了纪美子的话，走出客厅，走上楼梯，一回到自己的房间，就倒在床上。他看到墙上贴的披头四海报，坐了起来，把海报撕下来后，用双手撕烂了。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:37",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "两个小时后，听到了敲门声。纪美子探头进来。",
+      "normalized_text": "两个小时后，听到了敲门声。纪美子探头进来。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:38",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "「准备好了吗？」",
+      "normalized_text": "「准备好了吗？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:39",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "「差不多了。」浩介用下巴指着桌子旁，那里有一个纸箱和一个运动袋，是他所有的财产。「要走了吗？」",
+      "normalized_text": "「差不多了。」浩介用下巴指着桌子旁，那里有一个纸箱和一个运动袋，是他所有的财产。「要走了吗？」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:40",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "「嗯，差不多该走了。」纪美子走进房间，「对不起，让你这么痛苦。」",
+      "normalized_text": "「嗯，差不多该走了。」纪美子走进房间，「对不起，让你这么痛苦。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:41",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "浩介没有说话，因为他不知道该说甚么。",
+      "normalized_text": "浩介没有说话，因为他不知道该说甚么。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:42",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "「但情况一定会好转，你就暂时忍耐一下。」",
+      "normalized_text": "「但情况一定会好转，你就暂时忍耐一下。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:43",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「嗯。」他轻声回答。",
+      "normalized_text": "「嗯。」他轻声回答。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:44",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「不光是妈妈，爸爸也把你放在第一位，只要能够让你幸福，我们可以付出任何代价，即使奉献生命也不足惜。」",
+      "normalized_text": "「不光是妈妈，爸爸也把你放在第一位，只要能够让你幸福，我们可以付出任何代价，即使奉献生命也不足惜。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:45",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "浩介低着头，暗想着「少骗人了」。一家人都已经准备跑路了，儿子怎么可能幸福？",
+      "normalized_text": "浩介低着头，暗想着「少骗人了」。一家人都已经准备跑路了，儿子怎么可能幸福？"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:46",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "「三十分钟后，把行李拿下来。」纪美子说完，走出了房间。",
+      "normalized_text": "「三十分钟后，把行李拿下来。」纪美子说完，走出了房间。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:47",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "就像林哥˙史达（Ringo Starr），浩介心想。在《Let it be》中，林哥看到披头四渐渐溃散，拚命想要修复，但他的努力白费了。",
+      "normalized_text": "就像林哥˙史达（Ringo Starr），浩介心想。在《Let it be》中，林哥看到披头四渐渐溃散，拚命想要修复，但他的努力白费了。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:48",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "半夜十二点，浩介他们摸黑出发了。贞幸不知道去哪里借来一辆白色老旧的大型厢型车做为逃亡工具。三个人坐在最前排的座位上，贞幸开着车。后方的载货台上堆满了纸箱和行李袋。",
+      "normalized_text": "半夜十二点，浩介他们摸黑出发了。贞幸不知道去哪里借来一辆白色老旧的大型厢型车做为逃亡工具。三个人坐在最前排的座位上，贞幸开着车。后方的载货台上堆满了纸箱和行李袋。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:49",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "三个人在车上几乎没有说话。上车前，浩介问贞幸：「我们要去哪里？」贞幸回答说：「到了就知道了。」一路上只说了这两句话。",
+      "normalized_text": "三个人在车上几乎没有说话。上车前，浩介问贞幸：「我们要去哪里？」贞幸回答说：「到了就知道了。」一路上只说了这两句话。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:50",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "不一会儿，车子驶上了高速公路。浩介完全不知道目前在哪里，也不知道开往何处。虽然不时看到路标，但都是一些陌生的地名。",
+      "normalized_text": "不一会儿，车子驶上了高速公路。浩介完全不知道目前在哪里，也不知道开往何处。虽然不时看到路标，但都是一些陌生的地名。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:51",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "车子开了两个小时，纪美子说要上厕所，贞幸把车子开进了休息站。浩介看到了「富士川」的地名。",
+      "normalized_text": "车子开了两个小时，纪美子说要上厕所，贞幸把车子开进了休息站。浩介看到了「富士川」的地名。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:52",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "因为是深夜，停车场内没甚么车子，贞幸把车子停在最角落的位置。他似乎彻底避免引人注目。",
+      "normalized_text": "因为是深夜，停车场内没甚么车子，贞幸把车子停在最角落的位置。他似乎彻底避免引人注目。"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:53",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "浩介和贞幸一起走进厕所。当他上完厕所，正在洗手时，贞幸走到他旁边说：「这一阵子都不会给你零用钱了。」",
+      "normalized_text": "浩介和贞幸一起走进厕所。当他上完厕所，正在洗手时，贞幸走到他旁边说：「这一阵子都不会给你零用钱了。」"
+    },
+    {
+      "id": "src:snip_07_txt_b37aede7:0:54",
+      "document_id": "snip_07_txt_b37aede7",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "浩介讶异地看着镜子中的父亲。",
+      "normalized_text": "浩介讶异地看着镜子中的父亲。"
+    }
+  ],
+  "snip_08_txt_b8392dd7": [
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:0",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「是吗？那就算了。」",
+      "normalized_text": "「是吗？那就算了。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:1",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「怎么了？」",
+      "normalized_text": "「怎么了？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:2",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "晴美犹豫了一下，才开口说：",
+      "normalized_text": "晴美犹豫了一下，才开口说："
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:3",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「如果你做投资买了股票和不动产，在一九九○年之前都要脱手。因为日本经济会在之后走下坡。」",
+      "normalized_text": "「如果你做投资买了股票和不动产，在一九九○年之前都要脱手。因为日本经济会在之后走下坡。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:4",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "浩介不解地注视着她的脸，因为她说话的语气太有自信了。",
+      "normalized_text": "浩介不解地注视着她的脸，因为她说话的语气太有自信了。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:5",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "「对不起。」晴美尴尬地笑了笑。",
+      "normalized_text": "「对不起。」晴美尴尬地笑了笑。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:6",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "「我在胡说八道，你别放在心上。」说着，她看了一眼手表，站了起来，「因为久别重逢，我太高兴了，希望下次有机会再见面。」",
+      "normalized_text": "「我在胡说八道，你别放在心上。」说着，她看了一眼手表，站了起来，「因为久别重逢，我太高兴了，希望下次有机会再见面。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:7",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「嗯，」浩介也站了起来，「妳也多保重。」",
+      "normalized_text": "「嗯，」浩介也站了起来，「妳也多保重。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:8",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "和晴美道别后，浩介回到车上，发动引擎，准备驱车离开，但立刻踩了煞车。",
+      "normalized_text": "和晴美道别后，浩介回到车上，发动引擎，准备驱车离开，但立刻踩了煞车。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:9",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "浪矢杂货店。",
+      "normalized_text": "浪矢杂货店。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:10",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "他突然很在意那家店。浩介并没有听从浪矢爷爷的建议，也觉得自己当初的决定是正确的，但也有人像晴美一样，至今仍然对浪矢杂货店心存感激。",
+      "normalized_text": "他突然很在意那家店。浩介并没有听从浪矢爷爷的建议，也觉得自己当初的决定是正确的，但也有人像晴美一样，至今仍然对浪矢杂货店心存感激。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:11",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "那家店现在不知道怎么样了。",
+      "normalized_text": "那家店现在不知道怎么样了。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:12",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "浩介再度踩下油门，犹豫了很久，最后还是驶向和回家的路相反的方向。因为他想看看浪矢杂货店。那家店八成已经倒闭了，只要确认这件事，就了却了他的一桩心事。",
+      "normalized_text": "浩介再度踩下油门，犹豫了很久，最后还是驶向和回家的路相反的方向。因为他想看看浪矢杂货店。那家店八成已经倒闭了，只要确认这件事，就了却了他的一桩心事。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:13",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "他十八年没有回到从小生长的城镇。他手握方向盘，不断唤醒往日的记忆。虽然他不认为有人看到他的脸，就会认出他，但还是小心翼翼地避人耳目，当然更不敢靠近以前住的地方。",
+      "normalized_text": "他十八年没有回到从小生长的城镇。他手握方向盘，不断唤醒往日的记忆。虽然他不认为有人看到他的脸，就会认出他，但还是小心翼翼地避人耳目，当然更不敢靠近以前住的地方。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:14",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "整个城镇和以前感觉不一样了，也许是受到景气的影响，附近多了很多房子，路也整修过了。",
+      "normalized_text": "整个城镇和以前感觉不一样了，也许是受到景气的影响，附近多了很多房子，路也整修过了。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:15",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "浪矢杂货店依然故我地伫立在原来的地方。房子变得很旧，广告牌上的字也看不清楚了，但房子仍然好好地坐落在那里。只要打开锈迹斑斑的铁卷门，店内应该有不少商品。",
+      "normalized_text": "浪矢杂货店依然故我地伫立在原来的地方。房子变得很旧，广告牌上的字也看不清楚了，但房子仍然好好地坐落在那里。只要打开锈迹斑斑的铁卷门，店内应该有不少商品。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:16",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "浩介走下车，走向杂货店，怀念和悲伤不断涌上心头。多年前的夜晚，为了是不是该和父母一起跑路而烦恼，把信投进投递口的情景历历在目。",
+      "normalized_text": "浩介走下车，走向杂货店，怀念和悲伤不断涌上心头。多年前的夜晚，为了是不是该和父母一起跑路而烦恼，把信投进投递口的情景历历在目。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:17",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "当他回过神时，发现自己走进了防火巷，绕到屋后。那个牛奶箱仍然还在。他打开盖子，里面是空的。",
+      "normalized_text": "当他回过神时，发现自己走进了防火巷，绕到屋后。那个牛奶箱仍然还在。他打开盖子，里面是空的。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:18",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "他叹了一口气。这样就好了，这件事已经画上了句点。",
+      "normalized_text": "他叹了一口气。这样就好了，这件事已经画上了句点。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:19",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "就在这时，旁边的门打开了，一个男人走了出来，年纪大约五十岁左右。",
+      "normalized_text": "就在这时，旁边的门打开了，一个男人走了出来，年纪大约五十岁左右。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:20",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "对方也吓了一跳，可能没想到这里会有人。",
+      "normalized_text": "对方也吓了一跳，可能没想到这里会有人。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:21",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "「啊，对不起。」浩介慌忙关起牛奶箱的盖子，「我不是甚么可疑的人，只是、那个……」他一时想不到适当的借口。",
+      "normalized_text": "「啊，对不起。」浩介慌忙关起牛奶箱的盖子，「我不是甚么可疑的人，只是、那个……」他一时想不到适当的借口。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:22",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "男人一脸讶异地看看浩介，又看着牛奶箱，然后问：「你该不会曾经来谘商过？」",
+      "normalized_text": "男人一脸讶异地看看浩介，又看着牛奶箱，然后问：「你该不会曾经来谘商过？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:23",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "「呃！」浩介看着对方。",
+      "normalized_text": "「呃！」浩介看着对方。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:24",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「不是吗？不是以前曾经写信向我父亲谘商的人吗？」",
+      "normalized_text": "「不是吗？不是以前曾经写信向我父亲谘商的人吗？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:25",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "浩介吓了一跳，茫然地微张着嘴，对他点点头。",
+      "normalized_text": "浩介吓了一跳，茫然地微张着嘴，对他点点头。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:26",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「没错，但是很久以前……」",
+      "normalized_text": "「没错，但是很久以前……」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:27",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "男人的嘴角露出笑容。",
+      "normalized_text": "男人的嘴角露出笑容。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:28",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「我果然没猜错，因为其它人不可能会去碰这个牛奶箱。」",
+      "normalized_text": "「我果然没猜错，因为其它人不可能会去碰这个牛奶箱。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:29",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「对不起，我好久没回来这一带，突然觉得很怀念……」浩介向他鞠了一躬。",
+      "normalized_text": "「对不起，我好久没回来这一带，突然觉得很怀念……」浩介向他鞠了一躬。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:30",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "男人在脸前摇了摇手。",
+      "normalized_text": "男人在脸前摇了摇手。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:31",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「你不必道歉，我是浪矢的儿子，我父亲八年前离开人世了。」",
+      "normalized_text": "「你不必道歉，我是浪矢的儿子，我父亲八年前离开人世了。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:32",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「是吗？那这栋房子……」",
+      "normalized_text": "「是吗？那这栋房子……」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:33",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「现在没有住人，我偶尔回来看一下而已。」",
+      "normalized_text": "「现在没有住人，我偶尔回来看一下而已。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:34",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「不打算拆掉吗？」",
+      "normalized_text": "「不打算拆掉吗？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:35",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "男人轻轻「嗯」了一声。",
+      "normalized_text": "男人轻轻「嗯」了一声。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:36",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "「因为有某种原因，所以不能拆，要继续保留在这里。」",
+      "normalized_text": "「因为有某种原因，所以不能拆，要继续保留在这里。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:37",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "「是喔。」",
+      "normalized_text": "「是喔。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:38",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "虽然浩介很想知道是甚么原因，但觉得继续追问太失礼了。",
+      "normalized_text": "虽然浩介很想知道是甚么原因，但觉得继续追问太失礼了。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:39",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "「你当初是谘商严肃的问题吧？」男人说，「因为你会看牛奶箱，代表你谘商的内容很严肃，而不是故意让我父亲为难的内容。」",
+      "normalized_text": "「你当初是谘商严肃的问题吧？」男人说，「因为你会看牛奶箱，代表你谘商的内容很严肃，而不是故意让我父亲为难的内容。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:40",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "浩介知道他在说甚么。",
+      "normalized_text": "浩介知道他在说甚么。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:41",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "「没错，对我来说，的确是很严肃的问题。」",
+      "normalized_text": "「没错，对我来说，的确是很严肃的问题。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:42",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "男人点点头，看着牛奶箱。",
+      "normalized_text": "男人点点头，看着牛奶箱。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:43",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「以前我觉得我父亲做这些事很奇怪，有时间为别人谘商，还不如好好思考做生意的事，但后来发现那是他生命的意义，也受到很多人的感谢，所以，他自己也感到很满意。」",
+      "normalized_text": "「以前我觉得我父亲做这些事很奇怪，有时间为别人谘商，还不如好好思考做生意的事，但后来发现那是他生命的意义，也受到很多人的感谢，所以，他自己也感到很满意。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:44",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「有人来道谢吗？」",
+      "normalized_text": "「有人来道谢吗？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:45",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "「嗯……对，差不多就是这样，有收到几封信。我父亲很担心自己的回答是否对他人有帮助，看了这些信之后，他似乎终于放心了。」",
+      "normalized_text": "「嗯……对，差不多就是这样，有收到几封信。我父亲很担心自己的回答是否对他人有帮助，看了这些信之后，他似乎终于放心了。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:46",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "「所以，那些信都写了感谢的内容。」",
+      "normalized_text": "「所以，那些信都写了感谢的内容。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:47",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "「对，」男人露出严肃的眼神收起下巴，「有人在信中写道，他当了学校的老师后，灵活运用了小时候我父亲给他的建议。另外，还有不是谘商者本人，而是谘商者的女儿写来的信。当初她的母亲怀了有家室的男人的孩子，不知道该不该生下来，来找我父亲谘商。」",
+      "normalized_text": "「对，」男人露出严肃的眼神收起下巴，「有人在信中写道，他当了学校的老师后，灵活运用了小时候我父亲给他的建议。另外，还有不是谘商者本人，而是谘商者的女儿写来的信。当初她的母亲怀了有家室的男人的孩子，不知道该不该生下来，来找我父亲谘商。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:48",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "「原来如此，看来有各种不同的烦恼。」",
+      "normalized_text": "「原来如此，看来有各种不同的烦恼。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:49",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "「是啊，看了这些感谢信，我深刻体会到这一点。我父亲竟然持续为大家谘商了这么久，其中有该不该跟着父母跑路之类严重的烦恼，也有爱上了学校的老师这种包含了微妙问题的烦恼──」",
+      "normalized_text": "「是啊，看了这些感谢信，我深刻体会到这一点。我父亲竟然持续为大家谘商了这么久，其中有该不该跟着父母跑路之类严重的烦恼，也有爱上了学校的老师这种包含了微妙问题的烦恼──」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:50",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "「等一下，」浩介伸出右手，「有人来谘商该不该跟着父母跑路吗？」",
+      "normalized_text": "「等一下，」浩介伸出右手，「有人来谘商该不该跟着父母跑路吗？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:51",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "「是啊。」男人眨着眼睛，似乎在问，这有甚么问题吗？",
+      "normalized_text": "「是啊。」男人眨着眼睛，似乎在问，这有甚么问题吗？"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:52",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "「那个人也写了感谢信吗？」",
+      "normalized_text": "「那个人也写了感谢信吗？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:53",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「对。」男人点着头。",
+      "normalized_text": "「对。」男人点着头。"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:54",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "「我父亲建议他，应该跟着父母一起走，那个人在信中说，他照做了，也得到了良好的结果，和父母一起过着幸福的生活。」",
+      "normalized_text": "「我父亲建议他，应该跟着父母一起走，那个人在信中说，他照做了，也得到了良好的结果，和父母一起过着幸福的生活。」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:55",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "浩介皱起眉头，「请问是甚么时候收到感谢信？」",
+      "normalized_text": "浩介皱起眉头，「请问是甚么时候收到感谢信？」"
+    },
+    {
+      "id": "src:snip_08_txt_b8392dd7:0:56",
+      "document_id": "snip_08_txt_b8392dd7",
+      "chapter_index": 0,
+      "paragraph_index": 56,
+      "original_text": "男人露出一丝迟疑后回答说：「我父亲过世前不久，但这也牵涉到很多因素，所以感谢信并不是在那个时候写的。」",
+      "normalized_text": "男人露出一丝迟疑后回答说：「我父亲过世前不久，但这也牵涉到很多因素，所以感谢信并不是在那个时候写的。」"
+    }
+  ],
+  "snip_09_txt_9ac516f7": [
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:0",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「那去把后门打开吧。」敦也站了起来。",
+      "normalized_text": "「那去把后门打开吧。」敦也站了起来。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:1",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "「等一下。」幸平拉拉敦也的牛仔裤裤脚，「不能再等一下吗？」",
+      "normalized_text": "「等一下。」幸平拉拉敦也的牛仔裤裤脚，「不能再等一下吗？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:2",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「等甚么？」",
+      "normalized_text": "「等甚么？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:3",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「我是说，」幸平舔了舔嘴唇，「不能等一下再打开后门吗？」",
+      "normalized_text": "「我是说，」幸平舔了舔嘴唇，「不能等一下再打开后门吗？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:4",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "敦也皱着眉头。",
+      "normalized_text": "敦也皱着眉头。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:5",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "「为甚么？鲜鱼店的儿子应该不会回信了。」",
+      "normalized_text": "「为甚么？鲜鱼店的儿子应该不会回信了。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:6",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "「我知道，他的事已经结束了。」",
+      "normalized_text": "「我知道，他的事已经结束了。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:7",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「那还等甚么？」",
+      "normalized_text": "「那还等甚么？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:8",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "「我是说……搞不好还有其它人上门谘商。」",
+      "normalized_text": "「我是说……搞不好还有其它人上门谘商。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:9",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "「甚么？」敦也张大嘴巴，低头看着幸平，「你在说甚么啊？后门关着，时间就无法流动，你到底知不知道这件事？」",
+      "normalized_text": "「甚么？」敦也张大嘴巴，低头看着幸平，「你在说甚么啊？后门关着，时间就无法流动，你到底知不知道这件事？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:10",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "「我当然知道。」",
+      "normalized_text": "「我当然知道。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:11",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「既然这样，就应该知道没时间做这种事。因为刚好碰上，所以就顺便解决了鲜鱼店儿子的事，但到此为止了，不再接受谘商了。」",
+      "normalized_text": "「既然这样，就应该知道没时间做这种事。因为刚好碰上，所以就顺便解决了鲜鱼店儿子的事，但到此为止了，不再接受谘商了。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:12",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "敦也推开幸平的手走向后门，打开门之后，他在外面确认了时间。凌晨四点多。",
+      "normalized_text": "敦也推开幸平的手走向后门，打开门之后，他在外面确认了时间。凌晨四点多。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:13",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "还有两个小时。",
+      "normalized_text": "还有两个小时。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:14",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "他们打算清晨六点多离开这里。那时候，应该已经有电车了。",
+      "normalized_text": "他们打算清晨六点多离开这里。那时候，应该已经有电车了。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:15",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "回到室内，发现幸平一脸愁容，翔太正在玩手机。",
+      "normalized_text": "回到室内，发现幸平一脸愁容，翔太正在玩手机。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:16",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "敦也坐在餐桌旁，可能是因为外面有风吹进来的关系，桌上蜡烛的火焰摇晃着。",
+      "normalized_text": "敦也坐在餐桌旁，可能是因为外面有风吹进来的关系，桌上蜡烛的火焰摇晃着。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:17",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "这栋房子太不可思议了。敦也看着陈旧的墙壁想道。到底为甚么会发生这种不寻常的现象？自己为甚么会卷入这种事？",
+      "normalized_text": "这栋房子太不可思议了。敦也看着陈旧的墙壁想道。到底为甚么会发生这种不寻常的现象？自己为甚么会卷入这种事？"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:18",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "「我也说不清楚，」幸平突然开了口，「像我这种人，像我这种脑筋不灵光的人，活到这么大，好像今天晚上第一次对别人有帮助。」",
+      "normalized_text": "「我也说不清楚，」幸平突然开了口，「像我这种人，像我这种脑筋不灵光的人，活到这么大，好像今天晚上第一次对别人有帮助。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:19",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "敦也皱起眉头。",
+      "normalized_text": "敦也皱起眉头。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:20",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「所以即使根本赚不了一毛钱，你还是想继续为别人消烦解忧吗？」",
+      "normalized_text": "「所以即使根本赚不了一毛钱，你还是想继续为别人消烦解忧吗？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:21",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "「这不是钱的问题，赚不了钱也没关系。以前我从来没有不计较利益得失，认真考虑过别人的事。」",
+      "normalized_text": "「这不是钱的问题，赚不了钱也没关系。以前我从来没有不计较利益得失，认真考虑过别人的事。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:22",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "敦也用力咂着嘴。",
+      "normalized_text": "敦也用力咂着嘴。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:23",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "「即使我们绞尽脑汁，写了回信，结果又怎么样呢？我们的回答完全没有发挥任何作用。那个奥运的女人，只是用自己的方式理解我们的回答；至于鲜鱼店的儿子，我们也没为他做任何事。我不是一开始就说了吗？我们这种不入流的人为别人谘商，简直就是不知天高地厚。」",
+      "normalized_text": "「即使我们绞尽脑汁，写了回信，结果又怎么样呢？我们的回答完全没有发挥任何作用。那个奥运的女人，只是用自己的方式理解我们的回答；至于鲜鱼店的儿子，我们也没为他做任何事。我不是一开始就说了吗？我们这种不入流的人为别人谘商，简直就是不知天高地厚。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:24",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「但是，在看『月亮兔』小姐最后那封信时，你不是也很开心吗？」",
+      "normalized_text": "「但是，在看『月亮兔』小姐最后那封信时，你不是也很开心吗？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:25",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "「当然不会不开心啊，但我并没有误会，我们这种人不配向别人提供意见。我们──」敦也指了指放在房间角落的行李袋，「我们是最让人看不起的小偷。」",
+      "normalized_text": "「当然不会不开心啊，但我并没有误会，我们这种人不配向别人提供意见。我们──」敦也指了指放在房间角落的行李袋，「我们是最让人看不起的小偷。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:26",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "幸平露出受伤表情低下头，敦也看了，「哼」了一下。",
+      "normalized_text": "幸平露出受伤表情低下头，敦也看了，「哼」了一下。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:27",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "就在这时，翔太大叫一声：「啊！」敦也吓得从椅子上站了起来。",
+      "normalized_text": "就在这时，翔太大叫一声：「啊！」敦也吓得从椅子上站了起来。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:28",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「怎么了？」",
+      "normalized_text": "「怎么了？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:29",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「不是啦，」翔太指了指手机，「网络上有『浪矢杂货店』的事。」",
+      "normalized_text": "「不是啦，」翔太指了指手机，「网络上有『浪矢杂货店』的事。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:30",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「网络？」敦也皱着眉头，「可能有人会写一些对往事的回忆吧。」",
+      "normalized_text": "「网络？」敦也皱着眉头，「可能有人会写一些对往事的回忆吧。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:31",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "「我也是这么想，所以才在网络上搜寻『浪矢杂货店』，想看看有没有写了甚么。」",
+      "normalized_text": "「我也是这么想，所以才在网络上搜寻『浪矢杂货店』，想看看有没有写了甚么。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:32",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「结果就看到别人写的往事之类的吗？」",
+      "normalized_text": "「结果就看到别人写的往事之类的吗？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:33",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「并不是这么一回事，」翔太走了过来，把手机递到敦也面前，「你看这个。」",
+      "normalized_text": "「并不是这么一回事，」翔太走了过来，把手机递到敦也面前，「你看这个。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:34",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「看甚么？」敦也说着，接过手机，看着液晶屏幕上显示的内容。上面写着「浪矢杂货店只限一晚的复活」，当他继续看接下来那段文字时，终于知道翔太为甚么这么惊讶了。敦也也觉得自己体温上升。",
+      "normalized_text": "「看甚么？」敦也说着，接过手机，看着液晶屏幕上显示的内容。上面写着「浪矢杂货店只限一晚的复活」，当他继续看接下来那段文字时，终于知道翔太为甚么这么惊讶了。敦也也觉得自己体温上升。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:35",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "那段文字的内容如下──",
+      "normalized_text": "那段文字的内容如下──"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:36",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "致知道浪矢杂货店的各位：",
+      "normalized_text": "致知道浪矢杂货店的各位："
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:37",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "九月十三日凌晨零点零分到黎明之间，浪矢杂货店的谘商窗口复活。在此拜托曾经到杂货店谘商，并得到回信的朋友，请问当时的回答对你的人生有甚么意义？有没有帮助？还是完全没有帮助？很希望能够了解各位坦率的意见，请各位像当年一样，把信投进店铺铁卷门的投递口。拜托各位了。",
+      "normalized_text": "九月十三日凌晨零点零分到黎明之间，浪矢杂货店的谘商窗口复活。在此拜托曾经到杂货店谘商，并得到回信的朋友，请问当时的回答对你的人生有甚么意义？有没有帮助？还是完全没有帮助？很希望能够了解各位坦率的意见，请各位像当年一样，把信投进店铺铁卷门的投递口。拜托各位了。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:38",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "「这是甚么？」",
+      "normalized_text": "「这是甚么？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:39",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "「不知道，但上面写着，九月十三日是老板去世三十三周年，所以想到用这种方式来悼念。主办人是老板的后代。」",
+      "normalized_text": "「不知道，但上面写着，九月十三日是老板去世三十三周年，所以想到用这种方式来悼念。主办人是老板的后代。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:40",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "「怎么了？」幸平也走了过来，「怎么回事？」",
+      "normalized_text": "「怎么了？」幸平也走了过来，「怎么回事？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:41",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "翔太把手机交给幸平后说：「敦也，今天刚好是九月十三日。」",
+      "normalized_text": "翔太把手机交给幸平后说：「敦也，今天刚好是九月十三日。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:42",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "敦也也发现了这件事。九月十三日半夜十二点到黎明之间──现在刚好是这段时间，自己闯进了这段时间。",
+      "normalized_text": "敦也也发现了这件事。九月十三日半夜十二点到黎明之间──现在刚好是这段时间，自己闯进了这段时间。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:43",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "「这是甚么？谘商窗口复活……」幸平眨着眼睛重复着。",
+      "normalized_text": "「这是甚么？谘商窗口复活……」幸平眨着眼睛重复着。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:44",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「刚才的奇妙现象是不是和这件事有关？」翔太说，「我猜一定是这样。今天是特别的日子，所以现在和过去连结起来了。」",
+      "normalized_text": "「刚才的奇妙现象是不是和这件事有关？」翔太说，「我猜一定是这样。今天是特别的日子，所以现在和过去连结起来了。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:45",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "敦也摸着脸。虽然搞不清楚其中的道理，但应该就是翔太说的那样。",
+      "normalized_text": "敦也摸着脸。虽然搞不清楚其中的道理，但应该就是翔太说的那样。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:46",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "他看着敞开的后门，内外一片漆黑。",
+      "normalized_text": "他看着敞开的后门，内外一片漆黑。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:47",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "「只要门开着，就无法和过去连结。离天亮还有一点时间，敦也，你说怎么办？」翔太问。",
+      "normalized_text": "「只要门开着，就无法和过去连结。离天亮还有一点时间，敦也，你说怎么办？」翔太问。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:48",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "「怎么办……」",
+      "normalized_text": "「怎么办……」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:49",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "「也许我们妨碍了某些事的进行，照理说，那扇门应该一直关着才对。」",
+      "normalized_text": "「也许我们妨碍了某些事的进行，照理说，那扇门应该一直关着才对。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:50",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "幸平起身，默默走向后门，把门关上了。",
+      "normalized_text": "幸平起身，默默走向后门，把门关上了。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:51",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "「啊哟，你在干甚么啊？」敦也说。",
+      "normalized_text": "「啊哟，你在干甚么啊？」敦也说。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:52",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "幸平转身对着他摇头，「要关起来才对啊。」",
+      "normalized_text": "幸平转身对着他摇头，「要关起来才对啊。」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:53",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「为甚么？门关起来的话，时间就静止不走了，你打算一直留在这里吗？」敦也说完，突然浮现一个想法。他点点头说：「好吧，那就把后门关起来，我们离开这里，事情就解决了。我们也不会妨碍到任何人，对不对？」",
+      "normalized_text": "「为甚么？门关起来的话，时间就静止不走了，你打算一直留在这里吗？」敦也说完，突然浮现一个想法。他点点头说：「好吧，那就把后门关起来，我们离开这里，事情就解决了。我们也不会妨碍到任何人，对不对？」"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:54",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "另外两个人并没有点头，都露出愁眉不展的表情。",
+      "normalized_text": "另外两个人并没有点头，都露出愁眉不展的表情。"
+    },
+    {
+      "id": "src:snip_09_txt_9ac516f7:0:55",
+      "document_id": "snip_09_txt_9ac516f7",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "「怎么了？你们还有甚么话要说吗？」",
+      "normalized_text": "「怎么了？你们还有甚么话要说吗？」"
+    }
+  ],
+  "snip_10_txt_96bc08c6": [
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:0",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 0,
+      "original_text": "「只要我们达到目的后，就会马上离开。我们的目的很简单，就是偷一点值钱的东西，但我们现在不能离开，因为我们还没找到值钱的东西。所以，和妳商量一下，告诉我们哪里有值钱的东西，我们也不会太贪心，不管甚么都好。」",
+      "normalized_text": "「只要我们达到目的后，就会马上离开。我们的目的很简单，就是偷一点值钱的东西，但我们现在不能离开，因为我们还没找到值钱的东西。所以，和妳商量一下，告诉我们哪里有值钱的东西，我们也不会太贪心，不管甚么都好。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:1",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 1,
+      "original_text": "晴美调整了呼吸，开口说：「这里……甚么都没有？」",
+      "normalized_text": "晴美调整了呼吸，开口说：「这里……甚么都没有？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:2",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 2,
+      "original_text": "「哼。」她听到有人冷笑。",
+      "normalized_text": "「哼。」她听到有人冷笑。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:3",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 3,
+      "original_text": "「我没有骗你们，」晴美摇了摇头，「如果你们已经找过的话就应该知道，我平时并不住在这里，所以，家里除了没钱以外，也没有放甚么贵重的东西。」",
+      "normalized_text": "「我没有骗你们，」晴美摇了摇头，「如果你们已经找过的话就应该知道，我平时并不住在这里，所以，家里除了没钱以外，也没有放甚么贵重的东西。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:4",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 4,
+      "original_text": "「话虽这么说，但总该有点甚么吧，」男人的声音中带着焦虑，「妳好好想一想，总该有点东西。如果妳想不起来，我们就无法离开，妳也很伤脑筋吧？」",
+      "normalized_text": "「话虽这么说，但总该有点甚么吧，」男人的声音中带着焦虑，「妳好好想一想，总该有点东西。如果妳想不起来，我们就无法离开，妳也很伤脑筋吧？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:5",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 5,
+      "original_text": "他说得没错，但这栋房子里真的没有甚么值钱的东西。即使是秀代留下的遗物，也都带去平时住的地方了。",
+      "normalized_text": "他说得没错，但这栋房子里真的没有甚么值钱的东西。即使是秀代留下的遗物，也都带去平时住的地方了。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:6",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 6,
+      "original_text": "「隔壁和室有一个壁龛，放在那里的碗好像是知名陶艺家的作品……」",
+      "normalized_text": "「隔壁和室有一个壁龛，放在那里的碗好像是知名陶艺家的作品……」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:7",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 7,
+      "original_text": "「那个已经拿了，还有那幅字画也拿了。还有其它的吗？」",
+      "normalized_text": "「那个已经拿了，还有那幅字画也拿了。还有其它的吗？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:8",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 8,
+      "original_text": "之前听秀代说，那个碗是真迹，但字画似乎是印刷品。不过，现在不提这些比较好。",
+      "normalized_text": "之前听秀代说，那个碗是真迹，但字画似乎是印刷品。不过，现在不提这些比较好。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:9",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 9,
+      "original_text": "「二楼的西式房间看过了吗？四坪大的房间。」",
+      "normalized_text": "「二楼的西式房间看过了吗？四坪大的房间。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:10",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 10,
+      "original_text": "「大致看了一下，好像没甚么值钱的东西。」",
+      "normalized_text": "「大致看了一下，好像没甚么值钱的东西。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:11",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 11,
+      "original_text": "「梳妆台的抽屉呢？第二格抽屉的底部是双层的，下层放了首饰。你们找过了吗？」",
+      "normalized_text": "「梳妆台的抽屉呢？第二格抽屉的底部是双层的，下层放了首饰。你们找过了吗？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:12",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 12,
+      "original_text": "男人沉默不语，似乎正在向其它人确认。",
+      "normalized_text": "男人沉默不语，似乎正在向其它人确认。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:13",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 13,
+      "original_text": "「去看一下。」男人说，随即听到脚步声离开。",
+      "normalized_text": "「去看一下。」男人说，随即听到脚步声离开。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:14",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 14,
+      "original_text": "那个梳妆台是秀代的，晴美喜欢古董味的设计，所以留了下来。抽屉内的确放了首饰，只不过那不是晴美的，而是秀代的女儿公子在单身时代买的。晴美没有仔细检查过，但应该没甚么价值，如果是昂贵的首饰，公子早就带走了。",
+      "normalized_text": "那个梳妆台是秀代的，晴美喜欢古董味的设计，所以留了下来。抽屉内的确放了首饰，只不过那不是晴美的，而是秀代的女儿公子在单身时代买的。晴美没有仔细检查过，但应该没甚么价值，如果是昂贵的首饰，公子早就带走了。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:15",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 15,
+      "original_text": "「你们为甚么……要来我家闯空门？」晴美问。",
+      "normalized_text": "「你们为甚么……要来我家闯空门？」晴美问。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:16",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 16,
+      "original_text": "那个带头的男人迟疑了一下说，「没为甚么，没有特别的理由。」",
+      "normalized_text": "那个带头的男人迟疑了一下说，「没为甚么，没有特别的理由。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:17",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 17,
+      "original_text": "「但你们不是特地调查了我吗？一定有甚么理由。」",
+      "normalized_text": "「但你们不是特地调查了我吗？一定有甚么理由。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:18",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 18,
+      "original_text": "「妳少啰嗦，这种事和妳无关。」",
+      "normalized_text": "「妳少啰嗦，这种事和妳无关。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:19",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 19,
+      "original_text": "「怎么会和我无关呢，我很在意啊。」",
+      "normalized_text": "「怎么会和我无关呢，我很在意啊。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:20",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 20,
+      "original_text": "「妳闭嘴，不必在意这种事。」",
+      "normalized_text": "「妳闭嘴，不必在意这种事。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:21",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 21,
+      "original_text": "被男人这么一说，晴美闭了嘴。现在不能刺激对方。",
+      "normalized_text": "被男人这么一说，晴美闭了嘴。现在不能刺激对方。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:22",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 22,
+      "original_text": "一阵尴尬的沉默后，一个男人问：「可以问妳一件事吗？」他不是带头的那个人，而且说话语气恭敬，让晴美有点意外。",
+      "normalized_text": "一阵尴尬的沉默后，一个男人问：「可以问妳一件事吗？」他不是带头的那个人，而且说话语气恭敬，让晴美有点意外。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:23",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 23,
+      "original_text": "「喂！」带头的男人斥责他：「你别乱说话。」",
+      "normalized_text": "「喂！」带头的男人斥责他：「你别乱说话。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:24",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 24,
+      "original_text": "「有甚么关系，我一定要当面向她确认。」",
+      "normalized_text": "「有甚么关系，我一定要当面向她确认。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:25",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 25,
+      "original_text": "「别乱来。」",
+      "normalized_text": "「别乱来。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:26",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 26,
+      "original_text": "「你要问甚么？」晴美问，「你可以问任何问题。」",
+      "normalized_text": "「你要问甚么？」晴美问，「你可以问任何问题。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:27",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 27,
+      "original_text": "她听到用力咂嘴的声音，应该是那个带头的人。",
+      "normalized_text": "她听到用力咂嘴的声音，应该是那个带头的人。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:28",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 28,
+      "original_text": "「妳真的打算要盖旅馆吗？」不是带头的那个男人问。",
+      "normalized_text": "「妳真的打算要盖旅馆吗？」不是带头的那个男人问。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:29",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 29,
+      "original_text": "「旅馆？」",
+      "normalized_text": "「旅馆？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:30",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 30,
+      "original_text": "「听说妳打算拆掉丸光园，盖汽车旅馆。」",
+      "normalized_text": "「听说妳打算拆掉丸光园，盖汽车旅馆。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:31",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 31,
+      "original_text": "对方提到这个意想不到的名字出乎晴美的意料，他们和苅谷有关吗？",
+      "normalized_text": "对方提到这个意想不到的名字出乎晴美的意料，他们和苅谷有关吗？"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:32",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 32,
+      "original_text": "「没有这种计划，我买下丸光园，是打算好好重建。」",
+      "normalized_text": "「没有这种计划，我买下丸光园，是打算好好重建。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:33",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 33,
+      "original_text": "「大家都说妳在骗人，」带头的人插嘴说，「妳的公司专门把快倒闭的店重新装潢后赚钱，听说也曾经把商务饭店改成汽车旅馆。」",
+      "normalized_text": "「大家都说妳在骗人，」带头的人插嘴说，「妳的公司专门把快倒闭的店重新装潢后赚钱，听说也曾经把商务饭店改成汽车旅馆。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:34",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 34,
+      "original_text": "「虽然的确曾经有过这种案例，但和这次的事无关，丸光园是我私人在处理的。」",
+      "normalized_text": "「虽然的确曾经有过这种案例，但和这次的事无关，丸光园是我私人在处理的。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:35",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 35,
+      "original_text": "「骗人。」",
+      "normalized_text": "「骗人。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:36",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 36,
+      "original_text": "「我没骗你们，虽然这么说有点失礼，但即使在那种地方建造汽车旅馆，也不会有客人上门。我才不会做那种蠢事。相信我，我向来都是弱者的朋友。」",
+      "normalized_text": "「我没骗你们，虽然这么说有点失礼，但即使在那种地方建造汽车旅馆，也不会有客人上门。我才不会做那种蠢事。相信我，我向来都是弱者的朋友。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:37",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 37,
+      "original_text": "「真的吗？」",
+      "normalized_text": "「真的吗？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:38",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 38,
+      "original_text": "「当然是假的，别相信她。甚么向来是弱者的朋友，一旦发现无法赚钱，就会毫不留情地一脚踢开。」",
+      "normalized_text": "「当然是假的，别相信她。甚么向来是弱者的朋友，一旦发现无法赚钱，就会毫不留情地一脚踢开。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:39",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 39,
+      "original_text": "就在这时，听到下楼梯的脚步声。",
+      "normalized_text": "就在这时，听到下楼梯的脚步声。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:40",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 40,
+      "original_text": "「怎么去了那么久？你在干甚么啊？」带头的训斥道。",
+      "normalized_text": "「怎么去了那么久？你在干甚么啊？」带头的训斥道。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:41",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 41,
+      "original_text": "「我刚才不知道怎么打开双层的底，后来才终于搞清楚，你们看，有好多首饰。」",
+      "normalized_text": "「我刚才不知道怎么打开双层的底，后来才终于搞清楚，你们看，有好多首饰。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:42",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 42,
+      "original_text": "接着，听到沙啦沙啦的声音。他似乎把整个抽屉都拿下来了。",
+      "normalized_text": "接着，听到沙啦沙啦的声音。他似乎把整个抽屉都拿下来了。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:43",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 43,
+      "original_text": "另外两个人没有说话，可能因为不知道这些看起来像古董的首饰到底值多少钱。",
+      "normalized_text": "另外两个人没有说话，可能因为不知道这些看起来像古董的首饰到底值多少钱。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:44",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 44,
+      "original_text": "「好吧，」带头的说，「总比甚么都没有好，那我们就带上这些东西闪人吧。」",
+      "normalized_text": "「好吧，」带头的说，「总比甚么都没有好，那我们就带上这些东西闪人吧。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:45",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 45,
+      "original_text": "晴美听到衣服摩擦和拉起拉链的声音，他们似乎把偷的东西装进了皮包或是其它袋子里。",
+      "normalized_text": "晴美听到衣服摩擦和拉起拉链的声音，他们似乎把偷的东西装进了皮包或是其它袋子里。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:46",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 46,
+      "original_text": "「她怎么办？」刚才提到丸光园的男人问道。",
+      "normalized_text": "「她怎么办？」刚才提到丸光园的男人问道。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:47",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 47,
+      "original_text": "停顿了一下后，带头的说：「把封箱胶带拿出来，如果她大叫就惨了。」",
+      "normalized_text": "停顿了一下后，带头的说：「把封箱胶带拿出来，如果她大叫就惨了。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:48",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 48,
+      "original_text": "「但这样恐怕不行吧。如果没有人来这里，她会饿死。」",
+      "normalized_text": "「但这样恐怕不行吧。如果没有人来这里，她会饿死。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:49",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 49,
+      "original_text": "又停顿了一下，带头的那个人似乎掌握了一定程度的决定权。",
+      "normalized_text": "又停顿了一下，带头的那个人似乎掌握了一定程度的决定权。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:50",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 50,
+      "original_text": "「等我们顺利逃脱后，打电话去她公司，说他们的老板被绑在这里，这样就没问题了吧？」",
+      "normalized_text": "「等我们顺利逃脱后，打电话去她公司，说他们的老板被绑在这里，这样就没问题了吧？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:51",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 51,
+      "original_text": "「上厕所呢？」",
+      "normalized_text": "「上厕所呢？」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:52",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 52,
+      "original_text": "「那就只能请她忍耐了。」",
+      "normalized_text": "「那就只能请她忍耐了。」"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:53",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 53,
+      "original_text": "「妳忍得住吗？」男人似乎在问晴美。",
+      "normalized_text": "「妳忍得住吗？」男人似乎在问晴美。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:54",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 54,
+      "original_text": "她点点头。事实上，她也的确不想上厕所。即使他们现在要带她去上厕所，她也会拒绝。无论如何，希望他们赶快离开这个家。",
+      "normalized_text": "她点点头。事实上，她也的确不想上厕所。即使他们现在要带她去上厕所，她也会拒绝。无论如何，希望他们赶快离开这个家。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:55",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 55,
+      "original_text": "「好，那我们就闪人吧，不要忘了东西。」带头的说完，听到三个人离去的动静。脚步声渐渐远去，他们似乎走出了大门。",
+      "normalized_text": "「好，那我们就闪人吧，不要忘了东西。」带头的说完，听到三个人离去的动静。脚步声渐渐远去，他们似乎走出了大门。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:56",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 56,
+      "original_text": "不一会儿，隐约听到那几个男人的说话声，提到「车钥匙」几个字。",
+      "normalized_text": "不一会儿，隐约听到那几个男人的说话声，提到「车钥匙」几个字。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:57",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 57,
+      "original_text": "晴美大惊失色，她想起刚才把车钥匙放在鞋柜上。",
+      "normalized_text": "晴美大惊失色，她想起刚才把车钥匙放在鞋柜上。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:58",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 58,
+      "original_text": "完了，她咬着嘴唇。车子停在路边，她的手提包就放在副驾驶座上。刚才下车时，她只带了托特包。",
+      "normalized_text": "完了，她咬着嘴唇。车子停在路边，她的手提包就放在副驾驶座上。刚才下车时，她只带了托特包。"
+    },
+    {
+      "id": "src:snip_10_txt_96bc08c6:0:59",
+      "document_id": "snip_10_txt_96bc08c6",
+      "chapter_index": 0,
+      "paragraph_index": 59,
+      "original_text": "他们在托特包里找到的是备用皮夹，平时使用的皮夹放在手提包里，光是现金就超过二十万，信用卡和提款卡也都放在那个皮夹里。",
+      "normalized_text": "他们在托特包里找到的是备用皮夹，平时使用的皮夹放在手提包里，光是现金就超过二十万，信用卡和提款卡也都放在那个皮夹里。"
+    }
+  ]
+}

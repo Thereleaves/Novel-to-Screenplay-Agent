@@ -76,6 +76,7 @@ export type PhaseVM =
   | 'EXPORT'
 
 export type TaskVM =
+  | 'EXTRACT_STRUCTURE'
   | 'PARSE_SOURCE'
   | 'INDEX_SOURCE_SPANS'
   | 'RESOLVE_CHARACTERS'
@@ -139,7 +140,7 @@ export interface ReviewCandidateVM {
   id: string
   canonicalName: string
   roleType: string
-  confidence: number
+  confidence: number | null
 }
 
 /** A single pending review item */
@@ -148,7 +149,7 @@ export interface ReviewItemVM {
   dialogueLineId: string
   sceneId: string
   text: string
-  speakerId: string
+  speakerId: string | null
   speakerName: string
   speakerType: SpeakerTypeVM
   confidence: number
@@ -183,6 +184,7 @@ export interface ReviewItemsVM {
 /* ─── Runtime: story structure snapshot (GET /runs/{id}/structure) ──────── */
 
 export interface StructureVM {
+  runStatus?: RunStatusVM
   /** Artifact id of the snapshot (from the contract envelope) */
   artifactId: string
   version: number
@@ -203,7 +205,7 @@ export interface CharacterVM {
   role_type: 'protagonist' | 'supporting' | 'extra'
   traits: string[]
   knowledge: string[]
-  confidence: number
+  confidence: number | null
   review_status: ReviewItemStatusVM
 }
 
@@ -280,7 +282,7 @@ export interface ScreenplayBlockVM {
   text: string
   source_span_ids: string[]
   transformation_type: string
-  confidence: number
+  confidence: number | null
   rationale: string | null
 }
 

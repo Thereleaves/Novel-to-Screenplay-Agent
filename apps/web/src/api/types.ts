@@ -9,10 +9,7 @@
  *   import type { ProjectResponse, RunStatusResponse, SourceUploadResponse } from '@/api/types'
  *
  * Regeneration scripts (see package.json):
- *   - `npm run openapi:generate`      — from the real backend (requires C endpoints live)
- *   - `npm run openapi:generate:contract` — from apps/web/openapi-contract.json
- *     (contract snapshot of the Runtime five endpoints; re-run `openapi:generate`
- *     once C's feat/c-runtime-persistence lands and diff against it)
+ *   - `npm run openapi:generate` — deterministic export from the actual FastAPI app.
  */
 
 // Re-export the full generated schema interfaces for advanced use cases
@@ -40,9 +37,9 @@ export type StructureSnapshotResponse = components['schemas']['StructureSnapshot
 /** GET /api/projects/{project_id}/sources/{source_id}/spans — 200 */
 export type SourceSpansResponse = components['schemas']['SourceSpansResponse']
 /** POST /api/runs/{run_id}/reviews/{review_id}/accept — 200 */
-export type ReviewAcceptResponse = components['schemas']['ReviewAcceptResponse']
+export type ReviewAcceptResponse = components['schemas']['AcceptReviewResponse']
 /** POST /api/runs/{run_id}/resume — 202 (scheduling accepted) */
-export type ResumeResponse = components['schemas']['ResumeResponse']
+export type ResumeResponse = components['schemas']['ResumeAcceptedResponse']
 /** GET /api/runs/{run_id}/results — 200 (unmaterialized artifacts are explicit) */
 export type RunResultsResponse = components['schemas']['RunResultsResponse']
 
@@ -71,11 +68,13 @@ export type Rolebook = components['schemas']['Rolebook']
 /** ValidationReport — canonical validation artifact content */
 export type ValidationReport = components['schemas']['ValidationReport']
 /** ScreenplayEnvelope — materialized screenplay result */
-export type ScreenplayEnvelope = components['schemas']['ScreenplayEnvelope']
+export type ScreenplayEnvelope = components['schemas']['ArtifactEnvelope'] & { content: CanonicalScreenplay }
 /** RolebookEnvelope — materialized rolebook result */
-export type RolebookEnvelope = components['schemas']['RolebookEnvelope']
+export type RolebookEnvelope = components['schemas']['ArtifactEnvelope'] & { content: Rolebook }
 /** ValidationEnvelope — materialized validation result */
-export type ValidationEnvelope = components['schemas']['ValidationEnvelope']
+export type ValidationEnvelope = components['schemas']['ArtifactEnvelope'] & { content: ValidationReport }
+
+export type ReviewAcceptRequest = components['schemas']['AcceptReviewRequest']
 
 /* ─── Manual contracts (not in OpenAPI schema yet) ──────────────────────── */
 
@@ -90,5 +89,4 @@ export type {
   ReviewCandidateCharacterDTO,
   ReviewItemDTO,
   ReviewItemsResponse,
-  ReviewAcceptRequest,
 } from './manual-contracts'
