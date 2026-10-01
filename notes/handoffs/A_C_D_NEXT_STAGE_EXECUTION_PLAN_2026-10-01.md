@@ -1,8 +1,11 @@
 # A/C/D 执行安排：当前修复验收与单场景生产闭环
 
-日期：2026-10-01  
-编制人：A — Tech Lead / Agent & Integration Owner  
-文档性质：任务安排与验收计划；不是新功能已经实现的证明。  
+日期：2026-10-01
+
+编制人：A — Tech Lead / Agent & Integration Owner
+
+文档性质：任务安排与验收计划；不是新功能已经实现的证明。
+
 正式仓库：`Thereleaves/Novel-to-Screenplay-Agent`
 
 ## 0. 一句话安排
