@@ -387,6 +387,30 @@ def test_invalid_target_format_rejected_without_provider(inputs):
     assert_failure(result, fake, "VS1B_CONTEXT_INVALID", 0)
 
 
+def test_unexpected_prompt_builder_exception_does_not_invent_a_provider_call(inputs, monkeypatch):
+    from packages.prompts import screenplay_generate_v0_1
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("PRIVATE_TOKEN_OR_SOURCE")
+
+    monkeypatch.setattr(screenplay_generate_v0_1, "build_messages", broken)
+    result, fake = run(inputs)
+    assert_failure(result, fake, "SINGLE_SCENE_STAGE_FAILED", 0)
+    assert "PRIVATE_TOKEN_OR_SOURCE" not in result.model_dump_json()
+
+
+def test_helper_cannot_dispatch_a_second_logical_provider_call(inputs, monkeypatch):
+    original = execution.run_vs1b_one_scene
+
+    async def repeated(*args, **kwargs):
+        await original(*args, **kwargs)
+        return await original(*args, **kwargs)
+
+    monkeypatch.setattr(execution, "run_vs1b_one_scene", repeated)
+    result, fake = run(inputs)
+    assert_failure(result, fake, "VS1B_PROVIDER_FAILED", 1)
+
+
 def test_result_rejects_cross_run_binding_and_fabricated_result_pointer(inputs):
     result, _ = run(inputs)
     data = result.model_dump(mode="python")
