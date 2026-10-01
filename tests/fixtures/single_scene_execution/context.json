@@ -1,0 +1,62 @@
+{
+  "fixture_notice": "ORIGINAL_SYNTHETIC_TEST_ONLY; no production fallback or external novel text",
+  "scene_id": "scene:demo:0001",
+  "target_format": "short_drama",
+  "state": {
+    "run_id": "run:demo:0001", "project_id": "demo",
+    "source_artifact_id": "source:demo:v1", "structure_artifact_id": "structure:demo:v2",
+    "phase": "ADAPT", "task": null, "lifecycle_status": "RUNNING"
+  },
+  "source_spans": [
+    {"id": "src:doc_demo:0:0", "document_id": "doc_demo", "chapter_index": 0,
+     "paragraph_index": 0, "original_text": "清晨，林和周站在门边。", "normalized_text": "清晨，林和周站在门边。"},
+    {"id": "src:doc_demo:0:1", "document_id": "doc_demo", "chapter_index": 0,
+     "paragraph_index": 1, "original_text": "林说：门开了。", "normalized_text": "林说：门开了。"},
+    {"id": "src:doc_demo:0:2", "document_id": "doc_demo", "chapter_index": 0,
+     "paragraph_index": 2, "original_text": "周说：我们走吧。", "normalized_text": "周说：我们走吧。"},
+    {"id": "src:doc_demo:0:3", "document_id": "doc_demo", "chapter_index": 0,
+     "paragraph_index": 3, "original_text": "走廊里安静下来。", "normalized_text": "走廊里安静下来。"},
+    {"id": "src:doc_demo:0:4", "document_id": "doc_demo", "chapter_index": 0,
+     "paragraph_index": 4, "original_text": "林心想：终于等到了。", "normalized_text": "林心想：终于等到了。"}
+  ],
+  "structure": {
+    "characters": [
+      {"id": "char:demo:0001", "canonical_name": "林"},
+      {"id": "char:demo:0002", "canonical_name": "周"}
+    ],
+    "scenes": [{
+      "id": "scene:demo:0001", "chapter_id": "chapter:demo:0001",
+      "source_span_ids": ["src:doc_demo:0:0", "src:doc_demo:0:1", "src:doc_demo:0:2", "src:doc_demo:0:3", "src:doc_demo:0:4"],
+      "cast_ids": ["char:demo:0001", "char:demo:0002"],
+      "summary": "林和周等到门开，一同出发。", "location": "走廊", "time_of_day": "DAWN", "confidence": 0.9
+    }],
+    "dialogues": [
+      {"id": "line:scene:demo:0001:0001", "scene_id": "scene:demo:0001",
+       "speaker_id": "char:demo:0001", "speaker_type": "CHARACTER", "text": "门开了。",
+       "source_span_ids": ["src:doc_demo:0:1"], "evidence_level": "E1", "confidence": 0.42, "review_status": "APPROVED"},
+      {"id": "line:scene:demo:0001:0002", "scene_id": "scene:demo:0001",
+       "speaker_id": "char:demo:0002", "speaker_type": "CHARACTER", "text": "我们走吧。",
+       "source_span_ids": ["src:doc_demo:0:2"], "evidence_level": "E1", "confidence": 0.95, "review_status": "APPROVED"},
+      {"id": "line:scene:demo:0001:0003", "scene_id": "scene:demo:0001",
+       "speaker_id": null, "speaker_type": "NARRATOR", "text": "走廊里安静下来。",
+       "source_span_ids": ["src:doc_demo:0:3"], "evidence_level": "E1", "confidence": 0.9, "review_status": "NOT_REQUIRED"},
+      {"id": "line:scene:demo:0001:0004", "scene_id": "scene:demo:0001",
+       "speaker_id": null, "speaker_type": "INNER_VOICE", "text": "终于等到了。",
+       "source_span_ids": ["src:doc_demo:0:4"], "evidence_level": "E1", "confidence": 0.9, "review_status": "NOT_REQUIRED"}
+    ]
+  },
+  "raw_screenplay": {
+    "source_scene_id": "scene:demo:0001",
+    "blocks": [
+      {"block_type": "SCENE_HEADING", "text": "内景 走廊 清晨", "source_span_ids": ["src:doc_demo:0:0"], "transformation_type": "PARAPHRASE"},
+      {"block_type": "DIALOGUE", "line_id": "line:scene:demo:0001:0001", "speaker_id": "char:demo:0001",
+       "text": "门开了。", "source_span_ids": ["src:doc_demo:0:1"], "transformation_type": "QUOTE", "confidence": 0.42},
+      {"block_type": "DIALOGUE", "line_id": "line:scene:demo:0001:0002", "speaker_id": "char:demo:0002",
+       "text": "我们走吧。", "source_span_ids": ["src:doc_demo:0:2"], "transformation_type": "QUOTE", "confidence": 0.95},
+      {"block_type": "ACTION", "line_id": "line:scene:demo:0001:0003", "speaker_id": null,
+       "text": "走廊里安静下来。", "source_span_ids": ["src:doc_demo:0:3"], "transformation_type": "QUOTE"},
+      {"block_type": "ACTION", "line_id": "line:scene:demo:0001:0004", "speaker_id": null,
+       "text": "终于等到了。", "source_span_ids": ["src:doc_demo:0:4"], "transformation_type": "QUOTE"}
+    ]
+  }
+}

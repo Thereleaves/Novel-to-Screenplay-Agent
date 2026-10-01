@@ -18,6 +18,11 @@ from packages.agent.screenplay_normalization import (
     normalize_screenplay_scene,
     prepare_adapt_scene,
 )
+from packages.agent.single_scene_execution import (
+    SingleSceneCandidate,
+    SingleSceneExecutionResult,
+    execute_single_scene,
+)
 from packages.agent.state import AgentError, AgentState, RunLifecycleStatus, RunStatus
 from packages.agent.structure_normalization import (
     RawCharacter,
@@ -57,6 +62,8 @@ __all__ = [
     "RawUnresolved",
     "RunLifecycleStatus",
     "RunStatus",
+    "SingleSceneCandidate",
+    "SingleSceneExecutionResult",
     "StructureCoreNormalizationResult",
     "VS1ACallTrace",
     "VS1AExecutionError",
@@ -68,6 +75,7 @@ __all__ = [
     "apply_correction",
     "assemble_story_structure",
     "derive_rolebook",
+    "execute_single_scene",
     "get_affected_artifacts",
     "needs_review",
     "next_phase",
