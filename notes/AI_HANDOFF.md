@@ -27,6 +27,10 @@ Storage/Prompt/CI 相对 `fc2821a` 无新增实现变更。原工作树用户未
 
 ## 唯一 Next Action
 
+完整 Owner 边界、C/D 接收步骤、A/C 接线确认项、联合验收矩阵、工作群通知与 Agent
+提示词见 [A/C/D 下一阶段执行安排](handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md)。
+该计划已文档化；C/D 接收反馈和 A/C 内部接口确认仍待完成，不代表生产编排已实现。
+
 先推动 C 接收 A `fc2821a` 中已验证的改派/decision_id 修复并完成 PR #34 的 CI/合并，
 然后更新 D 集成分支基线、审查本轮前端 delta，拿到远端门禁再合并。实际代码优先级
 仍是 C/A 的单场景生产调度及原子产物发布；B PR #36 重新签字可并行等待。
@@ -36,7 +40,8 @@ Storage/Prompt/CI 相对 `fc2821a` 无新增实现变更。原工作树用户未
 
 ## 可给下一次 Codex 的精简 Prompt
 
-> 继续作为 A。先读 notes/agent.md、notes/AI_HANDOFF.md、notes/project_state.md 和
+> 继续作为 A。先读 notes/agent.md、notes/AI_HANDOFF.md、notes/project_state.md、
+> notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md 和
 > notes/reviews/A_D_FRONTEND_AUDIT_2026-10-01.md，检查 worktree 和远端 refs。确认
 > C PR #34 是否吸收 fc2821a 的修复及是否进入 main，再审查 D 修复分支相对最新
 > 基线的 delta，运行现有门禁。不把旧报告或口头完成当作 PR/CI 凭证；不覆盖用户

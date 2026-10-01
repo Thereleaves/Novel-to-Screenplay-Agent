@@ -242,6 +242,14 @@ a_review_acceptance:
   persistence: C_ATOMIC_ADAPTER_PENDING
   http_receipt_replay: C_PENDING / CORE_REJECTS_DUPLICATE_DECISIONS
   handoff: notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md
+next_stage_coordination:
+  status: EXECUTION_PLAN_DOCUMENTED / OWNER_ACKNOWLEDGEMENTS_PENDING
+  plan: notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md
+  batch_1: C_D_FIX_ACCEPTANCE_AND_DEPENDENCY_MERGE
+  batch_2: A_ORCHESTRATION_AND_VALIDATION / C_RUNTIME_AND_ATOMIC_PUBLICATION / D_REAL_API_ACCEPTANCE
+  ac_internal_contract: CONFIRMATION_REQUIRED_BEFORE_IMPLEMENTATION
+  validation_artifact_binding: DESIGN_REQUIRED / CURRENT_RESULTS_VALIDATION_IS_NULL
+  production_implementation: NOT_IMPLEMENTED_BY_THIS_DOCUMENT_TASK
 d_frontend:
   source_branch: codex/frontend-integration
   fix_branch: codex/a-d-frontend-audit-20261001
@@ -854,10 +862,18 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 > CI 凭证。代码下一优先级是 C/A 单场景生产调度与原子结果发布，再做真实 API 浏览器
 > 验收。B PR #36 重新签字独立等待；不标记完整章节闭环或 v0.2 已完成，不直接合并 main。**
 
+具体执行顺序与 Owner 见
+`notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md`。C/D 现在接收验收；A 可在
+独立新开发分支准备契约、fixture 和测试，但调度/存储接线必须先确认共同接口，不在
+现有修复分支继续混入新实现。本文档任务没有实际启动第二批编码。
+
 # 14. Update Log
 
 ## 2026-10-01
 
+- 补充完整 A/C/D 执行安排：第一批接收修复、第二批生产闭环、A/C 目录与接口边界、
+  validation 当前为 null 的接线缺口、合并顺序、验收矩阵、通知和 Agent 提示词。
+  已核实源分支 refs 未变化；本轮仅文档，不改运行代码，不执行付费调用或代为合并。
 - 检查 D 新交付 `29a935c`，与 main 相差 100 behind / 4 ahead；隔离分支吸收 C/A
   联合验收基线，不覆盖原工作树用户文件、不修改成员源分支或 main。
 - 关闭本报告列出的契约/队列/幂等/继续执行/循环/异步覆盖/null/导出阻断，未引入
