@@ -25,6 +25,7 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 当前 runtime handoff：
 
+- [C 和 D 下一步工作指导 — 2026-10-08](handoffs/C_D_NEXT_STEPS_2026-10-08.md)
 - [AI 交接入口 — A 当前单场景工作](AI_HANDOFF.md)
 - [A 单场景候选编排与 C 接入 — 2026-10-01](handoffs/A_SINGLE_SCENE_ORCHESTRATION_2026-10-01.md)
 - [A → C 单场景执行候选契约 v0.1](contracts/single_scene_execution_candidate_v0.1.md)

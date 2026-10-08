@@ -11,22 +11,22 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-01
-status: A_CANDIDATE_IMPLEMENTED_TESTED_PUSHED / C_INTEGRATION_CONFIRMATION_REQUIRED / PRODUCTION_RESUME_NOT_CONNECTED
+last_updated: 2026-10-08
+status: C_FIRST_BATCH_LOCAL_ACCEPTANCE_PASS / D_HIGH_AUDIT_BLOCKER / C_D_GUIDANCE_WRITTEN / PRODUCTION_RESUME_NOT_CONNECTED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A_CANDIDATE_CODE_PUSHED / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  push_status: A_CANDIDATE_CODE_PUSHED / GUIDANCE_PUBLICATION_SEE_REMOTE_BRANCH_HEAD / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
   published_code_commit: ac3f035762d8c4a1f3034aa049cadbd9fbce1a6a
   inspected: true
   default_branch: main
-  inspected_branch: origin/codex/a-single-scene-joint-acceptance-20260930
-  working_branch: codex/a-single-scene-orchestration-20261001
-  inspected_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
+  inspected_branch: origin/feat/c-runtime-persistence / origin/codex/frontend-integration
+  working_branch: codex/a-cd-next-steps-20261008
+  inspected_commit: C_4bba4aa47d5cb29eb12c29233fc02daae3277359 / D_b0bd271a78daeb9159bd4f10977f786d3f4b1f9c
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-single-scene-orchestration-20261001
+  remote_branch: codex/a-cd-next-steps-20261008
   pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
   pr_creation: PR31_MERGED
@@ -836,12 +836,30 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **C 验收上一轮后端修复后，确认并接入 A 已实现的单场景候选契约，完成 claim、
-> 精确版本加载、发布前 CAS、原子结果发布及同 run 校验报告绑定。A 维护契约并审计
-> C 的新交付；D 先验收独立前端修复、后做真实 results 联调。未取得 C/D 确认或新提交；
-> 不抢改 C/D 代码、不将候选成功当作持久化成功。B PR #36 继续独立等待。**
+> **按 C_D_NEXT_STEPS_2026-10-08 指导并行推进：C 收尾 PR #34 的远端 CI/审批并
+> 提出独立生产接入的四项方案；D 立即修复旧 typescript-eslint 的 high audit 门禁。
+> PR #34 正式合并后 D 同步 main、解决 lock/project_state 冲突，再交 A 复审。
+> C 原子发布和 validation/run 绑定确认并接通后，D 做真后端浏览器验收。A 负责契约
+> 定稿与最终审计，不抢改 C/D 代码、不把候选成功当作发布完成。B 保持独立等待。**
+
+详细步骤、边界、验收矩阵和可直接交给 C/D Agent 的提示词：
+`notes/handoffs/C_D_NEXT_STEPS_2026-10-08.md`。
 
 # 14. Update Log
+
+## 2026-10-08
+
+- C PR #34 已更新到 `4bba4aa`，包含 A 第一批联合验收修复及依赖安全修复；本地
+  Python 481/16 skipped、前端 27、Chromium 3、lint/build/OpenAPI/Ruff/compileall/
+  pip check 通过，audit 0。生产调度仍明确为第二批范围，不当作第一批返工项。
+- D PR #38 为 `b0bd271`，与 A 前端修复交付一致；本地 Python 482/16 skipped、
+  前端 186、Chromium 4 和其他工程检查通过，audit 9 个 high 关联项仍阻挡合并。
+- C/D 模拟合并确认 package-lock.json 与 project_state.md 冲突；main 仍 `8f84bb4`。
+  PR/CI 连接器仍返回 404，没有将本地结果写成远端 CI 或合并完成。
+- 用户要求详细指导；从 A 编排 `5d1d32a` 创建独立文档分支，新增 C/D 下一步指导，
+  同步 AI_HANDOFF 与索引。文档明确 C 生产接入、D 安全修复、并行顺序、边界、测试
+  和交付凭证；不定稿未经确认的新共享字段、存储方案或发布后状态。
+- 本轮只改 notes，不修改 A/C/D 生产代码、Prompt、Domain、CI 或原工作树用户文件。
 
 ## 2026-10-01
 
