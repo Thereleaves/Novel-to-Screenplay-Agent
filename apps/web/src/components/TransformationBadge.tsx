@@ -1,7 +1,6 @@
 import { Tooltip } from 'antd'
 
-const KNOWN_TYPES = ['QUOTE', 'PARAPHRASE', 'VISUALIZE', 'COMPRESS', 'ADDITION'] as const
-type TransformType = (typeof KNOWN_TYPES)[number]
+type TransformType = 'QUOTE' | 'PARAPHRASE' | 'VISUALIZE' | 'COMPRESS' | 'ADDITION'
 
 const config: Record<TransformType, { className: string; label: string; desc: string }> = {
   QUOTE: { className: 'tf-QUOTE', label: 'QUOTE', desc: '保留原句' },

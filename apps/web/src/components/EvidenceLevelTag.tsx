@@ -1,7 +1,6 @@
 import { Tag } from 'antd'
 
-const KNOWN_LEVELS = ['E1', 'E2', 'E3', 'E4', 'E5'] as const
-type EvidenceLevel = (typeof KNOWN_LEVELS)[number]
+type EvidenceLevel = 'E1' | 'E2' | 'E3' | 'E4' | 'E5'
 
 const config: Record<EvidenceLevel, { color: string; label: string; desc: string }> = {
   E1: { color: 'success', label: 'E1 显式', desc: '原文有明确说话标签' },

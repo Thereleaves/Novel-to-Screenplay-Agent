@@ -877,9 +877,8 @@ export async function getStoryStructure(projectId: string): Promise<MockStoryStr
 }
 
 /** MOCK-ONLY / DEMO DATA - returns mock characters, not real backend data. */
-export async function getCharacters(projectId: string): Promise<MockCharacter[]> {
+export async function getCharacters(_projectId: string): Promise<MockCharacter[]> {
   requireMockMode('characters')
-  projectId
   return delay([...mockCharacters])
 }
 
@@ -897,9 +896,8 @@ export async function getScreenplay(projectId: string): Promise<MockScreenplay> 
 // ---- Rolebooks (Phase 2) ----
 
 /** MOCK-ONLY / DEMO DATA - returns mock rolebook list, not real backend data. */
-export async function listRolebooks(projectId: string): Promise<MockRolebook[]> {
+export async function listRolebooks(_projectId: string): Promise<MockRolebook[]> {
   requireMockMode('rolebooks')
-  projectId
   return delay(Object.values(mockRolebooks))
 }
 
@@ -909,7 +907,6 @@ export async function getRolebook(
   characterId: string,
 ): Promise<MockRolebook | null> {
   requireMockMode('rolebook')
-  projectId
   const rb = mockRolebooks[characterId] ?? null
   return delay(rb)
 }
@@ -918,10 +915,9 @@ export async function getRolebook(
 
 /** MOCK-ONLY / DEMO DATA - returns mock validation report, not real backend data. */
 export async function getValidationReport(
-  projectId: string,
+  _projectId: string,
 ): Promise<MockValidationReport> {
   requireMockMode('validation report')
-  projectId
   return delay({
     ...mockValidationReport,
     issues: [...mockValidationReport.issues],
@@ -1094,11 +1090,9 @@ export async function triggerRun(projectId: string): Promise<MockAgentRun> {
 
 /** @deprecated Use getRun instead — returns MockAgentRun shape. */
 export async function getAgentRun(
-  projectId: string,
-  runId: string,
+  _projectId: string,
+  _runId: string,
 ): Promise<MockAgentRun> {
-  projectId
-  runId
   return delay({ ...mockAgentRun })
 }
 
@@ -1125,15 +1119,13 @@ export async function requestExport(req: MockExportRequest): Promise<MockExportR
   return delay(result, 400)
 }
 
-export async function getExport(exportId: string): Promise<MockExportResult> {
+export async function getExport(_exportId: string): Promise<MockExportResult> {
   requireMockMode('export')
-  exportId
   throw new ApiError('Not found', 404)
 }
 
-export async function listExports(projectId: string): Promise<MockExportResult[]> {
+export async function listExports(_projectId: string): Promise<MockExportResult[]> {
   requireMockMode('export list')
-  projectId
   return delay([])
 }
 
