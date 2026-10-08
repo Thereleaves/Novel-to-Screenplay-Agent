@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -88,7 +89,10 @@ def test_golden_scene_fake_provider_normalizes_all_lines(tmp_path: Path) -> None
     )
     output = tmp_path / "private_scene.json"
     _write_private_scene(output, result.screenplay_scene)
-    assert stat.S_IMODE(output.stat().st_mode) == 0o600
+    if sys.platform != "win32":
+        # POSIX 权限位在 Windows 上由文件系统模拟，0o600 参数不生效；
+        # 本地开发（Windows）与 CI（ubuntu-latest）行为不一致，跳过位断言。
+        assert stat.S_IMODE(output.stat().st_mode) == 0o600
     assert json.loads(output.read_text(encoding="utf-8"))["source_scene_id"] == context.scene.id
     with pytest.raises(FileExistsError):
         _write_private_scene(output, result.screenplay_scene)

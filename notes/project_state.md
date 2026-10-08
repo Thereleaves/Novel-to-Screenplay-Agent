@@ -11,21 +11,22 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-29
-status: MAINLINE_RECONCILED / PR31_PR32_PR33_MERGED / VS1B_ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING
+last_updated: 2026-10-08
+status: C_PR34_PATCH_ACCEPTED_AND_PUSHED / AUDIT_FIXES_APPLIED / RESUME_SCHEDULING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR18_THROUGH_PR33_MERGED
+  push_status: A_JOINT_ACCEPTANCE_CODE_PUSHED_VERIFIED / MAIN_C_D_B_HEADS_UNCHANGED
+  published_code_commit: 9599f57d65ffca0a4fd2403a4052579841f50dac
   inspected: true
   default_branch: main
-  inspected_branch: origin/main
-  working_branch: codex/a-vs1b-real-diagnostic-report
-  inspected_commit: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
+  inspected_branch: origin/pr34
+  working_branch: codex/a-single-scene-joint-acceptance-20260930
+  inspected_commit: c580323571171c8de40d45d5a411b99745ad2da6
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-vs1b-real-diagnostic-report
+  remote_branch: codex/a-single-scene-joint-acceptance-20260930
   pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
   pr_creation: PR31_MERGED
@@ -583,6 +584,12 @@ Stretch:
 
 ## A5 — Integration
 
+2026-09-30：在 C PR #34 基线的 A 隔离分支完成 HTTP 复核/receipt → 新 Session 读回 →
+显式 resume → 测试直接调用 VS1B → 角色本派生/确定性校验 → 测试保存 → HTTP results
+的离线联合验收，新增 12 项测试；全量 481 passed / 16 skipped。生产 resume 调度、并发领取
+和原子结果发布仍未接通，不能将测试代码的直接调用标为端到端生产闭环。
+交接见 `notes/handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md`。
+
 - [x] Consume B golden fixture
 - [x] Integrate C parser output
 - [x] Integrate C provider/runtime entry
@@ -729,6 +736,11 @@ Evidence Coverage       target ≈ 0.95+
 
 # 12. Current Blockers
 
+2026-09-30 增量：C PR #34 的原子 review 保存和响应模型已通过本地验收，但合法改派漏传
+CorrectionRule.type，空 decision_id 改派返回 500；两点已在 A 分支修复，C 原 head
+`c580323` 未被本轮更新。D `feat/frontend@77b0de0` 的 review/results 仍为 Mock，当前不满足
+真实联调验收。B PR #36 的重新签字独立等待。以下历史条目不应覆盖这些最新增量结论。
+
 - A2 已合并 main，没有已知 contract blocker。
 - C runtime alignment 已通过 PR #7 合并并完成 main regression；没有已知 runtime blocker。
 - A4-min 已通过 PR #12 合并并在最新 main 验证；没有已知 A4-min blocker。
@@ -818,14 +830,66 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **A 已完成 Golden 场景 1 的真实诊断与确定性复核；由 B 按 B1 标准验收语义。
-> C 完成原子保存、接口响应契约及后续实际调度，D 在已发布的 API 上接入；
-> 完整章节主流程须等单场景联合验收。**
+> **先让 C 吸收 A 单场景联合验收分支中的改派/decision_id 修复并通过 PR #34 远端门禁，
+> 再由 A/C 接单场景生产调度，D 基于正式 OpenAPI 接线。B PR #36 重新签字独立等待；
+> 当前只完成离线联合验收，不标记完整章节闭环或 v0.2 实现完成。**
 
 # 14. Update Log
 
+## 2026-10-08
+
+- C 按 `A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md` §3 完成第一批接收：在
+  `feat/c-runtime-persistence` 上 ff 同步后合并 A 联合验收分支
+  `codex/a-single-scene-joint-acceptance-20260930`（`9599f57` + `fc2821a`），
+  变更范围核验仅含：REASSIGN_SPEAKER 必填 `type`、decision_id 请求模型 422 校验、
+  12 项联合测试与 OpenAPI 同步；复核/持久化/receipt 原子语义未被改写。
+- 接收后推送触发远端 CI：Python 通过；Web 因 `npm audit --audit-level=high` 失败
+  （braces CVE-2026-93687 无补丁版本 + source-map-js CVE-2026-93749 < 1.2.2，
+  均为 2026-09-18 新披露的高危 DoS advisory）。C 修复：
+  `package.json` 新增 `overrides.source-map-js@^1.2.2`（postcss 传递依赖升级到已
+  补丁的 1.2.2）；`@typescript-eslint/*` 7.18.0 → 8.71.1（v8 已用 tinyglobby/picomatch
+  替换含漏洞的 globby→braces 链，eslint peer 兼容 ^8.57）。升级后 `npm audit` 0
+  漏洞，lint/build/vitest 27 通过、OpenAPI 无漂移；本地 Python 门禁 481 passed /
+  16 skipped、Ruff、compileall、pip check 全通过。本地未跑 Playwright（CI ubuntu
+  自带 Chromium 执行），该门禁以远端 CI 结果为准。
+- resume 真实 Provider 调度、validation artifact 物化仍为第二批范围，未随本批实现。
+
+## 2026-09-30
+
+- A 基于 `origin/pr34@c580323` 建立独立联合验收分支，未修改原工作树的用户未提交文件。
+- C 原有复核/持久化/API/OpenAPI 30 项通过；新增合法改派测试发现缺少必填 `type`，
+  已显式传入 REASSIGN_SPEAKER；非法 decision_id 统一在请求模型阶段拒绝为 422。
+- 新增 12 项合成数据联合测试，覆盖 CONFIRM/改派、receipt 重放、checkpoint 重新读取、
+  旧结果失效、一次 VS1B、legacy 非人物台词、角色本/证据校验、HTTP 结果和失败不落库。
+- Python 全量 481 passed / 16 skipped；Ruff、compileall、pip check、diff 检查通过。
+- C/main-recovery 前端 lint、27 单元测试、构建、OpenAPI 生成、3 浏览器 smoke 通过；
+  npm audit 0 vulnerabilities。不是对 D 旧分支的全量门禁，不冒充远端 CI 或真实端到端联调。
+- C PR #34 的远端 head、D 分支及 main 未被本轮自动修改；A 的补丁、边界与 C/D 接收步骤
+  写入 `notes/handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md`。
+- A 补丁提交 `9599f57` 已推送到独立 A 分支，经 `git ls-remote` 核实；同次核实 main、
+  C、D 与 B PR #36 的源分支 head 均保持不变。PR 创建、远端 CI 与合并状态未冒称完成。
+
 ## 2026-09-29
 
+- C 按 `notes/handoffs/A_B_C_NEXT_STEPS_2026-09-29.md` 收尾 PR #34（分支
+  `feat/c-runtime-persistence`）：
+  - 先 `--ff-only` 快进到 A 的修复 `e09a311`（expected version 必填、checkpoint
+    compare-and-swap 取写锁、`os.link` 不覆盖发布、失败不删已提交产物），再合并
+    `main@8f84bb4` 解决 GitHub 不可合并状态（project_state 冲突以 main 为基底）；
+  - 按 C/D Issue 为五个 Runtime 端点声明具名响应模型并经 `response_model=` 纳入
+    OpenAPI：`StructureSnapshotResponse`、`SourceSpansResponse`、`AcceptReviewResponse`、
+    `ResumeAcceptedResponse`（202 语义不变，`accepted` 只表示领取资格，真实 Provider
+    ADAPT 调度仍留后续 PR）、`RunResultsResponse` + `ArtifactEnvelope`；嵌套内容复用
+    `StoryStructure` / `SourceSpan` / `RunStatus` / `CanonicalScreenplay` / `Rolebook` /
+    `ValidationReport`，未就绪字段用真实 null/空列表语义，不用 `Any`；
+  - 产物内容按 artifact type 经 Domain 模型校验，坏内容返回 500 `ARTIFACT_CONTENT_INVALID`；
+  - 新增 `tests/test_runtime_openapi_contract.py`（6 项：五个 schema 非空、共享类型引用、
+    202 保持、真实响应过模型校验、物化内容校验）；
+  - 修复 `tests/test_vs1b_runner.py` 在 Windows 本地因 POSIX 权限位模拟失败的断言
+    （CI 在 ubuntu-latest 上仍执行 0o600 断言，不影响门禁）；
+  - 合并后基线全量 469 passed / 16 skipped，Ruff、compileall、pip check 通过，
+    `openapi:export` 导出的 JSON 含全部五个响应模型；Web `npm ci`/types/build 门禁
+    在本分支补跑中。
 - PR #31 已合并到 `main@d05a072`。A 在该基线上执行 Golden 场景 1 的真实诊断：
   `deepseek-chat` / `screenplay_generate@v0.1`，1 次物理请求、0 次 repair；生成
   19 个块，12/12 台词引用恰好一次。A 独立复核 Domain、跨产物引用和证据完整性均通过。
