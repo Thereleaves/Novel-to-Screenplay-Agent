@@ -892,6 +892,15 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   `npm audit` 0 vulnerabilities（提交 `c2371d9`）；随后同步 main、按事实整合本文件
   与锁文件冲突（不整份取任一侧）。真实 resume Provider 调度、validation artifact
   物化仍为第二批范围，未随本轮实现；D 真后端浏览器验收待 C 运行接入 PR 就绪后执行。
+- [D lint 修复 + 全量门禁验证] 同日晚间：升级 ts-eslint 8.71.1 后暴露的前端 lint
+  异常全部收敛——删除 client.ts MOCK-ONLY/DEMO 段 8 处裸参数表达式语句；7 处
+  未使用参数按 `argsIgnorePattern: ^_` 加 `_` 前缀；EvidenceLevelTag /
+  TransformationBadge 的 KNOWN_* 数组改为纯类型字面量。提交 `a005640`（在
+  `492d679` merge 之上，3 文件 +9/−19）。全量门禁复验：lint 0 errors / 0 warnings、
+  `npm ci` + `npm audit` 0 vulnerabilities、vitest 13 files / 186 tests passed、
+  tsc + vite build 通过、OpenAPI 契约由真实 `apps.api.main.app.openapi()` 再生成
+  零漂移、Playwright e2e 4 passed、pytest 482 passed / 16 skipped、ruff clean、
+  compileall / pip check 通过、`git diff --check` 干净。
 
 ## 2026-10-01
 
