@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-09-30
-status: A_JOINT_ACCEPTANCE_CODE_PUSHED_VERIFIED / C_PR34_REASSIGN_FIX_REQUIRED / RESUME_SCHEDULING_DEFERRED
+last_updated: 2026-10-08
+status: C_PR34_PATCH_ACCEPTED_AND_PUSHED / AUDIT_FIXES_APPLIED / RESUME_SCHEDULING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -835,6 +835,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 > 当前只完成离线联合验收，不标记完整章节闭环或 v0.2 实现完成。**
 
 # 14. Update Log
+
+## 2026-10-08
+
+- C 按 `A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md` §3 完成第一批接收：在
+  `feat/c-runtime-persistence` 上 ff 同步后合并 A 联合验收分支
+  `codex/a-single-scene-joint-acceptance-20260930`（`9599f57` + `fc2821a`），
+  变更范围核验仅含：REASSIGN_SPEAKER 必填 `type`、decision_id 请求模型 422 校验、
+  12 项联合测试与 OpenAPI 同步；复核/持久化/receipt 原子语义未被改写。
+- 接收后推送触发远端 CI：Python 通过；Web 因 `npm audit --audit-level=high` 失败
+  （braces CVE-2026-93687 无补丁版本 + source-map-js CVE-2026-93749 < 1.2.2，
+  均为 2026-09-18 新披露的高危 DoS advisory）。C 修复：
+  `package.json` 新增 `overrides.source-map-js@^1.2.2`（postcss 传递依赖升级到已
+  补丁的 1.2.2）；`@typescript-eslint/*` 7.18.0 → 8.71.1（v8 已用 tinyglobby/picomatch
+  替换含漏洞的 globby→braces 链，eslint peer 兼容 ^8.57）。升级后 `npm audit` 0
+  漏洞，lint/build/vitest 27 通过、OpenAPI 无漂移；本地 Python 门禁 481 passed /
+  16 skipped、Ruff、compileall、pip check 全通过。本地未跑 Playwright（CI ubuntu
+  自带 Chromium 执行），该门禁以远端 CI 结果为准。
+- resume 真实 Provider 调度、validation artifact 物化仍为第二批范围，未随本批实现。
 
 ## 2026-09-30
 
