@@ -80,6 +80,9 @@ def _isolate_runner_registry():
     single_scene_runner.set_dispatcher(None)
     original_factory = single_scene_runner._default_provider_factory
     yield
+    # 先等本用例的后台线程真正结束，再恢复 Provider/注册表：仅清空字典不够，
+    # 仍存活的线程会继续访问下一个用例的数据库配置（跨用例串扰根因之一）。
+    assert single_scene_runner.drain_jobs(timeout=10.0), "background job did not settle"
     single_scene_runner._ACTIVE_JOBS.clear()
     single_scene_runner.set_dispatcher(None)
     single_scene_runner._default_provider_factory = original_factory

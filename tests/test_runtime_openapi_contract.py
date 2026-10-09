@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from apps.api import single_scene_runner
 from apps.api.main import app
 from apps.api.routers.runtime import (
     AcceptReviewResponse,
@@ -23,6 +25,21 @@ from apps.api.routers.runtime import (
 )
 from packages.storage.artifacts import save_artifact
 from tests.test_runtime_api import runtime_env  # noqa: F401  复用 fixture
+
+
+@pytest.fixture(autouse=True)
+def _no_production_dispatch(monkeypatch):
+    """本文件只检验 HTTP/OpenAPI schema，显式注入不执行的派发器。
+
+    生产后台派发与原子发布由
+    ``tests/integration/test_single_scene_runtime_chain.py`` 与
+    ``test_single_scene_claim_and_error_safety.py`` 覆盖（真实执行）。此处屏蔽
+    是为了让 202 断言只依赖 HTTP 契约，不依赖后台线程时序——修复全量运行中
+    该用例偶发 409 的根因（后台任务跨用例存活）。
+    """
+    monkeypatch.setattr(
+        single_scene_runner, "spawn_execution_job", lambda **_kwargs: True
+    )
 
 
 def test_five_endpoints_declare_non_empty_success_schemas():

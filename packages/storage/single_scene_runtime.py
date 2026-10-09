@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from packages.agent import AgentState, RunLifecycleStatus
 from packages.agent.single_scene_execution import SingleSceneCandidate
-from packages.domain import Phase
+from packages.domain import Phase, ScreenplayBlockType
 from packages.storage.models import AgentRun, Artifact, ArtifactDependency
 
 
@@ -127,6 +127,10 @@ def publish_candidate(
         return final_path, f"{artifact_type}:{project_id}:v{version}"
 
     try:
+        # 发布适配边界：候选与 state 的绑定复核——不因为传入的是已验证过的
+        # Pydantic 对象就跳过（候选可能由任意调用方构造）。
+        _verify_candidate_binding(candidate, state)
+
         # 发布前最终核对：claim 串必须仍是当前 checkpoint（契约 §3 发布前 CAS）
         run_row = session.get(AgentRun, state.run_id)
         if run_row is None or run_row.checkpoint != claimed_checkpoint:
@@ -236,6 +240,38 @@ def publish_candidate(
         *(rid for _, rid, _ in rolebook_rows),
         validation_id,
     ]
+
+
+def _verify_candidate_binding(candidate: SingleSceneCandidate, state: AgentState) -> None:
+    """发布前复核候选与发布 state 的绑定（A 的发布适配边界要求）。
+
+    核对 run / project / source / structure 归属、单场景、角色本完整性（每个
+    有台词的说话人恰好一本）与通过的校验报告；任一项不符即抛错，由
+    :func:`publish_candidate` 整体回滚。不新增通用依赖图。
+    """
+    if candidate.run_id != state.run_id:
+        raise ValueError("candidate is bound to another run")
+    if candidate.screenplay.project_id != state.project_id:
+        raise ValueError("candidate screenplay belongs to another project")
+    if candidate.structure_artifact_id != state.structure_artifact_id:
+        raise ValueError("candidate structure does not match published state")
+    if candidate.source_artifact_id != state.source_artifact_id:
+        raise ValueError("candidate source does not match published state")
+    if len(candidate.screenplay.scenes) != 1:
+        raise ValueError("candidate is not single-scene")
+    if candidate.screenplay.scenes[0].source_scene_id != candidate.scene_id:
+        raise ValueError("candidate scene binding mismatch")
+    if not candidate.validation.passed:
+        raise ValueError("candidate validation report did not pass")
+    speakers = list(
+        dict.fromkeys(
+            block.speaker_id
+            for block in candidate.screenplay.scenes[0].blocks
+            if block.block_type is ScreenplayBlockType.DIALOGUE
+        )
+    )
+    if [book.character_id for book in candidate.rolebooks] != speakers:
+        raise ValueError("candidate rolebooks do not cover each speaker exactly once")
 
 
 class BaseModelLike:

@@ -4,8 +4,11 @@
 与 `C_D_NEXT_STEPS_2026-10-08.md` §「实施前向 A 回复四个明确方案」。
 集成基线：`codex/c-single-scene-runtime-20261008`（`4bba4aa` + A 编排分支 `6004aa9`/`ac3f035`，合并提交 `5c2a412`）。
 
-本文件是 C 的接入提案；四项方案中标注 **[需 A 冻结]** 的条目在 A 确认前不进入生产代码。
-当前分支已只包含 A 的候选编排代码（45 项 A 测试与全量 526 passed），无 C 生产改动。
+> **状态更新（2026-10-09 第二轮）**：A 已在 `C_PR40_FIX_GUIDANCE_2026-10-09.md`
+> 就本文的四项方案给出定稿决定（见文末「A 的决定」），并指出 PR #40 的两个
+> 阻挡问题与一个全量稳定性问题。本文保留为设计依据；**实现状态与验收结论以
+> 文末「PR #40 修复轮实现状态」为准**，旧段落中的“待 A 决定”“无 C 生产改动”
+> 等表述已过期。基线：`main@dea2f44`（含 PR #39 与 PR #41）。
 
 ## 方案一：原子 claim 与版本标识
 
@@ -80,32 +83,61 @@ WHERE id = :run_id AND checkpoint = :loaded_checkpoint_json
 - BLOCKED_REVIEW 写回：`REVIEW/WAITING_REVIEW`（A 已返回的 state 原样落库）；
   FAILED 写回：`ADAPT/FAILED`（`errors[-1]` 保留安全 AgentError）。两者都不是完成。
 
-## 需 A 拍板的最小集合
+## A 的决定（2026-10-09 定稿；替代上文所有「需 A 冻结 / 拍板」条目）
 
-1. 方案一/二的条件 UPDATE + claim 串作为版本标识：是否接受为定稿语义；
-2. 方案三的 `ArtifactDependency` 固定关联（不新增共享字段）：是否批准；
-3. 方案四的 COMPLETED 口径（单场景 run 完成即 COMPLETED、EXPORT 另立）：是否批准；
-4. FAILED 时 validation 诊断（A 返回的 `result.validation`）是否允许持久化为
-   **非结果产物**的关联行（供 D 展示失败原因），还是仅留在日志。C 倾向后者（更简单）。
+来源：`C_PR40_FIX_GUIDANCE_2026-10-09.md` §「A 对接入方案的决定」。批准设计方向
+**不表示 PR #40 当时实现已通过验收**，仅表示以下约束取代本文旧待决条目：
 
-4. FAILED 时 validation 诊断（A 返回的 `result.validation`）是否允许持久化为
-   **非结果产物**的关联行（供 D 展示失败原因），还是仅留在日志。C 倾向后者（更简单）。
-5. **（新增，本轮实测产生）** `POST /resume` 现已真实派发生成任务，A 的联合测试
-   `tests/integration/test_runtime_single_scene_acceptance.py` 中"显式调用 VS1B 前后
-   checkpoint 不变"的断言会与后台任务竞争（无 `DEEPSEEK_API_KEY` 时任务安全失败、
-   checkpoint 被写为 FAILED）。C 在该文件加了 autouse `_no_production_dispatch`
-   （屏蔽 `spawn_execution_job`）以保留 A 的原始验证范围，生产调度改由 C 的
-   `tests/integration/test_single_scene_runtime_chain.py` 覆盖。**该文件属 A，
-   请 A 确认此处理，或改为由 A 按新语义重写用例。**
+1. 接受完整 checkpoint **原串**作为条件更新依据：只读一次原串，从它解析状态、
+   校验资格并构造领取状态；条件更新比较的必须也是这份原串。
+2. 接受三类产物及运行结果指针在同一数据库事务提交；文件不覆盖已有版本；
+   失败只清理本次创建的文件；任何失败不得出现半套可读新结果。
+3. 接受 C 私有固定关联 `screenplay → validation`（`validated_by`），**不新增**
+   `AgentState` 字段；报告必须同项目且类型正确，关联歧义明确失败，不回退
+   project latest；发布成功的 run 必须可读唯一报告。
+4. 单场景成功发布后采用 `VERIFY / COMPLETED`、`task=None`、`progress=1.0`；
+   这只表示本 run 的三类结果已发布，**不表示已导出文件或整个项目已完成**。
+5. FAILED 的校验诊断保留在 A 返回的 `state.validation_issues`，随失败 checkpoint
+   条件化写回；**本轮不创建失败 validation 结果产物**（即上文旧条目 4 按 A 决定
+   定为"不落产物"）；对外错误保持安全文案。
+6. 同意 A 原有手动调用接缝测试屏蔽生产派发以保留其验证范围；C 的新增链路测试
+   必须执行真实 HTTP → 后台任务 → 持久化 → 新 Session 读回，不能屏蔽此链路。
 
-## 本轮实现状态（C 已完成，待 A 复核）
+## PR #40 修复轮实现状态（C 已按 A 指导整改，待 A 复审）
 
-- 方案一~四已按上文落地：`packages/storage/single_scene_runtime.py`、
-  `apps/api/single_scene_runner.py`，`POST /resume` 接通 A 的 `execute_single_scene`。
-- 实测 A 侧失败分类：Provider 异常 → `VS1B_PROVIDER_FAILED`（`detail.cause_type` 保留
-  异常类名，文案为通用安全文案）；伪造台词 → `VS1B_NORMALIZATION_FAILED`；
-  C 侧输入装载失败（多场景等）→ `SINGLE_SCENE_EXECUTION_FAILED`。三者均 FAILED
-  且不发布任何产物。
-- 后台任务的关键约定：HTTP 层 claim 提交后的 checkpoint 串即后台任务的 CAS 基线；
-  `data_dir` 由 HTTP 层显式传入，避免后台线程另取全局 settings。
-- 门禁：551 collected / 0 failed、Ruff、compileall、pip check 通过。
+基线 `main@dea2f44`（PR #39 + PR #41 已合入）；分支
+`codex/c-single-scene-runtime-20261008`。
+
+**必修一 · 领取一致性**（`apps/api/routers/runtime.py` 的 `resume_run`）
+- 只读一次 checkpoint 原串，state 由该串解析；pending/阶段/状态校验与
+  `claimed_state` 构造全部基于这一快照；CAS 的 expected 也是这份原串。
+- 冲突与数据库故障分离：`ClaimStaleError` → 409 `RESUME_ALREADY_CLAIMED`（不派发、
+  零模型调用）；其余 → 500 `RESUME_PERSISTENCE_FAILED`；两者都先 `rollback()`。
+
+**必修二 · 异常脱敏**（`apps/api/single_scene_runner.py`）
+- 错误消息改为固定文案表（`_FAILURE_MESSAGES`），不再截断 `str(exc)`；
+  日志只记录 run / 受控错误码 / `type(exc).__name__`；`%r`、`str(exc)`、
+  异常载荷、traceback 一律不记录、不持久化。
+- 接入 PR #41 的 `SingleSceneInputError` → `SINGLE_SCENE_STATE_INVALID`；用可信
+  claim 状态收尾，无有效 checkpoint（claim 串解析失败）时不伪造写回。
+- 取消（`CancelledError`）完成条件化清理后继续传播，不转成功、不隐式重试。
+
+**必修三 · 后台任务生命周期**
+- 注册表改为**启动前占位**（`_Dispatching`），启动后替换为真实句柄；回收按句柄
+  身份比较（`_release`），旧任务收尾不会误删新任务登记。
+- 派发失败/被拒且无在途任务时，条件化还原为领取前快照（`_release_claim`），
+  run 不永久停在 RUNNING；已在途时保持 claim 不变并返回 409。
+- 测试侧新增 `drain_jobs()`：收尾前等待本用例线程结束，再恢复 Provider/注册表；
+  纯 HTTP schema 用例（`tests/test_runtime_openapi_contract.py`）显式注入不执行
+  的派发器，链路测试仍真实执行。
+
+**回归测试**：新增 `tests/integration/test_single_scene_claim_and_error_safety.py`
+（领取时序注入、并发 resume、Provider 工厂/输入解析/失败清理的敏感标记、派发失败
+收尾、取消收尾）；`tests/integration/test_single_scene_runtime_chain.py` 保留真实
+HTTP → 后台 → 持久化 → 新 Session 读回的链路覆盖。
+
+**仍需 A 复审/验收**：A 按新 head 重跑审计（尤其并发复核覆盖、敏感错误、后台任务
+收尾）；`tests/integration/test_runtime_single_scene_acceptance.py` 与
+`test_single_scene_candidate_mainline.py` 中 C 加的 `_no_production_dispatch`
+仍属 A 文件，需 A 确认；远端 CI（web lint/build/vitest、OpenAPI drift、audit、
+Playwright）以 GitHub 结果为准。

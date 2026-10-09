@@ -959,6 +959,27 @@ AgentState/OpenAPI 未新增共享字段。
   验证范围，生产调度改由 C 的链路测试覆盖——此改动属 A 文件，需 A 确认。
 - 门禁：551 collected / 0 failed、Ruff check、compileall、pip check 全通过；
   本地未跑 web（lint/build/vitest/openapi 漂移/audit）与 Playwright，以远端 CI 为准。
+- PR #40 与 main 的 5 处 `notes/` 文档冲突已解决（代码无冲突，A 的编排已随
+  PR #39 进 main），合并提交 `bb642df`；合并后又发现 A 新增的
+  `test_single_scene_candidate_mainline.py` 5 项受同一"resume 真派发"竞争影响，
+  按该文件声明的 "NOT production scheduling" 加同口径保护。
+- **A 下发 `C_PR40_FIX_GUIDANCE_2026-10-09.md`**（基线 `main@dea2f44`，已合 PR #39/#41），
+  定稿原四项接入方案，并提出三个必修项。C 已按指导修复：
+  ①领取一致性——`resume_run` 只读一次 checkpoint 原串，校验/构造/CAS 全用同一快照，
+  冲突 → 409 `RESUME_ALREADY_CLAIMED`、数据库故障 → 500 `RESUME_PERSISTENCE_FAILED`；
+  ②异常脱敏——固定文案表取代 `str(exc)` 截断，日志只带 run/受控 code/异常类型，
+  失败收尾改用可信 claim 状态，接入 `SingleSceneInputError`；
+  ③后台任务生命周期——启动前占位 + 按句柄身份回收、新增 `drain_jobs()`、
+  派发失败条件化还原（不留 RUNNING）。发布侧补 `_verify_candidate_binding`
+  （run/project/source/structure 归属 + 单场景 + 角色本完整性 + 报告通过）。
+- 新增 `tests/integration/test_single_scene_claim_and_error_safety.py` 11 项：
+  领取时序注入（修复前返 202、修复后 409）、并发 resume 最多一次、敏感标记
+  （Provider 工厂/输入解析/失败清理）、派发失败与取消收尾、发布绑定篡改回滚、
+  A FAILED 诊断保留。`test_runtime_openapi_contract.py` 按"只验 HTTP schema"
+  显式注入不执行派发器。
+- 门禁：全量 555 passed / 16 skipped、Ruff、compileall、pip check 通过；
+  组合用例（契约+链+安全）单独复跑 26 passed，顺序无关。
+  本地仍未跑 web 与 Playwright，以远端 CI 为准。
 
 ## 2026-10-08
 
