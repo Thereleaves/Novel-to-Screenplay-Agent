@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-10-01 · A 单场景候选编排已验证，生产调度/发布待 C 接入 |
+| 最近状态复核 | 2026-10-09 · PR #34/#38/#39 已合并；C 生产 resume 适配已完成并开 PR |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A_CANDIDATE_IMPLEMENTED_TESTED / C_INTEGRATION_CONFIRMATION_REQUIRED |
+| 当前里程碑 | A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_RUNTIME_INTEGRATION_PR_OPEN / PENDING_A_FREEZE_ON_FOUR_PROPOSALS |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -365,12 +365,12 @@ flowchart TD
 | public import contract | `IMPLEMENTED_TESTED` |
 | C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
-| A3 | `DETERMINISTIC_VALIDATORS_DERIVE_IMPLEMENTED / A_CANDIDATE_TESTED / PRODUCTION_PUBLICATION_PENDING` |
+| A3 | `PR24_MERGED / DETERMINISTIC_VALIDATORS_AND_DERIVE_IMPLEMENTED / A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_PRODUCTION_PUBLICATION_PR_OPEN` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
 | A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / NORMALIZATION_COMPLETE` |
 | Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / APPROVED_FOR_RUNTIME` |
 | VS1A | `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING` |
-| VS1B | `FAKE_FIRST_NORMALIZATION_AND_CANDIDATE_TESTED / REAL_PROVIDER_NOT_VERIFIED` |
+| VS1B | `NORMALIZER_AND_DIAGNOSTIC_MAIN / A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_PRODUCTION_RESUME_PR_OPEN / REAL_PROVIDER_NOT_VERIFIED` |
 
 ## 12. Quality Gates
 
@@ -610,38 +610,45 @@ Recording Fake、canonical Scene 驱动的动态 `1 + N`、完整 Scene spans/ca
 transition helper routing 与 no-screenplay boundary 全部满足；synthetic merge 与 cross-owner
 scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
 
-以上是 2026-09-19 VS1A 审计时的记录：当时 credential gate 未发现
-`DEEPSEEK_API_KEY`，未执行真实 S0/S1/FULL，也没有提交真实 raw response。
-后续单场景候选编排进展以第 21 节及 `project_state.md` 为准；本轮不重做凭据检查，
-也没有发起真实模型调用。
+以上为 2026-09-19 的 VS1A 审计记录，不覆盖后续 PR #24/#29/#30/#31/#34/#38
+以及第 21 节的候选编排进展。本轮不检查模型凭据，也没有真实模型调用；动态质量
+门禁以 project_state 和对应诊断报告为准。
 
-## 21. 单场景候选编排与发布边界（2026-10-01）
+## 21. 单场景候选编排与发布边界
 
-A 在 `packages.agent.execute_single_scene()` 实现单场景内存链：
+2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口。
+代码在独立 A feature 分支，不表示已经合并 main 或生产 API 自动调用入口。
 
 ```text
-C claim 并加载精确 checkpoint/structure
-→ A 复核与版本门禁 / 输入 snapshot
-→ ADAPT（复用 VS1B/严格 normalizer，一次逻辑调用）
-→ DERIVE（所有 DIALOGUE 角色的确定性角色本）
-→ VERIFY（引用、证据、角色本一致性汇总）
-→ READY_TO_PUBLISH 候选包，仍 VERIFY/RUNNING
-→ C 发布前 CAS / 原子结果绑定 / HTTP results
+C 原子领取并读取精确 checkpoint/structure
+→ A execute_single_scene
+→ 复核门禁和输入 snapshot
+→ ADAPT（一次逻辑调用，严格 normalize）
+→ DERIVE（全部实际 DIALOGUE 角色）
+→ VERIFY（引用、证据、角色本汇总报告）
+→ READY_TO_PUBLISH，仍 VERIFY/RUNNING
+→ C 发布前 CAS、完整事务绑定、结果读取
 ```
 
-A entry 与 typed candidate 已实现并通过 fake-first 测试；最后一步 C 生产接入
-尚未实现，也未取得接入确认。候选成功不是 run 完成，不自动执行 EXPORT/REPAIR，
-不填新 artifact 指针；失败没有候选包，不包含部分生成结果供发布。
+A 的候选入口、返回模型及测试已完成；C 的领取、后台 Session、完整发布、
+validation/run 绑定和发布后状态仍需适配提案与 A 确认。候选成功不是已持久化、
+COMPLETED 或 EXPORT。A 入口没有 SQL、文件或调度副作用，失败没有候选包。
 
-首版只接受输入整个结构为一个 scene；多场景聚合和部分场景结果语义待确认。
-shared Domain、AgentState、Phase/Task、OpenAPI 和数据库 schema 均未改动。
-`target_format` 保留在候选元数据，不添加 CanonicalScreenplay 新字段。
-校验报告的 run 绑定方式仍需 C/A/D 确认，不以 project latest validation 代替。
+第一版接受整个结构恰好一个 scene，不自动截取多场景的第一场，不把一个场景
+完成写成完整章节完成。QUOTE 保真、confidence、非人物台词 ACTION/null 规则不变；
+不实施自动 REPAIR、v0.2 或新的共享字段。
 
-内部接口说明见 `notes/contracts/single_scene_execution_candidate_v0.1.md`，
-它不是未经 owner 确认的新 HTTP/storage 共享契约。部署调度、并发 claim、Session
-生命周期、CAS 和原子发布属于 C；D 在真实 results 就绪后消费三类同 run 产物。
-A 的输入快照只防对象混版，不能替代 C 的 artifact 归属与发布时版本检查。
+接口与 C 回执入口分别见
+`notes/contracts/single_scene_execution_candidate_v0.1.md` 和
+`notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。
+本轮主线接缝测试由测试手动调用 A，证明兼容和无发布副作用；C 仍须证明实际
+HTTP resume 自动触发及原子结果发布。真实分析接线和 D 真后端浏览器验收不冒称完成。
 
-已有 QUOTE 空白容差、置信度不提高及 NARRATOR/INNER_VOICE → ACTION/null 的
-legacy 规则不变；v0.2 呈现选项继续后续执行。
+2026-10-09 C 增量：上段"C 仍须证明"的事项已在 `codex/c-single-scene-runtime-20261008`
+完成并开 PR——HTTP resume 原子 claim 后自动派发后台任务执行 A 入口；
+READY_TO_PUBLISH 候选经发布前 CAS 与单事务绑定三类产物，并按方案四置
+VERIFY/COMPLETED；validation 以 `validated_by` 固定关联绑定，`GET /results`
+从当前 checkpoint 的 screenplay 指针精确解析。9 项生产链集成测试覆盖自动触发
+与原子发布；四项方案待 A 冻结（见
+`notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`）。真实 Provider 端到端
+与 D 真后端浏览器验收仍不在本 PR 范围。

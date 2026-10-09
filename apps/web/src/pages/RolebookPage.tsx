@@ -1,25 +1,108 @@
-import { useState } from 'react'
-import { Card, Row, Col, Space, Tag, Typography, Empty, Button, Table } from 'antd'
+import { useState, useEffect } from 'react'
+import { Card, Row, Col, Space, Tag, Typography, Empty, Button, Table, Spin, message, Result } from 'antd'
 import {
   BookOutlined, UserOutlined, DownloadOutlined,
   EnvironmentOutlined, AimOutlined,
 } from '@ant-design/icons'
-import { mockRolebooks, mockCharacters } from '@/mock/data'
+import { useParams } from 'react-router-dom'
+import { useStore } from '@/store/useStore'
+import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
-import type { MockRolebook } from '@/mock/types'
 
 const { Title, Text } = Typography
 
-const availableCharacters = mockCharacters.filter((c) => mockRolebooks[c.id])
-
 export default function RolebookPage() {
-  const [selectedCharId, setSelectedCharId] = useState(availableCharacters[0]?.id ?? '')
+  const { projectId } = useParams<{ projectId: string }>()
+  const {
+    currentRun,
+    rolebooks,
+    rolebookLoading,
+    rolebookNotAvailable,
+    characters,
+    charactersLoading,
+    charactersNotAvailable,
+    loadRunResults,
+    loadStoryStructure,
+    error: runtimeError,
+  } = useStore()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedCharId, setSelectedCharId] = useState('')
   const [filterScene, setFilterScene] = useState<string | null>(null)
 
-  const rolebook: MockRolebook | undefined = mockRolebooks[selectedCharId]
-  const character = mockCharacters.find((c) => c.id === selectedCharId)
+  useEffect(() => {
+    if (!projectId) return
+    const loadData = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        // Runtime five-endpoint consumption via store: run results → rolebooks,
+        // structure snapshot → characters.  No scheduled run (no runId) sets
+        // the *NotAvailable flags so the page renders "暂未接通".
+        await Promise.all([
+          loadRunResults(currentRun?.projectId === projectId ? currentRun.runId : ''),
+          loadStoryStructure(currentRun?.projectId === projectId ? currentRun.runId : ''),
+        ])
 
-  if (!rolebook || !character) {
+        const state = useStore.getState()
+        if (state.rolebookNotAvailable || state.charactersNotAvailable) {
+          setLoading(false)
+          return
+        }
+
+        if (state.rolebooks.length > 0) {
+          setSelectedCharId(state.rolebooks[0].character_id)
+        }
+      } catch (err) {
+        const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+        if (!isNotAvailable) {
+          const msg = err instanceof Error ? err.message : '加载角色本失败'
+          setError(msg)
+          message.error(msg)
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [projectId, currentRun?.runId, loadRunResults, loadStoryStructure])
+
+  const availableCharacters = (characters ?? []).filter((c) =>
+    rolebooks.some((r) => r.character_id === c.id),
+  )
+
+  const rolebook = rolebooks.find((r) => r.character_id === selectedCharId)
+  const character = (characters ?? []).find((c) => c.id === selectedCharId)
+
+  if (loading || rolebookLoading || charactersLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (rolebookNotAvailable || charactersNotAvailable) {
+    return (
+      <div className="page-container" style={{ paddingTop: 80 }}>
+        <Result
+          status="info"
+          title="该功能暂未接通后端"
+          subTitle="角色本生成功能正在开发中，敬请期待"
+        />
+      </div>
+    )
+  }
+
+  if (error || runtimeError) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Empty description={error || runtimeError} />
+      </div>
+    )
+  }
+
+  if (!rolebook || !character || !characters) {
     return (
       <div className="page-container">
         <Empty description="暂无角色本数据" />

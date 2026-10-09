@@ -1,0 +1,104 @@
+{
+  "structure": {
+    "artifact_id": "structure:proj_demo:v1", "version": 1, "schema_version": "0.1",
+    "run_status": {
+      "run_id": "run:proj_demo:0001", "project_id": "proj_demo", "phase": "REVIEW",
+      "status": "WAITING_REVIEW", "progress": 0.3, "review_required": true
+    },
+    "structure": {
+      "schema_version": "0.1",
+      "characters": [
+        {"id": "char:proj_demo:0001", "canonical_name": "林澈", "aliases": [], "traits": []},
+        {"id": "char:proj_demo:0002", "canonical_name": "苏晚", "aliases": [], "traits": []},
+        {"id": "char:proj_demo:0003", "canonical_name": "旁处角色", "aliases": [], "traits": []}
+      ],
+      "scenes": [{
+        "id": "scene:proj_demo:0001", "chapter_id": "chapter:proj_demo:0001",
+        "source_span_ids": ["src:doc:0:0", "src:doc:0:1", "src:doc:0:2"],
+        "location": "巷口", "time_of_day": "NIGHT",
+        "cast_ids": ["char:proj_demo:0001", "char:proj_demo:0002"],
+        "summary": "巷口相遇", "confidence": 0.9
+      }],
+      "dialogues": [
+        {
+          "id": "line:scene:proj_demo:0001:0001", "scene_id": "scene:proj_demo:0001",
+          "speaker_id": "char:proj_demo:0002", "speaker_type": "CHARACTER",
+          "text": "你来了。", "confidence": 0.3, "source_span_ids": ["src:doc:0:0"],
+          "evidence_level": "E1", "review_status": "PENDING"
+        },
+        {
+          "id": "line:scene:proj_demo:0001:0002", "scene_id": "scene:proj_demo:0001",
+          "speaker_id": null, "speaker_type": "NARRATOR", "text": "巷口的灯还亮着。",
+          "confidence": 0.9, "source_span_ids": ["src:doc:0:1"],
+          "evidence_level": "E1", "review_status": "NOT_REQUIRED"
+        },
+        {
+          "id": "line:scene:proj_demo:0001:0003", "scene_id": "scene:proj_demo:0001",
+          "speaker_id": null, "speaker_type": "INNER_VOICE", "text": "他心想，也许还能赶上。",
+          "confidence": 0.8, "source_span_ids": ["src:doc:0:2"],
+          "evidence_level": "E1", "review_status": "NOT_REQUIRED"
+        }
+      ]
+    }
+  },
+  "spans": {
+    "source_id": "doc", "project_id": "proj_demo",
+    "spans": [
+      {"id": "src:doc:0:0", "document_id": "doc", "chapter_index": 0, "paragraph_index": 0, "original_text": "你来了。", "normalized_text": "你来了。"},
+      {"id": "src:doc:0:1", "document_id": "doc", "chapter_index": 0, "paragraph_index": 1, "original_text": "巷口的灯还亮着。", "normalized_text": "巷口的灯还亮着。"},
+      {"id": "src:doc:0:2", "document_id": "doc", "chapter_index": 0, "paragraph_index": 2, "original_text": "他心想，也许还能赶上。", "normalized_text": "他心想，也许还能赶上。"}
+    ]
+  },
+  "accept": {
+    "decision_id": "decision:browser:0001", "structure_artifact_id": "structure:proj_demo:v2",
+    "stale_artifact_ids": ["screenplay:proj_demo:old"], "replayed": false,
+    "run_status": {
+      "run_id": "run:proj_demo:0001", "project_id": "proj_demo", "phase": "ADAPT",
+      "status": "PENDING", "progress": 0.3, "review_required": false
+    }
+  },
+  "resume": {
+    "accepted": true,
+    "run_status": {
+      "run_id": "run:proj_demo:0001", "project_id": "proj_demo", "phase": "ADAPT",
+      "status": "RUNNING", "progress": 0.3, "review_required": false
+    }
+  },
+  "results": {
+    "run_status": {
+      "run_id": "run:proj_demo:0001", "project_id": "proj_demo", "phase": "VERIFY",
+      "status": "RUNNING", "progress": 0.6, "review_required": false
+    },
+    "screenplay": {
+      "artifact_id": "screenplay:proj_demo:v1", "type": "screenplay", "version": 1,
+      "schema_version": "0.1",
+      "content": {
+        "id": "screenplay:proj_demo", "project_id": "proj_demo", "schema_version": "0.1",
+        "scenes": [{
+          "id": "sscene:proj_demo:0001", "source_scene_id": "scene:proj_demo:0001",
+          "cast_ids": ["char:proj_demo:0001", "char:proj_demo:0002"],
+          "blocks": [
+            {"id": "block:proj_demo:0001", "scene_id": "sscene:proj_demo:0001", "block_type": "SCENE_HEADING", "text": "EXT. 巷口 - NIGHT", "source_span_ids": ["src:doc:0:0"], "transformation_type": "PARAPHRASE"},
+            {"id": "block:proj_demo:0002", "scene_id": "sscene:proj_demo:0001", "block_type": "DIALOGUE", "line_id": "line:scene:proj_demo:0001:0001", "speaker_id": "char:proj_demo:0002", "text": "你来了。", "confidence": 0.3, "source_span_ids": ["src:doc:0:0"], "transformation_type": "QUOTE"},
+            {"id": "block:proj_demo:0003", "scene_id": "sscene:proj_demo:0001", "block_type": "ACTION", "line_id": "line:scene:proj_demo:0001:0002", "text": "巷口的灯还亮着。", "source_span_ids": ["src:doc:0:1"], "transformation_type": "QUOTE"},
+            {"id": "block:proj_demo:0004", "scene_id": "sscene:proj_demo:0001", "block_type": "ACTION", "line_id": "line:scene:proj_demo:0001:0003", "text": "他心想，也许还能赶上。", "source_span_ids": ["src:doc:0:2"], "transformation_type": "QUOTE"}
+          ]
+        }]
+      }
+    },
+    "rolebooks": [{
+      "artifact_id": "rolebook:proj_demo:v1", "type": "rolebook", "version": 1,
+      "schema_version": "0.1",
+      "content": {
+        "id": "rolebook:proj_demo:char:proj_demo:0002", "project_id": "proj_demo",
+        "character_id": "char:proj_demo:0002", "schema_version": "0.1",
+        "scenes": [{"core": {
+          "character_id": "char:proj_demo:0002", "scene_id": "sscene:proj_demo:0001",
+          "scene_order": 0, "line_ids": ["line:scene:proj_demo:0001:0001"],
+          "lines": [{"line_id": "line:scene:proj_demo:0001:0001", "text": "你来了。", "cue_anchor": {"text": "EXT. 巷口 - NIGHT"}}]
+        }}]
+      }
+    }],
+    "validation": null
+  }
+}

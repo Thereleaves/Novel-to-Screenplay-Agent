@@ -7,30 +7,32 @@ import {
   DownloadOutlined, FileMarkdownOutlined, FileWordOutlined,
   FileTextOutlined, EyeOutlined, CheckCircleOutlined,
 } from '@ant-design/icons'
-import type { MockExportFormat, MockExportScope, MockScreenplay, MockRolebook, MockCharacter } from '@/mock/types'
-import { generateExport, downloadFile } from '@/utils/exporter'
+import type { ScreenplayVM, RolebookVM, CharacterVM } from '@/types/viewModels'
+import { generateExport, downloadFile, type ExportFormat, type ExportScope } from '@/utils/exporter'
 
 const { Text } = Typography
 
 interface ExportPanelProps {
-  screenplay: MockScreenplay
-  characters: MockCharacter[]
-  rolebook?: MockRolebook
+  screenplay: ScreenplayVM
+  characters: CharacterVM[]
+  rolebook?: RolebookVM
+  rolebooks?: RolebookVM[]
   projectId: string
 }
 
 export default function ExportPanel({
-  screenplay, characters, rolebook,
+  screenplay, characters, rolebook, rolebooks: providedRolebooks,
 }: ExportPanelProps) {
-  const [format, setFormat] = useState<MockExportFormat>('markdown')
-  const [scope, setScope] = useState<MockExportScope>('screenplay')
-  const [roleId, setRoleId] = useState<string | undefined>(rolebook?.character_id)
+  const [format, setFormat] = useState<ExportFormat>('markdown')
+  const [scope, setScope] = useState<ExportScope>('screenplay')
+  const [roleId, setRoleId] = useState<string | undefined>(rolebook?.character_id ?? providedRolebooks?.[0]?.character_id)
   const [includeEvidence, setIncludeEvidence] = useState(true)
   const [includeMetadata, setIncludeMetadata] = useState(true)
   const [preview, setPreview] = useState<string | null>(null)
   const [exported, setExported] = useState(false)
 
-  const rolebooks: MockRolebook[] = rolebook ? [rolebook] : []
+  const rolebooks: RolebookVM[] = providedRolebooks ?? (rolebook ? [rolebook] : [])
+  const exportUnavailable = scope === 'rolebook' && !rolebooks.some((item) => item.character_id === roleId)
 
   const handlePreview = () => {
     const rb = scope === 'rolebook' ? rolebooks.find((r) => r.character_id === roleId) : undefined
@@ -52,7 +54,7 @@ export default function ExportPanel({
     message.success(`已导出: ${result.filename}`)
   }
 
-  const formatIcon = (fmt: MockExportFormat) => {
+  const formatIcon = (fmt: ExportFormat) => {
     switch (fmt) {
       case 'markdown': return <FileMarkdownOutlined />
       case 'docx': return <FileWordOutlined />
@@ -90,7 +92,7 @@ export default function ExportPanel({
             </Radio.Button>
             <Radio.Button value="docx">
               <Space size={4}>
-                <FileWordOutlined /> Word
+                <FileWordOutlined /> Word（HTML .doc）
               </Space>
             </Radio.Button>
             <Radio.Button value="json">
@@ -168,12 +170,14 @@ export default function ExportPanel({
         <Space>
           <Button
             icon={<EyeOutlined />}
+            disabled={exportUnavailable}
             onClick={handlePreview}
           >
             预览
           </Button>
           <Button
             type="primary"
+            disabled={exportUnavailable}
             icon={<DownloadOutlined />}
             onClick={handleDownload}
           >
@@ -222,7 +226,7 @@ export default function ExportPanel({
           showIcon={false}
           message={
             <span style={{ fontSize: 12 }}>
-              Markdown 适合版本管理和 Git 追踪；Word 适合打印和批注；JSON 包含完整结构化数据。
+              导出为浏览器本地文件；Word 为 HTML .doc（非原生 DOCX）；JSON 为页面展示模型（非 canonical artifact）。
             </span>
           }
           style={{ padding: '6px 12px' }}

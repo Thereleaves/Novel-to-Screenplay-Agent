@@ -25,9 +25,14 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 当前 runtime handoff：
 
-- [AI 交接入口 — A 当前单场景工作](AI_HANDOFF.md)
+- [A 候选编排主线同步与 C 接入交接 — 2026-10-09](handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md)
+- [C 单场景生产执行链接入方案 — 2026-10-09](handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md)
+- [A 候选编排独立 PR 正文](handoffs/A_SCENE_CANDIDATE_PR_BODY_2026-10-09.md)
+- [A 单场景候选契约 v0.1](contracts/single_scene_execution_candidate_v0.1.md)
 - [A 单场景候选编排与 C 接入 — 2026-10-01](handoffs/A_SINGLE_SCENE_ORCHESTRATION_2026-10-01.md)
-- [A → C 单场景执行候选契约 v0.1](contracts/single_scene_execution_candidate_v0.1.md)
+- [AI 交接入口：当前结论与下一步](AI_HANDOFF.md)
+- [A/C/D 下一阶段分工、接收与联合验收安排 — 2026-10-01](handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md)
+- [A 对 D 新前端的审计与修复 — 2026-10-01](reviews/A_D_FRONTEND_AUDIT_2026-10-01.md)
 - [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)
 - [A Mainline Integration Handoff — 2026-09-23](handoffs/a-mainline-integration-2026-09-23.md)
 - [A 单场景联合验收与 C/D 交接 — 2026-09-30](handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md)

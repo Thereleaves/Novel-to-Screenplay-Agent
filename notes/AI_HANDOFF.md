@@ -1,53 +1,48 @@
-# AI handoff — A 单场景候选编排
+# AI 交接 A 候选编排主线同步
 
-更新：2026-10-01。此文件描述本 A 分支，不代表 main 已同步。
+更新时间：2026-10-09；Owner：A。
 
 ## 当前结论
 
-A 的内存执行链已实现并通过 fake-first 验证：
-`execute_single_scene → ADAPT → DERIVE → VERIFY → READY_TO_PUBLISH`。
-**生产 resume 尚未调用这个入口，原子发布及 HTTP 校验报告绑定尚未实现。**
+PR #34 和 PR #38 已合入 main@62192b3，通过提交祖先关系核实。
+A 候选编排同步到这个基线的独立分支 `codex/a-single-scene-mainline-20261009`，
+本地门禁通过，尚未合并 main。C 的生产调度、原子发布和报告绑定仍待接入。
 
-- 分支：`codex/a-single-scene-orchestration-20261001`。
-- 基线：A 后端联合验收分支 `fc2821a`；包含 C PR #34 基线及 A 改派/decision_id 修复。
-- 功能代码：`6004aa929a59f74bac018d9c6e9440e10513445e`；最新调用计数修复：
-  `ac3f035762d8c4a1f3034aa049cadbd9fbce1a6a`。
-- 不混入待 D 验收的前端代码；没有修改 C 的 storage/API、Domain、Prompt 或 CI。
-- 45 新测试；全量 526 passed / 16 skipped，Ruff、compileall、pip check 通过。
-- 没有真实模型调用、PR 创建、远端 CI 通过或 main 合并的完成声明。
+新增接口为 `execute_single_scene()`、`SingleSceneCandidate` 和
+`SingleSceneExecutionResult`。校验通过的 outcome 为 `READY_TO_PUBLISH`，
+状态仍 VERIFY/RUNNING；不发布结果、不标记完成、不新增共享字段或 HTTP 类型。
 
-## 最小阅读顺序
+## 已验证的内容
 
-1. [动态状态](project_state.md)。
-2. [A → C 接入契约](contracts/single_scene_execution_candidate_v0.1.md)。
-3. [本轮交接与验收步骤](handoffs/A_SINGLE_SCENE_ORCHESTRATION_2026-10-01.md)。
-4. `packages/agent/single_scene_execution.py` 和
-   `tests/agent/test_single_scene_execution.py`。
+- A 候选 45 项、新主线 HTTP/SQLite 接缝 5 项，共 50 项 focused 通过。
+- 全量 Python：532 passed / 16 skipped；主线原基线：482 passed / 16 skipped。
+- 前端 186、Chromium 4、lint/build/OpenAPI/Ruff/compileall/pip check 通过，audit 0。
+- C/D production、Domain、Prompt、DB schema 和 CI 相对 main 基线无变化。
+- 接缝测试手动调用 A，证明输入兼容和无发布副作用，不证明生产 HTTP 自动调度。
+- 浏览器仍是合成 route 测试，没有真实模型调用。
 
-## A 已完成
+## 交接入口
 
-复核状态和 canonical PENDING 双门禁；精确结构版本标签绑定；仅接受一个完整
-canonical 场景；调用前 snapshot；至多一次逻辑 Provider 调用；严格 normalizer；
-全部说话角色的确定性角色本；引用/证据/角色本汇总报告；失败没有候选包；
-安全错误不记录 exception 原文；取消传播给 C；成功仍为 VERIFY/RUNNING，
-不虚构产物指针、不写 SQL/文件、不自动 REPAIR。
+- [最新状态](project_state.md)
+- [候选契约](contracts/single_scene_execution_candidate_v0.1.md)
+- [本轮主线同步与 C 四项回执模板](handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md)
+- [可复制 PR 正文](handoffs/A_SCENE_CANDIDATE_PR_BODY_2026-10-09.md)
+
+原 D 审计历史保留在 reviews/A_D_FRONTEND_AUDIT_2026-10-01.md，不继续把已关闭
+的依赖漏洞或 PR #38 未合并当作当前阻挡。
 
 ## 唯一 Next Action
 
-C 先验收已发给组员的后端修复，再确认并接入本契约：claim → 精确加载 → 调用
-A 入口 → 版本/复核 CAS → 一次可见发布 → GET results 返回三类同 run 产物。
-校验报告绑定方式、首版单场景范围与发布事务需 C 明确反馈。
-A 负责契约确认、后续代码审计及联合失败/成功验收；不抢改 C 的调度与存储。
-D 先验收独立前端修复分支，生产 results 就绪后做真后端联调。
+完成 A 本分支的独立 PR 和 Reviewer/CI 门禁，同时请 C 回复领取版本、完整发布、
+validation/run 绑定和最终状态四项方案；A 收到后定稿。没有 C 回执时不新增共享
+字段或抢改 C storage/API。D 同步 main 并准备真后端用例，C 接通后再执行。
 
-团队接收确认尚未独立取得。C/D 的远端源分支本轮开始检查时无新提交。
-前端修复与完整分工文档仍位于 `codex/a-d-frontend-audit-20261001@b0bd271`，
-不要用本后端分支覆盖 D 的 UI。B PR #36 的签字/语义评审保持独立等待。
+gh 已安装但未登录，本轮不能声称 PR 已创建或远端 CI 已通过；SSH 发布独立分支
+不等于合并 main。原工作树用户未提交文件保持不变。
 
-## 后续可交给 A 的精简任务
+## 下一轮 A 任务
 
-> 读取 AI_HANDOFF/project_state/单场景候选契约。只读检查 C/D 新交付或确认信息，
-> 核对 C 是否调用 execute_single_scene、重复 resume 是否单次 claim、过期版本或
-> 新复核是否阻止发布、失败是否没有半套结果、成功 results 是否准确绑定剧本/
-> 全部角色本/校验报告。无 C 新交付时不修改其 storage/API 或新增共享字段。
-> 用 fixture/fake 验证，不发付费模型请求；保留原工作区用户改动；同步交接文档。
+> 核对最新 main 和本分支。完成 A 候选 PR 的创建/审查门禁，收到 C 四项方案后按
+> 候选契约定稿；审计实际 HTTP resume 是否只调用一次、复核和版本变化是否阻止
+> 发布、失败是否没有新半套结果、新 Session 是否读取同 run 三类产物。不扩大到
+> 全章、ANALYZE 自动接线、v0.2 或通用队列；不改用户未提交文件或直接合并 main。

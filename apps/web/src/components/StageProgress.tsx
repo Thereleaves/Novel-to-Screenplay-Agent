@@ -9,13 +9,13 @@ import {
   ToolOutlined,
   ExportOutlined,
 } from '@ant-design/icons'
-import type { MockPhase as Phase } from '@/mock/types'
+import type { PhaseVM as Phase } from '@/types/viewModels'
 
 /**
- * Mock 阶段进度组件
+ * Phase 进度组件
  *
- * ⚠️ PROVISIONAL — 基于 mock Phase 枚举
- * 正式 A2 Agent 状态图确定后将替换为生成类型
+ * Uses PhaseVM from the view model layer (aligned with OpenAPI generated types).
+ * The adapter layer (src/adapters/) maps raw API DTOs to these view models.
  */
 
 const phaseConfig: Record<Phase, { icon: React.ReactNode; label: string; color: string }> = {
