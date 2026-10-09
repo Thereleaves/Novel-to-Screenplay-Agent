@@ -7,7 +7,7 @@
 PR #34 和 PR #38 已合入 main@62192b3，通过提交祖先关系核实。
 A 候选编排已通过 PR #39 合入 main@4a1d6f2。
 C 的生产调度、原子发布和报告绑定在该 main 基线上仍待接入。
-合并后异常边界修复位于 `codex/a-scene-input-boundary-fix`：损坏结构/span
+异常边界修复已通过 PR #41 合入 main@dea2f44：损坏结构/span
 返回零调用 FAILED；无效 checkpoint 抛出安全 SingleSceneInputError，C 须条件化收尾。
 
 新增接口为 `execute_single_scene()`、`SingleSceneCandidate` 和
@@ -26,6 +26,8 @@ C 的生产调度、原子发布和报告绑定在该 main 基线上仍待接入
 
 ## 交接入口
 
+- [C PR40 修复与交付指导](handoffs/C_PR40_FIX_GUIDANCE_2026-10-09.md)：当前执行入口与 A 接入决定。
+
 - [最新状态](project_state.md)
 - [候选契约](contracts/single_scene_execution_candidate_v0.1.md)
 - [本轮主线同步与 C 四项回执模板](handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md)
@@ -36,16 +38,16 @@ C 的生产调度、原子发布和报告绑定在该 main 基线上仍待接入
 
 ## 唯一 Next Action
 
-完成异常边界修复分支的 PR 和 Reviewer/CI 门禁，同时核查 C 最新提交的领取版本、完整发布、
-validation/run 绑定和最终状态四项方案；A 收到后定稿。没有 C 回执时不新增共享
-字段或抢改 C storage/API。D 同步 main 并准备真后端用例，C 接通后再执行。
+C 按最新指导修复 PR #40 的领取快照不一致、原始异常泄露和后台测试稳定性问题，
+同步 PR #41；A 再审最新 head。四项接入方案已在指导中明确约束，批准设计方向
+不等于批准当前实现。D 并行准备真后端用例，C 修复就绪后执行。
 
-gh 已安装但未登录，本轮不能声称 PR 已创建或远端 CI 已通过；SSH 发布独立分支
-不等于合并 main。原工作树用户未提交文件保持不变。
+PR #41 合并后全量 535 passed / 16 skipped，Ruff 通过；远端 CI 未独立查询。
+PR #40@bb642df 上次全量为 540 passed / 16 skipped / 1 failed，尚待修复。
 
 ## 下一轮 A 任务
 
-> 核对最新 main 和本分支。PR #39 已合并，完成异常边界修复 PR 的审查门禁，收到 C 四项方案后按
-> 候选契约定稿；审计实际 HTTP resume 是否只调用一次、复核和版本变化是否阻止
+> 核对最新 main 和 PR #40 head。PR #39/#41 已合并，按 C 最新指导验收修复；
+> 审计实际 HTTP resume 是否只调用一次、复核和版本变化是否阻止
 > 发布、失败是否没有新半套结果、新 Session 是否读取同 run 三类产物。不扩大到
 > 全章、ANALYZE 自动接线、v0.2 或通用队列；不改用户未提交文件或直接合并 main。

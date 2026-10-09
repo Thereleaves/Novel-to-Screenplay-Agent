@@ -1,6 +1,8 @@
 # A → C 单场景执行候选契约 v0.1
 
-状态：A 内部实现契约；**待 C 接入确认，不是新的 HTTP/数据库共享契约**。
+状态：A 内部实现契约；C 接入决定见
+[C PR40 修复指导](../handoffs/C_PR40_FIX_GUIDANCE_2026-10-09.md)。当前 C 实现仍待修复验收，
+本文不新增 HTTP/数据库共享字段。
 原实现基线：`codex/a-single-scene-joint-acceptance-20260930@fc2821a`。
 2026-10-09 已移植到 `main@62192b3` 的独立分支
 `codex/a-single-scene-mainline-20261009`，随后通过 PR #39 合入 main@4a1d6f2。

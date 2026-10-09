@@ -616,6 +616,10 @@ scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
 
 ## 21. 单场景候选编排与发布边界
 
+当前增量：PR #41 输入异常修复已合入 main@dea2f44。C 接入方案的 A 决定及
+PR #40 修复门禁见 `handoffs/C_PR40_FIX_GUIDANCE_2026-10-09.md`；以下待确认的
+历史表述以该指导为准，设计方向获准不表示 C 当前实现已通过验收。
+
 2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口，
 随后通过 PR #39 合入 main@4a1d6f2。后续异常边界修复使损坏的结构/span 返回
 零调用 FAILED；无效 checkpoint 抛出安全 SingleSceneInputError，由 C 根据可信

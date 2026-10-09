@@ -253,7 +253,7 @@ next_stage_coordination:
 a_scene_candidate:
   branch: codex/a-single-scene-mainline-20261009
   base: 62192b3ea6316948d362a86c7cfe44fe1b1133e6
-  status: MERGED_MAIN_PR39 / INPUT_BOUNDARY_FIX_ON_FEATURE_BRANCH
+  status: MERGED_MAIN_PR39_PR41 / C_PR40_CHANGES_REQUIRED
   merge_commit: 4a1d6f21e06dd945f3093ba65267f55fd7bbec78
   input_boundary_fix: codex/a-scene-input-boundary-fix
   api: execute_single_scene
@@ -879,10 +879,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
-> 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
-> 最新 main 接生产 resume，D 准备并在 C 就绪后做真后端浏览器验收。PR #34/#38
-> 已合并，不再重复收尾旧阻挡；不把候选通过或 route 模拟标成生产闭环。**
+> **PR #39/#41 已合并；C 同步 main@dea2f44，按 C_PR40_FIX_GUIDANCE_2026-10-09.md
+> 修复领取快照、异常脱敏及后台测试稳定性，提交原 PR #40 再审。
+> A 的接入决定见该指导；D 并行准备真实后端验收。**
 
 具体分工、回执模板和验收边界见
 `notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。A 内存候选已实现测试，
@@ -891,6 +890,9 @@ C 生产适配仍未接通，当前 AgentState/OpenAPI 未新增字段；B PR #3
 # 14. Update Log
 
 ## 2026-10-09
+
+- PR #41 合并为 dea2f44，代码树与 c1f5536 一致；合并后 535 passed / 16 skipped，
+  Ruff 通过。PR #40 仍为 bb642df，审计阻挡未关闭。新增 C 修复指导并明确 A 接入决定。
 
 - PR #39 已合入 main@4a1d6f2。合并后审查发现输入副本校验在异常边界之外；
   修复分支将结构/span 校验失败转为零调用 FAILED，无效 checkpoint 抛出安全
