@@ -85,7 +85,7 @@ def _seed(engine, tmp_path) -> tuple[AgentState, StoryStructure]:
         project_id="proj_demo",
         phase=Phase.REVIEW,
         lifecycle_status="WAITING_REVIEW",
-        source_artifact_id="source:proj_demo:v1",
+        source_artifact_id="source:proj_demo:001",
         structure_artifact_id="structure:proj_demo:v1",
         pending_review_ids=[REVIEW_ID],
     )

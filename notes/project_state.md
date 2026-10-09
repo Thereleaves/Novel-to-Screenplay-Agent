@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-08
-status: C_PR34_PATCH_ACCEPTED_AND_PUSHED / AUDIT_FIXES_APPLIED / RESUME_SCHEDULING_DEFERRED
+last_updated: 2026-10-09
+status: C_RUNTIME_INTEGRATION_PRODUCTION_CHAIN_CONNECTED / PENDING_A_FREEZE_ON_FOUR_PROPOSALS
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -860,6 +860,40 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   16 skipped、Ruff、compileall、pip check 全通过。本地未跑 Playwright（CI ubuntu
   自带 Chromium 执行），该门禁以远端 CI 结果为准。
 - resume 真实 Provider 调度、validation artifact 物化仍为第二批范围，未随本批实现。
+## 2026-10-09
+
+- C 按 `C_D_NEXT_STEPS_2026-10-08.md` 完成第二批：建立集成分支
+  `codex/c-single-scene-runtime-20261008` 并合并 A 的单场景编排
+  （`origin/codex/a-single-scene-orchestration-20261001`，合并提交 `5c2a412`）。
+- 新增 `notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`：原子 claim 与版本
+  标识、一次性事务发布与回滚、validation 用 `ArtifactDependency` 固定关联（不新增
+  共享字段）、发布后 VERIFY/COMPLETED 口径四项接入方案，附 4 项待 A 冻结的决策点。
+- 新增 `packages/storage/single_scene_runtime.py`（条件 UPDATE claim / 文件先行+
+  单事务发布+仅清理本次文件 / 按固定关联解析 validation）与
+  `apps/api/single_scene_runner.py`（后台执行器：claim 继承 → 新 Session 读精确输入
+  → `execute_single_scene` → outcome 分流发布/写回），`POST /resume` 由此真实接通
+  A 的 ADAPT→DERIVE→VERIFY 生产链；202 仍只表示"已领取并派发"。
+- 定位并修复生产链五个连环缺陷：①HTTP 层把 claim 前 PENDING 原串传给后台 job，
+  导致 job 恢复错误状态、写回全部被判 stale（run 卡在 RUNNING）；②test-only fake
+  返回 JSON 字符串，违反 `LLMProvider.generate_json` 返回 `response_model` 实例的
+  契约（VS1B_RAW_VALIDATION_FAILED/TypeError）；③后台 job 内部另取全局 settings 的
+  `project_data_dir`，与请求的 patched settings 不一致（跨用例 `os.link` 版本冲突）；
+  ④`publish_candidate` 未写发布后终态（docstring 声称 VERIFY/COMPLETED，实际保留
+  ADAPT/RUNNING）；⑤`_stage` 版本冲突不带路径，已改为明确报错。
+- resume 守卫顺序调整：RUNNING 优先返回 `RESUME_ALREADY_RUNNING`（跨进程也成立），
+  再判通用 ADAPT/PENDING → `RESUME_NOT_AVAILABLE`。
+- 新增 `tests/integration/test_single_scene_runtime_chain.py` 9 项生产链测试（成功
+  全链+新 Session 读三类产物、重复 resume 零额外调用、Provider 失败/伪造台词不发布、
+  pending 阻塞、canonical PENDING 兜底、生成期间 claim 失效拒发布、多场景拒绝、
+  run 间不串版本）；判定用"后台任务结束"而非特定终态，覆盖 BLOCKED_REVIEW 与
+  ClaimStale 分支；重复 resume 用门控 Provider 保证在途确定性。
+- A 的联合测试 `test_runtime_single_scene_acceptance.py` 新增 autouse
+  `_no_production_dispatch`：resume 现在真派发（无 DEEPSEEK_API_KEY 时写回 FAILED），
+  与其"显式调用 VS1B 前后 checkpoint 不变"的断言竞争；屏蔽派发以保留 A 的原始
+  验证范围，生产调度改由 C 的链路测试覆盖——此改动属 A 文件，需 A 确认。
+- 门禁：551 collected / 0 failed、Ruff check、compileall、pip check 全通过；
+  本地未跑 web（lint/build/vitest/openapi 漂移/audit）与 Playwright，以远端 CI 为准。
+
 ## 2026-10-01
 
 - 用户已把完整 A/C/D 分工文档发给组员；没有将发送通知等同于组员确认接收。

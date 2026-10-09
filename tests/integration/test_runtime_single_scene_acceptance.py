@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from apps.api import single_scene_runner
 from apps.api.main import app
 from apps.api.routers.runtime import RunResultsResponse
 from packages.agent import AgentState, run_vs1b_one_scene
@@ -55,6 +56,22 @@ class RecordingProvider(MockProvider):
         self.calls += 1
         assert kwargs["stage"] == "ADAPT_SCENE"
         return await super().generate_json(**kwargs)
+
+
+@pytest.fixture(autouse=True)
+def _no_production_dispatch(monkeypatch):
+    """屏蔽 C 的生产后台派发，保留本文件"显式调用 VS1B"的原始范围。
+
+    C 的集成 PR 之后 ``POST /api/runs/{run_id}/resume`` 会真的派发生成任务：
+    无 ``DEEPSEEK_API_KEY`` 时任务安全失败并把 checkpoint 写为 FAILED，与本
+    文件"显式调用 VS1B 前后 checkpoint 不变"的断言竞争（非确定性失败）。
+    本文件仍按 A 的原始范围工作——resume 只验证 HTTP/持久化契约（202 →
+    RUNNING → 重复 409），VS1B 由用例显式驱动；生产调度与原子发布由 C 的
+    ``tests/integration/test_single_scene_runtime_chain.py`` 覆盖。
+    """
+    monkeypatch.setattr(
+        single_scene_runner, "spawn_execution_job", lambda **_kwargs: True
+    )
 
 
 @pytest.fixture

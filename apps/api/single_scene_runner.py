@@ -1,0 +1,309 @@
+"""单场景 resume 的后台执行（成员 C）。
+
+实现 `C_INTEGRATION_PROPOSAL_2026-10-09.md` 的执行链：
+
+```
+POST resume → 校验复核与阶段 → 原子 claim → 新 Session 读精确输入
+→ execute_single_scene → outcome 分流 → 重新核对 claim 版本 → 原子发布
+```
+
+- Session 隔离：后台任务用 ``get_session()`` 自建会话，不携带请求级 Session；
+  网络（Provider）调用期间不持有任何数据库事务。
+- Provider 注入：``ProviderFactory`` 可由测试注入 test-only fake；生产默认按
+  ``apps.api.config.settings`` 构造 DeepSeekProvider（密钥缺失时任务安全失败，
+  不假成功）。
+- 任务注册：进程内 ``dict[run_id, asyncio.Task]`` 防止同一 run 重复派发；
+  单进程最小实现，不引入队列框架。
+- 结果分流：BLOCKED_REVIEW / FAILED 只写回匹配 claim 的错误或暂停状态；
+  READY_TO_PUBLISH 原子发布三类产物并置 COMPLETED。
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import Callable, Coroutine
+from typing import Any, Protocol
+
+from packages.agent import AgentState, RunLifecycleStatus, execute_single_scene
+from packages.agent.single_scene_execution import SingleSceneExecutionResult
+from packages.domain import Phase
+from packages.infra import LLMProvider
+from packages.storage.single_scene_runtime import (
+    ClaimStaleError,
+    conditional_write_checkpoint,
+    publish_candidate,
+)
+
+# 进程内任务注册表：同一 run 同时最多一个后台执行（单进程最小实现）。
+# 值为 asyncio.Task 或后台线程；线程在结束时自清理注册项。
+_ACTIVE_JOBS: dict[str, asyncio.Task | object] = {}
+
+_LOGGER = logging.getLogger(__name__)
+
+# 执行驱动可注入：生产环境由 FastAPI 事件循环 create_task；测试环境用同步
+# 驱动（asyncio.run 包装）以便 TestClient 下验证完整生产链路。
+_Dispatcher = Callable[[Callable[[], Coroutine[Any, Any, None]], str], object]
+_dispatcher: _Dispatcher | None = None
+
+
+def set_dispatcher(dispatcher: _Dispatcher | None) -> None:
+    """注入任务派发器（测试用）；None 恢复默认行为。"""
+    global _dispatcher
+    _dispatcher = dispatcher
+
+
+def _default_dispatch(coro_factory: Callable[[], Coroutine[Any, Any, None]], run_id: str) -> object:
+    """默认派发器：要求运行中的事件循环（生产 FastAPI 异步上下文）。"""
+    task = asyncio.create_task(coro_factory(), name=f"single-scene:{run_id}")
+    task.add_done_callback(lambda _t: _ACTIVE_JOBS.pop(run_id, None))
+    return task
+
+
+def _sync_dispatch(coro_factory: Callable[[], Coroutine[Any, Any, None]], run_id: str) -> object:
+    """同步派发器：TestClient/无事件循环环境。后台线程内跑独立事件循环。"""
+    import threading
+
+    def _runner() -> None:
+        try:
+            asyncio.run(coro_factory())
+        finally:
+            _ACTIVE_JOBS.pop(run_id, None)
+
+    thread = threading.Thread(target=_runner, name=f"single-scene:{run_id}", daemon=True)
+    thread.start()
+    return thread
+
+
+class ProviderFactory(Protocol):
+    """返回一次执行所需的 LLMProvider；测试注入 fake，生产构造 DeepSeek。"""
+
+    def __call__(self) -> LLMProvider: ...
+
+
+def _default_provider_factory() -> LLMProvider:
+    from apps.api.config import settings
+    from packages.infra import DeepSeekProvider
+
+    if not settings.deepseek_api_key:
+        raise RuntimeError("DEEPSEEK_API_KEY is not configured")
+    return DeepSeekProvider(
+        api_key=settings.deepseek_api_key,
+        base_url=settings.deepseek_base_url,
+        fast_model=settings.llm_fast_model,
+        quality_model=settings.llm_quality_model,
+        timeout_seconds=float(settings.llm_timeout_seconds),
+    )
+
+
+def is_job_active(run_id: str) -> bool:
+    """活跃判定：任务未结束即活跃（线程句柄用 is_alive，Task 用 done）。"""
+    job = _ACTIVE_JOBS.get(run_id)
+    if job is None:
+        return False
+    if isinstance(job, asyncio.Task):
+        return not job.done()
+    alive = getattr(job, "is_alive", None)
+    if alive is not None:
+        return alive()  # type: ignore[no-any-return]
+    return True
+
+
+def spawn_execution_job(
+    *,
+    run_id: str,
+    claimed_checkpoint: str,
+    data_dir: str,
+    provider_factory: ProviderFactory | None = None,
+) -> bool:
+    """派发后台执行；同一 run 已有活跃任务时返回 False（不重复派发）。
+
+    ``claimed_checkpoint`` 为 claim 提交后的 checkpoint 串（job 全部写回的
+    CAS 基线）；``data_dir`` 由 HTTP 层显式传入（与 resume_run 的其余持久化
+    调用同源），避免后台线程另取一份全局 settings。
+    """
+    if is_job_active(run_id):
+        return False
+
+    factory = provider_factory or _default_provider_factory
+
+    def _coro_factory() -> Coroutine[Any, Any, None]:
+        return _run_single_scene_job(
+            run_id=run_id,
+            claimed_checkpoint=claimed_checkpoint,
+            data_dir=data_dir,
+            provider_factory=factory,
+        )
+
+    dispatcher = _dispatcher or _default_dispatch
+    # 同步环境（无运行中事件循环）自动落到线程派发器，保证 TestClient 下
+    # 走完整生产链路；注册表在派发前占位，防止并发重复派发。
+    try:
+        asyncio.get_running_loop()
+        job = dispatcher(_coro_factory, run_id)
+    except RuntimeError:
+        job = _sync_dispatch(_coro_factory, run_id)
+    _ACTIVE_JOBS[run_id] = job
+    return True
+
+
+def _safe_error_state(state: AgentState, code: str, message: str) -> AgentState:
+    """构造 FAILED 收尾状态；错误信息不含原文/密钥/原始模型响应。"""
+    from packages.agent import AgentError
+
+    truncated = message if len(message) <= 200 else message[:200] + "...(truncated)"
+    error = AgentError(code=code, message=truncated, phase=Phase.ADAPT)
+    return state.model_copy(
+        deep=True,
+        update={
+            "phase": Phase.ADAPT,
+            "task": None,
+            "lifecycle_status": RunLifecycleStatus.FAILED,
+            "errors": [*state.errors, error][-5:],
+        },
+    )
+
+
+def _blocked_review_state(blocked: SingleSceneExecutionResult) -> AgentState:
+    """BLOCKED_REVIEW：A 返回的 REVIEW/WAITING_REVIEW state 原样作为写回依据。"""
+    return blocked.state
+
+
+async def _run_single_scene_job(
+    *,
+    run_id: str,
+    claimed_checkpoint: str,
+    data_dir: str,
+    provider_factory: ProviderFactory,
+) -> None:
+    """生产执行链主体；每个阶段使用独立 Session，网络调用期间无事务。
+
+    ``claimed_checkpoint`` 是 HTTP 层 claim 提交后的 checkpoint 串（DB 当前
+    值）：阶段 1 从它恢复状态，全部写回都以它为 CAS 基线；生成期间该串被
+    任何写入（新复核/纠错）替换时，发布与失败写回都会被拒绝（ClaimStale）。
+    """
+    from packages.storage.db import get_session
+    from packages.storage.models import SourceDocument
+
+    try:
+        # ---- 阶段 1：claim 已由 HTTP resume 的条件 UPDATE 提交 ----
+        # （resume_run 在派发本任务前已 commit claimed checkpoint；本任务从
+        # claimed_checkpoint 恢复状态，不再重复 claim——重复 claim 的 WHERE
+        # 比对会因 checkpoint 已变而误判 stale。）
+        claimed_state = AgentState.model_validate_json(claimed_checkpoint)
+
+        # ---- 阶段 2：新 Session 读取精确输入（非 latest）----
+        with get_session() as input_session:
+            from packages.storage.artifacts import read_artifact
+
+            # 输入状态 = claimed checkpoint（claim 后权威版本），非任意 latest
+            state = claimed_state
+            if state.structure_artifact_id is None:
+                raise ValueError("claimed run has no structure artifact")
+            artifact, payload = read_artifact(
+                input_session, artifact_id=state.structure_artifact_id
+            )
+            if artifact.project_id != state.project_id:
+                raise ValueError("structure artifact belongs to another project")
+            from packages.domain import StoryStructure
+
+            structure = StoryStructure.model_validate(payload)
+            if len(structure.scenes) != 1:
+                raise ValueError(
+                    f"expected exactly one scene, got {len(structure.scenes)}"
+                )
+            source = input_session.get(
+                SourceDocument, state.source_artifact_id
+            )
+            if source is None or source.project_id != state.project_id:
+                raise ValueError("source artifact missing or belongs to another project")
+            spans_path = source.text_path.replace("normalized.txt", "spans.json")
+            import json as _json
+            from pathlib import Path as _Path
+
+            from packages.domain import SourceSpan
+
+            spans = [
+                SourceSpan.model_validate(item)
+                for item in _json.loads(
+                    _Path(spans_path).read_text(encoding="utf-8")
+                )
+            ]
+            project_target_format = "short_drama"  # P0 项目级固定格式
+
+        # ---- 阶段 3：Provider 调用（无数据库事务持有）----
+        provider = provider_factory()
+        scene_id = structure.scenes[0].id
+        result = await execute_single_scene(
+            provider,
+            structure,
+            spans,
+            state=state,
+            structure_artifact_id=state.structure_artifact_id,
+            scene_id=scene_id,
+            target_format=project_target_format,
+        )
+
+        # ---- 阶段 4：结果分流 + 发布前版本核对 ----
+        with get_session() as publish_session:
+            if result.outcome == "READY_TO_PUBLISH":
+                assert result.candidate is not None
+                publish_candidate(
+                    publish_session,
+                    candidate=result.candidate,
+                    state=result.state,
+                    claimed_checkpoint=claimed_state.model_dump_json(),
+                    data_dir=data_dir,
+                )
+            elif result.outcome == "BLOCKED_REVIEW":
+                conditional_write_checkpoint(
+                    publish_session,
+                    run_id=run_id,
+                    expected_checkpoint=claimed_state.model_dump_json(),
+                    state=_blocked_review_state(result),
+                )
+                publish_session.commit()
+            else:  # FAILED：只写安全错误与诊断，不发布任何产物
+                conditional_write_checkpoint(
+                    publish_session,
+                    run_id=run_id,
+                    expected_checkpoint=claimed_state.model_dump_json(),
+                    state=result.state,
+                )
+                publish_session.commit()
+    except asyncio.CancelledError:
+        # 取消：写回安全失败状态（若 claim 仍有效），不假成功、不自动重试
+        try:
+            with get_session() as cancel_session:
+                from packages.storage.runs import load_run as _load
+
+                current = _load(cancel_session, run_id)
+                conditional_write_checkpoint(
+                    cancel_session,
+                    run_id=run_id,
+                    expected_checkpoint=claimed_state.model_dump_json(),
+                    state=_safe_error_state(current, "EXECUTION_CANCELLED", "job cancelled"),
+                )
+                cancel_session.commit()
+        except Exception as cleanup_error:  # noqa: BLE001  收尾失败记录后不再抛出
+            _LOGGER.warning("cancel cleanup failed for %s: %s", run_id, cleanup_error)
+        raise
+    except ClaimStaleError:
+        # claim 已被更新（生成期间有新复核/纠错）：拒绝旧候选，不覆盖新状态
+        return
+    except Exception as exc:  # noqa: BLE001  任何异常安全收尾为 FAILED
+        _LOGGER.warning("single-scene job failed for %s: %r", run_id, exc)
+        code = "SINGLE_SCENE_EXECUTION_FAILED"
+        try:
+            with get_session() as fail_session:
+                from packages.storage.runs import load_run as _load
+
+                current = _load(fail_session, run_id)
+                conditional_write_checkpoint(
+                    fail_session,
+                    run_id=run_id,
+                    expected_checkpoint=claimed_state.model_dump_json(),
+                    state=_safe_error_state(current, code, str(exc)),
+                )
+                fail_session.commit()
+        except Exception as cleanup_error:  # noqa: BLE001  收尾失败记录后不再抛出
+            _LOGGER.warning("failure cleanup failed for %s: %s", run_id, cleanup_error)

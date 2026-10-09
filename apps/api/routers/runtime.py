@@ -119,8 +119,9 @@ class AcceptReviewResponse(BaseModel):
 class ResumeAcceptedResponse(BaseModel):
     """``POST /api/runs/{run_id}/resume``（202）。
 
-    ``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT
-    调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。
+    ``accepted=True`` 只表示运行被领取并派发后台执行（lifecycle → RUNNING）；
+    执行是异步的，本响应不代表剧本已生成，结果以 ``GET /results`` 的真实
+    投影为准。执行中的 run 再次 resume → 409 ``RESUME_ALREADY_RUNNING``。
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -447,9 +448,15 @@ def _next_correction_ordinal(structure: StoryStructure) -> int:
 def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
     """显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。
 
-    202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度
-    由后续集成 PR 接线，本响应不代表剧本已生成。
+    202 仅表示运行被领取并已派发后台执行（lifecycle → RUNNING）；执行是异步
+    的，本响应不代表剧本已生成，结果以 ``GET /results`` 的真实投影为准。
     """
+    from apps.api.single_scene_runner import is_job_active, spawn_execution_job
+    from packages.storage.single_scene_runtime import (
+        conditional_write_checkpoint,
+        load_checkpoint_string,
+    )
+
     state = _load_state(db, run_id)
     if state.pending_review_ids:
         raise HTTPException(
@@ -457,6 +464,16 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
             detail=_ErrorDetail(
                 code="REVIEWS_OUTSTANDING",
                 message="resolve pending reviews before resume",
+            ).model_dump(),
+        )
+    # RUNNING 优先判"执行中"（跨进程也成立：claim 后 checkpoint 即 RUNNING），
+    # 先于通用 ADAPT/PENDING 判定，避免在途重复 resume 被误报为 NOT_AVAILABLE。
+    if state.lifecycle_status is RunLifecycleStatus.RUNNING:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_RUNNING",
+                message="run is currently executing; poll /results for outcome",
             ).model_dump(),
         )
     if state.phase is not Phase.ADAPT or state.lifecycle_status is not RunLifecycleStatus.PENDING:
@@ -470,13 +487,62 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
                 ),
             ).model_dump(),
         )
-    # P0：调度器（真实 Provider ADAPT 执行）由后续集成 PR 接线；当前仅确认
-    # 领取资格并把运行标记为 RUNNING，避免客户端把 202 误读为执行完成。
-    updated = state.model_copy(deep=True, update={"lifecycle_status": RunLifecycleStatus.RUNNING})
-    from packages.storage.runs import persist_run
+    if is_job_active(run_id):
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_RUNNING",
+                message="an execution job for this run is already in progress",
+            ).model_dump(),
+        )
+    # 原子 claim：条件 UPDATE（WHERE checkpoint == 当前串）保证同一 run 只有一个
+    # 领取者；claim 提交失败不发任何模型请求。claimed checkpoint 满足 A 契约
+    # 前置（ADAPT/RUNNING、task=None、旧结果指针失效、结构版本不变）。
+    claim_baseline = load_checkpoint_string(db, run_id)
+    claimed_state = state.model_copy(
+        deep=True,
+        update={
+            "phase": Phase.ADAPT,
+            "lifecycle_status": RunLifecycleStatus.RUNNING,
+            "task": None,
+            "screenplay_artifact_id": None,
+            "rolebook_artifact_ids": [],
+        },
+    )
+    try:
+        conditional_write_checkpoint(
+            db,
+            run_id=run_id,
+            expected_checkpoint=claim_baseline,
+            state=claimed_state,
+        )
+        db.commit()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_CLAIMED",
+                message="run was claimed concurrently; reload current state",
+            ).model_dump(),
+        ) from exc
 
-    persist_run(db, updated)
-    return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(updated))
+    # 派发后台执行；传入 claim 后的 checkpoint 串（即 DB 当前值，job 的全部
+    # 写回都以它为 CAS 基线）——不是 claim 前的 PENDING 原串。重复派发被
+    # 进程内注册表拒绝（不重复调用 Provider）。
+    dispatched = spawn_execution_job(
+        run_id=run_id,
+        claimed_checkpoint=claimed_state.model_dump_json(),
+        data_dir=settings.project_data_dir,
+    )
+    if not dispatched:  # pragma: no cover  与 is_job_active 前置互为兜底
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_RUNNING",
+                message="an execution job for this run is already in progress",
+            ).model_dump(),
+        )
+    return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(claimed_state))
 
 
 @router.get(
@@ -493,12 +559,27 @@ def get_run_results(run_id: str, db=Depends(get_db)) -> RunResultsResponse:
         else None
     )
     rolebooks = [_artifact_payload(db, rid) for rid in state.rolebook_artifact_ids]
-    # P0 validation report artifact 尚未物化；字段保留真实未就绪语义（null）
+
+    # validation 投影（C_INTEGRATION_PROPOSAL 方案三）：从当前 checkpoint 的
+    # screenplay 指针沿固定关联精确解析；0 行 = null（真实未就绪），>1 行 =
+    # 明确失败（不猜 latest，不取 project 任意最新报告）。
+    validation: ArtifactEnvelope | None = None
+    if state.screenplay_artifact_id:
+        from packages.storage.single_scene_runtime import (
+            resolve_validation_for_results,
+        )
+
+        validation_artifact = resolve_validation_for_results(
+            db, screenplay_artifact_id=state.screenplay_artifact_id
+        )
+        if validation_artifact is not None:
+            validation = _artifact_payload(db, validation_artifact.id)
+
     return RunResultsResponse(
         run_status=to_run_status(state),
         screenplay=screenplay,
         rolebooks=rolebooks,
-        validation=None,
+        validation=validation,
     )
 
 
