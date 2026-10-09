@@ -1,8 +1,12 @@
 # A → C 单场景执行候选契约 v0.1
 
 状态：A 内部实现契约；**待 C 接入确认，不是新的 HTTP/数据库共享契约**。
-基线：`codex/a-single-scene-joint-acceptance-20260930@fc2821a`。
+原实现基线：`codex/a-single-scene-joint-acceptance-20260930@fc2821a`。
+2026-10-09 已移植到 `main@62192b3` 的独立分支
+`codex/a-single-scene-mainline-20261009`；不表示本候选代码已合入 main。
 关联：已发给团队的 `A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md`。
+最新交接和 C 四项回执模板：
+[A 候选编排主线同步与 C 接入交接](../handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md)。
 
 ## 1. 所有权与范围
 
