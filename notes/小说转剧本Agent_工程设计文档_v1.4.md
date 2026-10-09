@@ -6,7 +6,7 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-10-09 · PR #34/#38/#39 已合并；C 生产 resume 适配已完成并开 PR |
+| 最近状态复核 | 2026-10-09 · PR #34/#38/#39 已合并；A 输入异常边界修复位于独立分支；C 的 PR #40 按 A 下发的修复指导整改中（基线 main@dea2f44） |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
 | 当前里程碑 | A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_RUNTIME_INTEGRATION_PR_OPEN / PENDING_A_FREEZE_ON_FOUR_PROPOSALS |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
@@ -616,7 +616,10 @@ scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
 
 ## 21. 单场景候选编排与发布边界
 
-2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口。
+2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口，
+随后通过 PR #39 合入 main@4a1d6f2。后续异常边界修复使损坏的结构/span 返回
+零调用 FAILED；无效 checkpoint 抛出安全 SingleSceneInputError，由 C 根据可信
+run/claim 条件化收尾，不构造虚假的运行状态。
 代码在独立 A feature 分支，不表示已经合并 main 或生产 API 自动调用入口。
 
 ```text

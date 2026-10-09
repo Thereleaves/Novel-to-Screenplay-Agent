@@ -3,7 +3,7 @@
 状态：A 内部实现契约；**待 C 接入确认，不是新的 HTTP/数据库共享契约**。
 原实现基线：`codex/a-single-scene-joint-acceptance-20260930@fc2821a`。
 2026-10-09 已移植到 `main@62192b3` 的独立分支
-`codex/a-single-scene-mainline-20261009`；不表示本候选代码已合入 main。
+`codex/a-single-scene-mainline-20261009`，随后通过 PR #39 合入 main@4a1d6f2。
 关联：已发给团队的 `A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md`。
 最新交接和 C 四项回执模板：
 [A 候选编排主线同步与 C 接入交接](../handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md)。
@@ -43,6 +43,14 @@ checkpoint 的 pending IDs 或 canonical DialogueLine 的 PENDING 都阻挡执�
 不因 confidence 低而重开已经 APPROVED 的行，也不提高 confidence。
 
 ## 3. 返回与发布门禁
+
+输入副本校验失败时：有效 checkpoint 配合损坏的结构/SourceSpan 返回
+`FAILED / SINGLE_SCENE_CONTEXT_INVALID`，零 Provider 调用、无候选。
+checkpoint 本身无法重新校验时，没有可信状态可构造 FAILED，入口抛出公开的
+`SingleSceneInputError`（code=`SINGLE_SCENE_STATE_INVALID`），同样零调用。
+该异常仅含固定安全消息，不携带底层异常链；副本序列化不输出输入值警告。
+C 的任务边界应处理该异常，并根据已持有的可信 run/claim 标识执行条件化失败收尾，
+不得把无效 checkpoint 写回或伪造新状态。取消仍传播到任务清理逻辑。
 
 | outcome | Provider 逻辑调用 | candidate | state |
 |---|---:|---|---|

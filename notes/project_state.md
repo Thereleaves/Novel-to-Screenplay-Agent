@@ -253,11 +253,13 @@ next_stage_coordination:
 a_scene_candidate:
   branch: codex/a-single-scene-mainline-20261009
   base: 62192b3ea6316948d362a86c7cfe44fe1b1133e6
-  status: MAINLINE_BASED_FEATURE_LOCAL_GATES_PASS / NOT_MERGED_MAIN
+  status: MERGED_MAIN_PR39 / INPUT_BOUNDARY_FIX_ON_FEATURE_BRANCH
+  merge_commit: 4a1d6f21e06dd945f3093ba65267f55fd7bbec78
+  input_boundary_fix: codex/a-scene-input-boundary-fix
   api: execute_single_scene
-  candidate_tests: 45_PASSED
+  candidate_tests: 48_PASSED
   mainline_seam_tests: 5_PASSED
-  python: 532_PASSED_16_SKIPPED
+  python: 535_PASSED_16_SKIPPED
   frontend: 186_PASSED
   browser: 4_PASSED_ROUTE_SIMULATION
   shared_contract_change: NONE
@@ -627,7 +629,7 @@ Stretch:
 
 2026-10-09：PR #34/#38 已进入 main@62192b3。A 候选编排移植到最新 main 基线的
 独立分支，45 单元 + 5 主线接缝通过；全量 532 passed / 16 skipped，前端 186、
-浏览器 4、其他门禁和 audit 0 通过。候选分支尚未合并 main，生产调度/发布待 C。
+浏览器 4、其他门禁和 audit 0 通过。候选已通过 PR #39 合入 main，生产调度/发布待 C。
 新测试验证手动调用入口后的无发布副作用，不替代 C 的 HTTP 自动执行验收。
 
 2026-10-09 C 增量：A 候选编排已经 PR #39 进入 main@4a1d6f2；C 在
@@ -890,12 +892,17 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **A 候选编排已经 PR #39 进入 main@4a1d6f2；C 的生产 resume 适配已在
-> `codex/c-single-scene-runtime-20261008` 完成并开 PR——原子 claim、完整发布、
-> validation/run 绑定与最终状态四项方案已按
-> `notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md` 落地，待 A 复核冻结。
-> D 在 C 合并后做真后端浏览器验收。不把候选通过或 route 模拟标成生产闭环；
-> B PR #36 独立等待。**
+> **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
+> 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
+> 最新 main 接生产 resume，D 准备并在 C 就绪后做真后端浏览器验收。PR #34/#38
+> 已合并，不再重复收尾旧阻挡；不把候选通过或 route 模拟标成生产闭环。**
+>
+> **PR #40 进展（C 修复轮，基线 main@dea2f44）**：A 已下发
+> `C_PR40_FIX_GUIDANCE_2026-10-09.md`，就四项接入方案给出定稿决定（完整 checkpoint
+> 原串作条件、三类产物同事务提交、`validated_by` 固定关联、发布后 VERIFY/COMPLETED、
+> 失败诊断留在 `state.validation_issues` 不落产物、接缝测试屏蔽派发但链路测试必须真跑）。
+> C 正在按必修一（领取一致性）、必修二（异常脱敏）、必修三（后台任务生命周期）
+> 修复并补回归测试。详见 `notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`。
 
 具体分工、回执模板和验收边界见
 `notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。A 内存候选已实现测试，
@@ -904,6 +911,11 @@ AgentState/OpenAPI 未新增共享字段。
 # 14. Update Log
 
 ## 2026-10-09
+
+- PR #39 已合入 main@4a1d6f2。合并后审查发现输入副本校验在异常边界之外；
+  修复分支将结构/span 校验失败转为零调用 FAILED，无效 checkpoint 抛出安全
+  SingleSceneInputError。C 须按可信 run/claim 条件化收尾；本轮未修改 C/D 生产代码。
+  新增 3 项回归；修复后全量 535 passed / 16 skipped，Ruff 和 diff check 通过。
 
 - 核实 PR #34/#38 已进入 main@62192b3，合并后 Python 基线 482 passed / 16 skipped。
 - 从最新 main 建立独立 A 工作树，移植原 6004aa9/ac3f035 为 8290fcc/242e597，
