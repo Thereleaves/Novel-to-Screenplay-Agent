@@ -132,8 +132,8 @@ export interface paths {
          * Resume Run
          * @description 显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。
          *
-         *     202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度
-         *     由后续集成 PR 接线，本响应不代表剧本已生成。
+         *     202 仅表示运行被领取并已派发后台执行（lifecycle → RUNNING）；执行是异步
+         *     的，本响应不代表剧本已生成，结果以 ``GET /results`` 的真实投影为准。
          */
         post: operations["resume_run_api_runs__run_id__resume_post"];
         delete?: never;
@@ -386,8 +386,9 @@ export interface components {
          * ResumeAcceptedResponse
          * @description ``POST /api/runs/{run_id}/resume``（202）。
          *
-         *     ``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT
-         *     调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。
+         *     ``accepted=True`` 只表示运行被领取并派发后台执行（lifecycle → RUNNING）；
+         *     执行是异步的，本响应不代表剧本已生成，结果以 ``GET /results`` 的真实
+         *     投影为准。执行中的 run 再次 resume → 409 ``RESUME_ALREADY_RUNNING``。
          */
         ResumeAcceptedResponse: {
             /** Accepted */
