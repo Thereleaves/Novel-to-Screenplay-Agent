@@ -11,26 +11,26 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-08
-status: C_PR34_MERGED_TO_MAIN / D_AUDIT_GATE_CLOSED / D_BASELINE_SYNCED / RESUME_SCHEDULING_DEFERRED
+last_updated: 2026-10-09
+status: PR34_PR38_MERGED_MAIN_VERIFIED / A_CANDIDATE_MAINLINE_LOCAL_GATES_PASS / PR_CREATION_REQUIRED / C_PRODUCTION_ADAPTER_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: D_FRONTEND_FIX_PUSHED_SSH_VERIFIED / SOURCE_BRANCHES_UNCHANGED
-  published_code_commit: a2c68e67b978c560e0dc5e30e3dbafb9b4cdf490
+  push_status: A_FEATURE_PUBLICATION_SEE_REMOTE_BRANCH_HEAD / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  code_commit: f419e4ca232d6d90688cdbcf8cd7a2713eaccceb
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
-  inspected_branch: origin/codex/frontend-integration
-  working_branch: codex/a-d-frontend-audit-20261001
-  inspected_commit: 29a935c3626d1b32383a5bead17375efc29eecc0
+  inspected_branch: origin/main
+  working_branch: codex/a-single-scene-mainline-20261009
+  inspected_commit: 62192b3ea6316948d362a86c7cfe44fe1b1133e6
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-d-frontend-audit-20261001
-  pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
-  pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
-  pr_creation: PR31_MERGED
+  remote_branch: codex/a-single-scene-mainline-20261009
+  pr_status: PR34_PR38_MERGED_MAIN_VERIFIED / A_CANDIDATE_PR_NOT_CREATED
+  pr_query_status: MAIN_ANCESTRY_VERIFIED / CLI_UNAUTHENTICATED / CONNECTOR_UNAVAILABLE
+  pr_creation: A_CANDIDATE_MANUAL_OR_AUTH_REQUIRED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -239,30 +239,45 @@ a_review_acceptance:
   scope: DIALOGUE_CONFIRMATION_AND_SPEAKER_REASSIGNMENT
   pending_gate: CANONICAL_LINE_AND_RUN_STATE_RECONCILED
   final_state: ADAPT_PENDING / EXPLICIT_RESUME_REQUIRED
-  persistence: C_ATOMIC_ADAPTER_PENDING
-  http_receipt_replay: C_PENDING / CORE_REJECTS_DUPLICATE_DECISIONS
+  persistence: C_REVIEW_ATOMIC_ADAPTER_PR34_MERGED
+  http_receipt_replay: C_REPLAY_TESTED_MERGED / CORE_REJECTS_DUPLICATE_DECISIONS
   handoff: notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md
 next_stage_coordination:
-  status: EXECUTION_PLAN_DOCUMENTED / OWNER_ACKNOWLEDGEMENTS_PENDING
-  plan: notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md
-  batch_1: C_D_FIX_ACCEPTANCE_AND_DEPENDENCY_MERGE
+  status: BATCH1_MERGED / A_CANDIDATE_READY / C_FOUR_ADAPTER_PROPOSALS_PENDING
+  plan: notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md
+  batch_1: PR34_PR38_MERGED_MAIN_VERIFIED
   batch_2: A_ORCHESTRATION_AND_VALIDATION / C_RUNTIME_AND_ATOMIC_PUBLICATION / D_REAL_API_ACCEPTANCE
   ac_internal_contract: CONFIRMATION_REQUIRED_BEFORE_IMPLEMENTATION
   validation_artifact_binding: DESIGN_REQUIRED / CURRENT_RESULTS_VALIDATION_IS_NULL
-  production_implementation: NOT_IMPLEMENTED_BY_THIS_DOCUMENT_TASK
+  production_implementation: A_IN_MEMORY_ONLY / C_HTTP_SCHEDULING_AND_PUBLICATION_PENDING
+a_scene_candidate:
+  branch: codex/a-single-scene-mainline-20261009
+  base: 62192b3ea6316948d362a86c7cfe44fe1b1133e6
+  status: MAINLINE_BASED_FEATURE_LOCAL_GATES_PASS / NOT_MERGED_MAIN
+  api: execute_single_scene
+  candidate_tests: 45_PASSED
+  mainline_seam_tests: 5_PASSED
+  python: 532_PASSED_16_SKIPPED
+  frontend: 186_PASSED
+  browser: 4_PASSED_ROUTE_SIMULATION
+  shared_contract_change: NONE
+  c_adapter: CLAIM_PUBLICATION_VALIDATION_BINDING_FINAL_STATUS_REQUIRE_C_REPLY
+  handoff: notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md
 d_frontend:
   source_branch: codex/frontend-integration
   fix_branch: codex/a-d-frontend-audit-20261001
-  pr: NOT_INDEPENDENTLY_VERIFIED
-  audited_commit: 29a935c3626d1b32383a5bead17375efc29eecc0
+  pr: 38
+  audited_commit: 94f7540d0aa015002ccf55e2337f355978b7e378
+  merge_commit: 62192b3ea6316948d362a86c7cfe44fe1b1133e6
   joint_acceptance_dependency: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
-  source_behind_main: 100
-  source_ahead_main: 4
+  source_behind_main: 1
+  source_ahead_main: 0
   previous_recovery_pr: 25
   previous_recovery_merge: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
-  status: FRONTEND_LOCAL_ACCEPTANCE_PASS / NOT_MERGED_MAIN
+  status: MERGED_MAIN_VERIFIED / LOCAL_GATES_PASS / PRODUCTION_E2E_PENDING
   closed_blockers: [CANONICAL_OPENAPI, REAL_REVIEW_QUEUE, DECISION_ID, EXPLICIT_RESUME, DRAWER_LOOP, NULL_VALIDATION, STALE_PROJECT_DATA, DEPENDENCY_AUDIT, ROLEBOOK_EXPORT_FALLBACK]
-  open_blockers: [C_A_BASELINE_MERGE, PRODUCTION_ADAPT_SCHEDULING, TRUE_API_E2E, REMOTE_CI_VERIFICATION]
+  open_blockers: [PRODUCTION_ADAPT_SCHEDULING, TRUE_API_E2E]
+  remote_ci: NOT_INDEPENDENTLY_QUERIED_BY_A
   real_api_integration: FIVE_ENDPOINT_CLIENT_WIRED / PRODUCTION_E2E_NOT_PROVEN
   frontend_tests: 186_PASSED
   browser_tests: 4_PASSED_ROUTE_SIMULATION
@@ -270,7 +285,7 @@ d_frontend:
   lint: ZERO_ERRORS_ZERO_WARNINGS
   npm_audit: ZERO_VULNERABILITIES
   report: notes/reviews/A_D_FRONTEND_AUDIT_2026-10-01.md
-  merged: false
+  merged: true
   blocks_a2: false
 parallel_batch:
   b_prompt_feasibility: PR22_MERGED / STOP_PROMPT_ONLY
@@ -604,6 +619,11 @@ Stretch:
 
 ## A5 — Integration
 
+2026-10-09：PR #34/#38 已进入 main@62192b3。A 候选编排移植到最新 main 基线的
+独立分支，45 单元 + 5 主线接缝通过；全量 532 passed / 16 skipped，前端 186、
+浏览器 4、其他门禁和 audit 0 通过。候选分支尚未合并 main，生产调度/发布待 C。
+新测试验证手动调用入口后的无发布副作用，不替代 C 的 HTTP 自动执行验收。
+
 2026-09-30：在 C PR #34 基线的 A 隔离分支完成 HTTP 复核/receipt → 新 Session 读回 →
 显式 resume → 测试直接调用 VS1B → 角色本派生/确定性校验 → 测试保存 → HTTP results
 的离线联合验收，新增 12 项测试；全量 481 passed / 16 skipped。生产 resume 调度、并发领取
@@ -857,17 +877,29 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **先让 C 接收 A 联合验收 `fc2821a` 的改派/decision_id 修复，经 PR #34 门禁进入 main；
-> 然后 D 审查接收 `codex/a-d-frontend-audit-20261001` 的前端 delta、更新基线并取得远端
-> CI 凭证。代码下一优先级是 C/A 单场景生产调度与原子结果发布，再做真实 API 浏览器
-> 验收。B PR #36 重新签字独立等待；不标记完整章节闭环或 v0.2 已完成，不直接合并 main。**
+> **完成 A 候选编排主线同步分支的独立 PR、Reviewer 和 CI 门禁；同时取得 C 的
+> 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
+> 最新 main 接生产 resume，D 准备并在 C 就绪后做真后端浏览器验收。PR #34/#38
+> 已合并，不再重复收尾旧阻挡；不把候选通过或 route 模拟标成生产闭环。**
 
-具体执行顺序与 Owner 见
-`notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md`。C/D 现在接收验收；A 可在
-独立新开发分支准备契约、fixture 和测试，但调度/存储接线必须先确认共同接口，不在
-现有修复分支继续混入新实现。本文档任务没有实际启动第二批编码。
+具体分工、回执模板和验收边界见
+`notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。A 内存候选已实现测试，
+C 生产适配仍未接通，当前 AgentState/OpenAPI 未新增字段；B PR #36 独立等待。
 
 # 14. Update Log
+
+## 2026-10-09
+
+- 核实 PR #34/#38 已进入 main@62192b3，合并后 Python 基线 482 passed / 16 skipped。
+- 从最新 main 建立独立 A 工作树，移植原 6004aa9/ac3f035 为 8290fcc/242e597，
+  不复制旧分支整个快照，不改变 C/D 生产代码、依赖锁文件、Domain、Prompt 或 CI。
+- 新增 5 项主线 HTTP/SQLite 候选接缝测试（f419e4c），与 45 项候选单元一起通过；
+  全量 532 passed / 16 skipped，前端 186、Chromium 4、lint/build/OpenAPI/Ruff/
+  compileall/pip check 和 audit 0 通过。测试没有实施 C 的自动调度或结果发布。
+- 同步当前交接、候选契约和设计边界，准备独立 PR 正文及 C 四项适配回执模板；
+  没有新增共享字段或定稿未经确认的存储方案，原用户脏工作树保持不变。
+- gh 已安装但仍未登录，PR 创建/远端 CI 不冒称完成；本 A 分支发布状态以远端 HEAD
+  核实，后续进入正式 Reviewer 与 CI 审查。
 
 ## 2026-10-08
 

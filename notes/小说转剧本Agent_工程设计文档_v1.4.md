@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-09-19 · VS1A independent audit passed; merge-ready |
+| 最近状态复核 | 2026-10-09 · PR #34/#38 已合并；A 候选编排在主线基线的独立分支完成回归 |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | VS1A AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING |
+| 当前里程碑 | A_CANDIDATE_MAINLINE_LOCAL_GATES_PASS / NOT_MERGED_MAIN / C_ADAPTER_PENDING |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -365,12 +365,12 @@ flowchart TD
 | public import contract | `IMPLEMENTED_TESTED` |
 | C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
-| A3 | `NOT_STARTED` |
+| A3 | `PR24_MERGED / DETERMINISTIC_VALIDATORS_AND_DERIVE_IMPLEMENTED` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
 | A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / NORMALIZATION_COMPLETE` |
 | Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / APPROVED_FOR_RUNTIME` |
 | VS1A | `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING` |
-| VS1B | `NOT_STARTED` |
+| VS1B | `NORMALIZER_AND_DIAGNOSTIC_MAIN / A_CANDIDATE_FEATURE_TESTED / PRODUCTION_RESUME_PENDING` |
 
 ## 12. Quality Gates
 
@@ -610,6 +610,36 @@ Recording Fake、canonical Scene 驱动的动态 `1 + N`、完整 Scene spans/ca
 transition helper routing 与 no-screenplay boundary 全部满足；synthetic merge 与 cross-owner
 scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
 
-credential gate 未发现 `DEEPSEEK_API_KEY`，所以真实 S0/S1/FULL 尚未执行，也没有生成或提交
-真实 raw response。下一步是创建并合并 VS1A PR；凭据可用后按 S0 → S1 → FULL 验证，成功后
-才进入 Human Review/A4，VS1B 与 A3 继续保持 `NOT_STARTED`。
+以上为 2026-09-19 的 VS1A 审计记录，不覆盖后续 PR #24/#29/#30/#31/#34/#38
+以及第 21 节的候选编排进展。本轮不检查模型凭据，也没有真实模型调用；动态质量
+门禁以 project_state 和对应诊断报告为准。
+
+## 21. 单场景候选编排与发布边界
+
+2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口。
+代码在独立 A feature 分支，不表示已经合并 main 或生产 API 自动调用入口。
+
+```text
+C 原子领取并读取精确 checkpoint/structure
+→ A execute_single_scene
+→ 复核门禁和输入 snapshot
+→ ADAPT（一次逻辑调用，严格 normalize）
+→ DERIVE（全部实际 DIALOGUE 角色）
+→ VERIFY（引用、证据、角色本汇总报告）
+→ READY_TO_PUBLISH，仍 VERIFY/RUNNING
+→ C 发布前 CAS、完整事务绑定、结果读取
+```
+
+A 的候选入口、返回模型及测试已完成；C 的领取、后台 Session、完整发布、
+validation/run 绑定和发布后状态仍需适配提案与 A 确认。候选成功不是已持久化、
+COMPLETED 或 EXPORT。A 入口没有 SQL、文件或调度副作用，失败没有候选包。
+
+第一版接受整个结构恰好一个 scene，不自动截取多场景的第一场，不把一个场景
+完成写成完整章节完成。QUOTE 保真、confidence、非人物台词 ACTION/null 规则不变；
+不实施自动 REPAIR、v0.2 或新的共享字段。
+
+接口与 C 回执入口分别见
+`notes/contracts/single_scene_execution_candidate_v0.1.md` 和
+`notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。
+本轮主线接缝测试由测试手动调用 A，证明兼容和无发布副作用；C 仍须证明实际
+HTTP resume 自动触发及原子结果发布。真实分析接线和 D 真后端浏览器验收不冒称完成。
