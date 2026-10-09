@@ -21,6 +21,7 @@ from packages.agent.screenplay_normalization import (
 from packages.agent.single_scene_execution import (
     SingleSceneCandidate,
     SingleSceneExecutionResult,
+    SingleSceneInputError,
     execute_single_scene,
 )
 from packages.agent.state import AgentError, AgentState, RunLifecycleStatus, RunStatus
@@ -64,6 +65,7 @@ __all__ = [
     "RunStatus",
     "SingleSceneCandidate",
     "SingleSceneExecutionResult",
+    "SingleSceneInputError",
     "StructureCoreNormalizationResult",
     "VS1ACallTrace",
     "VS1AExecutionError",

@@ -28,6 +28,15 @@ from packages.domain import (
 from packages.infra.llm import LLMProvider
 
 
+class SingleSceneInputError(ValueError):
+    """Invalid checkpoint: no trustworthy state exists for a FAILED result."""
+
+    code = "SINGLE_SCENE_STATE_INVALID"
+
+    def __init__(self) -> None:
+        super().__init__("Single-scene checkpoint is invalid; execution was not started.")
+
+
 class _BoundedInvocation:
     """Observe actual logical dispatch, including unclassified helper failures."""
 
@@ -198,9 +207,27 @@ async def execute_single_scene(
     atomic publication. Typed inputs are copied before awaiting the Provider.
     Cancellation propagates to C's job cleanup, rather than becoming success.
     """
-    current = AgentState.model_validate(state.model_dump(mode="python"))
-    canonical = StoryStructure.model_validate(structure.model_dump(mode="python"))
-    spans = [SourceSpan.model_validate(span.model_dump(mode="python")) for span in source_spans]
+    invalid_state = False
+    try:
+        current = AgentState.model_validate(state.model_dump(mode="python", warnings=False))
+    except Exception:  # noqa: BLE001 -- Do not expose checkpoint validation payloads.
+        invalid_state = True
+    if invalid_state:
+        # Raise outside the handler so the error retains no sensitive exception context.
+        raise SingleSceneInputError
+    try:
+        canonical = StoryStructure.model_validate(structure.model_dump(mode="python", warnings=False))
+        spans = [
+            SourceSpan.model_validate(span.model_dump(mode="python", warnings=False))
+            for span in source_spans
+        ]
+    except Exception as exc:  # noqa: BLE001 -- Safe input boundary; cancellation propagates.
+        return _failure(
+            current,
+            code="SINGLE_SCENE_CONTEXT_INVALID",
+            logical_calls=0,
+            cause_type=type(exc).__name__,
+        )
     invocation = _BoundedInvocation(provider)
     calls: Literal[0, 1] = 0
     try:

@@ -15,6 +15,7 @@ from packages.agent import (
     RunLifecycleStatus,
     SingleSceneCandidate,
     SingleSceneExecutionResult,
+    SingleSceneInputError,
     execute_single_scene,
 )
 from packages.agent import single_scene_execution as execution
@@ -74,6 +75,38 @@ def assert_failure(result, fake, code, calls):
     assert result.logical_calls == calls == len(fake.calls)
     assert result.state.screenplay_artifact_id is None
     assert result.state.rolebook_artifact_ids == []
+
+
+@pytest.mark.parametrize("case", ["structure", "span"])
+def test_invalid_input_snapshot_returns_safe_zero_call_failure(inputs, case):
+    state, structure, spans, _ = inputs
+    if case == "structure":
+        structure.dialogues[0] = structure.dialogues[0].model_copy(
+            update={"speaker_id": None, "text": "PRIVATE_INPUT_MARKER"}
+        )
+    else:
+        spans[0] = spans[0].model_copy(update={"id": "PRIVATE_INPUT_MARKER"})
+    before = [item.model_dump() for item in (state, structure, *spans)]
+    result, fake = run(inputs)
+    assert_failure(result, fake, "SINGLE_SCENE_CONTEXT_INVALID", 0)
+    assert result.state.errors[-1].detail["cause_type"] == "ValidationError"
+    assert "PRIVATE_INPUT_MARKER" not in result.model_dump_json()
+    assert before == [item.model_dump() for item in (state, structure, *spans)]
+
+
+@pytest.mark.filterwarnings("error:Pydantic serializer warnings")
+def test_invalid_checkpoint_raises_safe_error_without_retaining_payload(inputs):
+    state, structure, spans, raw = inputs
+    invalid = state.model_copy(update={"phase": "PRIVATE_INPUT_MARKER"})
+    fake = RecordingFakeProvider(raw)
+    with pytest.raises(SingleSceneInputError) as caught:
+        run((invalid, structure, spans, raw), provider=fake)
+    assert caught.value.code == "SINGLE_SCENE_STATE_INVALID"
+    assert "PRIVATE_INPUT_MARKER" not in str(caught.value)
+    assert caught.value.__context__ is None
+    assert caught.value.__cause__ is None
+    assert fake.calls == []
+    assert invalid.phase == "PRIVATE_INPUT_MARKER"
 
 
 def test_success_is_complete_bound_candidate_not_completed_or_published(inputs):
