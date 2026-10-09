@@ -19,7 +19,7 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from apps.api.config import settings
 from apps.api.deps import get_db
@@ -453,11 +453,32 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
     """
     from apps.api.single_scene_runner import is_job_active, spawn_execution_job
     from packages.storage.single_scene_runtime import (
+        ClaimStaleError,
         conditional_write_checkpoint,
         load_checkpoint_string,
     )
 
-    state = _load_state(db, run_id)
+    # 单次读取：checkpoint 原串是唯一权威快照，state 由该串解析。
+    # 校验、claimed_state 构造与条件更新的 expected 全部基于这一份快照——
+    # 不在更新前另读"最新版本"，否则两次读取之间写入的新复核会被旧 state
+    # 构造的 RUNNING 覆盖。
+    try:
+        snapshot = load_checkpoint_string(db, run_id)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(code="RUN_NOT_FOUND", message=f"run not found: {run_id}").model_dump(),
+        ) from exc
+    try:
+        state = AgentState.model_validate_json(snapshot)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="RESUME_STATE_UNREADABLE", message="run checkpoint is not readable"
+            ).model_dump(),
+        ) from exc
+
     if state.pending_review_ids:
         raise HTTPException(
             status_code=409,
@@ -495,10 +516,9 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
                 message="an execution job for this run is already in progress",
             ).model_dump(),
         )
-    # 原子 claim：条件 UPDATE（WHERE checkpoint == 当前串）保证同一 run 只有一个
+    # 原子 claim：条件 UPDATE（WHERE checkpoint == 快照原串）保证同一 run 只有一个
     # 领取者；claim 提交失败不发任何模型请求。claimed checkpoint 满足 A 契约
     # 前置（ADAPT/RUNNING、task=None、旧结果指针失效、结构版本不变）。
-    claim_baseline = load_checkpoint_string(db, run_id)
     claimed_state = state.model_copy(
         deep=True,
         update={
@@ -513,11 +533,13 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
         conditional_write_checkpoint(
             db,
             run_id=run_id,
-            expected_checkpoint=claim_baseline,
+            expected_checkpoint=snapshot,
             state=claimed_state,
         )
         db.commit()
-    except Exception as exc:
+    except ClaimStaleError as exc:
+        # 并发领取冲突：回滚且不派发、不调用 Provider
+        db.rollback()
         raise HTTPException(
             status_code=409,
             detail=_ErrorDetail(
@@ -525,16 +547,43 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
                 message="run was claimed concurrently; reload current state",
             ).model_dump(),
         ) from exc
+    except Exception as exc:
+        # 数据库/基础设施故障：与"重复领取"区分，回滚且不派发
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="RESUME_PERSISTENCE_FAILED",
+                message="run could not be claimed; no execution was started",
+            ).model_dump(),
+        ) from exc
 
     # 派发后台执行；传入 claim 后的 checkpoint 串（即 DB 当前值，job 的全部
     # 写回都以它为 CAS 基线）——不是 claim 前的 PENDING 原串。重复派发被
     # 进程内注册表拒绝（不重复调用 Provider）。
-    dispatched = spawn_execution_job(
-        run_id=run_id,
-        claimed_checkpoint=claimed_state.model_dump_json(),
-        data_dir=settings.project_data_dir,
-    )
-    if not dispatched:  # pragma: no cover  与 is_job_active 前置互为兜底
+    claimed_dump = claimed_state.model_dump_json()
+    try:
+        dispatched = spawn_execution_job(
+            run_id=run_id,
+            claimed_checkpoint=claimed_dump,
+            data_dir=settings.project_data_dir,
+        )
+    except Exception as exc:
+        # 派发本身失败：条件化还原为领取前状态，不把 run 永久留在 RUNNING
+        _release_claim(db, run_id=run_id, claimed_checkpoint=claimed_dump, restore=state)
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="RESUME_DISPATCH_FAILED",
+                message="run could not be dispatched; claim was released",
+            ).model_dump(),
+        ) from exc
+    if not dispatched:
+        # 已在途任务仍持有 claim 时不还原；其余情况条件化收尾
+        if not is_job_active(run_id):
+            _release_claim(
+                db, run_id=run_id, claimed_checkpoint=claimed_dump, restore=state
+            )
         raise HTTPException(
             status_code=409,
             detail=_ErrorDetail(
@@ -543,6 +592,28 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
             ).model_dump(),
         )
     return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(claimed_state))
+
+
+def _release_claim(
+    db, *, run_id: str, claimed_checkpoint: str, restore: AgentState
+) -> None:
+    """派发失败的条件化收尾：把 run 还原为领取前快照（匹配 claim 才生效）。
+
+    checkpoint 已被后续写入接管（新复核/新领取）时写回不生效且不覆盖新状态；
+    数据库故障同样只回滚，不再抛出——调用方已经返回自己的错误响应。
+    """
+    from packages.storage.single_scene_runtime import conditional_write_checkpoint
+
+    try:
+        conditional_write_checkpoint(
+            db,
+            run_id=run_id,
+            expected_checkpoint=claimed_checkpoint,
+            state=restore,
+        )
+        db.commit()
+    except Exception:  # noqa: BLE001  收尾失败不覆盖更新后的 checkpoint
+        db.rollback()
 
 
 @router.get(
