@@ -1,58 +1,105 @@
-import { Card, Row, Col, Button, Modal, Input, Form, Tag, Space, Empty, Popconfirm, message } from 'antd'
-import { PlusOutlined, FolderOpenOutlined, DeleteOutlined, FileTextOutlined } from '@ant-design/icons'
+import {
+  Card,
+  Row,
+  Col,
+  Button,
+  Modal,
+  Input,
+  Form,
+  Tag,
+  Space,
+  Empty,
+  Popconfirm,
+  message,
+  Spin,
+} from 'antd'
+import {
+  PlusOutlined,
+  FolderOpenOutlined,
+  DeleteOutlined,
+  FileTextOutlined,
+} from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
-import { useState } from 'react'
-import type { MockProject } from '@/mock/types'
-import dayjs from 'dayjs'
+import { USE_MOCK_API } from '@/api/client'
+import { useEffect, useState } from 'react'
+import type { ProjectVM, ProjectStatusVM } from '@/types/viewModels'
 
-const statusConfig: Record<string, { color: string; label: string }> = {
-  DRAFT: { color: 'default', label: '草稿' },
-  ANALYZED: { color: 'cyan', label: '已分析' },
-  SCREENPLAY_READY: { color: 'green', label: '剧本就绪' },
-  EXPORTED: { color: 'blue', label: '已导出' },
+/**
+ * Status display config for ProjectVM status values.
+ * Page-only concern — the view model keeps status as a plain enum
+ * string so UI-level mapping stays here, not in adapters.
+ */
+const statusConfig: Record<ProjectStatusVM, { color: string; label: string }> = {
+  draft: { color: 'default', label: '草稿' },
+  source_uploaded: { color: 'blue', label: '已上传' },
+  analyzed: { color: 'cyan', label: '已分析' },
+  review_required: { color: 'orange', label: '待确认' },
+  screenplay_ready: { color: 'green', label: '剧本就绪' },
+  exported: { color: 'geekblue', label: '已导出' },
 }
 
 export default function ProjectList() {
-  const { projects, setCurrentProject } = useStore()
+  const { projects, projectsLoading, loadProjects, createProject, setCurrentProject } =
+    useStore()
   const navigate = useNavigate()
   const [createOpen, setCreateOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [form] = Form.useForm()
 
-  const handleOpen = (project: MockProject) => {
+  useEffect(() => {
+    loadProjects()
+  }, [loadProjects])
+
+  const handleOpen = (project: ProjectVM) => {
     setCurrentProject(project)
-    navigate('/structure')
+    navigate(`/projects/${project.id}/import`)
   }
 
-  const handleCreate = () => {
-    form.validateFields().then((values) => {
-      const newProject: MockProject = {
-        id: `proj_${Date.now()}`,
-        name: values.name,
-        target_format: 'short_drama',
-        status: 'DRAFT',
-        current_version: 0,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      }
-      useStore.setState((s) => ({ projects: [...s.projects, newProject] }))
+  const handleCreate = async () => {
+    try {
+      const values = await form.validateFields()
+      setCreating(true)
+      const newProject = await createProject(values.name)
       setCreateOpen(false)
       form.resetFields()
       message.success('项目创建成功')
       setCurrentProject(newProject)
-      navigate('/import')
-    })
+      navigate(`/projects/${newProject.id}/import`)
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '创建失败')
+    } finally {
+      setCreating(false)
+    }
   }
 
   const handleDelete = (id: string) => {
+    // P0 前端暂存删除（无后端 API）
     useStore.setState((s) => ({ projects: s.projects.filter((p) => p.id !== id) }))
     message.success('项目已删除')
   }
 
+  if (projectsLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
   return (
     <div className="page-container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 className="page-title" style={{ margin: 0 }}>项目列表</h1>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 24,
+        }}
+      >
+        <h1 className="page-title" style={{ margin: 0 }}>
+          项目列表
+        </h1>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
           创建项目
         </Button>
@@ -67,24 +114,40 @@ export default function ProjectList() {
       ) : (
         <Row gutter={[16, 16]}>
           {projects.map((project) => {
-            const sc = statusConfig[project.status] ?? { color: 'default', label: project.status }
+            const sc =
+              statusConfig[project.status] ??
+              { color: 'default', label: project.status }
             return (
               <Col key={project.id} xs={24} sm={12} md={8}>
                 <Card
                   hoverable
                   onClick={() => handleOpen(project)}
                   actions={[
-                    <FolderOpenOutlined key="open" onClick={() => handleOpen(project)} />,
+                    <FolderOpenOutlined
+                      key="open"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleOpen(project)
+                      }}
+                    />,
                     <Popconfirm
                       key="delete"
+                      disabled={!USE_MOCK_API}
                       title="删除项目"
                       description="将删除所有数据与文件，不可恢复。确认删除？"
-                      onConfirm={() => handleDelete(project.id)}
+                      onConfirm={(e) => {
+                        e?.stopPropagation()
+                        handleDelete(project.id)
+                      }}
                       okText="删除"
                       cancelText="取消"
                       okButtonProps={{ danger: true }}
                     >
-                      <DeleteOutlined style={{ color: '#e05555' }} />
+                      <DeleteOutlined
+                        title={USE_MOCK_API ? '仅从 Mock 列表移除' : '删除项目尚未接入后端'}
+                        style={{ color: USE_MOCK_API ? '#e05555' : '#6b7080', cursor: USE_MOCK_API ? 'pointer' : 'not-allowed' }}
+                        onClick={(e) => e.stopPropagation()}
+                      />
                     </Popconfirm>,
                   ]}
                 >
@@ -95,10 +158,10 @@ export default function ProjectList() {
                     </Space>
                     <Space wrap>
                       <Tag color={sc.color}>{sc.label}</Tag>
-                      <Tag color="blue">v{project.current_version}</Tag>
+                      <Tag color="blue">v{project.currentVersion}</Tag>
                     </Space>
                     <div style={{ color: '#6b7080', fontSize: 12 }}>
-                      创建于 {dayjs(project.created_at).format('YYYY-MM-DD HH:mm')}
+                      版本 v{project.currentVersion} · {project.targetFormat}
                     </div>
                   </Space>
                 </Card>
@@ -112,9 +175,13 @@ export default function ProjectList() {
         title="创建项目"
         open={createOpen}
         onOk={handleCreate}
-        onCancel={() => { setCreateOpen(false); form.resetFields() }}
+        onCancel={() => {
+          setCreateOpen(false)
+          form.resetFields()
+        }}
         okText="创建"
         cancelText="取消"
+        confirmLoading={creating}
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item

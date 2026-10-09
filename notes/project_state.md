@@ -12,21 +12,22 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-10-08
-status: C_PR34_PATCH_ACCEPTED_AND_PUSHED / AUDIT_FIXES_APPLIED / RESUME_SCHEDULING_DEFERRED
+status: C_PR34_MERGED_TO_MAIN / D_AUDIT_GATE_CLOSED / D_BASELINE_SYNCED / RESUME_SCHEDULING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A_JOINT_ACCEPTANCE_CODE_PUSHED_VERIFIED / MAIN_C_D_B_HEADS_UNCHANGED
-  published_code_commit: 9599f57d65ffca0a4fd2403a4052579841f50dac
+  push_status: D_FRONTEND_FIX_PUSHED_SSH_VERIFIED / SOURCE_BRANCHES_UNCHANGED
+  published_code_commit: a2c68e67b978c560e0dc5e30e3dbafb9b4cdf490
+  joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
-  inspected_branch: origin/pr34
-  working_branch: codex/a-single-scene-joint-acceptance-20260930
-  inspected_commit: c580323571171c8de40d45d5a411b99745ad2da6
+  inspected_branch: origin/codex/frontend-integration
+  working_branch: codex/a-d-frontend-audit-20261001
+  inspected_commit: 29a935c3626d1b32383a5bead17375efc29eecc0
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-single-scene-joint-acceptance-20260930
+  remote_branch: codex/a-d-frontend-audit-20261001
   pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
   pr_creation: PR31_MERGED
@@ -241,16 +242,35 @@ a_review_acceptance:
   persistence: C_ATOMIC_ADAPTER_PENDING
   http_receipt_replay: C_PENDING / CORE_REJECTS_DUPLICATE_DECISIONS
   handoff: notes/requirements/A_P0_REVIEW_RUNTIME_CONTRACT.md
+next_stage_coordination:
+  status: EXECUTION_PLAN_DOCUMENTED / OWNER_ACKNOWLEDGEMENTS_PENDING
+  plan: notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md
+  batch_1: C_D_FIX_ACCEPTANCE_AND_DEPENDENCY_MERGE
+  batch_2: A_ORCHESTRATION_AND_VALIDATION / C_RUNTIME_AND_ATOMIC_PUBLICATION / D_REAL_API_ACCEPTANCE
+  ac_internal_contract: CONFIRMATION_REQUIRED_BEFORE_IMPLEMENTATION
+  validation_artifact_binding: DESIGN_REQUIRED / CURRENT_RESULTS_VALIDATION_IS_NULL
+  production_implementation: NOT_IMPLEMENTED_BY_THIS_DOCUMENT_TASK
 d_frontend:
-  branch: codex/d-frontend-recovery
-  pr: 25
-  audited_commit: 66c67e022cffdd6541be53cc26b5814925f19275
-  merge_commit: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
-  status: ENGINEERING_CHAIN_RECOVERED / MERGED_MAIN_VERIFIED / MOCK_FIRST
-  closed_blockers: [LOCKFILE, NPM_CI, BUILD, LINT, VITEST, PLAYWRIGHT, OPENAPI_GENERATION, DEPENDENCY_AUDIT]
-  open_blockers: []
-  real_api_integration: BLOCKED_BY_MISSING_P0_ENDPOINTS
-  merged: true
+  source_branch: codex/frontend-integration
+  fix_branch: codex/a-d-frontend-audit-20261001
+  pr: NOT_INDEPENDENTLY_VERIFIED
+  audited_commit: 29a935c3626d1b32383a5bead17375efc29eecc0
+  joint_acceptance_dependency: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
+  source_behind_main: 100
+  source_ahead_main: 4
+  previous_recovery_pr: 25
+  previous_recovery_merge: d856e4daf6ad2b348ce729ee06805cbdf0ad9837
+  status: FRONTEND_LOCAL_ACCEPTANCE_PASS / NOT_MERGED_MAIN
+  closed_blockers: [CANONICAL_OPENAPI, REAL_REVIEW_QUEUE, DECISION_ID, EXPLICIT_RESUME, DRAWER_LOOP, NULL_VALIDATION, STALE_PROJECT_DATA, DEPENDENCY_AUDIT, ROLEBOOK_EXPORT_FALLBACK]
+  open_blockers: [C_A_BASELINE_MERGE, PRODUCTION_ADAPT_SCHEDULING, TRUE_API_E2E, REMOTE_CI_VERIFICATION]
+  real_api_integration: FIVE_ENDPOINT_CLIENT_WIRED / PRODUCTION_E2E_NOT_PROVEN
+  frontend_tests: 186_PASSED
+  browser_tests: 4_PASSED_ROUTE_SIMULATION
+  python_tests: 482_PASSED_16_SKIPPED
+  lint: ZERO_ERRORS_ZERO_WARNINGS
+  npm_audit: ZERO_VULNERABILITIES
+  report: notes/reviews/A_D_FRONTEND_AUDIT_2026-10-01.md
+  merged: false
   blocks_a2: false
 parallel_batch:
   b_prompt_feasibility: PR22_MERGED / STOP_PROMPT_ONLY
@@ -649,8 +669,9 @@ production code。
 - [x] Generate types deterministically from the published OpenAPI
 - [x] Recover from latest main and pass A integration audit
 
-状态：`ENGINEERING_CHAIN_RECOVERED / PR25_MERGED_MAIN_VERIFIED / MOCK_FIRST`。真实 API 接入仍
-等待 C/A 发布结构、剧本、角色本和导出 endpoints；当前不得把 mock 页面声称为端到端系统。
+历史 recovery 通过 PR #25 合并。最新增量（2026-10-01）：D 新交付 `29a935c` 已由 A
+在隔离集成分支修复五端点契约、真实复核与展示路径，本地门禁通过。待 D 审查接收和
+C/A 先决基线合并；浏览器 route simulation 不等于生产端到端系统，导出仍为本地功能。
 
 # 7. First Vertical Slice Acceptance
 
@@ -735,6 +756,12 @@ Evidence Coverage       target ≈ 0.95+
 | Team Git mistakes | HIGH initially | A | practice before real coding |
 
 # 12. Current Blockers
+
+2026-10-01 增量：A 已审计 D 新分支 `codex/frontend-integration@29a935c`，修复正式
+OpenAPI、真实复核队列、decision_id、显式 resume、Drawer 循环、旧异步覆盖、null
+validation 与缺失角色本导出。本地前端 186、浏览器 4、Python 482 passed / 16 skipped。
+修复分支吸收 C/A `fc2821a`，不是 main 已合并；C 原 head 的修复接收、生产 ADAPT
+调度/原子发布与真实 API 浏览器联调仍未完成，远端 CI/审批未独立验证。以下为历史记录。
 
 2026-09-30 增量：C PR #34 的原子 review 保存和响应模型已通过本地验收，但合法改派漏传
 CorrectionRule.type，空 decision_id 改派返回 500；两点已在 A 分支修复，C 原 head
@@ -830,9 +857,15 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **先让 C 吸收 A 单场景联合验收分支中的改派/decision_id 修复并通过 PR #34 远端门禁，
-> 再由 A/C 接单场景生产调度，D 基于正式 OpenAPI 接线。B PR #36 重新签字独立等待；
-> 当前只完成离线联合验收，不标记完整章节闭环或 v0.2 实现完成。**
+> **先让 C 接收 A 联合验收 `fc2821a` 的改派/decision_id 修复，经 PR #34 门禁进入 main；
+> 然后 D 审查接收 `codex/a-d-frontend-audit-20261001` 的前端 delta、更新基线并取得远端
+> CI 凭证。代码下一优先级是 C/A 单场景生产调度与原子结果发布，再做真实 API 浏览器
+> 验收。B PR #36 重新签字独立等待；不标记完整章节闭环或 v0.2 已完成，不直接合并 main。**
+
+具体执行顺序与 Owner 见
+`notes/handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md`。C/D 现在接收验收；A 可在
+独立新开发分支准备契约、fixture 和测试，但调度/存储接线必须先确认共同接口，不在
+现有修复分支继续混入新实现。本文档任务没有实际启动第二批编码。
 
 # 14. Update Log
 
@@ -852,7 +885,39 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   漏洞，lint/build/vitest 27 通过、OpenAPI 无漂移；本地 Python 门禁 481 passed /
   16 skipped、Ruff、compileall、pip check 全通过。本地未跑 Playwright（CI ubuntu
   自带 Chromium 执行），该门禁以远端 CI 结果为准。
-- resume 真实 Provider 调度、validation artifact 物化仍为第二批范围，未随本批实现。
+- [D 同步补充] 同日后半：C PR #34 第一批经正式流程合入 main（`0f5fa34`，含
+  `9599f57`、`fc2821a` 与依赖安全修复 `4bba4aa`）；D 按 `C_D_NEXT_STEPS_2026-10-08`
+  关闭 PR #38 依赖安全门禁——`@typescript-eslint/*` 7.18.0 → 8.71.1 +
+  `overrides.source-map-js@^1.2.2`，基于整合后的 package.json 重新生成唯一锁文件，
+  `npm audit` 0 vulnerabilities（提交 `c2371d9`）；随后同步 main、按事实整合本文件
+  与锁文件冲突（不整份取任一侧）。真实 resume Provider 调度、validation artifact
+  物化仍为第二批范围，未随本轮实现；D 真后端浏览器验收待 C 运行接入 PR 就绪后执行。
+- [D lint 修复 + 全量门禁验证] 同日晚间：升级 ts-eslint 8.71.1 后暴露的前端 lint
+  异常全部收敛——删除 client.ts MOCK-ONLY/DEMO 段 8 处裸参数表达式语句；7 处
+  未使用参数按 `argsIgnorePattern: ^_` 加 `_` 前缀；EvidenceLevelTag /
+  TransformationBadge 的 KNOWN_* 数组改为纯类型字面量。提交 `a005640`（在
+  `492d679` merge 之上，3 文件 +9/−19）。全量门禁复验：lint 0 errors / 0 warnings、
+  `npm ci` + `npm audit` 0 vulnerabilities、vitest 13 files / 186 tests passed、
+  tsc + vite build 通过、OpenAPI 契约由真实 `apps.api.main.app.openapi()` 再生成
+  零漂移、Playwright e2e 4 passed、pytest 482 passed / 16 skipped、ruff clean、
+  compileall / pip check 通过、`git diff --check` 干净。
+
+## 2026-10-01
+
+- 补充完整 A/C/D 执行安排：第一批接收修复、第二批生产闭环、A/C 目录与接口边界、
+  validation 当前为 null 的接线缺口、合并顺序、验收矩阵、通知和 Agent 提示词。
+  已核实源分支 refs 未变化；本轮仅文档，不改运行代码，不执行付费调用或代为合并。
+- 检查 D 新交付 `29a935c`，与 main 相差 100 behind / 4 ahead；隔离分支吸收 C/A
+  联合验收基线，不覆盖原工作树用户文件、不修改成员源分支或 main。
+- 关闭本报告列出的契约/队列/幂等/继续执行/循环/异步覆盖/null/导出阻断，未引入
+  新 Domain、Prompt、调度实现或 v0.2 规则；还原版权资料与 .workbuddy ignore 保护。
+- 验证：186 前端测试、4 Chromium route simulation、482 Python passed / 16 skipped；
+  lint 0 errors / 0 warnings，build、Ruff、compileall、pip check、OpenAPI 稳定性通过，
+  npm audit 0 vulnerabilities。保留大 chunk 和上游 deprecation 警告，不冒充远端 CI。
+- 新增审计报告与 AI_HANDOFF，更新前端 README 和全局 Next Action；真实生产调度、
+  原子发布、刷新恢复、C/A 合并与远端验收仍在后续范围。
+- 实现提交 `a2c68e6` 推送到独立 A 修复分支，经 SSH refs 核实；main、D `29a935c`、
+  C `c580323` 和 B `0211131` 均未改变。提交后再次生成 OpenAPI，无 tracked diff。
 
 ## 2026-09-30
 

@@ -25,6 +25,9 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 当前 runtime handoff：
 
+- [AI 交接入口：当前结论与下一步](AI_HANDOFF.md)
+- [A/C/D 下一阶段分工、接收与联合验收安排 — 2026-10-01](handoffs/A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md)
+- [A 对 D 新前端的审计与修复 — 2026-10-01](reviews/A_D_FRONTEND_AUDIT_2026-10-01.md)
 - [C Runtime Alignment Follow-up](handoffs/C_RUNTIME_ALIGNMENT_FOLLOWUP.md)
 - [A Mainline Integration Handoff — 2026-09-23](handoffs/a-mainline-integration-2026-09-23.md)
 - [A 单场景联合验收与 C/D 交接 — 2026-09-30](handoffs/A_SINGLE_SCENE_JOINT_ACCEPTANCE_2026-09-30.md)

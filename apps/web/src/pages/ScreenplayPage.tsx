@@ -1,34 +1,121 @@
-﻿import { useState } from 'react'
-import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip } from 'antd'
+import { useState, useEffect } from 'react'
+import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip, Spin, message, Result } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
   FileTextOutlined, ScissorOutlined,
 } from '@ant-design/icons'
-import { mockScreenplay, mockCharacters, mockSourceSpans } from '@/mock/data'
+import { useParams } from 'react-router-dom'
+import { useStore } from '@/store/useStore'
+import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
-import type { MockScreenplayBlock, MockBlockType } from '@/mock/types'
+import type { ScreenplayBlockVM, ScreenplayBlockTypeVM, SourceSpanVM } from '@/types/viewModels'
 
 const { Title, Text } = Typography
 
-const blockStyleMap: Record<MockBlockType, { fontWeight: string; fontSize: string; padding: string; color: string }> = {
+const blockStyleMap: Record<ScreenplayBlockTypeVM, { fontWeight: string; fontSize: string; padding: string; color: string; fontStyle?: string }> = {
   heading: { fontWeight: '700', fontSize: '16px', padding: '16px 0 8px', color: '#6c8aff' },
   action: { fontWeight: '400', fontSize: '14px', padding: '4px 0', color: '#9499a8' },
   dialogue: { fontWeight: '400', fontSize: '14px', padding: '4px 0 4px 16px', color: '#e2e4ea' },
   voice_over: { fontWeight: '400', fontSize: '14px', padding: '4px 0 4px 16px', color: '#f0a868' },
+  parenthetical: { fontWeight: '400', fontSize: '13px', padding: '2px 0 2px 32px', color: '#b8bdd1', fontStyle: 'italic' },
+  transition: { fontWeight: '600', fontSize: '12px', padding: '2px 0', color: '#8a90a3', fontStyle: 'normal' },
 }
 
 export default function ScreenplayPage() {
-  const screenplay = mockScreenplay
+  const { projectId } = useParams<{ projectId: string }>()
+  const {
+    currentRun,
+    currentSourceId,
+    screenplay,
+    screenplayLoading,
+    screenplayNotAvailable,
+    characters,
+    charactersLoading,
+    charactersNotAvailable,
+    sourceSpans,
+    sourceSpansLoading,
+    loadRunResults,
+    loadStoryStructure,
+    loadSourceSpans,
+    error: runtimeError,
+  } = useStore()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [selectedSceneIdx, setSelectedSceneIdx] = useState(0)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
 
-  const scene = screenplay.scenes[selectedSceneIdx]
-  const sceneCast = scene?.cast_ids.map((id) => mockCharacters.find((c) => c.id === id)).filter(Boolean) ?? []
+  useEffect(() => {
+    if (!projectId) return
+    const loadData = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        // Runtime five-endpoint consumption via store (see ComparePage for detail):
+        // run results → screenplay, structure snapshot → characters,
+        // source spans endpoint → evidence for the uploaded document.
+        const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
+        const sourceId = currentSourceId ?? ''
+        await Promise.all([
+          loadRunResults(runId),
+          loadStoryStructure(runId),
+          loadSourceSpans(projectId, sourceId),
+        ])
 
-  const renderBlock = (block: MockScreenplayBlock) => {
+        const state = useStore.getState()
+        if (state.screenplayNotAvailable || state.charactersNotAvailable) {
+          setLoading(false)
+          return
+        }
+
+      } catch (err) {
+        const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+        if (!isNotAvailable) {
+          const msg = err instanceof Error ? err.message : '加载剧本失败'
+          setError(msg)
+          message.error(msg)
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [projectId, currentRun?.runId, currentSourceId, loadRunResults, loadStoryStructure, loadSourceSpans])
+
+  if (loading || screenplayLoading || charactersLoading || sourceSpansLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (screenplayNotAvailable || charactersNotAvailable) {
+    return (
+      <div className="page-container" style={{ paddingTop: 80 }}>
+        <Result
+          status="info"
+          title="该功能暂未接通后端"
+          subTitle="剧本生成功能正在开发中，敬请期待"
+        />
+      </div>
+    )
+  }
+
+  if (error || runtimeError || !screenplay || !characters || characters.length === 0) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Empty description={error || runtimeError || '剧本尚未就绪，请先完成复核并继续生成'} />
+      </div>
+    )
+  }
+
+  const scene = screenplay.scenes[selectedSceneIdx]
+  const sceneCast = scene?.cast_ids.map((id) => characters.find((c) => c.id === id)).filter(Boolean) ?? []
+
+  const renderBlock = (block: ScreenplayBlockVM) => {
     const style = blockStyleMap[block.block_type]
-    const speaker = block.speaker_id ? mockCharacters.find((c) => c.id === block.speaker_id) : null
+    const speaker = block.speaker_id ? characters.find((c) => c.id === block.speaker_id) : null
     const isActive = block.id === selectedBlockId
 
     return (
@@ -87,9 +174,9 @@ export default function ScreenplayPage() {
   }))
 
   const selectedBlock = scene?.blocks.find((b) => b.id === selectedBlockId)
-  const blockEvidence = selectedBlock?.source_span_ids
-    .map((id) => mockSourceSpans.find((s) => s.id === id))
-    .filter(Boolean) ?? []
+  const blockEvidence: SourceSpanVM[] = selectedBlock?.source_span_ids
+    .map((id) => sourceSpans.find((s) => s.id === id))
+    .filter((s): s is SourceSpanVM => Boolean(s)) ?? []
 
   return (
     <div className="page-container">
@@ -168,9 +255,9 @@ export default function ScreenplayPage() {
                   </div>
                   <Space direction="vertical" size="small" style={{ width: '100%' }}>
                     {blockEvidence.map((span) => (
-                      <div key={span!.id} className="span-highlight" style={{ display: 'block' }}>
-                        <Text type="secondary" style={{ fontSize: 10 }}>{span!.id}</Text>
-                        <div style={{ fontSize: 12 }}>{span!.text}</div>
+                      <div key={span.id} className="span-highlight" style={{ display: 'block' }}>
+                        <Text type="secondary" style={{ fontSize: 10 }}>{span.id}</Text>
+                        <div style={{ fontSize: 12 }}>{span.text}</div>
                       </div>
                     ))}
                     {blockEvidence.length === 0 && (

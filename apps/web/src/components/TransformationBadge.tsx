@@ -1,7 +1,8 @@
 import { Tooltip } from 'antd'
-import type { MockTransformationType } from '@/mock/types'
 
-const config: Record<MockTransformationType, { className: string; label: string; desc: string }> = {
+type TransformType = 'QUOTE' | 'PARAPHRASE' | 'VISUALIZE' | 'COMPRESS' | 'ADDITION'
+
+const config: Record<TransformType, { className: string; label: string; desc: string }> = {
   QUOTE: { className: 'tf-QUOTE', label: 'QUOTE', desc: '保留原句' },
   PARAPHRASE: { className: 'tf-PARAPHRASE', label: 'PARAPHRASE', desc: '改写' },
   VISUALIZE: { className: 'tf-VISUALIZE', label: 'VISUALIZE', desc: '视觉化' },
@@ -10,12 +11,17 @@ const config: Record<MockTransformationType, { className: string; label: string;
 }
 
 interface Props {
-  type: MockTransformationType
+  /** transformation_type from the contract (string) — unknown values render as plain text */
+  type: string
   rationale?: string | null
 }
 
 export default function TransformationBadge({ type, rationale }: Props) {
-  const c = config[type]
+  const c = config[type as TransformType] ?? {
+    className: 'tf-OTHER',
+    label: type || 'UNKNOWN',
+    desc: '未知变换类型',
+  }
   return (
     <Tooltip title={rationale ? `${c.desc}：${rationale}` : c.desc}>
       <span

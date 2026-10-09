@@ -3,12 +3,12 @@
  *
  * ⚠️  IMPORTANT ⚠️
  *
- * 这些类型只描述 mock UI fixture / view model，
- * NOT canonical Domain Contract，也不得用于真实 API 边界。
+ * 这些类型是前端 mock-first 开发阶段的临时定义，
+ * NOT canonical Domain Contract。
  *
  * 正式类型将从后端 OpenAPI 生成（FastAPI → openapi.json → TypeScript）。
- * 字段和值可以为展示目的与 Domain 不同；接入真实 API 时必须通过
- * generated OpenAPI types + 显式 adapter 转换，不能直接复用本文件。
+ * 当前字段尽量与 Domain Contract v0.1.2 对齐，
+ * 但可能存在漂移，接入真实 API 时需以生成类型为准。
  *
  * 状态：PROVISIONAL / MOCK
  * 目标替换来源：C 提供的 OpenAPI generated client
@@ -71,7 +71,13 @@ export type MockIssueSeverity = 'error' | 'warning' | 'info'
 export type MockExportFormat = 'docx' | 'markdown' | 'json'
 export type MockExportScope = 'screenplay' | 'rolebook' | 'full'
 
-// ============= UI fixture/view-model objects (MOCK / PROVISIONAL) =============
+// ============= Domain-like Objects (MOCK / PROVISIONAL) =============
+// 字段尽量与 Domain v0.1.2 对齐：
+// - schema_version = "0.1"
+// - Character.canonical_name
+// - StoryStructure.dialogues
+// - ScreenplayBlock.id
+// - SourceSpan.original_text / normalized_text
 
 export interface MockProject {
   id: string
@@ -101,7 +107,7 @@ export interface MockSourceSpan {
 
 export interface MockCharacter {
   id: string
-  /** UI 展示所用的规范名 fixture。 */
+  /** 正式规范名（对齐 Domain v0.1.2） */
   canonical_name: string
   /** 展示用名称（等价于 canonical_name，便于组件使用） */
   name: string
@@ -134,7 +140,7 @@ export interface MockScene {
 export interface MockDialogueLine {
   id: string
   scene_id: string
-  /** UI fixture 中 CHARACTER 类型的台词具有 speaker_id。 */
+  /** CHARACTER 类型的台词 speaker_id 非空（对齐 Domain v0.1.2） */
   speaker_id: string
   speaker_type: MockSpeakerType
   text: string
@@ -147,7 +153,7 @@ export interface MockDialogueLine {
 }
 
 export interface MockScreenplayBlock {
-  /** UI fixture identifier. */
+  /** 对齐 Domain v0.1.2: 使用 id 而非 block_id */
   id: string
   scene_id: string
   block_type: MockBlockType
@@ -158,7 +164,7 @@ export interface MockScreenplayBlock {
   source_span_ids: string[]
   transformation_type: MockTransformationType
   confidence: number
-  /** UI 用于展示无原文证据变换的说明。 */
+  /** ADDITION 块必须有 rationale（对齐 Evidence 规则） */
   rationale: string | null
 }
 
@@ -170,7 +176,7 @@ export interface MockScreenplayScene {
 }
 
 export interface MockScreenplay {
-  /** Mock fixture schema marker; not an API contract declaration. */
+  /** 对齐 Domain v0.1.2 */
   schema_version: '0.1'
   project_id: string
   version: number
@@ -243,8 +249,8 @@ export interface MockValidationReport {
  * Mock Run 状态
  *
  * ⚠️ PROVISIONAL — 不代表正式 A2 Agent Contract
- * 正式设计要求 Phase + Task 分离；此处仍只用于 mock UI 展示。
- * 真实 API 接入必须使用 generated type 和显式 adapter。
+ * 正式设计要求 Phase + Task 分离，此处仅用于 mock UI 展示
+ * 等 A2 完成、C OpenAPI 更新后，用 generated type 替换
  */
 export interface MockRunEvent {
   run_id: string
@@ -277,13 +283,13 @@ export interface MockAgentRun {
 // ============= Story Structure (aggregate) =============
 
 export interface MockStoryStructure {
-  /** Mock fixture schema marker; not an API contract declaration. */
+  /** 对齐 Domain v0.1.2 */
   schema_version: '0.1'
   project_id: string
   version: number
   characters: MockCharacter[]
   scenes: MockScene[]
-  /** UI fixture dialogue collection. */
+  /** 对齐 Domain v0.1.2: dialogues 而非 dialogue_lines */
   dialogues: MockDialogueLine[]
   source_spans: MockSourceSpan[]
 }

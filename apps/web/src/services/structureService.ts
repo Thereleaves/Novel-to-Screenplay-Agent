@@ -1,21 +1,39 @@
-import type { MockStoryStructure, MockSourceSpan, MockCharacter, MockDialogueLine } from '@/mock/types'
-import { mockStoryStructure, mockSourceSpans, mockCharacters, mockDialogueLines } from '@/mock/data'
+import {
+  getRunStructure as apiGetRunStructure,
+  getSourceSpans as apiGetSourceSpans,
+  getRunResults as apiGetRunResults,
+} from '@/api/client'
+import {
+  toStructureVM,
+  toSourceSpansVM,
+  toRunResultsVM,
+} from '@/adapters'
+import type {
+  StructureVM,
+  SourceSpansVM,
+  RunResultsVM,
+} from '@/types/viewModels'
 
-export function getStoryStructure(projectId?: string): MockStoryStructure {
-  if (projectId && mockStoryStructure.project_id !== projectId) {
-    return { ...mockStoryStructure, project_id: projectId }
-  }
-  return mockStoryStructure
+/**
+ * Structure Service — thin adapter layer.
+ *
+ * Pages consume view models ONLY.  Each service function calls the Runtime
+ * five-endpoint client (which returns the **generated** contract DTOs) then
+ * converts through `@/adapters` into UI shapes.  No hand-written second
+ * contract lives here.
+ */
+
+export function getStoryStructure(runId: string): Promise<StructureVM> {
+  return apiGetRunStructure(runId).then(toStructureVM)
 }
 
-export function getSourceSpans(): MockSourceSpan[] {
-  return mockSourceSpans
+export function getSourceSpans(
+  projectId: string,
+  sourceId: string,
+): Promise<SourceSpansVM> {
+  return apiGetSourceSpans(projectId, sourceId).then(toSourceSpansVM)
 }
 
-export function getCharacters(): MockCharacter[] {
-  return mockCharacters
-}
-
-export function getDialogueLines(): MockDialogueLine[] {
-  return mockDialogueLines
+export function getRunResults(runId: string): Promise<RunResultsVM> {
+  return apiGetRunResults(runId).then(toRunResultsVM)
 }

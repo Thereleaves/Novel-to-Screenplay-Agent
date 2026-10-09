@@ -1,38 +1,146 @@
-﻿import { useState } from 'react'
-import { Card, Row, Col, Typography, Space, Tag, Tooltip, Alert, Button } from 'antd'
+import { useState, useEffect } from 'react'
+import { Card, Row, Col, Typography, Space, Tag, Empty, Tooltip, Alert, Button, Spin, message, Result } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
   WarningOutlined, ExclamationCircleOutlined, InfoCircleOutlined,
   DownloadOutlined,
 } from '@ant-design/icons'
-import { mockScreenplay, mockSourceSpans, mockValidationReport, mockCharacters, mockRolebookSuwan } from '@/mock/data'
+import { useParams } from 'react-router-dom'
+import { useStore } from '@/store/useStore'
+import { ApiError } from '@/api/client'
 import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
-import type { MockScreenplayBlock } from '@/mock/types'
+import type { ScreenplayBlockVM, SourceSpanVM } from '@/types/viewModels'
 
 const { Text } = Typography
 
 export default function ComparePage() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const {
+    currentRun,
+    currentSourceId,
+    screenplay,
+    screenplayLoading,
+    screenplayNotAvailable,
+    validationReport,
+    validationLoading,
+    validationNotAvailable,
+    rolebooks,
+    rolebookLoading,
+    rolebookNotAvailable,
+    characters,
+    charactersLoading,
+    charactersNotAvailable,
+    sourceSpans,
+    sourceSpansLoading,
+    loadRunResults,
+    loadStoryStructure,
+    loadSourceSpans,
+    error: runtimeError,
+  } = useStore()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [selectedSpanId, setSelectedSpanId] = useState<string | null>(null)
   const [showExport, setShowExport] = useState(false)
 
-  const allBlocks = mockScreenplay.scenes.flatMap((s) => s.blocks)
+  useEffect(() => {
+    if (!projectId) return
+    const loadData = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        // Runtime five-endpoint consumption via store:
+        // - getRunResults → screenplay / validationReport / rolebooks
+        // - getRunStructure → characters (via the structure snapshot)
+        // - getSourceSpans  → original-text spans for the uploaded source.
+        // With no scheduled run (no runId) the store sets the *NotAvailable
+        // flags so this page shows "暂未接通" instead of claiming completion.
+        const runId = currentRun?.projectId === projectId ? currentRun.runId : ''
+        const sourceId = currentSourceId ?? ''
+        await Promise.all([
+          loadRunResults(runId),
+          loadStoryStructure(runId),
+          loadSourceSpans(projectId, sourceId),
+        ])
+
+        const state = useStore.getState()
+        if (
+          state.screenplayNotAvailable ||
+          state.validationNotAvailable ||
+          state.rolebookNotAvailable ||
+          state.storyStructureNotAvailable ||
+          state.charactersNotAvailable
+        ) {
+          setLoading(false)
+          return
+        }
+
+      } catch (err) {
+        const isNotAvailable = err instanceof ApiError && err.isFeatureNotAvailable
+        if (!isNotAvailable) {
+          const msg = err instanceof Error ? err.message : '加载对照数据失败'
+          setError(msg)
+          message.error(msg)
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [projectId, currentRun?.runId, currentSourceId, loadRunResults, loadStoryStructure, loadSourceSpans])
+
+  if (loading || screenplayLoading || validationLoading || charactersLoading || rolebookLoading || sourceSpansLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Spin tip="加载中..." />
+      </div>
+    )
+  }
+
+  if (
+    validationNotAvailable ||
+    screenplayNotAvailable ||
+    rolebookNotAvailable ||
+    charactersNotAvailable
+  ) {
+    return (
+      <div className="page-container" style={{ paddingTop: 80 }}>
+        <Result
+          status="info"
+          title="该功能暂未接通后端"
+          subTitle="原文对照与验证功能正在开发中，敬请期待"
+        />
+      </div>
+    )
+  }
+
+  if (error || runtimeError || !screenplay || !characters || characters.length === 0) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
+        <Empty description={error || runtimeError || '剧本尚未就绪，请先完成复核并继续生成'} />
+      </div>
+    )
+  }
+
+  const allBlocks = screenplay.scenes.flatMap((s) => s.blocks)
 
   const selectedBlock = allBlocks.find((b) => b.id === selectedBlockId)
-  const selectedSpan = mockSourceSpans.find((s) => s.id === selectedSpanId)
+  const selectedSpan: SourceSpanVM | undefined = sourceSpans.find((s) => s.id === selectedSpanId)
 
   const blockSpanIds = selectedBlock?.source_span_ids ?? []
   const relatedBlocks = selectedSpan
     ? allBlocks.filter((b) => b.source_span_ids.includes(selectedSpan.id))
     : []
 
-  const issues = mockValidationReport.issues
+  const issues = validationReport?.issues ?? []
 
-  const renderBlock = (block: MockScreenplayBlock) => {
+  const renderBlock = (block: ScreenplayBlockVM) => {
     const isHighlighted = selectedSpan && block.source_span_ids.includes(selectedSpan.id)
     const isSelected = block.id === selectedBlockId
     const speaker = block.speaker_id
+      ? characters.find((c) => c.id === block.speaker_id)
+      : null
 
     return (
       <div
@@ -67,11 +175,17 @@ export default function ComparePage() {
         {block.block_type === 'action' && (
           <Text type="secondary" style={{ fontSize: 13 }}>{block.text}</Text>
         )}
+        {block.block_type === 'parenthetical' && (
+          <Text type="secondary" style={{ fontSize: 13, fontStyle: 'italic' }}>（{block.text}）</Text>
+        )}
+        {block.block_type === 'transition' && (
+          <Text strong style={{ fontSize: 12, color: '#b8bdd1' }}>{block.text}</Text>
+        )}
         {block.block_type === 'dialogue' && (
           <div>
             {speaker && (
               <Text style={{ fontSize: 12, color: '#6c8aff' }}>
-                {block.speaker_id}：
+                {speaker.name}：
               </Text>
             )}
             <Text>{block.text}</Text>
@@ -80,7 +194,7 @@ export default function ComparePage() {
         {block.block_type === 'voice_over' && (
           <div>
             <Text style={{ fontSize: 12, color: '#f0a868' }}>
-              {block.speaker_id}（旁白）：
+              {speaker?.name ?? block.speaker_id}（旁白）：
             </Text>
             <Text style={{ color: '#f0a868' }}>{block.text}</Text>
           </div>
@@ -118,10 +232,10 @@ export default function ComparePage() {
 
       {showExport && (
         <ExportPanel
-          screenplay={mockScreenplay}
-          characters={mockCharacters}
-          rolebook={mockRolebookSuwan}
-          projectId="proj_demo"
+          screenplay={screenplay}
+          characters={characters}
+          rolebooks={rolebooks}
+          projectId={projectId ?? 'proj_demo'}
         />
       )}
 
@@ -142,7 +256,7 @@ export default function ComparePage() {
             styles={{ body: { maxHeight: 600, overflow: 'auto' } }}
           >
             <Space direction="vertical" size="small" style={{ width: '100%' }}>
-              {mockSourceSpans.map((span) => {
+              {sourceSpans.map((span) => {
                 const isHighlighted = blockSpanIds.includes(span.id)
                 const isSelected = span.id === selectedSpanId
                 const relatedCount = allBlocks.filter((b) =>
@@ -196,7 +310,7 @@ export default function ComparePage() {
               />
             ) : null}
             <Space direction="vertical" size="small" style={{ width: '100%' }}>
-              {mockScreenplay.scenes.map((scene) => (
+              {screenplay.scenes.map((scene) => (
                 <div key={scene.id}>
                   {scene.blocks.map(renderBlock)}
                 </div>
@@ -213,6 +327,7 @@ export default function ComparePage() {
             styles={{ body: { maxHeight: 600, overflow: 'auto' } }}
           >
             <Space direction="vertical" size="small" style={{ width: '100%' }}>
+              {!validationReport && <Text type="secondary">校验报告尚未就绪</Text>}
               {issues.map((issue, idx) => {
                 const colorMap = {
                   error: 'red',
