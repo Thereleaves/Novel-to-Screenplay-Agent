@@ -18,15 +18,15 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A_JOINT_ACCEPTANCE_CODE_PUSHED_VERIFIED / MAIN_C_D_B_HEADS_UNCHANGED
-  published_code_commit: 9599f57d65ffca0a4fd2403a4052579841f50dac
+  push_status: A_CANDIDATE_CODE_PUSHED / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  published_code_commit: ac3f035762d8c4a1f3034aa049cadbd9fbce1a6a
   inspected: true
   default_branch: main
-  inspected_branch: origin/pr34
-  working_branch: codex/a-single-scene-joint-acceptance-20260930
-  inspected_commit: c580323571171c8de40d45d5a411b99745ad2da6
+  inspected_branch: origin/codex/a-single-scene-joint-acceptance-20260930
+  working_branch: codex/a-single-scene-orchestration-20261001
+  inspected_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-single-scene-joint-acceptance-20260930
+  remote_branch: codex/a-single-scene-orchestration-20261001
   pr_status: PR27_PR29_PR30_PR31_PR32_PR33_MERGED
   pr_query_status: MAIN_ANCESTRY_VERIFIED / PR31_MERGED_VERIFIED
   pr_creation: PR31_MERGED
@@ -584,6 +584,12 @@ Stretch:
 
 ## A5 — Integration
 
+2026-10-01 增量：A 内部 `execute_single_scene()` 已完成 ADAPT → DERIVE → VERIFY，
+返回完整但未发布的候选包。新增 45 测试；全量 526 passed / 16 skipped。
+生产 resume 仍未调用该入口，原子发布和 validation/run 绑定待 C 确认接入；
+不宣称完整生产闭环、多场景或真实模型验证已完成。材料见
+`notes/handoffs/A_SINGLE_SCENE_ORCHESTRATION_2026-10-01.md`。
+
 2026-09-30：在 C PR #34 基线的 A 隔离分支完成 HTTP 复核/receipt → 新 Session 读回 →
 显式 resume → 测试直接调用 VS1B → 角色本派生/确定性校验 → 测试保存 → HTTP results
 的离线联合验收，新增 12 项测试；全量 481 passed / 16 skipped。生产 resume 调度、并发领取
@@ -830,9 +836,10 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-> **先让 C 吸收 A 单场景联合验收分支中的改派/decision_id 修复并通过 PR #34 远端门禁，
-> 再由 A/C 接单场景生产调度，D 基于正式 OpenAPI 接线。B PR #36 重新签字独立等待；
-> 当前只完成离线联合验收，不标记完整章节闭环或 v0.2 实现完成。**
+> **C 验收上一轮后端修复后，确认并接入 A 已实现的单场景候选契约，完成 claim、
+> 精确版本加载、发布前 CAS、原子结果发布及同 run 校验报告绑定。A 维护契约并审计
+> C 的新交付；D 先验收独立前端修复、后做真实 results 联调。未取得 C/D 确认或新提交；
+> 不抢改 C/D 代码、不将候选成功当作持久化成功。B PR #36 继续独立等待。**
 
 # 14. Update Log
 
@@ -853,6 +860,19 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
   16 skipped、Ruff、compileall、pip check 全通过。本地未跑 Playwright（CI ubuntu
   自带 Chromium 执行），该门禁以远端 CI 结果为准。
 - resume 真实 Provider 调度、validation artifact 物化仍为第二批范围，未随本批实现。
+## 2026-10-01
+
+- 用户已把完整 A/C/D 分工文档发给组员；没有将发送通知等同于组员确认接收。
+- 查询远端 main/C/D 源分支没有新提交，从后端 `fc2821a` 创建独立 A 工作树/分支，
+  避免依赖未合入的 D UI，也保留原工作树用户 notes 的全部未提交改动。
+- 新增 A-owned typed candidate pipeline、原创合成 fixture 和 45 失败/成功门禁测试，
+  只接受整个结构为一个场景；不改 C storage/API、共享 Domain/Prompt 或前端。
+- 通过全量 526 passed / 16 skipped、Ruff、compileall、pip check 与 diff 检查。
+- 功能 `6004aa9`、调用计数修复 `ac3f035` 已推送本 A 分支；新增 AI_HANDOFF、
+  内部契约和 C 接入 handoff。实际 logical dispatch 计数与第二次调用拒绝有回归证明。
+- READY_TO_PUBLISH 仍为 VERIFY/RUNNING；生产 resume、原子发布、validation 绑定
+  与 D 真后端验收未完成，没有新 PR、远端 CI 或 main merge 的完成声明。
+
 
 ## 2026-09-30
 
