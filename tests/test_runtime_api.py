@@ -35,7 +35,26 @@ def runtime_env(tmp_path, monkeypatch):
     engine = create_engine(f"sqlite:///{tmp_path / 'runtime.db'}")
     Base.metadata.create_all(engine)
     data_dir = tmp_path / "artifacts"
-    monkeypatch.setattr(runtime, "settings", replace(settings, project_data_dir=str(data_dir)))
+    # 后台执行线程使用全局 get_session() 工厂；把全局引擎指向本测试的临时库，
+    # 使生产链（resume 派发 → 后台 Session）与请求级 override 使用同一数据库。
+    # 注意：TestClient 的 lifespan 会用 settings.database_url 再次 init_db，
+    # 因此必须 monkeypatch settings 的 database_url，否则后台线程与请求会
+    # 各自连接不同的数据库文件。
+    db_url = f"sqlite:///{(tmp_path / 'runtime.db').as_posix()}"
+    patched = replace(settings, project_data_dir=str(data_dir), database_url=db_url)
+    # main.py 与 runtime.py 都是 from-import 绑定；两个命名空间都要 patch，
+    # 否则 TestClient lifespan 会用旧 settings 把全局引擎重置回 conftest 的 test.db
+    monkeypatch.setattr(runtime, "settings", patched)
+    import apps.api.main as api_main
+
+    monkeypatch.setattr(api_main, "settings", patched)
+    # lifespan 每次进入都会 init_db(settings.database_url)，把全局引擎重置到
+    # conftest 的 test.db，导致后台线程与请求各连一个库。测试里禁止 lifespan
+    # 重复初始化：数据库由本 fixture 统一初始化一次。
+    monkeypatch.setattr(api_main, "init_db", lambda _url: None)
+    from packages.storage import db as storage_db
+
+    storage_db.init_db(db_url)
     state, structure = _seed(engine, tmp_path)
     with Session(engine) as session:
         session.add(SourceDocument(
@@ -77,6 +96,10 @@ def runtime_env(tmp_path, monkeypatch):
 
     app.dependency_overrides[get_db] = override_db
     yield {"engine": engine, "data_dir": data_dir, "state": state, "structure": structure}
+    # 共享环境的收尾必须先于数据库释放和 monkeypatch 恢复，防止跨用例线程串扰。
+    from apps.api import single_scene_runner
+
+    assert single_scene_runner.drain_jobs(timeout=10.0), "background job did not settle"
     app.dependency_overrides.pop(get_db, None)
     engine.dispose()
 
@@ -243,7 +266,11 @@ def test_resume_rejects_pending_reviews_and_wrong_phase(runtime_env):
     assert resp.json()["detail"]["code"] == "REVIEWS_OUTSTANDING"
 
 
-def test_resume_returns_202_when_adapt_pending(runtime_env):
+def test_resume_returns_202_when_adapt_pending(runtime_env, monkeypatch):
+    # 这里只验证 HTTP 领取契约；生产派发由注入 fake Provider 的链路测试覆盖。
+    from apps.api import single_scene_runner
+
+    monkeypatch.setattr(single_scene_runner, "spawn_execution_job", lambda **_kwargs: True)
     # 先接受唯一 review，进入 ADAPT/PENDING
     payload = {
         "decision_id": DECISION_ID,

@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | v1.4 · P0 Agent Runtime Contract Baseline |
 | 日期 | 2026-09-08 |
-| 最近状态复核 | 2026-10-09 · PR #34/#38/#39 已合并；A 输入异常边界修复位于独立分支 |
+| 最近状态复核 | 2026-10-09 · PR #34/#38/#39 已合并；A 输入异常边界修复位于独立分支；C 的 PR #40 按 A 下发的修复指导整改中（基线 main@dea2f44） |
 | 上一基线 | v1.3 · P0 Contract Closure Baseline |
-| 当前里程碑 | A_CANDIDATE_MAINLINE_LOCAL_GATES_PASS / NOT_MERGED_MAIN / C_ADAPTER_PENDING |
+| 当前里程碑 | A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_RUNTIME_INTEGRATION_PR_OPEN / PENDING_A_FREEZE_ON_FOUR_PROPOSALS |
 | 用途 | P0 实现、联调、OpenAPI、Golden Fixture 和验收的当前工程基线 |
 
 ## 0. 继承与变更边界
@@ -365,12 +365,12 @@ flowchart TD
 | public import contract | `IMPLEMENTED_TESTED` |
 | C persistence/API alignment | `MERGED_MAIN_VERIFIED` |
 | LangGraph/tools | `OUT_OF_A2_SCOPE` |
-| A3 | `PR24_MERGED / DETERMINISTIC_VALIDATORS_AND_DERIVE_IMPLEMENTED` |
+| A3 | `PR24_MERGED / DETERMINISTIC_VALIDATORS_AND_DERIVE_IMPLEMENTED / A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_PRODUCTION_PUBLICATION_PR_OPEN` |
 | A4-min correction runtime | `MERGED_MAIN_VERIFIED / PR_12` |
 | A5 | `A5_1A_MERGED_MAIN_VERIFIED / A5_1B_MERGED_MAIN_VERIFIED / NORMALIZATION_COMPLETE` |
 | Prompt Runtime | `PR_20_MERGED_MAIN_VERIFIED / APPROVED_FOR_RUNTIME` |
 | VS1A | `AUDIT_PASS / MERGE_READY / REAL_PROVIDER_CREDENTIALS_MISSING` |
-| VS1B | `NORMALIZER_AND_DIAGNOSTIC_MAIN / A_CANDIDATE_FEATURE_TESTED / PRODUCTION_RESUME_PENDING` |
+| VS1B | `NORMALIZER_AND_DIAGNOSTIC_MAIN / A_CANDIDATE_MERGED_MAIN_VIA_PR39 / C_PRODUCTION_RESUME_PR_OPEN / REAL_PROVIDER_NOT_VERIFIED` |
 
 ## 12. Quality Gates
 
@@ -616,6 +616,11 @@ scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
 
 ## 21. 单场景候选编排与发布边界
 
+2026-10-14 增量：PR #41 已进入 main，PR #40 的 A 代修在发布边界重新解析完整
+READY_TO_PUBLISH 契约并使用独立副本；目标类型读取 Project.target_format。
+空目标类型零调用失败，测试数据库释放前等待任务结束。验收记录见
+`handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`，本轮不新增共享字段或表结构。
+
 2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口，
 随后通过 PR #39 合入 main@4a1d6f2。后续异常边界修复使损坏的结构/span 返回
 零调用 FAILED；无效 checkpoint 抛出安全 SingleSceneInputError，由 C 根据可信
@@ -646,3 +651,12 @@ COMPLETED 或 EXPORT。A 入口没有 SQL、文件或调度副作用，失败没
 `notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。
 本轮主线接缝测试由测试手动调用 A，证明兼容和无发布副作用；C 仍须证明实际
 HTTP resume 自动触发及原子结果发布。真实分析接线和 D 真后端浏览器验收不冒称完成。
+
+2026-10-09 C 增量：上段"C 仍须证明"的事项已在 `codex/c-single-scene-runtime-20261008`
+完成并开 PR——HTTP resume 原子 claim 后自动派发后台任务执行 A 入口；
+READY_TO_PUBLISH 候选经发布前 CAS 与单事务绑定三类产物，并按方案四置
+VERIFY/COMPLETED；validation 以 `validated_by` 固定关联绑定，`GET /results`
+从当前 checkpoint 的 screenplay 指针精确解析。9 项生产链集成测试覆盖自动触发
+与原子发布；四项方案待 A 冻结（见
+`notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`）。真实 Provider 端到端
+与 D 真后端浏览器验收仍不在本 PR 范围。

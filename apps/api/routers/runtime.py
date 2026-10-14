@@ -19,7 +19,7 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from apps.api.config import settings
 from apps.api.deps import get_db
@@ -119,8 +119,9 @@ class AcceptReviewResponse(BaseModel):
 class ResumeAcceptedResponse(BaseModel):
     """``POST /api/runs/{run_id}/resume``（202）。
 
-    ``accepted=True`` 只表示运行被领取并进入 RUNNING；真实 Provider ADAPT
-    调度尚未接通（后续集成 PR），客户端不得把本响应解读为剧本已生成。
+    ``accepted=True`` 只表示运行被领取并派发后台执行（lifecycle → RUNNING）；
+    执行是异步的，本响应不代表剧本已生成，结果以 ``GET /results`` 的真实
+    投影为准。执行中的 run 再次 resume → 409 ``RESUME_ALREADY_RUNNING``。
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -447,16 +448,53 @@ def _next_correction_ordinal(structure: StoryStructure) -> int:
 def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
     """显式继续执行：ADAPT/PENDING 才可被首次领取；有未处理 review 时拒绝。
 
-    202 仅表示运行被领取（lifecycle → RUNNING）；真实 Provider ADAPT 调度
-    由后续集成 PR 接线，本响应不代表剧本已生成。
+    202 仅表示运行被领取并已派发后台执行（lifecycle → RUNNING）；执行是异步
+    的，本响应不代表剧本已生成，结果以 ``GET /results`` 的真实投影为准。
     """
-    state = _load_state(db, run_id)
+    from apps.api.single_scene_runner import is_job_active, spawn_execution_job
+    from packages.storage.single_scene_runtime import (
+        ClaimStaleError,
+        conditional_write_checkpoint,
+        load_checkpoint_string,
+    )
+
+    # 单次读取：checkpoint 原串是唯一权威快照，state 由该串解析。
+    # 校验、claimed_state 构造与条件更新的 expected 全部基于这一份快照——
+    # 不在更新前另读"最新版本"，否则两次读取之间写入的新复核会被旧 state
+    # 构造的 RUNNING 覆盖。
+    try:
+        snapshot = load_checkpoint_string(db, run_id)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=_ErrorDetail(code="RUN_NOT_FOUND", message=f"run not found: {run_id}").model_dump(),
+        ) from exc
+    try:
+        state = AgentState.model_validate_json(snapshot)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="RESUME_STATE_UNREADABLE", message="run checkpoint is not readable"
+            ).model_dump(),
+        ) from exc
+
     if state.pending_review_ids:
         raise HTTPException(
             status_code=409,
             detail=_ErrorDetail(
                 code="REVIEWS_OUTSTANDING",
                 message="resolve pending reviews before resume",
+            ).model_dump(),
+        )
+    # RUNNING 优先判"执行中"（跨进程也成立：claim 后 checkpoint 即 RUNNING），
+    # 先于通用 ADAPT/PENDING 判定，避免在途重复 resume 被误报为 NOT_AVAILABLE。
+    if state.lifecycle_status is RunLifecycleStatus.RUNNING:
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_RUNNING",
+                message="run is currently executing; poll /results for outcome",
             ).model_dump(),
         )
     if state.phase is not Phase.ADAPT or state.lifecycle_status is not RunLifecycleStatus.PENDING:
@@ -470,13 +508,112 @@ def resume_run(run_id: str, db=Depends(get_db)) -> ResumeAcceptedResponse:
                 ),
             ).model_dump(),
         )
-    # P0：调度器（真实 Provider ADAPT 执行）由后续集成 PR 接线；当前仅确认
-    # 领取资格并把运行标记为 RUNNING，避免客户端把 202 误读为执行完成。
-    updated = state.model_copy(deep=True, update={"lifecycle_status": RunLifecycleStatus.RUNNING})
-    from packages.storage.runs import persist_run
+    if is_job_active(run_id):
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_RUNNING",
+                message="an execution job for this run is already in progress",
+            ).model_dump(),
+        )
+    # 原子 claim：条件 UPDATE（WHERE checkpoint == 快照原串）保证同一 run 只有一个
+    # 领取者；claim 提交失败不发任何模型请求。claimed checkpoint 满足 A 契约
+    # 前置（ADAPT/RUNNING、task=None、旧结果指针失效、结构版本不变）。
+    claimed_state = state.model_copy(
+        deep=True,
+        update={
+            "phase": Phase.ADAPT,
+            "lifecycle_status": RunLifecycleStatus.RUNNING,
+            "task": None,
+            "screenplay_artifact_id": None,
+            "rolebook_artifact_ids": [],
+        },
+    )
+    try:
+        conditional_write_checkpoint(
+            db,
+            run_id=run_id,
+            expected_checkpoint=snapshot,
+            state=claimed_state,
+        )
+        db.commit()
+    except ClaimStaleError as exc:
+        # 并发领取冲突：回滚且不派发、不调用 Provider
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_CLAIMED",
+                message="run was claimed concurrently; reload current state",
+            ).model_dump(),
+        ) from exc
+    except Exception as exc:
+        # 数据库/基础设施故障：与"重复领取"区分，回滚且不派发
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="RESUME_PERSISTENCE_FAILED",
+                message="run could not be claimed; no execution was started",
+            ).model_dump(),
+        ) from exc
 
-    persist_run(db, updated)
-    return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(updated))
+    # 派发后台执行；传入 claim 后的 checkpoint 串（即 DB 当前值，job 的全部
+    # 写回都以它为 CAS 基线）——不是 claim 前的 PENDING 原串。重复派发被
+    # 进程内注册表拒绝（不重复调用 Provider）。
+    claimed_dump = claimed_state.model_dump_json()
+    try:
+        dispatched = spawn_execution_job(
+            run_id=run_id,
+            claimed_checkpoint=claimed_dump,
+            data_dir=settings.project_data_dir,
+        )
+    except Exception as exc:
+        # 派发本身失败：条件化还原为领取前状态，不把 run 永久留在 RUNNING
+        _release_claim(db, run_id=run_id, claimed_checkpoint=claimed_dump, restore=state)
+        raise HTTPException(
+            status_code=500,
+            detail=_ErrorDetail(
+                code="RESUME_DISPATCH_FAILED",
+                message="run could not be dispatched; claim was released",
+            ).model_dump(),
+        ) from exc
+    if not dispatched:
+        # 已在途任务仍持有 claim 时不还原；其余情况条件化收尾
+        if not is_job_active(run_id):
+            _release_claim(
+                db, run_id=run_id, claimed_checkpoint=claimed_dump, restore=state
+            )
+        raise HTTPException(
+            status_code=409,
+            detail=_ErrorDetail(
+                code="RESUME_ALREADY_RUNNING",
+                message="an execution job for this run is already in progress",
+            ).model_dump(),
+        )
+    return ResumeAcceptedResponse(accepted=True, run_status=to_run_status(claimed_state))
+
+
+def _release_claim(
+    db, *, run_id: str, claimed_checkpoint: str, restore: AgentState
+) -> None:
+    """派发失败的条件化收尾：把 run 还原为领取前快照（匹配 claim 才生效）。
+
+    checkpoint 已被后续写入接管（新复核/新领取）时写回不生效且不覆盖新状态；
+    数据库故障同样只回滚，不再抛出——调用方已经返回自己的错误响应。
+    """
+    from packages.storage.single_scene_runtime import conditional_write_checkpoint
+
+    try:
+        conditional_write_checkpoint(
+            db,
+            run_id=run_id,
+            expected_checkpoint=claimed_checkpoint,
+            state=restore,
+        )
+        db.commit()
+    except Exception:  # noqa: BLE001  收尾失败不覆盖更新后的 checkpoint
+        db.rollback()
 
 
 @router.get(
@@ -493,12 +630,27 @@ def get_run_results(run_id: str, db=Depends(get_db)) -> RunResultsResponse:
         else None
     )
     rolebooks = [_artifact_payload(db, rid) for rid in state.rolebook_artifact_ids]
-    # P0 validation report artifact 尚未物化；字段保留真实未就绪语义（null）
+
+    # validation 投影（C_INTEGRATION_PROPOSAL 方案三）：从当前 checkpoint 的
+    # screenplay 指针沿固定关联精确解析；0 行 = null（真实未就绪），>1 行 =
+    # 明确失败（不猜 latest，不取 project 任意最新报告）。
+    validation: ArtifactEnvelope | None = None
+    if state.screenplay_artifact_id:
+        from packages.storage.single_scene_runtime import (
+            resolve_validation_for_results,
+        )
+
+        validation_artifact = resolve_validation_for_results(
+            db, screenplay_artifact_id=state.screenplay_artifact_id
+        )
+        if validation_artifact is not None:
+            validation = _artifact_payload(db, validation_artifact.id)
+
     return RunResultsResponse(
         run_status=to_run_status(state),
         screenplay=screenplay,
         rolebooks=rolebooks,
-        validation=None,
+        validation=validation,
     )
 
 

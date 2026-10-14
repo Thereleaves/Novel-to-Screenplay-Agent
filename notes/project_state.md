@@ -11,26 +11,26 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-09
-status: PR34_PR38_MERGED_MAIN_VERIFIED / A_CANDIDATE_MAINLINE_LOCAL_GATES_PASS / PR_CREATION_REQUIRED / C_PRODUCTION_ADAPTER_PENDING
+last_updated: 2026-10-14
+status: PR41_MERGED / PR40_A_FOLLOWUP_FIXES_LOCAL_PASS / REMOTE_CI_AND_JOINT_ACCEPTANCE_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A_FEATURE_PUBLICATION_SEE_REMOTE_BRANCH_HEAD / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
-  code_commit: f419e4ca232d6d90688cdbcf8cd7a2713eaccceb
+  push_status: C_RUNTIME_INTEGRATION_PUSHED / A_MAINLINE_MERGED_VIA_PR39 / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  code_commit: f8fc9d8
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-single-scene-mainline-20261009
-  inspected_commit: 62192b3ea6316948d362a86c7cfe44fe1b1133e6
+  working_branch: codex/c-single-scene-runtime-20261008
+  inspected_commit: 4a1d6f2
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-single-scene-mainline-20261009
-  pr_status: PR34_PR38_MERGED_MAIN_VERIFIED / A_CANDIDATE_PR_NOT_CREATED
-  pr_query_status: MAIN_ANCESTRY_VERIFIED / CLI_UNAUTHENTICATED / CONNECTOR_UNAVAILABLE
-  pr_creation: A_CANDIDATE_MANUAL_OR_AUTH_REQUIRED
+  remote_branch: codex/c-single-scene-runtime-20261008
+  pr_status: PR34_PR38_PR39_MERGED_MAIN_VERIFIED / C_RUNTIME_INTEGRATION_PR_OPEN
+  pr_query_status: MAIN_ANCESTRY_VERIFIED
+  pr_creation: C_RUNTIME_INTEGRATION_PR_CREATED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -621,10 +621,23 @@ Stretch:
 
 ## A5 — Integration
 
+2026-10-01 增量：A 内部 `execute_single_scene()` 已完成 ADAPT → DERIVE → VERIFY，
+返回完整但未发布的候选包。新增 45 测试；全量 526 passed / 16 skipped。
+生产 resume 仍未调用该入口，原子发布和 validation/run 绑定待 C 确认接入；
+不宣称完整生产闭环、多场景或真实模型验证已完成。材料见
+`notes/handoffs/A_SINGLE_SCENE_ORCHESTRATION_2026-10-01.md`。
+
 2026-10-09：PR #34/#38 已进入 main@62192b3。A 候选编排移植到最新 main 基线的
 独立分支，45 单元 + 5 主线接缝通过；全量 532 passed / 16 skipped，前端 186、
 浏览器 4、其他门禁和 audit 0 通过。候选已通过 PR #39 合入 main，生产调度/发布待 C。
 新测试验证手动调用入口后的无发布副作用，不替代 C 的 HTTP 自动执行验收。
+
+2026-10-09 C 增量：A 候选编排已经 PR #39 进入 main@4a1d6f2；C 在
+`codex/c-single-scene-runtime-20261008` 上把 `POST /resume` 接通该入口——
+原子 claim、发布前 CAS、三类产物单事务原子发布与 validation 固定关联落地，
+生产调度/发布不再待 C。新增 9 项生产链集成测试；合并 main 后 551 collected /
+0 failed，Ruff、compileall、pip check 通过。方案与待 A 冻结项见
+`notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`。
 
 2026-09-30：在 C PR #34 基线的 A 隔离分支完成 HTTP 复核/receipt → 新 Session 读回 →
 显式 resume → 测试直接调用 VS1B → 角色本派生/确定性校验 → 测试保存 → HTTP results
@@ -879,16 +892,35 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
+当前行动（2026-10-14，替代下方历史口径）：核对 PR #40 的 A 代修提交与完整 CI，
+C 接收后交 D 做真实后端验收。详见 `notes/handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`。
+
 > **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
 > 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
 > 最新 main 接生产 resume，D 准备并在 C 就绪后做真后端浏览器验收。PR #34/#38
 > 已合并，不再重复收尾旧阻挡；不把候选通过或 route 模拟标成生产闭环。**
+>
+> **PR #40 进展（C 修复轮，基线 main@dea2f44）**：A 已下发
+> `C_PR40_FIX_GUIDANCE_2026-10-09.md`，就四项接入方案给出定稿决定（完整 checkpoint
+> 原串作条件、三类产物同事务提交、`validated_by` 固定关联、发布后 VERIFY/COMPLETED、
+> 失败诊断留在 `state.validation_issues` 不落产物、接缝测试屏蔽派发但链路测试必须真跑）。
+> C 正在按必修一（领取一致性）、必修二（异常脱敏）、必修三（后台任务生命周期）
+> 修复并补回归测试。详见 `notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`。
 
 具体分工、回执模板和验收边界见
 `notes/handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md`。A 内存候选已实现测试，
-C 生产适配仍未接通，当前 AgentState/OpenAPI 未新增字段；B PR #36 独立等待。
+AgentState/OpenAPI 未新增共享字段。
 
 # 14. Update Log
+
+## 2026-10-14
+
+- A 复审 PR #40@52d6d14：554 passed / 16 skipped / 1 failed；定位后台测试串扰，
+  并复现角色本修改后仍发布、目标类型被 short_drama 覆盖。
+- 按用户要求代 C 修复：发布前完整契约重解析与独立副本，加载项目 target_format，
+  共享测试环境释放数据库前等待任务结束，纯 HTTP 用例明确屏蔽派发。
+- 新增 9 项回归，全量 564 passed / 16 skipped，专项 31 passed；Ruff、编译及依赖通过。
+  无共享字段或数据库表结构变化；C 继续维护运行时，远端 CI 和 D 联合验收仍待确认。
 
 ## 2026-10-09
 
@@ -908,6 +940,59 @@ C 生产适配仍未接通，当前 AgentState/OpenAPI 未新增字段；B PR #3
 - gh 已安装但仍未登录，PR 创建/远端 CI 不冒称完成；本 A 分支发布状态以远端 HEAD
   核实，后续进入正式 Reviewer 与 CI 审查。
 
+- C 按 `C_D_NEXT_STEPS_2026-10-08.md` 完成第二批：建立集成分支
+  `codex/c-single-scene-runtime-20261008` 并合并 A 的单场景编排
+  （`origin/codex/a-single-scene-orchestration-20261001`，合并提交 `5c2a412`）。
+- 新增 `notes/handoffs/C_INTEGRATION_PROPOSAL_2026-10-09.md`：原子 claim 与版本
+  标识、一次性事务发布与回滚、validation 用 `ArtifactDependency` 固定关联（不新增
+  共享字段）、发布后 VERIFY/COMPLETED 口径四项接入方案，附 4 项待 A 冻结的决策点。
+- 新增 `packages/storage/single_scene_runtime.py`（条件 UPDATE claim / 文件先行+
+  单事务发布+仅清理本次文件 / 按固定关联解析 validation）与
+  `apps/api/single_scene_runner.py`（后台执行器：claim 继承 → 新 Session 读精确输入
+  → `execute_single_scene` → outcome 分流发布/写回），`POST /resume` 由此真实接通
+  A 的 ADAPT→DERIVE→VERIFY 生产链；202 仍只表示"已领取并派发"。
+- 定位并修复生产链五个连环缺陷：①HTTP 层把 claim 前 PENDING 原串传给后台 job，
+  导致 job 恢复错误状态、写回全部被判 stale（run 卡在 RUNNING）；②test-only fake
+  返回 JSON 字符串，违反 `LLMProvider.generate_json` 返回 `response_model` 实例的
+  契约（VS1B_RAW_VALIDATION_FAILED/TypeError）；③后台 job 内部另取全局 settings 的
+  `project_data_dir`，与请求的 patched settings 不一致（跨用例 `os.link` 版本冲突）；
+  ④`publish_candidate` 未写发布后终态（docstring 声称 VERIFY/COMPLETED，实际保留
+  ADAPT/RUNNING）；⑤`_stage` 版本冲突不带路径，已改为明确报错。
+- resume 守卫顺序调整：RUNNING 优先返回 `RESUME_ALREADY_RUNNING`（跨进程也成立），
+  再判通用 ADAPT/PENDING → `RESUME_NOT_AVAILABLE`。
+- 新增 `tests/integration/test_single_scene_runtime_chain.py` 9 项生产链测试（成功
+  全链+新 Session 读三类产物、重复 resume 零额外调用、Provider 失败/伪造台词不发布、
+  pending 阻塞、canonical PENDING 兜底、生成期间 claim 失效拒发布、多场景拒绝、
+  run 间不串版本）；判定用"后台任务结束"而非特定终态，覆盖 BLOCKED_REVIEW 与
+  ClaimStale 分支；重复 resume 用门控 Provider 保证在途确定性。
+- A 的联合测试 `test_runtime_single_scene_acceptance.py` 新增 autouse
+  `_no_production_dispatch`：resume 现在真派发（无 DEEPSEEK_API_KEY 时写回 FAILED），
+  与其"显式调用 VS1B 前后 checkpoint 不变"的断言竞争；屏蔽派发以保留 A 的原始
+  验证范围，生产调度改由 C 的链路测试覆盖——此改动属 A 文件，需 A 确认。
+- 门禁：551 collected / 0 failed、Ruff check、compileall、pip check 全通过；
+  本地未跑 web（lint/build/vitest/openapi 漂移/audit）与 Playwright，以远端 CI 为准。
+- PR #40 与 main 的 5 处 `notes/` 文档冲突已解决（代码无冲突，A 的编排已随
+  PR #39 进 main），合并提交 `bb642df`；合并后又发现 A 新增的
+  `test_single_scene_candidate_mainline.py` 5 项受同一"resume 真派发"竞争影响，
+  按该文件声明的 "NOT production scheduling" 加同口径保护。
+- **A 下发 `C_PR40_FIX_GUIDANCE_2026-10-09.md`**（基线 `main@dea2f44`，已合 PR #39/#41），
+  定稿原四项接入方案，并提出三个必修项。C 已按指导修复：
+  ①领取一致性——`resume_run` 只读一次 checkpoint 原串，校验/构造/CAS 全用同一快照，
+  冲突 → 409 `RESUME_ALREADY_CLAIMED`、数据库故障 → 500 `RESUME_PERSISTENCE_FAILED`；
+  ②异常脱敏——固定文案表取代 `str(exc)` 截断，日志只带 run/受控 code/异常类型，
+  失败收尾改用可信 claim 状态，接入 `SingleSceneInputError`；
+  ③后台任务生命周期——启动前占位 + 按句柄身份回收、新增 `drain_jobs()`、
+  派发失败条件化还原（不留 RUNNING）。发布侧补 `_verify_candidate_binding`
+  （run/project/source/structure 归属 + 单场景 + 角色本完整性 + 报告通过）。
+- 新增 `tests/integration/test_single_scene_claim_and_error_safety.py` 11 项：
+  领取时序注入（修复前返 202、修复后 409）、并发 resume 最多一次、敏感标记
+  （Provider 工厂/输入解析/失败清理）、派发失败与取消收尾、发布绑定篡改回滚、
+  A FAILED 诊断保留。`test_runtime_openapi_contract.py` 按"只验 HTTP schema"
+  显式注入不执行派发器。
+- 门禁：全量 555 passed / 16 skipped、Ruff、compileall、pip check 通过；
+  组合用例（契约+链+安全）单独复跑 26 passed，顺序无关。
+  本地仍未跑 web 与 Playwright，以远端 CI 为准。
+
 ## 2026-10-08
 
 - C 按 `A_C_D_NEXT_STAGE_EXECUTION_PLAN_2026-10-01.md` §3 完成第一批接收：在
@@ -924,6 +1009,7 @@ C 生产适配仍未接通，当前 AgentState/OpenAPI 未新增字段；B PR #3
   漏洞，lint/build/vitest 27 通过、OpenAPI 无漂移；本地 Python 门禁 481 passed /
   16 skipped、Ruff、compileall、pip check 全通过。本地未跑 Playwright（CI ubuntu
   自带 Chromium 执行），该门禁以远端 CI 结果为准。
+- resume 真实 Provider 调度、validation artifact 物化仍为第二批范围，未随本批实现。
 - [D 同步补充] 同日后半：C PR #34 第一批经正式流程合入 main（`0f5fa34`，含
   `9599f57`、`fc2821a` 与依赖安全修复 `4bba4aa`）；D 按 `C_D_NEXT_STEPS_2026-10-08`
   关闭 PR #38 依赖安全门禁——`@typescript-eslint/*` 7.18.0 → 8.71.1 +
@@ -957,6 +1043,16 @@ C 生产适配仍未接通，当前 AgentState/OpenAPI 未新增字段；B PR #3
   原子发布、刷新恢复、C/A 合并与远端验收仍在后续范围。
 - 实现提交 `a2c68e6` 推送到独立 A 修复分支，经 SSH refs 核实；main、D `29a935c`、
   C `c580323` 和 B `0211131` 均未改变。提交后再次生成 OpenAPI，无 tracked diff。
+- 用户已把完整 A/C/D 分工文档发给组员；没有将发送通知等同于组员确认接收。
+- 查询远端 main/C/D 源分支没有新提交，从后端 `fc2821a` 创建独立 A 工作树/分支，
+  避免依赖未合入的 D UI，也保留原工作树用户 notes 的全部未提交改动。
+- 新增 A-owned typed candidate pipeline、原创合成 fixture 和 45 失败/成功门禁测试，
+  只接受整个结构为一个场景；不改 C storage/API、共享 Domain/Prompt 或前端。
+- 通过全量 526 passed / 16 skipped、Ruff、compileall、pip check 与 diff 检查。
+- 功能 `6004aa9`、调用计数修复 `ac3f035` 已推送本 A 分支；新增 AI_HANDOFF、
+  内部契约和 C 接入 handoff。实际 logical dispatch 计数与第二次调用拒绝有回归证明。
+- READY_TO_PUBLISH 仍为 VERIFY/RUNNING；生产 resume、原子发布、validation 绑定
+  与 D 真后端验收未完成，没有新 PR、远端 CI 或 main merge 的完成声明。
 
 ## 2026-09-30
 

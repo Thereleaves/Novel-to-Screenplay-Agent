@@ -24,6 +24,20 @@ runtime_env = test_runtime_api.runtime_env
 joint_env = joint.joint_env
 
 
+@pytest.fixture(autouse=True)
+def _no_production_dispatch(monkeypatch):
+    """屏蔽 C 的生产后台派发，保留本文件"显式调用 A 入口"的原始范围。
+
+    本文件按 A 的声明只验证候选接缝（resume 后手动调用 execute_single_scene、
+    无发布副作用）；C 的 resume 现已真派发生成任务，与"checkpoint 不变"断言
+    竞争。自动触发与原子发布由
+    ``tests/integration/test_single_scene_runtime_chain.py`` 单独覆盖。
+    """
+    monkeypatch.setattr(
+        joint.single_scene_runner, "spawn_execution_job", lambda **_kwargs: True
+    )
+
+
 def _artifact_ids(engine):
     with Session(engine) as session:
         return set(session.scalars(select(Artifact.id)).all())
