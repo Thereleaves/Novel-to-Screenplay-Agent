@@ -231,7 +231,7 @@ async def _run_single_scene_job(
     任何写入（新复核/纠错）替换时，发布与失败写回都会被拒绝（ClaimStale）。
     """
     from packages.storage.db import get_session
-    from packages.storage.models import SourceDocument
+    from packages.storage.models import Project, SourceDocument
 
     # claimed_state 是唯一可信的收尾依据（来自 HTTP 层 claim 后的 checkpoint 串）；
     # 解析失败时绝不伪造状态写回。
@@ -291,7 +291,12 @@ async def _run_single_scene_job(
                     _Path(spans_path).read_text(encoding="utf-8")
                 )
             ]
-            project_target_format = "short_drama"  # P0 项目级固定格式
+            project = input_session.get(Project, state.project_id)
+            if project is None:
+                raise ValueError("claimed project is missing")
+            project_target_format = project.target_format
+            if not isinstance(project_target_format, str) or not project_target_format.strip():
+                raise ValueError("project target format is empty")
 
         # ---- 阶段 3：Provider 调用（无数据库事务持有）----
         provider = provider_factory()

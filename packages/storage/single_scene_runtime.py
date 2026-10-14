@@ -28,8 +28,8 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from packages.agent import AgentState, RunLifecycleStatus
-from packages.agent.single_scene_execution import SingleSceneCandidate
-from packages.domain import Phase, ScreenplayBlockType
+from packages.agent.single_scene_execution import SingleSceneCandidate, SingleSceneExecutionResult
+from packages.domain import Phase
 from packages.storage.models import AgentRun, Artifact, ArtifactDependency
 
 
@@ -129,7 +129,10 @@ def publish_candidate(
     try:
         # 发布适配边界：候选与 state 的绑定复核——不因为传入的是已验证过的
         # Pydantic 对象就跳过（候选可能由任意调用方构造）。
-        _verify_candidate_binding(candidate, state)
+        verified = _verify_candidate_binding(candidate, state)
+        state = verified.state
+        candidate = verified.candidate
+        assert candidate is not None
 
         # 发布前最终核对：claim 串必须仍是当前 checkpoint（契约 §3 发布前 CAS）
         run_row = session.get(AgentRun, state.run_id)
@@ -242,36 +245,20 @@ def publish_candidate(
     ]
 
 
-def _verify_candidate_binding(candidate: SingleSceneCandidate, state: AgentState) -> None:
-    """发布前复核候选与发布 state 的绑定（A 的发布适配边界要求）。
+def _verify_candidate_binding(
+    candidate: SingleSceneCandidate, state: AgentState
+) -> SingleSceneExecutionResult:
+    """重新解析完整发布契约并取得独立副本，拒绝校验后被修改的嵌套对象。
 
-    核对 run / project / source / structure 归属、单场景、角色本完整性（每个
-    有台词的说话人恰好一本）与通过的校验报告；任一项不符即抛错，由
-    :func:`publish_candidate` 整体回滚。不新增通用依赖图。
+    复用 A 的角色本确定性一致性、状态与候选绑定校验，避免维护不完整的第二套规则。
+    logical_calls=1 表达本发布入口要求的 READY_TO_PUBLISH 形态，不是计费计数。
     """
-    if candidate.run_id != state.run_id:
-        raise ValueError("candidate is bound to another run")
-    if candidate.screenplay.project_id != state.project_id:
-        raise ValueError("candidate screenplay belongs to another project")
-    if candidate.structure_artifact_id != state.structure_artifact_id:
-        raise ValueError("candidate structure does not match published state")
-    if candidate.source_artifact_id != state.source_artifact_id:
-        raise ValueError("candidate source does not match published state")
-    if len(candidate.screenplay.scenes) != 1:
-        raise ValueError("candidate is not single-scene")
-    if candidate.screenplay.scenes[0].source_scene_id != candidate.scene_id:
-        raise ValueError("candidate scene binding mismatch")
-    if not candidate.validation.passed:
-        raise ValueError("candidate validation report did not pass")
-    speakers = list(
-        dict.fromkeys(
-            block.speaker_id
-            for block in candidate.screenplay.scenes[0].blocks
-            if block.block_type is ScreenplayBlockType.DIALOGUE
-        )
-    )
-    if [book.character_id for book in candidate.rolebooks] != speakers:
-        raise ValueError("candidate rolebooks do not cover each speaker exactly once")
+    return SingleSceneExecutionResult.model_validate({
+        "outcome": "READY_TO_PUBLISH",
+        "logical_calls": 1,
+        "state": state.model_dump(mode="python", warnings=False),
+        "candidate": candidate.model_dump(mode="python", warnings=False),
+    })
 
 
 class BaseModelLike:

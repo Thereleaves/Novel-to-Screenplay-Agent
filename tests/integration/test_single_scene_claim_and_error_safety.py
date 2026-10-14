@@ -30,7 +30,7 @@ from packages.agent import AgentError, AgentState, RunLifecycleStatus
 from packages.agent.single_scene_execution import SingleSceneExecutionResult
 from packages.domain import Phase, ValidationIssue, ValidationSeverity
 from packages.storage import single_scene_runtime as storage_rt
-from packages.storage.models import AgentRun, Artifact, SourceDocument
+from packages.storage.models import AgentRun, Artifact, Project, SourceDocument
 from packages.storage.runs import load_run
 from tests.integration.test_runtime_single_scene_acceptance import (  # noqa: F401
     _raw_scene,
@@ -344,6 +344,83 @@ def test_publish_rejects_candidate_with_mismatched_binding(joint_env, monkeypatc
     # 回滚时仅清理本次创建的文件：索引无行且磁盘无版本文件
     screenplay_dir = Path(env["data_dir"]) / "proj_demo" / "artifacts" / "screenplay"
     assert list(screenplay_dir.glob("v*.json")) == []
+
+
+@pytest.mark.parametrize("damage", ["text", "cue", "project", "pending", "completed"])
+def test_publish_revalidates_nested_candidate_and_state(joint_env, monkeypatch, damage):  # noqa: F811
+    env = joint_env
+    provider = CountingFakeProvider(_raw_scene(env["structure"]))
+    original = storage_rt.publish_candidate
+
+    def tampered(session, *, candidate, state, **kwargs):
+        book = candidate.rolebooks[0]
+        if damage == "text":
+            book.scenes[0].core.lines[0].text = "ALTERED_ROLEBOOK_TEXT"
+        elif damage == "cue":
+            book.scenes[0].core.lines[0].cue_anchor = {
+                "anchor_type": "INVALID", "text": "ALTERED_CUE"
+            }
+        elif damage == "project":
+            book.project_id = "another_project"
+        elif damage == "pending":
+            state.pending_review_ids = ["line:scene:proj_demo:0001:0009"]
+        else:
+            state.lifecycle_status = RunLifecycleStatus.COMPLETED
+        return original(session, candidate=candidate, state=state, **kwargs)
+
+    monkeypatch.setattr(single_scene_runner, "publish_candidate", tampered)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+        results = client.get(f"/api/runs/{RUN_ID}/results").json()
+    assert final.lifecycle_status is RunLifecycleStatus.FAILED
+    assert results["screenplay"] is None
+    assert results["rolebooks"] == []
+    assert results["validation"] is None
+    assert _artifact_ids(env, "screenplay", "rolebook", "validation") == []
+    for kind in ("screenplay", "rolebook", "validation"):
+        assert list((Path(env["data_dir"]) / "proj_demo" / "artifacts" / kind).glob("v*.json")) == []
+
+
+@pytest.mark.parametrize("target_format", ["short_drama", "话剧"])
+def test_runner_preserves_project_target_format(joint_env, monkeypatch, target_format):  # noqa: F811
+    env = joint_env
+    with Session(env["engine"]) as session:
+        session.get(Project, "proj_demo").target_format = target_format
+        session.commit()
+    observed = []
+    original = single_scene_runner.execute_single_scene
+
+    async def record(*args, **kwargs):
+        observed.append(kwargs["target_format"])
+        return await original(*args, **kwargs)
+
+    monkeypatch.setattr(single_scene_runner, "execute_single_scene", record)
+    provider = CountingFakeProvider(_raw_scene(env["structure"]))
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert final.lifecycle_status is RunLifecycleStatus.COMPLETED
+    assert observed == [target_format]
+    assert provider.calls == 1
+
+
+@pytest.mark.parametrize("target_format", ["", "  "])
+def test_empty_project_format_fails_before_provider(joint_env, target_format):  # noqa: F811
+    env = joint_env
+    with Session(env["engine"]) as session:
+        session.get(Project, "proj_demo").target_format = target_format
+        session.commit()
+    provider = CountingFakeProvider(_raw_scene(env["structure"]))
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert final.lifecycle_status is RunLifecycleStatus.FAILED
+    assert provider.calls == 0
+    assert _artifact_ids(env, "screenplay", "rolebook", "validation") == []
 
 
 def test_failed_from_a_keeps_diagnosis_without_failure_artifact(joint_env, monkeypatch):  # noqa: F811

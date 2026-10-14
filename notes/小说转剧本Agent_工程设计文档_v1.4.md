@@ -616,6 +616,11 @@ scope audit 通过，状态为 `AUDIT_PASS / MERGE_READY`。
 
 ## 21. 单场景候选编排与发布边界
 
+2026-10-14 增量：PR #41 已进入 main，PR #40 的 A 代修在发布边界重新解析完整
+READY_TO_PUBLISH 契约并使用独立副本；目标类型读取 Project.target_format。
+空目标类型零调用失败，测试数据库释放前等待任务结束。验收记录见
+`handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`，本轮不新增共享字段或表结构。
+
 2026-10-09，A 在包含 PR #34/#38 的 main 基线上移植并回归单场景候选入口，
 随后通过 PR #39 合入 main@4a1d6f2。后续异常边界修复使损坏的结构/span 返回
 零调用 FAILED；无效 checkpoint 抛出安全 SingleSceneInputError，由 C 根据可信

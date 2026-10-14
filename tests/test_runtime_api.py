@@ -96,6 +96,10 @@ def runtime_env(tmp_path, monkeypatch):
 
     app.dependency_overrides[get_db] = override_db
     yield {"engine": engine, "data_dir": data_dir, "state": state, "structure": structure}
+    # 共享环境的收尾必须先于数据库释放和 monkeypatch 恢复，防止跨用例线程串扰。
+    from apps.api import single_scene_runner
+
+    assert single_scene_runner.drain_jobs(timeout=10.0), "background job did not settle"
     app.dependency_overrides.pop(get_db, None)
     engine.dispose()
 
@@ -262,7 +266,11 @@ def test_resume_rejects_pending_reviews_and_wrong_phase(runtime_env):
     assert resp.json()["detail"]["code"] == "REVIEWS_OUTSTANDING"
 
 
-def test_resume_returns_202_when_adapt_pending(runtime_env):
+def test_resume_returns_202_when_adapt_pending(runtime_env, monkeypatch):
+    # 这里只验证 HTTP 领取契约；生产派发由注入 fake Provider 的链路测试覆盖。
+    from apps.api import single_scene_runner
+
+    monkeypatch.setattr(single_scene_runner, "spawn_execution_job", lambda **_kwargs: True)
     # 先接受唯一 review，进入 ADAPT/PENDING
     payload = {
         "decision_id": DECISION_ID,

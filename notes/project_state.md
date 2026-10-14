@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-09
-status: PR34_PR38_PR39_MERGED_MAIN_VERIFIED / C_RUNTIME_INTEGRATION_PRODUCTION_CHAIN_CONNECTED / PENDING_A_FREEZE_ON_FOUR_PROPOSALS
+last_updated: 2026-10-14
+status: PR41_MERGED / PR40_A_FOLLOWUP_FIXES_LOCAL_PASS / REMOTE_CI_AND_JOINT_ACCEPTANCE_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -892,6 +892,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
+当前行动（2026-10-14，替代下方历史口径）：核对 PR #40 的 A 代修提交与完整 CI，
+C 接收后交 D 做真实后端验收。详见 `notes/handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`。
+
 > **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
 > 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
 > 最新 main 接生产 resume，D 准备并在 C 就绪后做真后端浏览器验收。PR #34/#38
@@ -909,6 +912,15 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 AgentState/OpenAPI 未新增共享字段。
 
 # 14. Update Log
+
+## 2026-10-14
+
+- A 复审 PR #40@52d6d14：554 passed / 16 skipped / 1 failed；定位后台测试串扰，
+  并复现角色本修改后仍发布、目标类型被 short_drama 覆盖。
+- 按用户要求代 C 修复：发布前完整契约重解析与独立副本，加载项目 target_format，
+  共享测试环境释放数据库前等待任务结束，纯 HTTP 用例明确屏蔽派发。
+- 新增 9 项回归，全量 564 passed / 16 skipped，专项 31 passed；Ruff、编译及依赖通过。
+  无共享字段或数据库表结构变化；C 继续维护运行时，远端 CI 和 D 联合验收仍待确认。
 
 ## 2026-10-09
 
