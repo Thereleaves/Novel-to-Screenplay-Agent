@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-10-14
-status: PR41_MERGED / PR40_A_FOLLOWUP_FIXES_LOCAL_PASS / REMOTE_CI_AND_JOINT_ACCEPTANCE_PENDING
+status: PR40_PR41_MERGED / C_D_JOINT_ACCEPTANCE_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -892,6 +892,11 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
+当前行动：PR #40 已合入 main@785034e。C/D 执行
+`notes/handoffs/C_D_ACCEPTANCE_GUIDE_2026-10-14.md`：C 交付独立测试后端与种子，
+D 补齐运行定位/刷新恢复并做真实浏览器验收，双方提交统一矩阵和材料给 A。
+本段替代下方 PR #40 尚待合并的历史行动。
+
 当前行动（2026-10-14，替代下方历史口径）：核对 PR #40 的 A 代修提交与完整 CI，
 C 接收后交 D 做真实后端验收。详见 `notes/handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`。
 
@@ -914,6 +919,10 @@ AgentState/OpenAPI 未新增共享字段。
 # 14. Update Log
 
 ## 2026-10-14
+
+- 已核实 PR #40 合入 main@785034eb9c4b1980dcc219256698bb9bdbe818b9，
+  合并代码树与 e0d9844 一致。新增完整 C/D 联调指导，含启动工具交付、操作步骤、
+  18 项验收场景、材料模板、缺陷分工与后续阶段。当前仅指导，不把验收计划标为完成。
 
 - A 复审 PR #40@52d6d14：554 passed / 16 skipped / 1 failed；定位后台测试串扰，
   并复现角色本修改后仍发布、目标类型被 short_drama 覆盖。
