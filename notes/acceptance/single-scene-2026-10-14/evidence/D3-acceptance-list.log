@@ -1,0 +1,10 @@
+== 2026-10-14 23:11:29     e2e:acceptance --list ==
+Listing tests:
+  [chromium] › single-scene-acceptance.spec.ts:67:3 › D3 single-scene real backend acceptance › D01 resume returns 202 and the UI stays in running state
+  [chromium] › single-scene-acceptance.spec.ts:94:3 › D3 single-scene real backend acceptance › D02 backend failure surfaces a safe error, not stale results
+  [chromium] › single-scene-acceptance.spec.ts:106:3 › D3 single-scene real backend acceptance › D03 after completion, refresh restores the same run from the real API
+  [chromium] › single-scene-acceptance.spec.ts:131:3 › D3 single-scene real backend acceptance › D04 switching projects does not leak results from the previous run
+  [chromium] › single-scene-acceptance.spec.ts:147:3 › D3 single-scene real backend acceptance › D05 validation=null never shows a fabricated validation report
+  [chromium] › single-scene-acceptance.spec.ts:159:3 › D3 single-scene real backend acceptance › D06 unreachable/invalid run id gives visible feedback and no blind replay
+Total: 6 tests in 1 file
+LIST_EXIT=0

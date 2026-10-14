@@ -1,0 +1,15 @@
+== 2026-10-14 23:10:34     CI=1 npm test (vitest after exclude fix) ==
+
+> novel-screenplay-web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 C:/Users/24591/AppData/Roaming/TRAE SOLO CN/ModularData/ai-agent/work-mode-projects/Novel-D-Acceptance/apps/web
+
+
+ Test Files  14 passed (14)
+      Tests  190 passed (190)
+   Start at  23:10:36
+   Duration  38.66s (transform 920ms, setup 0ms, import 27.89s, tests 24.96s, environment 17.34s)
+
+TEST_EXIT=0

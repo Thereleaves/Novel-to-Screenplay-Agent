@@ -1,0 +1,11 @@
+== 2026-10-14 23:11:27     npm run e2e (route-mocked, non-credential) ==
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\runtime-review.spec.ts:6:1 › canonical review -> explicit resume 202 -> null validation remains displayable (5.3s)
+  ok 2 [chromium] › tests\e2e\smoke.spec.ts:13:3 › 前端 smoke 测试 › 项目页可正常加载 (1.0s)
+  ok 3 [chromium] › tests\e2e\smoke.spec.ts:19:3 › 前端 smoke 测试 › 可从项目页导航到导入页 (1.2s)
+  ok 4 [chromium] › tests\e2e\smoke.spec.ts:26:3 › 前端 smoke 测试 › 可从导入页导航到结构确认页 (1.6s)
+
+  4 passed (14.1s)
+E2E_EXIT=0
