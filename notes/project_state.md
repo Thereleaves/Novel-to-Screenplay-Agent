@@ -921,6 +921,20 @@ AgentState/OpenAPI 未新增共享字段。
   共享测试环境释放数据库前等待任务结束，纯 HTTP 用例明确屏蔽派发。
 - 新增 9 项回归，全量 564 passed / 16 skipped，专项 31 passed；Ruff、编译及依赖通过。
   无共享字段或数据库表结构变化；C 继续维护运行时，远端 CI 和 D 联合验收仍待确认。
+- D 按 A 的联调指南执行 D1/D2：在 worktree `codex/d-single-scene-acceptance-20261014`
+  （基线 785034e，PR #40 合入后 main）完成前端门禁（lint 0/0、vitest 14 files /
+  190 passed、build、audit 0、OpenAPI 零漂移、route 模拟 e2e 4 passed，Node v22）。
+- D2 实锤 run 定位缺口：URL 无 run_id、currentRun 无持久化、页面刷新后 runId 为空；
+  已交付最小修复（MainLayout URL 保存 `?run=<runId>`，刷新后经真实 GET
+  `/api/runs/{id}` 恢复，跨项目/失效/404/网络失败均有明确提示并清 URL），
+  新增 4 条组件测试；共享契约无变更，OpenAPI 零漂移。
+- D 新增真实后端验收工具（`npm run e2e:acceptance`，6 用例 D01-D06，env 驱动、
+  BLOCKED 语义），并修复 vitest 配置排除 `tests/e2e-acceptance`（原会误收集
+  Playwright spec，恢复全量 190 passed）。
+- D 的真实联调 D01-D06 标记 BLOCKED：复核 origin/main、远端分支与本地均无 C 的
+  `tests/acceptance/` 启动器/种子/fake Provider 服务，本机 8000 无监听；D 报告、
+  矩阵与证据已入 `notes/acceptance/single-scene-2026-10-14/`，分支已推送待 PR，
+  解除条件=C 交付环境就绪回执与 seed 清单。
 
 ## 2026-10-09
 

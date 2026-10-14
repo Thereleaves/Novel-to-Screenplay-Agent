@@ -53,3 +53,24 @@ gh 已安装但未登录，本轮不能声称 PR 已创建或远端 CI 已通过
 > 审计实际 HTTP resume 是否只调用一次、复核和版本变化是否阻止
 > 发布、失败是否没有新半套结果、新 Session 是否读取同 run 三类产物。不扩大到
 > 全章、ANALYZE 自动接线、v0.2 或通用队列；不改用户未提交文件或直接合并 main。
+
+## 2026-10-14（D 侧追加）— run 定位修复与真实后端验收脚本已交付，矩阵 BLOCKED
+
+执行入口：[D 侧验收报告](notes/acceptance/single-scene-2026-10-14/D_REPORT.md)，
+分支 `codex/d-single-scene-acceptance-20261014`（基线 785034e，PR 待审核）。
+
+- D1 前端门禁全过：lint 0/0、vitest 14 files / 190 passed、build PASS、npm audit 0、
+  OpenAPI 零漂移（LF 归一后复核）、Node v22.22.3 / npm 10.9.8 / Python 3.13.13。
+  既有 route 模拟 e2e 4 passed 单独标注，不充当真实后端凭证。
+- D2 修复已实锤缺口（URL 无 run_id、currentRun 无持久化、刷新后 runId 为空）并交付
+  最小方案：MainLayout 把 `?run=<runId>` 写入 URL，刷新后经真实 GET
+  `/api/runs/{id}` 恢复并校验项目归属；无效/跨项目/404/网络失败均有明确提示并清
+  URL，不盲回放。新增 4 条组件测试；无 shared contract change，OpenAPI 零漂移。
+- 新增真实后端验收工具 `npm run e2e:acceptance`（6 用例 D01-D06，env 驱动、
+  BLOCKED 语义）；修复 vitest 配置排除 `tests/e2e-acceptance/**`（否则误收集
+  Playwright spec，修复后全量 190 passed）。
+- 矩阵 D01-D06 全部 **BLOCKED**：C 的 `tests/acceptance/` 启动器/种子/fake Provider
+  服务在 origin/main、远端分支、本地均未交付，本机 8000 无监听。解除条件=C 环境
+  就绪回执（代码 SHA、启动命令、seed 清单、服务地址、成功/失败运行方式）；环境
+  就绪后按 D_REPORT 第 8 节命令原样复跑补真实证据。
+- 本轮无新增共享 API/字段；不直接合并 main，等待 A 复审。
