@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, cleanup, waitFor } from '@testing-library/react'
+import { render, cleanup, waitFor, act } from '@testing-library/react'
 import { message } from 'antd'
 import MainLayout from '../MainLayout'
 import type { RunStatusVM } from '@/types/viewModels'
@@ -89,9 +89,48 @@ beforeEach(() => {
   mocks.location.search = ''
   mocks.state.currentRun = null
   mocks.state.currentProject = null
+  mocks.setCurrentRun.mockImplementation((value) => { mocks.state.currentRun = value })
 })
 
 describe('MainLayout run locator', () => {
+  it('keeps the explicit URL run while replacing an old in-memory run', () => {
+    mocks.state.currentRun = run
+    mocks.location.search = '?run=run_new_002'
+    mocks.loadCurrentRun.mockImplementation(() => new Promise(() => {}))
+    render(<MainLayout />)
+    expect(mocks.navigate).not.toHaveBeenCalled()
+    expect(mocks.state.currentRun).toBeNull()
+    expect(mocks.loadCurrentRun).toHaveBeenCalledWith('run_new_002', expect.any(Object))
+  })
+
+  it('invalidates recovery on unmount and ignores its late completion', async () => {
+    mocks.location.search = '?run=run_test_001'
+    let done!: () => void
+    mocks.loadCurrentRun.mockImplementation(() => new Promise<void>((resolve) => { done = resolve }))
+    const view = render(<MainLayout />)
+    const context = mocks.loadCurrentRun.mock.calls[0][1]
+    expect(context.isCurrent()).toBe(true)
+    view.unmount()
+    expect(context.isCurrent()).toBe(false)
+    await act(async () => { done() })
+    expect(mocks.navigate).not.toHaveBeenCalled()
+  })
+
+  it('ignores the previous recovery when the URL changes without unmounting', async () => {
+    mocks.location.search = '?run=run_old'
+    let finishOld!: () => void
+    mocks.loadCurrentRun.mockImplementationOnce(() => new Promise<void>((resolve) => { finishOld = resolve }))
+    mocks.loadCurrentRun.mockImplementationOnce(() => new Promise(() => {}))
+    const view = render(<MainLayout />)
+    const oldContext = mocks.loadCurrentRun.mock.calls[0][1]
+    mocks.location.search = '?run=run_new&tab=details'
+    view.rerender(<MainLayout />)
+    expect(oldContext.isCurrent()).toBe(false)
+    expect(mocks.loadCurrentRun.mock.calls[1][1].isCurrent()).toBe(true)
+    await act(async () => { finishOld() })
+    expect(mocks.navigate).not.toHaveBeenCalled()
+  })
+
   it('persists the current run id into the URL (?run=)', async () => {
     mocks.state.currentRun = run
 
@@ -115,11 +154,11 @@ describe('MainLayout run locator', () => {
     render(<MainLayout />)
 
     await waitFor(() => {
-      expect(mocks.loadCurrentRun).toHaveBeenCalledWith('run_test_001')
+      expect(mocks.loadCurrentRun).toHaveBeenCalledWith('run_test_001', expect.any(Object))
     })
     // Successful same-project restore must not clear or reject anything.
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(mocks.setCurrentRun).not.toHaveBeenCalledWith(null)
+    expect(mocks.state.currentRun).toEqual(run)
   })
 
   it('rejects a URL run that belongs to another project', async () => {
@@ -140,7 +179,7 @@ describe('MainLayout run locator', () => {
         expect(mocks.setCurrentRun).toHaveBeenCalledWith(null)
       })
       expect(mocks.navigate).toHaveBeenCalledWith(
-        '/projects/proj_test_001/structure',
+        { pathname: '/projects/proj_test_001/structure', search: '' },
         { replace: true },
       )
       expect(warningSpy).toHaveBeenCalled()
@@ -165,7 +204,7 @@ describe('MainLayout run locator', () => {
 
       await waitFor(() => {
         expect(mocks.navigate).toHaveBeenCalledWith(
-          '/projects/proj_test_001/structure',
+          { pathname: '/projects/proj_test_001/structure', search: '' },
           { replace: true },
         )
       })

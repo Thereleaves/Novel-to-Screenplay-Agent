@@ -1,177 +1,171 @@
-/**
- * D3 — Single-scene REAL backend browser acceptance (D side)
- *
- * These tests talk to the REAL backend on http://localhost:8000 (the C
- * `tests/acceptance/` environment) through the vite dev proxy, and to the
- * REAL frontend on http://localhost:5173. No route mocking — every assertion
- * below is backed by actual HTTP traffic. Requests are recorded per case for
- * the acceptance report.
- *
- * BLOCKED semantics: if the backend is unreachable or the required run ids
- * are not provided, the case is skipped with an explicit BLOCKED reason.
- * These cases must NOT be reported as PASS without a real backend connection.
- *
- * Run (backend + frontend must already be up):
- *   cd apps/web
- *   ACCEPTANCE_PROJECT_ID=<pid> ACCEPTANCE_RUN_ID=<run_id> npm run e2e:acceptance
- *
- * Optional env to tailor scenarios:
- *   ACCEPTANCE_SECOND_PROJECT_ID / ACCEPTANCE_SECOND_RUN_ID  (D04 project switch)
- *   ACCEPTANCE_FAILED_RUN_ID                                 (D02 failure case)
- *   ACCEPTANCE_NULL_VALIDATION_RUN_ID                        (D05 validation null)
+/** Real HTTP acceptance. Missing environment is BLOCKED, never PASS.
+ * D01 consumes a pending/gated seed; D03/D04 require separate completed seeds.
+ * No response interception or fabricated result data is used here.
  */
+import { test, expect, type Page, type APIRequestContext } from '@playwright/test'
+import type { components } from '../../src/api/generated-schema'
+import { recordApiTraffic } from '../helpers/api-traffic'
 
-import { test, expect } from '@playwright/test'
+type Results = components['schemas']['RunResultsResponse']
+type Run = components['schemas']['RunStatus']
+const api = process.env.ACCEPTANCE_API_URL ?? 'http://localhost:8000'
+const project = process.env.ACCEPTANCE_PROJECT_ID ?? ''
+const pendingRun = process.env.ACCEPTANCE_RUN_ID ?? ''
+const completedRun = process.env.ACCEPTANCE_COMPLETED_RUN_ID ?? ''
+const failedRun = process.env.ACCEPTANCE_FAILED_RUN_ID ?? ''
+const nullRun = process.env.ACCEPTANCE_NULL_VALIDATION_RUN_ID ?? ''
+const secondProject = process.env.ACCEPTANCE_SECOND_PROJECT_ID ?? ''
+const secondRun = process.env.ACCEPTANCE_SECOND_RUN_ID ?? ''
 
-const API = 'http://localhost:8000'
-const projectId = process.env.ACCEPTANCE_PROJECT_ID ?? ''
-const runId = process.env.ACCEPTANCE_RUN_ID ?? ''
-const secondProjectId = process.env.ACCEPTANCE_SECOND_PROJECT_ID ?? ''
-const failedRunId = process.env.ACCEPTANCE_FAILED_RUN_ID ?? ''
-const nullValidationRunId = process.env.ACCEPTANCE_NULL_VALIDATION_RUN_ID ?? ''
-
-/** Per-case recorded HTTP traffic: { method, url, status } */
-function attachTrafficRecorder(page: import('@playwright/test').Page, tag: string) {
-  const traffic: Array<{ method: string; url: string; status: number | string }> = []
-  page.on('request', (req) => {
-    if (req.url().startsWith(API)) {
-      traffic.push({ method: req.method(), url: req.url(), status: 'pending' })
-    }
-  })
-  page.on('response', (res) => {
-    if (res.url().startsWith(API)) {
-      const found = traffic.find((t) => t.url === res.url())
-      if (found) found.status = res.status()
-    }
-  })
-  test.info().annotations.push({ type: `${tag}-traffic`, description: JSON.stringify(traffic) })
+function requireSeed(...ids: string[]) {
+  test.skip(ids.some((id) => !id), 'BLOCKED: required scenario seed IDs were not supplied')
+}
+function pathIs(url: string, path: string) {
+  return decodeURIComponent(new URL(url).pathname) === path
+}
+async function readRun(request: APIRequestContext, id: string, projectId = project): Promise<Run> {
+  const response = await request.get(`${api}/api/runs/${encodeURIComponent(id)}`)
+  expect(response.status(), 'Configured seed must exist').toBe(200)
+  const run: Run = await response.json()
+  expect(run.run_id).toBe(id)
+  expect(run.project_id).toBe(projectId)
+  return run
+}
+async function pageResults(page: Page, id: string, action: () => Promise<unknown>): Promise<Results> {
+  const pending = page.waitForResponse((response) => response.request().method() === 'GET'
+    && pathIs(response.url(), `/api/runs/${id}/results`))
+  await action()
+  const response = await pending
+  expect(response.status()).toBe(200)
+  const result: Results = await response.json()
+  expect(result.run_status.run_id).toBe(id)
+  return result
+}
+async function openDrawer(page: Page, id: string) {
+  await page.getByRole('button', { name: /运行状态$/ }).click()
+  await expect(page.locator('.ant-drawer').getByText(id, { exact: true })).toBeVisible()
+}
+function completedBundle(result: Results, projectId = project) {
+  expect(result.run_status.project_id).toBe(projectId)
+  expect(result.run_status.status).toBe('COMPLETED')
+  expect(result.screenplay?.type).toBe('screenplay')
+  expect(result.rolebooks.length).toBeGreaterThan(0) // success seed has dialogue
+  expect(result.rolebooks.every((book) => book.type === 'rolebook')).toBe(true)
+  expect(result.validation?.type).toBe('validation')
+  expect(result.validation?.content).toMatchObject({ passed: true })
 }
 
-function skipBlocked(reason: string) {
-  test.skip(true, `BLOCKED: ${reason}`)
-}
-
-test.beforeAll(async ({ request }) => {
-  if (!projectId || !runId) {
-    return // per-case skip below gives the BLOCKED reason
-  }
-  try {
-    const res = await request.get(`${API}/api/projects`, { timeout: 5000 })
-    test.info().annotations.push({ type: 'backend-probe', description: `GET /api/projects -> ${res.status()}` })
-  } catch (err) {
-    test.info().annotations.push({ type: 'backend-probe', description: `unreachable: ${String(err)}` })
-  }
+// Browser requests use the Vite origin; match paths and correlate by Request identity.
+const recordings = new WeakMap<Page, ReturnType<typeof recordApiTraffic>>()
+test.beforeEach(async ({ page, request }) => {
+  recordings.set(page, recordApiTraffic(page))
+  requireSeed(project)
+  let reachable = false
+  try { reachable = (await request.get(`${api}/health`, { timeout: 5000 })).ok() } catch { /* BLOCKED */ }
+  test.skip(!reachable, 'BLOCKED: C acceptance backend is unreachable or unhealthy')
+})
+test.afterEach(async ({ page }, info) => {
+  await info.attach('http-traffic.json', {
+    body: Buffer.from(JSON.stringify(recordings.get(page)?.() ?? [], null, 2)),
+    contentType: 'application/json',
+  })
 })
 
-test.describe('D3 single-scene real backend acceptance', () => {
-  test('D01 resume returns 202 and the UI stays in running state', async ({ page }) => {
-    if (!projectId || !runId) {
-      skipBlocked('ACCEPTANCE_PROJECT_ID/ACCEPTANCE_RUN_ID not provided; requires C tests/acceptance environment')
-      return
-    }
-    attachTrafficRecorder(page, 'D01')
-    await page.goto(`/projects/${projectId}/structure?run=${runId}`)
-    await page.waitForTimeout(1500)
-
-    // If a "继续生成" button is enabled (run is PENDING/ADAPT), explicitly resume.
-    const resumeButton = page.getByRole('button', { name: /继续生成$/ })
-    if (await resumeButton.isEnabled().catch(() => false)) {
-      await resumeButton.click()
-      // The confirm modal is labelled "继续生成（202 仅代表接受执行请求）"
-      const modal = page.locator('.ant-modal-content', { hasText: '202 仅代表接受执行请求' })
-      if (await modal.isVisible().catch(() => false)) {
-        await page.getByRole('button', { name: '继续执行' }).click()
-      }
-    }
-    await page.waitForTimeout(1500)
-
-    // The drawer or page must reflect RUNNING / WAITING_REVIEW, never a
-    // fabricated completed report without backend confirmation.
-    const body = await page.textContent('body').catch(() => '')
-    expect(body ?? '').not.toContain('分析完成')
+test('D01 real resume returns 202 and a gated run stays RUNNING', async ({ page, request }) => {
+  requireSeed(pendingRun)
+  expect(await readRun(request, pendingRun)).toMatchObject({
+    phase: 'ADAPT', status: 'PENDING', review_required: false,
   })
+  await page.goto(`/projects/${project}/structure?run=${encodeURIComponent(pendingRun)}`)
+  const resume = page.getByRole('button', { name: /继续生成$/ })
+  await expect(resume).toBeEnabled()
+  await resume.click()
+  const responsePromise = page.waitForResponse((res) => res.request().method() === 'POST'
+    && pathIs(res.url(), `/api/runs/${pendingRun}/resume`))
+  await page.getByRole('button', { name: '继续执行', exact: true }).click()
+  const response = await responsePromise
+  expect(response.status()).toBe(202)
+  expect(await response.json()).toMatchObject({ accepted: true, run_status: { status: 'RUNNING' } })
+  await expect(page.locator('.ant-drawer').getByText('运行中', { exact: true })).toBeVisible()
+  expect((await readRun(request, pendingRun)).status).toBe('RUNNING')
+})
 
-  test('D02 backend failure surfaces a safe error, not stale results', async ({ page }) => {
-    if (!failedRunId) {
-      skipBlocked('ACCEPTANCE_FAILED_RUN_ID not provided; requires C failure seed')
-      return
-    }
-    attachTrafficRecorder(page, 'D02')
-    await page.goto(`/projects/${projectId}/structure?run=${failedRunId}`)
-    await page.waitForTimeout(2000)
-    const body = await page.textContent('body').catch(() => '')
-    expect(body ?? '').toContain('失败')
+test('D02 failed run shows its error and no new results', async ({ page, request }) => {
+  requireSeed(failedRun)
+  const run = await readRun(request, failedRun)
+  expect(run.status).toBe('FAILED')
+  expect(run.error?.message).toBeTruthy()
+  const result = await pageResults(page, failedRun, () =>
+    page.goto(`/projects/${project}/screenplay?run=${encodeURIComponent(failedRun)}`))
+  expect(result).toMatchObject({ screenplay: null, rolebooks: [], validation: null })
+  await openDrawer(page, failedRun)
+  await expect(page.locator('.ant-drawer').getByText(run.error!.message, { exact: true })).toBeVisible()
+})
+
+test('D03 refresh restores the same completed bundle from HTTP', async ({ page, request }, info) => {
+  requireSeed(completedRun)
+  expect((await readRun(request, completedRun)).status).toBe('COMPLETED')
+  const before = await pageResults(page, completedRun, () =>
+    page.goto(`/projects/${project}/screenplay?run=${encodeURIComponent(completedRun)}`))
+  completedBundle(before)
+  const screenplay = before.screenplay!.content as components['schemas']['CanonicalScreenplay']
+  const text = screenplay.scenes[0].blocks[0].text
+  await expect(page.getByText(text, { exact: true }).first()).toBeVisible()
+  await info.attach('before-refresh', { body: await page.screenshot(), contentType: 'image/png' })
+  const after = await pageResults(page, completedRun, () => page.reload())
+  completedBundle(after)
+  expect(after).toEqual(before)
+  await expect(page.getByText(text, { exact: true }).first()).toBeVisible()
+  await openDrawer(page, completedRun)
+  const report = after.validation!.content as components['schemas']['ValidationReport']
+  if (report.issues.length === 0) {
+    await expect(page.locator('.ant-drawer').getByText('暂无问题', { exact: true })).toBeVisible()
+  } else {
+    await expect(page.locator('.ant-drawer').getByText(report.issues[0].message, { exact: true })).toBeVisible()
+  }
+  await info.attach('after-refresh', { body: await page.screenshot(), contentType: 'image/png' })
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  const roleResult = await pageResults(page, completedRun, () =>
+    page.getByRole('menuitem', { name: '角色本' }).click())
+  expect(roleResult.rolebooks).toEqual(before.rolebooks)
+  const book = before.rolebooks[0].content as components['schemas']['Rolebook']
+  await expect(page.getByText(book.scenes[0].core.lines[0].text, { exact: true }).first()).toBeVisible()
+})
+
+test('D04 SPA project switch displays only the second run', async ({ page, request }) => {
+  requireSeed(completedRun, secondProject, secondRun)
+  await readRun(request, completedRun)
+  await readRun(request, secondRun, secondProject)
+  const first = await pageResults(page, completedRun, () =>
+    page.goto(`/projects/${project}/screenplay?run=${encodeURIComponent(completedRun)}`))
+  completedBundle(first)
+  const second = await pageResults(page, secondRun, () => page.evaluate((url) => {
+    history.pushState(null, '', url)
+    dispatchEvent(new PopStateEvent('popstate'))
+  }, `/projects/${secondProject}/screenplay?run=${encodeURIComponent(secondRun)}`))
+  completedBundle(second, secondProject)
+  expect(second.screenplay!.artifact_id).not.toBe(first.screenplay!.artifact_id)
+  await openDrawer(page, secondRun)
+  await expect(page.locator('.ant-drawer').getByText(completedRun, { exact: true })).toHaveCount(0)
+})
+
+test('D05 a real null report is shown as not ready', async ({ page, request }) => {
+  requireSeed(nullRun)
+  await readRun(request, nullRun)
+  const result = await pageResults(page, nullRun, async () => {
+    await page.goto(`/projects/${project}/structure?run=${encodeURIComponent(nullRun)}`)
+    await openDrawer(page, nullRun)
   })
+  expect(result.validation).toBeNull()
+  await expect(page.locator('.ant-drawer').getByText('校验报告尚未就绪', { exact: true })).toBeVisible()
+})
 
-  test('D03 after completion, refresh restores the same run from the real API', async ({ page }) => {
-    if (!projectId || !runId) {
-      skipBlocked('ACCEPTANCE_PROJECT_ID/ACCEPTANCE_RUN_ID not provided')
-      return
-    }
-    attachTrafficRecorder(page, 'D03')
-    await page.goto(`/projects/${projectId}/structure?run=${runId}`)
-    await page.waitForTimeout(2000)
-
-    // Open the run drawer and read the run id shown to the user.
-    await page.getByRole('button', { name: '运行状态' }).first().click()
-    const before = await page.getByText(/运行 ID：/).textContent().catch(() => '')
-    await page.screenshot({ path: 'notes/acceptance/single-scene-2026-10-14/evidence/D03-before-refresh.png', fullPage: true })
-
-    // Refresh — the URL keeps ?run=<id>; the store must restore from the API.
-    await page.reload()
-    await page.waitForTimeout(2000)
-    await page.getByRole('button', { name: '运行状态' }).first().click()
-    const after = await page.getByText(/运行 ID：/).textContent().catch(() => '')
-    await page.screenshot({ path: 'notes/acceptance/single-scene-2026-10-14/evidence/D03-after-refresh.png', fullPage: true })
-
-    expect(after).toContain(runId)
-    expect(after).toBe(before)
-  })
-
-  test('D04 switching projects does not leak results from the previous run', async ({ page }) => {
-    if (!secondProjectId) {
-      skipBlocked('ACCEPTANCE_SECOND_PROJECT_ID not provided; requires a second seeded project')
-      return
-    }
-    attachTrafficRecorder(page, 'D04')
-    await page.goto(`/projects/${projectId}/structure?run=${runId}`)
-    await page.waitForTimeout(1500)
-    // Navigate to the second project WITHOUT a run query — no run should be
-    // force-restored into a project it does not belong to.
-    await page.goto(`/projects/${secondProjectId}/structure`)
-    await page.waitForTimeout(1500)
-    const body = await page.textContent('body').catch(() => '')
-    expect(body ?? '').not.toContain('运行 ID：')
-  })
-
-  test('D05 validation=null never shows a fabricated validation report', async ({ page }) => {
-    if (!nullValidationRunId) {
-      skipBlocked('ACCEPTANCE_NULL_VALIDATION_RUN_ID not provided; requires C null-validation seed')
-      return
-    }
-    attachTrafficRecorder(page, 'D05')
-    await page.goto(`/projects/${projectId}/structure?run=${nullValidationRunId}`)
-    await page.waitForTimeout(1500)
-    const body = await page.textContent('body').catch(() => '')
-    expect(body ?? '').not.toContain('校验通过')
-  })
-
-  test('D06 unreachable/invalid run id gives visible feedback and no blind replay', async ({ page }) => {
-    if (!projectId) {
-      skipBlocked('ACCEPTANCE_PROJECT_ID not provided')
-      return
-    }
-    attachTrafficRecorder(page, 'D06')
-    await page.goto(`/projects/${projectId}/structure?run=run:invalid:000000`)
-    await page.waitForTimeout(2000)
-    const body = await page.textContent('body').catch(() => '')
-
-    // The invalid run must produce a fallback: either a warning toast text or
-    // the "暂未接通" state — never a fabricated report.
-    const hasFeedback =
-      (body ?? '').includes('无法恢复') ||
-      (body ?? '').includes('暂未接通') ||
-      (body ?? '').includes('失效')
-    expect(hasFeedback).toBe(true)
-  })
+test('D06 invalid run receives 404 and visible feedback', async ({ page, request }) => {
+  const id = 'run:acceptance:does-not-exist'
+  expect((await request.get(`${api}/api/runs/${encodeURIComponent(id)}`)).status()).toBe(404)
+  const responsePromise = page.waitForResponse((res) => pathIs(res.url(), `/api/runs/${id}`))
+  await page.goto(`/projects/${project}/structure?run=${encodeURIComponent(id)}`)
+  expect((await responsePromise).status()).toBe(404)
+  await expect(page.getByText(/无法恢复该运行记录/)).toBeVisible()
+  await expect(page).not.toHaveURL(/\?run=/)
 })

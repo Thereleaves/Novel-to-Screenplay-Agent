@@ -137,7 +137,10 @@ interface AppState {
   setSourceDocumentId: (sourceId: string | null) => void
   resumeCurrentRun: () => Promise<void>
   startRun: (projectId: string) => Promise<void>
-  loadCurrentRun: (runId: string) => Promise<void>
+  loadCurrentRun: (runId: string, context?: {
+    projectId: string
+    isCurrent: () => boolean
+  }) => Promise<void>
   setCurrentRun: (run: RunStatusVM | null) => void
   startRunPolling: (runId: string) => void
   stopRunPolling: () => void
@@ -471,12 +474,16 @@ export const useStore = create<AppState>((set, get) => ({
     }
   },
 
-  loadCurrentRun: async (runId: string) => {
+  loadCurrentRun: async (runId: string, context) => {
     const epoch = get().workspaceEpoch
+    const isCurrent = () => get().workspaceEpoch === epoch && (!context || context.isCurrent())
     set({ runLoading: true, error: null })
     try {
       const run = await getRunStatus(runId)
-      if (get().workspaceEpoch !== epoch) return
+      if (!isCurrent()) return
+      if (run.runId !== runId || (context && run.projectId !== context.projectId)) {
+        throw new Error('该运行记录不属于当前项目或运行标识不匹配')
+      }
       get().setCurrentRun(run)
       set({ runLoading: false })
       // If run is still active, start polling
@@ -484,7 +491,7 @@ export const useStore = create<AppState>((set, get) => ({
         get().startRunPolling(runId)
       }
     } catch (err) {
-      if (get().workspaceEpoch !== epoch) return
+      if (!isCurrent()) return
       set({
         runLoading: false,
         error: err instanceof Error ? err.message : '加载运行状态失败',

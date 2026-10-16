@@ -2,6 +2,9 @@
 
 ## 环境概况
 
+以下是 D 在 2026-10-14 的环境记录。A 在 2026-10-16 的修复回归环境为 Linux /
+Node 25.9.0 / npm 11.19.0，见 [修复交接](../../handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md)。
+
 | 项目 | 值 |
 | --- | --- |
 | 操作系统 | Windows（win32 x64，本地桌面环境） |
@@ -40,13 +43,21 @@ Vite dev 代理确认：`apps/web/vite.config.ts` 中 `/api` 代理到 `http://l
 
 | 变量 | 用途 |
 | --- | --- |
-| `ACCEPTANCE_PROJECT_ID` | 主项目 ID（REVIEW run 所属） |
-| `ACCEPTANCE_RUN_ID` | 主 run ID（resume / 刷新恢复） |
+| `ACCEPTANCE_PROJECT_ID` | 主项目 ID |
+| `ACCEPTANCE_RUN_ID` | D01：无未决 review 的 ADAPT/PENDING 慢任务 run，复跑须重新播种 |
+| `ACCEPTANCE_COMPLETED_RUN_ID` | D03/D04：主项目已完成的 run，有三类产物及角色台词 |
 | `ACCEPTANCE_SECOND_PROJECT_ID` | 切换目标项目（D04 泄漏断言） |
+| `ACCEPTANCE_SECOND_RUN_ID` | D04：第二项目已完成的 run |
 | `ACCEPTANCE_FAILED_RUN_ID` | 失败 run ID（D02） |
 | `ACCEPTANCE_NULL_VALIDATION_RUN_ID` | validation=null 的 run ID（D05） |
+| `ACCEPTANCE_API_URL` | 可选，预检地址默认 `http://localhost:8000`；修改后还须同步 Vite 代理地址 |
 
-缺失的环境变量对应用例 `test.skip` 并附加 BLOCKED 原因，保证脚本可在环境就绪前入库、之后原样复跑。
+缺变量或后端 health 不可用时 `test.skip` 并附 BLOCKED 原因，退出码 0 不代表验收 PASS。
+配置完成后 seed 404、响应不符或页面断言失败均为 FAIL。D01 禁止盲重试同一个已消费种子。
+
+每例结束后，`playwright-acceptance-report/` 中有最终 `http-traffic.json` 附件，
+保留浏览器 `/api/` 路径、方法及独立请求状态，不包含请求头或响应正文。
+D03 执行到截图步骤后有 `before-refresh` / `after-refresh` 附件。BLOCKED 时空流量是正常的，不是成功凭证。
 
 ## 本机监听端口（2026-10-14 验收时）
 
@@ -57,7 +68,7 @@ Vite dev 代理确认：`apps/web/vite.config.ts` 中 `/api` 代理到 `http://l
 ```bash
 cd apps/web
 npm run openapi:generate   # openapi:export（Python） + openapi:types
-git diff -- exit-code -- apps/web/openapi.json apps/web/src/api/generated-schema.d.ts
+git diff --exit-code -- openapi.json src/api/generated-schema.d.ts
 ```
 
 - `openapi.json` 已统一为 LF 行尾；对 CRLF/LF 差异做 `git diff --ignore-cr-at-eol` 复核后为**零漂移**。

@@ -14,7 +14,8 @@ export default defineConfig({
   testDir: './tests/e2e-acceptance',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // D01 consumes a PENDING seed. A retry needs a fresh C seed, not a blind resume.
+  retries: 0,
   workers: 1,
   reporter: [
     ['list'],

@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-14
-status: PR41_MERGED / PR40_A_FOLLOWUP_FIXES_LOCAL_PASS / REMOTE_CI_AND_JOINT_ACCEPTANCE_PENDING
+last_updated: 2026-10-16
+status: PR40_PR41_MERGED / PR42_A_FIXES_LOCAL_PASS / C_ACCEPTANCE_ENV_BLOCKED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -892,8 +892,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-当前行动（2026-10-14，替代下方历史口径）：核对 PR #40 的 A 代修提交与完整 CI，
-C 接收后交 D 做真实后端验收。详见 `notes/handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`。
+当前行动（2026-10-16，替代下方历史口径）：D 接收 PR #42 的 A 代修，核对远端 CI；
+C 交付独立验收环境/种子后，D 补 D01–D06 真实证据，A 复审。main 已到 785034e，
+包含 PR #40/#41。详见 `notes/handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md`。
 
 > **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
 > 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
@@ -912,6 +913,13 @@ C 接收后交 D 做真实后端验收。详见 `notes/handoffs/C_PR40_FIX_RECEI
 AgentState/OpenAPI 未新增共享字段。
 
 # 14. Update Log
+
+## 2026-10-16
+
+- A 按用户要求代修 D PR #42 的 run URL 优先级、过期恢复响应、弱验收断言及 HTTP 记录。
+- 新增 5 条单测/组件测试、2 条 route 模拟浏览器回归；全量 195 单测、6 条浏览器回归通过，lint/build/OpenAPI 零漂移通过。
+- 缺种子时真实验收 6 skipped；后端不可达的 D05 1 skipped，均为 BLOCKED，不记 PASS。
+- C 独立验收环境仍待交付；D04 慢响应、D05 关联异常、D06 断网/409 还须补真实证据。
 
 ## 2026-10-14
 

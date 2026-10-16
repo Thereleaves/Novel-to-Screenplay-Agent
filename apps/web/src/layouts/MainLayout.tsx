@@ -31,7 +31,8 @@ export default function MainLayout() {
   useEffect(() => {
     if (!currentRun?.runId || !projectId || currentRun.projectId !== projectId) return
     const params = new URLSearchParams(location.search)
-    if (params.get('run') === currentRun.runId) return
+    // An explicit URL target wins over a run retained in memory.
+    if (params.has('run')) return
     params.set('run', currentRun.runId)
     navigate(`${location.pathname}?${params.toString()}`, { replace: true })
   }, [currentRun?.runId, currentRun?.projectId, projectId, location.pathname, location.search, navigate])
@@ -42,29 +43,41 @@ export default function MainLayout() {
   useEffect(() => {
     const runId = runQuery
     if (!runId || !projectId) return
-    if (currentRun?.runId === runId) return
+    const existing = useStore.getState().currentRun
+    if (existing?.runId === runId && existing.projectId === projectId) return
+    let active = true
+    // Invalidate old results/polling before requesting a different URL target.
+    useStore.getState().setCurrentRun(null)
+    const clearRunQuery = () => {
+      const params = new URLSearchParams(location.search)
+      params.delete('run')
+      navigate({ pathname: location.pathname, search: params.toString() }, { replace: true })
+    }
 
-    loadCurrentRun(runId)
+    loadCurrentRun(runId, { projectId, isCurrent: () => active })
       .then(() => {
+        if (!active) return
         const restored = useStore.getState().currentRun
         if (!restored || restored.runId !== runId) {
           // Not found / network failure — loadCurrentRun already stored the error.
           message.warning('无法恢复该运行记录（已失效或后端暂不可用）')
-          navigate(location.pathname, { replace: true })
+          clearRunQuery()
           return
         }
         if (restored.projectId !== projectId) {
           // Run belongs to another project — reject and clear it.
           message.warning('该运行记录不属于当前项目，已忽略')
           useStore.getState().setCurrentRun(null)
-          navigate(location.pathname, { replace: true })
+          clearRunQuery()
         }
       })
       .catch(() => {
+        if (!active) return
         message.warning('无法恢复该运行记录，请重新发起运行')
-        navigate(location.pathname, { replace: true })
+        clearRunQuery()
       })
-  }, [runQuery, projectId, currentRun?.runId, loadCurrentRun, navigate])
+    return () => { active = false }
+  }, [runQuery, projectId, location.pathname, location.search, loadCurrentRun, navigate])
 
   const projectMenu = projectId
     ? [
