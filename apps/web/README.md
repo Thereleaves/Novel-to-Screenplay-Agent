@@ -1,13 +1,12 @@
 # 小说转剧本 Agent · 前端
 
-截至 2026-10-01：D runtime 接线已由 A 审计修复，五个 Runtime endpoint 使用正式
-FastAPI OpenAPI。浏览器模拟回归通过，不代表生产调度或真实 LLM 端到端验收完成。
+截至 2026-10-16：D runtime 接线使用正式 FastAPI OpenAPI；PR #42 的运行定位和
+验收脚本已由 A 代修。浏览器模拟回归通过不代表真实后端验收完成。
 
 ## 基线与启动
 
-本交付分支 `codex/a-d-frontend-audit-20261001` 合并了 D 的
-`codex/frontend-integration@29a935c` 与 C/A 单场景联合验收分支 `fc2821a`。
-后者仍未进入 main；部署时前后端必须采用相同基线，不能只把本前端接到旧 main API。
+当前 D 交付分支 `codex/d-single-scene-acceptance-20261014` 基于 main@785034e，
+后者已包含 PR #40/#41。部署时前后端须采用兼容基线。
 
 技术栈：React 18、TypeScript、Vite 8、React Router 7、Ant Design 5、Zustand。
 这些工具版本沿用已验证的 main/recovery 工程链；未引入新框架或 P1 编辑器。
@@ -23,8 +22,9 @@ npm run dev
 生产接线结果。Mock 页面不是集成验收凭证。环境文件、密钥不可提交。
 
 路由：`/projects`，以及 `/projects/:projectId/{import,structure,screenplay,rolebook,compare}`。
-当前 run/source ID 来自本次导入会话；刷新页面不具备恢复已运行项目的 discovery API。
-缺少 run 时页面显式显示未接通，不推断运行已完成。
+URL 中的 `?run=<run_id>` 可恢复指定运行；显式 URL 优先于内存旧 run，恢复前验证项目归属。
+这不是项目运行列表 discovery；没有 run 参数/内存运行时不会自动挑选最新运行。
+source ID 仍来自导入会话，刷新后原文证据恢复尚需单独接通，不与 run 恢复混为一谈。
 
 ## 类型和数据流
 
@@ -91,5 +91,9 @@ npm run e2e
 Runtime 浏览器回归通过 Playwright route 提供合成响应；对应 JSON fixture 同时由
 Python 的真实 C response models 和 A validators 验证。该测试不调用 LLM、SQLite
 生产发布事务或真实调度器。本机 Node 25 的通过不能替代远端 Node 24 CI。
+
+真实后端验收入口为 `npm run e2e:acceptance`。独立 C 环境和种子未就绪时为 BLOCKED，
+不是 PASS；配置、结果材料和责任划分见
+[`D_PR42_FIX_RECEIPT_2026-10-16.md`](../../notes/handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md)。
 
 详见 `notes/reviews/A_D_FRONTEND_AUDIT_2026-10-01.md` 与 `notes/AI_HANDOFF.md`。

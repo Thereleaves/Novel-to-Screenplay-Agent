@@ -1,4 +1,5 @@
-import { Layout, Menu, Badge, Button, Space, Typography, Tag } from 'antd'
+import { useEffect } from 'react'
+import { Layout, Menu, Badge, Button, Space, Typography, Tag, message } from 'antd'
 import {
   ProjectOutlined,
   ImportOutlined,
@@ -20,7 +21,63 @@ export default function MainLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { projectId } = useParams<{ projectId: string }>()
-  const { currentProject, currentRun, setDrawerOpen, drawerOpen } = useStore()
+  const { currentProject, currentRun, setDrawerOpen, drawerOpen, loadCurrentRun } = useStore()
+
+  // Run locator — the run id lives in the URL (?run=...) so a page refresh can
+  // restore the current run instead of losing it (D2).
+  const runQuery = new URLSearchParams(location.search).get('run')
+
+  // 1) Persist the current run id into the URL (replace — no history spam).
+  useEffect(() => {
+    if (!currentRun?.runId || !projectId || currentRun.projectId !== projectId) return
+    const params = new URLSearchParams(location.search)
+    // An explicit URL target wins over a run retained in memory.
+    if (params.has('run')) return
+    params.set('run', currentRun.runId)
+    navigate(`${location.pathname}?${params.toString()}`, { replace: true })
+  }, [currentRun?.runId, currentRun?.projectId, projectId, location.pathname, location.search, navigate])
+
+  // 2) Refresh recovery — if the URL carries a run id but the store is empty
+  // (or holds a different run), restore it from the real backend, then let
+  // the page effects re-load structure / results with the restored run id.
+  useEffect(() => {
+    const runId = runQuery
+    if (!runId || !projectId) return
+    const existing = useStore.getState().currentRun
+    if (existing?.runId === runId && existing.projectId === projectId) return
+    let active = true
+    // Invalidate old results/polling before requesting a different URL target.
+    useStore.getState().setCurrentRun(null)
+    const clearRunQuery = () => {
+      const params = new URLSearchParams(location.search)
+      params.delete('run')
+      navigate({ pathname: location.pathname, search: params.toString() }, { replace: true })
+    }
+
+    loadCurrentRun(runId, { projectId, isCurrent: () => active })
+      .then(() => {
+        if (!active) return
+        const restored = useStore.getState().currentRun
+        if (!restored || restored.runId !== runId) {
+          // Not found / network failure — loadCurrentRun already stored the error.
+          message.warning('无法恢复该运行记录（已失效或后端暂不可用）')
+          clearRunQuery()
+          return
+        }
+        if (restored.projectId !== projectId) {
+          // Run belongs to another project — reject and clear it.
+          message.warning('该运行记录不属于当前项目，已忽略')
+          useStore.getState().setCurrentRun(null)
+          clearRunQuery()
+        }
+      })
+      .catch(() => {
+        if (!active) return
+        message.warning('无法恢复该运行记录，请重新发起运行')
+        clearRunQuery()
+      })
+    return () => { active = false }
+  }, [runQuery, projectId, location.pathname, location.search, loadCurrentRun, navigate])
 
   const projectMenu = projectId
     ? [

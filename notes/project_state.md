@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-14
-status: PR41_MERGED / PR40_A_FOLLOWUP_FIXES_LOCAL_PASS / REMOTE_CI_AND_JOINT_ACCEPTANCE_PENDING
+last_updated: 2026-10-16
+status: PR40_PR41_MERGED / PR42_A_FIXES_LOCAL_PASS / C_ACCEPTANCE_ENV_BLOCKED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -892,8 +892,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-当前行动（2026-10-14，替代下方历史口径）：核对 PR #40 的 A 代修提交与完整 CI，
-C 接收后交 D 做真实后端验收。详见 `notes/handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md`。
+当前行动（2026-10-16，替代下方历史口径）：D 接收 PR #42 的 A 代修，核对远端 CI；
+C 交付独立验收环境/种子后，D 补 D01–D06 真实证据，A 复审。main 已到 785034e，
+包含 PR #40/#41。详见 `notes/handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md`。
 
 > **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
 > 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
@@ -913,6 +914,13 @@ AgentState/OpenAPI 未新增共享字段。
 
 # 14. Update Log
 
+## 2026-10-16
+
+- A 按用户要求代修 D PR #42 的 run URL 优先级、过期恢复响应、弱验收断言及 HTTP 记录。
+- 新增 5 条单测/组件测试、2 条 route 模拟浏览器回归；全量 195 单测、6 条浏览器回归通过，lint/build/OpenAPI 零漂移通过。
+- 缺种子时真实验收 6 skipped；后端不可达的 D05 1 skipped，均为 BLOCKED，不记 PASS。
+- C 独立验收环境仍待交付；D04 慢响应、D05 关联异常、D06 断网/409 还须补真实证据。
+
 ## 2026-10-14
 
 - A 复审 PR #40@52d6d14：554 passed / 16 skipped / 1 failed；定位后台测试串扰，
@@ -921,6 +929,20 @@ AgentState/OpenAPI 未新增共享字段。
   共享测试环境释放数据库前等待任务结束，纯 HTTP 用例明确屏蔽派发。
 - 新增 9 项回归，全量 564 passed / 16 skipped，专项 31 passed；Ruff、编译及依赖通过。
   无共享字段或数据库表结构变化；C 继续维护运行时，远端 CI 和 D 联合验收仍待确认。
+- D 按 A 的联调指南执行 D1/D2：在 worktree `codex/d-single-scene-acceptance-20261014`
+  （基线 785034e，PR #40 合入后 main）完成前端门禁（lint 0/0、vitest 14 files /
+  190 passed、build、audit 0、OpenAPI 零漂移、route 模拟 e2e 4 passed，Node v22）。
+- D2 实锤 run 定位缺口：URL 无 run_id、currentRun 无持久化、页面刷新后 runId 为空；
+  已交付最小修复（MainLayout URL 保存 `?run=<runId>`，刷新后经真实 GET
+  `/api/runs/{id}` 恢复，跨项目/失效/404/网络失败均有明确提示并清 URL），
+  新增 4 条组件测试；共享契约无变更，OpenAPI 零漂移。
+- D 新增真实后端验收工具（`npm run e2e:acceptance`，6 用例 D01-D06，env 驱动、
+  BLOCKED 语义），并修复 vitest 配置排除 `tests/e2e-acceptance`（原会误收集
+  Playwright spec，恢复全量 190 passed）。
+- D 的真实联调 D01-D06 标记 BLOCKED：复核 origin/main、远端分支与本地均无 C 的
+  `tests/acceptance/` 启动器/种子/fake Provider 服务，本机 8000 无监听；D 报告、
+  矩阵与证据已入 `notes/acceptance/single-scene-2026-10-14/`，分支已推送待 PR，
+  解除条件=C 交付环境就绪回执与 seed 清单。
 
 ## 2026-10-09
 

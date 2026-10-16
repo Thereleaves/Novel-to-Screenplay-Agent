@@ -80,6 +80,30 @@ describe('useStore: run actions', () => {
 
   /* ─── setCurrentRun ─────────────────────────────────────────────────── */
 
+  it('does not commit or poll a URL recovery after its route becomes obsolete', async () => {
+    let finish!: (run: RunStatusVM) => void
+    vi.mocked(getRunStatus).mockImplementation(() => new Promise((resolve) => { finish = resolve }))
+    let active = true
+    const pending = useStore.getState().loadCurrentRun('run_test_001', {
+      projectId: 'proj_test_001', isCurrent: () => active,
+    })
+    active = false
+    finish(createMockRun())
+    await pending
+    expect(useStore.getState().currentRun).toBeNull()
+    expect(useStore.getState().runPollingInterval).toBeNull()
+  })
+
+  it('rejects another project before committing a recovered run', async () => {
+    vi.mocked(getRunStatus).mockResolvedValue(createMockRun({ projectId: 'other' }))
+    await useStore.getState().loadCurrentRun('run_test_001', {
+      projectId: 'proj_test_001', isCurrent: () => true,
+    })
+    expect(useStore.getState().currentRun).toBeNull()
+    expect(useStore.getState().error).toContain('不属于当前项目')
+    expect(useStore.getState().runPollingInterval).toBeNull()
+  })
+
   describe('setCurrentRun', () => {
     it('sets the run correctly', () => {
       const run = createMockRun()
