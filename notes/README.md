@@ -25,6 +25,7 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 当前 runtime handoff：
 
+- [D PR42 修复与真实验收交接 — 2026-10-16](handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md)
 - [C PR40 修复说明与验收交接 — 2026-10-14](handoffs/C_PR40_FIX_RECEIPT_2026-10-14.md)
 
 - [A 候选编排主线同步与 C 接入交接 — 2026-10-09](handoffs/A_SCENE_CANDIDATE_MAINLINE_2026-10-09.md)

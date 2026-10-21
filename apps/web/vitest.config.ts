@@ -17,6 +17,6 @@ export default defineConfig({
     globals: true,
     testTimeout: 15000,
     maxWorkers: 2,
-    exclude: ['node_modules', 'dist', 'tests/e2e/**'],
+    exclude: ['node_modules', 'dist', 'tests/e2e/**', 'tests/e2e-acceptance/**'],
   },
 })

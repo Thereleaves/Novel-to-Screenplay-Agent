@@ -68,3 +68,34 @@ DTO-to-view-model adapter.
   generated client.
 - Browser binaries are environment-local and are not committed; a fresh machine must run
   `npx playwright install chromium` before E2E.
+
+## 2026-10-14 update — D2 run locator / refresh recovery delivered
+
+Base changed: this worktree was created from `origin/main@785034e` (PR #40 merged),
+NOT from the older recovery base above. The frontend now runs in real-API mode
+(`USE_MOCK_API=false` default in `apps/web/src/api/client.ts`).
+
+Delivered on branch `codex/d-single-scene-acceptance-20261014` (PR pending):
+
+1. **D2 run locator fix**: `apps/web/src/layouts/MainLayout.tsx` persists the current
+   run id into the URL (`?run=<runId>`) when it belongs to the current project, and on
+   refresh restores the run through the real `GET /api/runs/{id}` path
+   (`loadCurrentRun`), validating the returned project. Invalid, cross-project, 404 and
+   network failures show a warning and clear the URL; no blind replay of cached results.
+   Covered by 4 new component tests (`MainLayout.test.tsx`).
+2. **Real-backend acceptance harness**: `playwright.acceptance.config.ts` +
+   `tests/e2e-acceptance/single-scene-acceptance.spec.ts` (D01-D06) + `npm run
+   e2e:acceptance`. Env-driven, explicit BLOCKED skip semantics; no route mocking.
+3. `vitest.config.ts` now excludes `tests/e2e-acceptance/**` (Playwright specs).
+   Full suite: 14 files / 190 tests passed, exit 0; lint 0/0; build PASS; audit 0;
+   OpenAPI zero-drift; route-mocked e2e 4 passed (3 consecutive stable runs).
+
+D01-D06 are currently **BLOCKED**: the C `tests/acceptance/` backend environment has
+not been delivered (absent from origin/main and all remote branches; nothing listening
+on 8000). Unblock = C environment-receipt (SHA, start command, seed list, service
+address, success/failure scenario selection), then run the command in
+`notes/acceptance/single-scene-2026-10-14/D_REPORT.md` section 8.
+
+The older "Contract status" note above (missing structure/screenplay/rolebook/export
+endpoints) is superseded as of `785034e`; the run status/resume API paths exist and are
+consumed by the real client. Historical context retained above.
