@@ -35,6 +35,7 @@ import argparse
 import asyncio
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -1000,6 +1001,11 @@ def main() -> int:
 
     server = _build_uvicorn()
     settled = False
+    # uvicorn 收尾时会重发捕获到的信号；Windows 上这会直接结束进程，
+    # finally 里的 drain 来不及执行（退出码 3）。改为忽略，drain 才能走完。
+    for _sig in (signal.SIGINT, getattr(signal, "SIGBREAK", None)):
+        if _sig is not None:
+            signal.signal(_sig, signal.SIG_IGN)
 
     async def _serve() -> None:
         nonlocal settled
