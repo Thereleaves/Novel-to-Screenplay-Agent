@@ -60,6 +60,19 @@ function completedBundle(result: Results, projectId = project) {
 const recordings = new WeakMap<Page, ReturnType<typeof recordApiTraffic>>()
 test.beforeEach(async ({ page, request }) => {
   recordings.set(page, recordApiTraffic(page))
+  if (process.env.ACCEPTANCE_RECORD_VIDEO === '1') {
+    // Disclosure overlay only: no API responses or business state are changed.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const label = document.createElement('div')
+        label.textContent = 'TEST_ONLY · 固定样例 / 测试 Provider · 真实 API 与存储 · 自动验收录像'
+        label.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:2147483647;'
+          + 'background:#172554;color:#fff;text-align:center;font:14px sans-serif;'
+          + 'padding:7px;pointer-events:none;'
+        document.body.appendChild(label)
+      }, { once: true })
+    })
+  }
   requireSeed(project)
   let reachable = false
   try { reachable = (await request.get(`${api}/health`, { timeout: 5000 })).ok() } catch { /* BLOCKED */ }
