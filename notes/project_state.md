@@ -12,25 +12,25 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-10-21
-status: PR44_MERGED / A_LINUX_DEMO_THREE_ROUNDS_PASS / WINDOWS_ACCEPTANCE_PENDING
+status: PR45_MERGED / A_LINUX_DEMO_THREE_ROUNDS_PASS / WINDOWS_ACCEPTANCE_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR44_MERGED / REHEARSAL_CHANGES_LOCAL_ONLY
+  push_status: REHEARSAL_MERGED_VIA_PR45 / POST_MERGE_DOCS_LOCAL_ONLY
   code_commit: SEE_LOCAL_GIT_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-midterm-rehearsal-20261021
-  inspected_commit: cf4619b
-  published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-midterm-demo-20261021
-  pr_status: PR44_MERGED / REHEARSAL_PR_NOT_CREATED
-  pr_query_status: MERGE_VERIFIED_VIA_GIT / PR44_CHECKS_FROM_USER_SCREENSHOT
-  pr_creation: REHEARSAL_BRANCH_LOCAL_ONLY / API_REPOSITORY_ACCESS_UNAVAILABLE
+  working_branch: codex/a-windows-demo-handoff-20261021
+  inspected_commit: a79ae91
+  published_commit: a79ae91c32cbf66620c9847a61cd0a4b43f72c9d
+  remote_branch: main
+  pr_status: PR45_MERGED
+  pr_query_status: MERGE_VERIFIED_VIA_GIT / PR45_CHECKS_FROM_USER_SCREENSHOT
+  pr_creation: USER_CREATED_PR45 / API_REPOSITORY_ACCESS_UNAVAILABLE
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -892,8 +892,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-当前行动（2026-10-21，替代下方历史口径）：PR #44 已由用户合并，Git 确认
-`main@cf4619b` 包含 C 的交付和 A 修复。用户截图显示 PR44 两项 CI 通过；未独立查询
+当前行动（2026-10-21，替代下方历史口径）：PR #44/#45 已由用户合并，Git 确认
+`main@a79ae91` 包含 C 的交付和 A 修复，文件内容与已验收的 `b2473e8` 完全一致。
+用户截图显示 PR45 两项 CI 通过；未独立查询
 当前 main push CI。C 最新 `1ea24e3` 仅更新 Vite，实际依赖已在 main；版本声明下限
 由 A 本轮同步，不再等待 C/D 新交付。
 
@@ -901,7 +902,9 @@ A 在 `codex/a-midterm-rehearsal-20261021` 修复首次进入运行链接的项�
 清除剧本/角色本写死的日期、修订说明与覆盖率声明，并完成 Windows 启动脚本与手册。
 最终代码 `20ad94d` 的 Linux 真实后端三轮录像验收均为 7 passed / 0 skipped，
 每轮独立种子并正常退出；前端 200 单测、lint/build 通过。Windows 答辩电脑实机三轮仍待 A 执行。
-本轮分支尚未推送、未创建 PR、未合并；后续先发布独立分支走 CI，再冻结答辩版本。
+上述修复已通过 PR45 集成；本轮只在独立本地分支同步文档，不改业务代码或重新开启功能开发。
+下一步由用户在 Windows 答辩电脑执行安装、启动和三轮验收，交回版本与故障信息后继续处理。
+在实机验收完成前不宣称答辩版本已最终冻结。
 部署方式已确定为 Windows 本机运行，不是服务器端口转发。
 见 `notes/handoffs/MIDTERM_DEMO_WINDOWS_2026-10-21.md` 与
 `notes/handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md`，完整本轮证据索引见

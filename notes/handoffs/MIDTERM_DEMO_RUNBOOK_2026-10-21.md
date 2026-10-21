@@ -6,15 +6,15 @@
 
 ## 一 版本与依赖
 
-PR #44 已合并到 `main@cf4619b`，包含 C 的验收环境和 A 的启动器修复。
-本轮首次加载修复、录像配置及 Windows 启动脚本在
-`codex/a-midterm-rehearsal-20261021`；合并前仅拉 main 不包含这些新增内容。
+PR #44/#45 均已合并，演示代码基线为 `main@a79ae91`，包含 C 的验收环境、
+A 的启动器与首次加载修复、录像配置及 Windows 启动脚本。
+合并结果与已验收的 PR45 head 文件内容完全一致，不需重复合并旧分支。
 执行前用 `git log -1 --oneline` 记录实际版本。
 
 答辩已确定在 Windows 电脑本地运行，优先使用
 [Windows 操作指南](MIDTERM_DEMO_WINDOWS_2026-10-21.md)；下面保留跨平台工程说明。
 
-首次准备，在该分支的仓库根目录执行：
+首次准备，在上述版本的仓库根目录执行：
 
 ```bash
 python -m venv .venv-demo

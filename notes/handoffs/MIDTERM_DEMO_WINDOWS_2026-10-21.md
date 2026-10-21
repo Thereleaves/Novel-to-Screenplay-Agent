@@ -7,11 +7,23 @@ Linux 自动验收不替代本指南末尾的 Windows 实机验收。
 ## 一 提前安装并记录版本
 
 准备 Git、Python 3.13、Node.js 24，以及 Chrome 或 Edge。软件和依赖安装在答辩前联网完成。
-使用本次 A 修复分支 `codex/a-midterm-rehearsal-20261021` 的完整仓库；合并前只拉 main 不包含本轮修复。
-若远端还没有该分支，先由 A 推送，或使用 A 提供的本轮源码 ZIP，不要回退到 C 的旧工作分支。
+PR #45 已合并，演示业务代码基线为 `main@a79ae91c32cbf66620c9847a61cd0a4b43f72c9d`，
+与此前通过三轮验收的 PR head 文件内容完全一致。使用该 main 版本的完整仓库或 A 提供的本轮源码 ZIP，
+无需再次寻找、合并 A/C 的旧分支。本指南的后续修订只调整文档，不改变这套业务代码。
 ZIP 解压到独立目录（不要覆盖已有工作区），确认目录内有 `pyproject.toml`、`apps`、`tests`、`scripts`。
 源码包不含 Python/Node 运行时及依赖，不是免安装程序。
 使用已有可信 GitHub 登录方式拉取，不复制服务器 SSH 私钥或任何模型密钥。
+
+若使用 Git 且电脑上尚无仓库，可在空闲目录执行以下命令；若目标目录已存在则停止，
+不要覆盖已有文件。使用 ZIP 的同学跳过这一段。
+
+```powershell
+git clone https://github.com/Thereleaves/Novel-to-Screenplay-Agent.git
+Set-Location Novel-to-Screenplay-Agent
+git switch --detach a79ae91c32cbf66620c9847a61cd0a4b43f72c9d
+```
+
+detached HEAD 用于固定演示版本，不在此目录继续功能开发。后续需要更新演示版本时由 A 统一确认。
 
 以下命令在 Windows PowerShell、仓库根目录执行。路径用实际下载位置替换：
 
