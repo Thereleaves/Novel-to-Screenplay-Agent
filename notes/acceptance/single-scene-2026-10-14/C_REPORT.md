@@ -123,3 +123,30 @@ screenplay / rolebook / validation artifact IDs: screenplay:proj_acc_demo:v1 / r
 - 服务地址：`http://127.0.0.1:8000`（同机联调；跨机需 D 明确代理方案）
 - 成功/失败运行方式：`--scenario` 四选一；结果经 `GET /api/runs/{run_id}/results`
 - **环境已就绪，D 可开始联调。**
+
+---
+
+# 追加：2026-10-21 种子升级（响应 D_PR42_FIX_RECEIPT_2026-10-16）
+
+- 基线：origin/main `9dd540b`（PR #42 合入）合入 C 分支（merge commit a552a9a）。
+- 交付：`tests/acceptance/server.py` 新增 **multi profile**（默认）——单实例一次
+  种入 D 回执要求的全部种子，全部经真实链路产生：
+  - 主项目 proj_acc：`run:acc:pending`（ADAPT/PENDING 可消费，受控慢任务）、
+    `run:acc:completed`（COMPLETED，三类产物）、`run:acc:failed`（FAILED 安全错误、
+    无产物）、`run:acc:nullvalidation`（COMPLETED 且 validation=null，results 200）、
+    `run:acc:review`（REVIEW/WAITING_REVIEW，供浏览器完整 accept 流程）；
+  - 第二项目 proj_acc_second：`run:acc2:completed`（ID 全独立，D04 切换项目）。
+- seed.json 附 code_sha、Provider 调用上限（每 run ≤1）与 D 的 7 个环境变量
+  逐项对照（`d_env` 字段）。
+- D01 受控慢任务：resume 后 Provider 阻塞保持 RUNNING；`POST /api/_acceptance/release`
+  手动释放（幂等）或 `--slow-seconds` 自动释放；重新播种 = 新 workdir / `--reseed`。
+- 重启语义：同 `--workdir` 重启复用已有种子与结果（不重种、不清空）。
+- 实测（端口 8021，workdir multi-smoke3，profile multi）：
+  - 六个 run 的 `GET /results` 全部 200 且状态正确（证据 `evidence/multi-seed-*.json`）：
+    completed=COMPLETED+validation passed；nullvalidation=COMPLETED+validation null；
+    failed=FAILED/VS1B_PROVIDER_FAILED 无产物；second=COMPLETED；pending=ADAPT/PENDING；
+    review=WAITING_REVIEW。
+  - D01 链路：resume 202 RUNNING → `d01_job_active=true` → release → COMPLETED
+    三类产物（证据 `evidence/multi-d01-*.json`）。
+- 生产源码（apps/、packages/）零改动；无 shared contract change。
+- D 可按 README「D 的环境变量对照」直接 export 后跑 `npm run e2e:acceptance`。
