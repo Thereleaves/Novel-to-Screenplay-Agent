@@ -264,8 +264,8 @@ export default function RunDrawer() {
         <Alert
           type="success"
           showIcon
-          message="分析完成"
-          description="结构分析已完成，可以进入下一步。"
+          message="本轮执行完成"
+          description="请查看本轮产物与校验报告；完成状态不代表所有校验均通过。"
         />
       )}
     </Drawer>

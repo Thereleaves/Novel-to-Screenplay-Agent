@@ -3,6 +3,41 @@ import { test, expect } from '@playwright/test'
 import fixture from '../fixtures/runtime.json' with { type: 'json' }
 import { recordApiTraffic } from '../helpers/api-traffic'
 
+test('delayed project metadata does not discard a restored deep-link run', async ({ page }) => {
+  const run = fixture.accept.run_status
+  let release!: () => void
+  const metadataGate = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/api/**', async (route) => {
+    const path = decodeURIComponent(new URL(route.request().url()).pathname)
+    if (!path.startsWith('/api/')) return route.continue()
+    const send = (body: unknown) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) })
+    if (path === '/api/projects') {
+      await metadataGate
+      return send([{
+        id: 'proj_demo', name: 'Delayed metadata project', target_format: 'short_drama',
+        status: 'DRAFT', current_version: 1,
+      }])
+    }
+    if (path.endsWith('/structure')) return send({ ...fixture.structure, run_status: run })
+    if (path.endsWith('/results')) return send({ run_status: run, screenplay: null, rolebooks: [], validation: null })
+    if (path === `/api/runs/${run.run_id}`) return send(run)
+    return route.fulfill({ status: 404, body: '{}' })
+  })
+  try {
+    await page.goto(`/projects/proj_demo/structure?run=${encodeURIComponent(run.run_id)}`)
+    await page.getByRole('button', { name: /运行状态$/ }).click()
+    await expect(page.locator('.ant-drawer').getByText(run.run_id, { exact: true })).toBeVisible()
+    release()
+    await expect(page.getByText('Delayed metadata project', { exact: false }).first()).toBeVisible()
+    await expect(page.locator('.ant-drawer').getByText(run.run_id, { exact: true })).toBeVisible()
+    await page.locator('.ant-drawer').getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(page.getByRole('button', { name: /继续生成$/ })).toBeEnabled()
+    await expect(page.getByText('该功能暂未接通后端', { exact: true })).toHaveCount(0)
+  } finally {
+    release()
+  }
+})
+
 for (const entryPage of ['screenplay', 'structure']) {
 test(`${entryPage}: cold deep link, refresh and same-project SPA run switch preserve the selected run`, async ({ page }) => {
   const traffic = recordApiTraffic(page)

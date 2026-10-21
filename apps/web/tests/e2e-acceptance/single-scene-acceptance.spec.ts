@@ -60,6 +60,19 @@ function completedBundle(result: Results, projectId = project) {
 const recordings = new WeakMap<Page, ReturnType<typeof recordApiTraffic>>()
 test.beforeEach(async ({ page, request }) => {
   recordings.set(page, recordApiTraffic(page))
+  if (process.env.ACCEPTANCE_RECORD_VIDEO === '1') {
+    // Disclosure overlay only: no API responses or business state are changed.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const label = document.createElement('div')
+        label.textContent = 'TEST_ONLY · 固定样例 / 测试 Provider · 真实 API 与存储 · 自动验收录像'
+        label.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:2147483647;'
+          + 'background:#172554;color:#fff;text-align:center;font:14px sans-serif;'
+          + 'padding:7px;pointer-events:none;'
+        document.body.appendChild(label)
+      }, { once: true })
+    })
+  }
   requireSeed(project)
   let reachable = false
   try { reachable = (await request.get(`${api}/health`, { timeout: 5000 })).ok() } catch { /* BLOCKED */ }
@@ -116,12 +129,14 @@ test('D03 refresh restores the same completed bundle from HTTP', async ({ page, 
   const screenplay = before.screenplay!.content as components['schemas']['CanonicalScreenplay']
   const text = screenplay.scenes[0].blocks[0].text
   await expect(page.getByText(text, { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('第三版：修复台词归属', { exact: true })).toHaveCount(0)
   await info.attach('before-refresh', { body: await page.screenshot(), contentType: 'image/png' })
   const after = await pageResults(page, completedRun, () => page.reload())
   completedBundle(after)
   expect(after).toEqual(before)
   await expect(page.getByText(text, { exact: true }).first()).toBeVisible()
   await openDrawer(page, completedRun)
+  await expect(page.locator('.ant-drawer').getByText('本轮执行完成', { exact: true })).toBeVisible()
   const report = after.validation!.content as components['schemas']['ValidationReport']
   if (report.issues.length === 0) {
     await expect(page.locator('.ant-drawer').getByText('暂无问题', { exact: true })).toBeVisible()
@@ -133,6 +148,8 @@ test('D03 refresh restores the same completed bundle from HTTP', async ({ page, 
   const roleResult = await pageResults(page, completedRun, () =>
     page.getByRole('menuitem', { name: '角色本' }).click())
   expect(roleResult.rolebooks).toEqual(before.rolebooks)
+  await expect(page.getByText(/台词覆盖率 100%/)).toHaveCount(0)
+  await expect(page.getByText(/2026-09-0[34]/)).toHaveCount(0)
   const book = before.rolebooks[0].content as components['schemas']['Rolebook']
   await expect(page.getByText(book.scenes[0].core.lines[0].text, { exact: true }).first()).toBeVisible()
 })

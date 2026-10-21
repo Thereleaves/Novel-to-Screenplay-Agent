@@ -28,9 +28,15 @@ import type {
   ReviewItemsVM,
   ReviewAcceptResultVM,
   RunStatusVM,
+  ProjectVM,
 } from '@/types/viewModels'
 
 /* ─── mocks ─────────────────────────────────────────────────────────────── */
+
+vi.mock('@/services/projectService', () => ({
+  getProjects: vi.fn(),
+  createProject: vi.fn(),
+}))
 
 vi.mock('@/services/structureService', () => ({
   getStoryStructure: vi.fn(),
@@ -60,6 +66,7 @@ import {
 import { resumeRun } from '@/services/screenplayService'
 import { acceptReviewDecision, getReviewItems } from '@/services/reviewService'
 import { getRunStatus } from '@/services/runService'
+import { getProjects } from '@/services/projectService'
 
 /* ─── fixtures ──────────────────────────────────────────────────────────── */
 
@@ -177,6 +184,7 @@ describe('useStore: runtime five-endpoint loading', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     useStore.setState(useStore.getInitialState())
+    vi.mocked(getProjects).mockReset()
     vi.mocked(getStoryStructure).mockReset()
     vi.mocked(getSourceSpans).mockReset()
     vi.mocked(getRunResults).mockReset()
@@ -192,6 +200,83 @@ describe('useStore: runtime five-endpoint loading', () => {
   })
 
   /* ─── loadStoryStructure: not scheduled / success / not available ──── */
+
+  describe('project metadata versus deep-link run recovery', () => {
+    const project: ProjectVM = {
+      id: 'proj_test_001', name: 'Cold-load project', targetFormat: 'short_drama',
+      status: 'draft', currentVersion: 1,
+    }
+
+    it('keeps project metadata when the run arrives before the project list', async () => {
+      let resolve!: (projects: ProjectVM[]) => void
+      vi.mocked(getProjects).mockReturnValue(new Promise((done) => { resolve = done }))
+      const pending = useStore.getState().loadProject(project.id)
+      const run = createRun()
+      useStore.getState().setCurrentRun(run)
+      resolve([project])
+      await pending
+      expect(useStore.getState().currentProject).toEqual(project)
+      expect(useStore.getState().currentRun).toEqual(run)
+      expect(useStore.getState().projectLoading).toBe(false)
+    })
+
+    it('a repeated metadata load does not clear a recovered run or stop polling', async () => {
+      let resolve!: (projects: ProjectVM[]) => void
+      const response = new Promise<ProjectVM[]>((done) => { resolve = done })
+      vi.mocked(getProjects).mockReturnValue(response)
+      const first = useStore.getState().loadProject(project.id)
+      const run = createRun({ status: 'RUNNING' })
+      useStore.getState().setCurrentRun(run)
+      vi.mocked(getRunStatus).mockResolvedValue(run)
+      useStore.getState().startRunPolling(run.runId)
+      const epoch = useStore.getState().workspaceEpoch
+      const second = useStore.getState().loadProject(project.id)
+      expect(useStore.getState().currentRun).toEqual(run)
+      expect(useStore.getState().workspaceEpoch).toBe(epoch)
+      expect(useStore.getState().runPollingStartedAt).not.toBeNull()
+      resolve([project])
+      await Promise.all([first, second])
+      expect(useStore.getState().currentProject).toEqual(project)
+      expect(useStore.getState().currentRun).toEqual(run)
+      expect(useStore.getState().runPollingStartedAt).not.toBeNull()
+    })
+
+    it('a real project switch clears the old run and ignores the old metadata response', async () => {
+      let resolve!: (projects: ProjectVM[]) => void
+      vi.mocked(getProjects).mockReturnValueOnce(new Promise((done) => { resolve = done }))
+      const pending = useStore.getState().loadProject(project.id)
+      useStore.getState().setCurrentRun(createRun())
+      const next = { ...project, id: 'proj_other' }
+      vi.mocked(getProjects).mockResolvedValueOnce([next])
+      await useStore.getState().loadProject(next.id)
+      expect(useStore.getState().currentRun).toBeNull()
+      resolve([project])
+      await pending
+      expect(useStore.getState().currentProject).toEqual(next)
+      expect(useStore.getState().projects).toEqual([next])
+    })
+
+    it('manual project selection invalidates a pending metadata error', async () => {
+      let reject!: (error: Error) => void
+      vi.mocked(getProjects).mockReturnValueOnce(new Promise((_, fail) => { reject = fail }))
+      const pending = useStore.getState().loadProject(project.id)
+      const next = { ...project, id: 'proj_other' }
+      useStore.getState().setCurrentProject(next)
+      reject(new Error('stale request failed'))
+      await pending
+      expect(useStore.getState().currentProject).toEqual(next)
+      expect(useStore.getState().projectLoading).toBe(false)
+      expect(useStore.getState().error).toBeNull()
+    })
+
+    it('a recovered structure clears both initial not-available flags', async () => {
+      await useStore.getState().loadStoryStructure('')
+      vi.mocked(getStoryStructure).mockResolvedValue(sampleStructure)
+      await useStore.getState().loadStoryStructure('run_test_001')
+      expect(useStore.getState().storyStructureNotAvailable).toBe(false)
+      expect(useStore.getState().charactersNotAvailable).toBe(false)
+    })
+  })
 
   describe('loadStoryStructure (GET /runs/{id}/structure)', () => {
     it('empty runId ⇒ NotAvailable, clears data, does NOT call the service', async () => {
