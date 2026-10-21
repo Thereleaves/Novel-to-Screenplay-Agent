@@ -129,12 +129,14 @@ test('D03 refresh restores the same completed bundle from HTTP', async ({ page, 
   const screenplay = before.screenplay!.content as components['schemas']['CanonicalScreenplay']
   const text = screenplay.scenes[0].blocks[0].text
   await expect(page.getByText(text, { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('第三版：修复台词归属', { exact: true })).toHaveCount(0)
   await info.attach('before-refresh', { body: await page.screenshot(), contentType: 'image/png' })
   const after = await pageResults(page, completedRun, () => page.reload())
   completedBundle(after)
   expect(after).toEqual(before)
   await expect(page.getByText(text, { exact: true }).first()).toBeVisible()
   await openDrawer(page, completedRun)
+  await expect(page.locator('.ant-drawer').getByText('本轮执行完成', { exact: true })).toBeVisible()
   const report = after.validation!.content as components['schemas']['ValidationReport']
   if (report.issues.length === 0) {
     await expect(page.locator('.ant-drawer').getByText('暂无问题', { exact: true })).toBeVisible()

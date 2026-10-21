@@ -189,12 +189,7 @@ export default function ScreenplayPage() {
       </div>
 
       <div style={{ marginBottom: 16 }}>
-        <VersionMeta
-          version={screenplay.version}
-          modifier="system"
-          createdAt="2026-09-03T16:30:00Z"
-          diffSummary="第三版：修复台词归属"
-        />
+        <VersionMeta version={screenplay.version} />
       </div>
 
       <Row gutter={16}>

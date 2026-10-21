@@ -38,6 +38,7 @@ import { ApiError, USE_MOCK_API } from '@/api/client'
  */
 interface AppState {
   workspaceEpoch: number
+  projectRequestId: number
   reviewAttempts: Record<string, { fingerprint: string; decisionId: string }>
   // ── Data: Phase 1 (view models) ────────────────────────────────────────
   projects: ProjectVM[]
@@ -172,6 +173,7 @@ function isRunTerminal(status: RunStatusVM['status']): boolean {
 
 export const useStore = create<AppState>((set, get) => ({
   workspaceEpoch: 0,
+  projectRequestId: 0,
   reviewAttempts: {},
   projects: [],
   currentProject: null,
@@ -241,6 +243,7 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   setCurrentProject: (project) => {
+    set({ projectRequestId: get().projectRequestId + 1, projectLoading: false })
     // Stop any active polling before switching projects
     get().stopRunPolling()
     if (get().currentProject?.id !== project?.id) {
@@ -264,25 +267,28 @@ export const useStore = create<AppState>((set, get) => ({
    * it first.  Page refresh will therefore still work.
    */
   loadProject: async (projectId: string) => {
-    // Stop any active polling before switching projects
-    get().stopRunPolling()
-    if (get().currentProject?.id !== projectId) {
+    // Project metadata and run recovery have independent lifetimes. A deep-link
+    // run can arrive before GET /projects; do not erase that matching run or
+    // invalidate its polling when a page asks for the still-missing metadata.
+    if (get().currentProject?.id !== projectId && get().currentRun?.projectId !== projectId) {
       get().setCurrentProject(null)
       set({ workspaceEpoch: get().workspaceEpoch + 1, currentRun: null, currentSourceId: null,
         storyStructure: null, characters: null, screenplay: null, rolebooks: [],
         validationReport: null, sourceSpans: [], reviewItems: null, reviewAttempts: {} })
     }
-    const epoch = get().workspaceEpoch
-    set({ projectLoading: true, error: null })
+    const requestId = get().projectRequestId + 1
+    set({ projectRequestId: requestId, projectLoading: true, error: null })
     try {
       let project = get().projects.find((p) => p.id === projectId) ?? null
       if (!project) {
-        await get().loadProjects()
-        project = get().projects.find((p) => p.id === projectId) ?? null
+        const projects = await getProjects()
+        if (get().projectRequestId !== requestId) return
+        set({ projects })
+        project = projects.find((p) => p.id === projectId) ?? null
       }
-      if (get().workspaceEpoch === epoch) set({ currentProject: project, projectLoading: false })
+      if (get().projectRequestId === requestId) set({ currentProject: project, projectLoading: false })
     } catch (err) {
-      if (get().workspaceEpoch !== epoch) return
+      if (get().projectRequestId !== requestId) return
       set({
         projectLoading: false,
         error: err instanceof Error ? err.message : '加载项目失败',
@@ -321,6 +327,8 @@ export const useStore = create<AppState>((set, get) => ({
         charactersIsMock: USE_MOCK_API,
         structureLoading: false,
         charactersLoading: false,
+        storyStructureNotAvailable: false,
+        charactersNotAvailable: false,
       })
     } catch (err) {
       if (get().workspaceEpoch !== epoch) return
