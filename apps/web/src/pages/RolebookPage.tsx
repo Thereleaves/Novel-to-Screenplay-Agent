@@ -193,9 +193,7 @@ export default function RolebookPage() {
       <div style={{ marginBottom: 16 }}>
         <VersionMeta
           version={rolebook.version}
-          modifier="system (derived)"
-          createdAt="2026-09-03T16:30:00Z"
-          diffSummary={`台词覆盖率 100% · 共 ${rolebook.lines.length} 条台词`}
+          diffSummary={`共 ${rolebook.lines.length} 条台词`}
         />
       </div>
 

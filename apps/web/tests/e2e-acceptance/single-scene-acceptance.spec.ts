@@ -148,6 +148,8 @@ test('D03 refresh restores the same completed bundle from HTTP', async ({ page, 
   const roleResult = await pageResults(page, completedRun, () =>
     page.getByRole('menuitem', { name: '角色本' }).click())
   expect(roleResult.rolebooks).toEqual(before.rolebooks)
+  await expect(page.getByText(/台词覆盖率 100%/)).toHaveCount(0)
+  await expect(page.getByText(/2026-09-0[34]/)).toHaveCount(0)
   const book = before.rolebooks[0].content as components['schemas']['Rolebook']
   await expect(page.getByText(book.scenes[0].core.lines[0].text, { exact: true }).first()).toBeVisible()
 })
