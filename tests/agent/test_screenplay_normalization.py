@@ -319,6 +319,49 @@ def test_paraphrase_blocks_are_not_subject_to_quote_fidelity() -> None:
     assert _normalize(paraphrased, scene, structure, spans)
 
 
+@pytest.mark.parametrize(
+    ("transformation", "output_text"),
+    [("QUOTE", "Will the door hold?"), ("VISUALIZE", "She checks the door latch.")],
+)
+def test_legacy_inner_voice_covers_line_without_forcing_copied_text(
+    transformation: str, output_text: str,
+) -> None:
+    """ADR-015: legacy carrier and line coverage are independent of QUOTE fidelity.
+
+    This checks the deterministic contract, not semantic equivalence of generated text.
+    """
+    _, scene, structure, spans = _context()
+    structure.dialogues[1].speaker_type = SpeakerType.INNER_VOICE
+    structure.dialogues[1].text = "Will the door hold?"
+    spans[1].original_text = 'She checks the door latch and thinks: "Will the door hold?"'
+    spans[1].normalized_text = spans[1].original_text
+    raw = _raw()
+    raw.blocks[2].text = output_text
+    raw.blocks[2].transformation_type = transformation
+    before = structure.model_dump(mode="json")
+
+    result = _normalize(raw, scene, structure, spans)
+
+    linked = [block for block in result.blocks if block.line_id == NARRATOR_LINE_ID]
+    assert len(linked) == 1
+    assert linked[0].block_type.value == "ACTION"
+    assert linked[0].speaker_id is None
+    assert linked[0].text == output_text
+    assert structure.model_dump(mode="json") == before
+    if transformation == "QUOTE":
+        raw.blocks[2].text = "She checks the door latch."
+        with pytest.raises(ValueError, match="QUOTE block text"):
+            _normalize(raw, scene, structure, spans)
+
+
+def test_legacy_raw_contract_does_not_accept_future_voice_over() -> None:
+    """A future contract decision must not silently activate on the v0.1 path."""
+    candidate = _raw().model_dump(mode="json")
+    candidate["blocks"][2]["block_type"] = "VOICE_OVER"
+    with pytest.raises(ValidationError):
+        RawScreenplayScene.model_validate(candidate)
+
+
 def test_review_gate_pauses_before_messages_and_provider() -> None:
     state, scene, structure, spans = _context()
     pending = structure.model_copy(deep=True)

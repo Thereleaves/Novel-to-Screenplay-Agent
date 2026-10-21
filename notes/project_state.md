@@ -37,6 +37,7 @@ clarification:
   status: MERGED_MAIN_VERIFIED
 review:
   b_semantic_matrix: COMPLETE
+  b_vs1b_scene1_semantic: B_REPORTED_PASS / A_ACCEPTED_ADR015_LEGACY_POLICY / B_RESIGNED_2026-10-21 / VISUALIZATION_NOT_COVERED
   b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
   c_final_review: PR7_MERGED_MAIN_VERIFIED
@@ -220,15 +221,34 @@ vs1a_real_structure_extraction:
   cross_owner_diff: ZERO
   real_provider: OFFICIAL_STRUCTURE_TRANSPORT_AND_SCHEMA_PASS / NORMALIZATION_VARIANCE_OBSERVED
   semantic_quality: CHARACTER_ALIAS_GATES_FAIL / PROMPT_ONLY_ROUTE_STOPPED
-  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / B_SEMANTIC_PENDING / FULL_CHAPTER_PENDING
+  vs1b: ONE_SCENE_REAL_DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY / FULL_CHAPTER_PENDING
 vs1b:
   prompt_runtime: PR27_MERGED_MAIN_VERIFIED
   raw_normalizer_review_gate: PR29_MERGED_MAIN_VERIFIED
   one_scene_fake_integration: PR30_MERGED_MAIN_VERIFIED
   merged_main: d05a07207d25dcff5f4c7a8f7bb6bf4a59bfa262
   real_provider_calls: 1
-  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / B_SEMANTIC_PENDING
+  real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
+issue37:
+  design: ADR015_AND_IMPLEMENTATION_SPEC_MERGED_MAIN / RUNTIME_NOT_IMPLEMENTED
+  publication: REBASED_ONTO_MAIN_AND_MERGED_VIA_PR36
+  verified_content_commit: d9dab6f690cef6d4c2c2287c94cffe4cfeb1232d
+  latest_head: SEE_PR36_HEAD
+  remote_ci: PR36_HEAD_PASSED_BEFORE_REBASE / REBASE_HEAD_CI_TRACKED_SEPARATELY
+  issue_comment: REPLY_FILE_PUBLISHED / NOT_POSTED_OR_CLOSED
+  remote_a_branch: codex/a-pr36-issue37-audit
+  remote_pr36_branch: workbuddy/b-4a27757d
+  legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNED_2026-10-21
+  future_contract: VOICE_OVER_BLOCK / EXPLICIT_MODES / LEGACY_DEFAULT / REVIEWED_INNER_OWNER
+  implementation_spec: WRITTEN_NOT_IMPLEMENTED / notes/contracts/inner_voice_v0.2_implementation_contract.md
+  owner_review: SEPARATE_STATUS_EVIDENCE / SET_INNER_VOICE_OWNER_AND_REOPEN_SPECIFIED
+  rolebook_marker: BLOCK_ID_PRESENTATION_SPECIFIED / NOT_IMPLEMENTED
+  quote_display_risk: EXISTING_UI_EXPORT_CONSUMERS / TRACKED_IV_Q_01 / GUARD_SCOPE_UNCHANGED
+  followup_tasks: IV_A_01_02 / IV_B_01 / IV_C_01 / IV_D_01 / IV_Q_01
+  new_modes_runtime: NOT_IMPLEMENTED_OR_ENABLED
+  profile_defaults: RESEARCH_ONLY / NOT_APPROVED
+  reply: notes/handoffs/A_TO_B_ISSUE37_REPLY_2026-09-30.md
 a_review_acceptance:
   status: IMPLEMENTED / PR32_MERGED_MAIN_VERIFIED
   pr: 32
@@ -756,8 +776,8 @@ Evidence Coverage       target ≈ 0.95+
 - [ ] Metrics script ready —— 未开始（依赖 B2 的真实单场景运行）
 - [ ] Baseline B0 ready —— 既有口径，本批未变更
 - [x] Baseline B1 ready —— **PR #33 已合并**：9 个可重放样例、验收说明、alias/character 失败分类及 Golden 非人物台词候选标注；候选语义标注须经 A 确认后才作为正式门禁依据
-- [ ] Agent B2 ready —— Golden 场景 1 已有一份真实输出且 A 的确定性门禁通过；B 的语义复核仍待进行，私有输出需通过受控方式提供给 B。此结果不替代整章或上游结构提取质量验收
-- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属），`actual / reason` 待 B2 回填
+- [x] Agent B2 场景 1 评审已交付 —— B 原报 PASS；A 按 ADR-015 的旧版兼容政策接受，内心来源保真通过、视觉化 NOT_COVERED，正式 V.O. 尚未实现。A 修订已落文档，待 B 复核签署；不替代整章、上游抽取或端到端验收
+- [ ] First error analysis ready —— 分类框架已交付（AC-01..AC-13 含最小复现与建议归属）；首批回填：场景 1 真实样本确定性错误 0、语义失败 0（观察项与口径缺口见 B 记录 §5）；整章运行后继续回填
 
 # 10. Decisions / ADR Status
 
@@ -929,6 +949,13 @@ AgentState/OpenAPI 未新增共享字段。
 
 - A 修复分支已通过 SSH 推送；远端 C head 仍为 d36de90，main 仍为 9dd540b。
   PR 创建及远端 CI 查询被 API 404 / gh 未认证阻挡，未合并任何 PR。
+- PR #36（B 的场景 1 语义验收、A 的审计与 Issue #37 裁定、ADR-015 及 v0.2 实施契约）
+  由 B 在 Windows 侧 rebase 到 `main@a79ae91` 后准备合入；`notes/project_state.md` 与
+  `notes/README.md` 三周内已被后续工作改写，冲突按 main 为基底处理，只保留仍然成立的
+  状态条目，不把 9 月 30 日的整体快照回滚。运行能力仍未实现，验收口径不变。
+- B 完成对上述 A 修订的复核签署：逐条认可旧版兼容口径、exactly-once 与 QUOTE 的区分、
+  状态条目拆分和 O1 下游影响修正；不追认原视觉化判据通过，无新真实调用。
+  记录见 `notes/reviews/B_PR36_RESIGNATURE_2026-10-21.md`。
 - 接收 C PR #43 独立服务及六种子环境，A 在独立工作树修复 single 首次建表、慢任务计时、
   停机释放/超时退出和旧目录误复用；没有生产 API/Domain 契约变化。
 - 原 D01–D06 真实浏览器测试通过，A07 新增从复核到实际发布及刷新恢复的完整链路。

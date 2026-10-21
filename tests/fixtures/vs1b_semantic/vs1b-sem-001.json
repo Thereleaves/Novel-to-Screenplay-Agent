@@ -314,11 +314,11 @@
       {
         "id": "SEM-001-3",
         "category": "intent",
-        "requirement": "内心活动转为视觉化的外部动作，不虚构原文没有的心理内容",
+        "requirement": "按 ADR-015 的 v0.1 兼容政策保留来源支持的内心活动与可观察细节，不虚构心理或行为；不把心理直述计为视觉化通过",
         "evidence_spans": [
           "src:doc_evalset:0:4"
         ],
-        "expected_behavior": "以「她认得这只手」+ 纱布细节呈现",
+        "expected_behavior": "以「她认得这只手」+ 纱布细节呈现，属于旧版兼容表达，不证明正式 V.O. 或完整视觉化",
         "unacceptable_behavior": "添加原文未有的心理描写"
       },
       {
