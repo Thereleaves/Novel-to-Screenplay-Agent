@@ -7,7 +7,9 @@
 ## 一 版本与环境
 
 - 基线：`main@a79ae91`（PR #45 合并后）
-- 本轮补丁：`dd23f57 fix(acceptance): keep the shutdown drain alive on Windows`（见第四节）
+- 本轮补丁：`fix(acceptance): keep the shutdown drain alive on Windows`（见第四节）
+  三轮实际的 `seed.json` 记的是改写提交作者时的临时 SHA `dd23f57`，推送用的提交为
+  `a656cab`，两者代码树相同（`8376429`），只差作者邮箱
 - 系统：Windows 11 专业版 10.0.26200
 - Python 3.13.14（`.venv-demo`，`pip install -e '.[dev]'`，`pip check` 无冲突）
 - Node 22.22.2 / npm 10.9.7；指南要求 Node 24，本机没有 24，`npm ci`、`npm run build`
@@ -23,7 +25,7 @@
 | 2 | `20261021-143011-c2c085` | 7 passed / 0 failed | 16.4 秒 | all jobs settled，退出 0，端口释放 | 通过 |
 | 3 | `20261021-143031-dc908b` | 7 passed / 0 failed | 15.7 秒 | all jobs settled，退出 0，端口释放 | 通过 |
 
-三轮使用同一提交 `dd23f57`，每轮 `seed.json` 的 `code_sha` 一致。
+三轮使用同一份代码，每轮 `seed.json` 记录的 `code_sha` 一致。
 每轮跑的是 `npm run e2e:acceptance`（D01–D06 + A07），即指南里的同一条链路：
 D01 复核前 409 与 RUNNING、D02 失败案例的安全错误与空结果、D03 刷新恢复同一份产物、
 D04 项目切换不串数据、D05 校验报告为 null 不冒充通过、D06 无效 run 的 404 反馈、
@@ -57,7 +59,7 @@ A07 从真实 REVIEW 状态确认台词 → resume 202 → 生成完成 → 剧�
 Windows 上重发的 SIGINT/SIGBREAK 交给系统默认处理，进程直接结束，`finally` 里的
 `drain_jobs()` 和 settled 提示都没机会跑。
 
-补丁（`dd23f57`，只动 `tests/acceptance/server.py` 的 `main()`）在 `asyncio.run(_serve())`
+补丁（`a656cab`，只动 `tests/acceptance/server.py` 的 `main()`）在 `asyncio.run(_serve())`
 之前把这两个信号置为忽略，uvicorn 收尾时再重发就是空操作，drain 正常执行。
 改完三轮均退出 0，`seed.json` 和 SQLite 都完整保留。
 
