@@ -11,7 +11,7 @@ D_PR42_FIX_RECEIPT_2026-10-16.md「C 需要交付什么」）：
 5. fake 输出仍走 A 的原始输出模型 → normalize → derive → verify 全链。
 6. 情形由启动参数选择：--profile multi（默认，D 联调）或 --profile single（C 矩阵）。
 7. 暴露 /api/_acceptance/* 端点：运行标识、Provider 逻辑调用计数、slow 任务释放。
-8. 重启不清空已有测试结果；重建种子生成全新目录与 ID。
+8. 重启不清空已有测试结果；重建种子生成全新目录（固定 ID 在独立库中复用）。
 
 两种 profile 的种子用途（对应 D 的 e2e 环境变量）：
 
@@ -72,7 +72,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--reseed",
         action="store_true",
-        help="生成全新种子目录与全新 ID，不清空旧目录（旧结果保留可查）",
+        help="生成全新种子目录，固定 ID 在独立库中复用；不清空旧目录",
     )
     parser.add_argument(
         "--slow-seconds",
@@ -91,7 +91,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 ARGS = parse_args()
 
-# ---- 隔离目录与全新种子 ID（必须在导入 apps.api.config 之前写环境变量）----
+# ---- 隔离目录（必须在导入 apps.api.config 之前写环境变量）----
+STARTED_AT = datetime.now(UTC).isoformat()
 _RUN_ROOT = REPO_ROOT / "tests" / "acceptance" / ".run"
 if ARGS.reseed or ARGS.workdir is None:
     _WORKDIR = _RUN_ROOT / f"{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
@@ -102,7 +103,8 @@ _WORKDIR.mkdir(parents=True, exist_ok=True)
 os.environ["DATABASE_URL"] = f"sqlite:///{(_WORKDIR / 'acceptance.db').as_posix()}"
 os.environ["PROJECT_DATA_DIR"] = (_WORKDIR / "artifacts").as_posix()
 # 双保险：即使误配了真实密钥，生产工厂也不会被走到（启动器显式覆盖工厂）。
-os.environ.pop("DEEPSEEK_API_KEY", None)
+os.environ["DEEPSEEK_API_KEY"] = ""
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"
 
 from apps.api import single_scene_runner
 from packages.infra import LLMProvider
@@ -145,32 +147,31 @@ class ScenarioProvider(LLMProvider):
 class GatedReleaseProvider(LLMProvider):
     """multi profile 的 test-only fake：受控慢任务 + 手动/定时释放。
 
-    只服务 D01 的 pending run（其他 run 已在种子阶段到达终态，不会被
-    resume 触发）。释放途径：POST /api/_acceptance/release、--slow-seconds
+    服务 pending 与 review 两个可消费 run，共享一次性释放闸门。
+    释放途径：POST /api/_acceptance/release、--slow-seconds
     自动释放、或进程停止（drain 收尾）。
     """
 
     def __init__(self, auto_release_seconds: float) -> None:
         self.calls = 0
-        self.released = False
         self.auto_release_seconds = auto_release_seconds
         self._release_event = threading.Event()
         self._stages: list[str] = []
         self._lock = threading.Lock()
         self._payload_factory = None
-        if auto_release_seconds > 0:
-            timer = threading.Timer(
-                auto_release_seconds, self._release_event.set
-            )
-            timer.daemon = True
-            timer.start()
+        self._timer: threading.Timer | None = None
 
     def bind_payload_factory(self, factory) -> None:
         self._payload_factory = factory
 
     def release(self) -> None:
-        self.released = True
         self._release_event.set()
+        if self._timer is not None:
+            self._timer.cancel()
+
+    @property
+    def released(self) -> bool:
+        return self._release_event.is_set()
 
     async def generate_text(self, **kwargs):
         raise AssertionError("single-scene path must use generate_json only")
@@ -179,6 +180,10 @@ class GatedReleaseProvider(LLMProvider):
         with self._lock:
             self.calls += 1
             self._stages.append(str(kwargs.get("stage")))
+            if self.calls == 1 and self.auto_release_seconds > 0 and not self.released:
+                self._timer = threading.Timer(self.auto_release_seconds, self.release)
+                self._timer.daemon = True
+                self._timer.start()
         while not self._release_event.is_set():
             await asyncio.sleep(0.05)
         assert self._payload_factory is not None, "seed must complete before resume"
@@ -831,6 +836,7 @@ def seed_single(workdir: Path) -> dict:
     db_path = workdir / "acceptance.db"
     data_dir = workdir / "artifacts"
     engine = create_engine(f"sqlite:///{db_path.as_posix()}")
+    Base.metadata.create_all(engine)
     ids = _ids("proj_acc_demo")
     project_id = "proj_acc_demo"
 
@@ -925,13 +931,26 @@ def _load_or_seed(workdir: Path) -> dict:
     """幂等启动：workdir 已有 seed.json 时直接复用（重启不清空已有结果）。
 
     指导 C1 第 8 条：重启不得静默清空已有测试结果；重建种子必须显式
-    --reseed（生成全新目录与 ID）。
+    --reseed（生成全新目录）。不允许在旧结果上切换 profile/scenario。
     """
     seed_file = workdir / "seed.json"
     if seed_file.exists():
         manifest = json.loads(seed_file.read_text(encoding="utf-8"))
+        if manifest.get("profile") != ARGS.profile:
+            raise ValueError("workdir profile mismatch; use a fresh workdir or --reseed")
+        if ARGS.profile == "single" and manifest.get("scenario") != ARGS.scenario:
+            raise ValueError("workdir scenario mismatch; use a fresh workdir or --reseed")
+        if (
+            manifest.get("workdir") != str(workdir)
+            or manifest.get("database_url") != os.environ["DATABASE_URL"]
+            or not (workdir / "acceptance.db").is_file()
+            or not (workdir / "artifacts").is_dir()
+        ):
+            raise ValueError("workdir is moved or incomplete; preserve it and use --reseed")
         print(f"[seed] reusing existing workdir/seed.json: {seed_file}", flush=True)
         return manifest
+    if any(workdir.iterdir()):
+        raise ValueError("workdir is not empty and has no seed.json; use --reseed")
     if ARGS.profile == "multi":
         return seed_multi(workdir)
     return seed_single(workdir)
@@ -980,19 +999,23 @@ def main() -> int:
     print("=" * 64, flush=True)
 
     server = _build_uvicorn()
+    settled = False
 
     async def _serve() -> None:
+        nonlocal settled
         try:
             await server.serve()
         finally:
+            if isinstance(PROVIDER, GatedReleaseProvider):
+                PROVIDER.release()
             print(
                 f"[shutdown] waiting up to {ARGS.drain_timeout}s for background jobs…",
                 flush=True,
             )
-            ok = single_scene_runner.drain_jobs(timeout=ARGS.drain_timeout)
+            settled = single_scene_runner.drain_jobs(timeout=ARGS.drain_timeout)
             print(
                 "[shutdown] all jobs settled"
-                if ok
+                if settled
                 else "[shutdown] WARNING: background job still active after timeout",
                 flush=True,
             )
@@ -1001,7 +1024,7 @@ def main() -> int:
         asyncio.run(_serve())
     except KeyboardInterrupt:
         pass
-    return 0
+    return 0 if settled else 1
 
 
 # ---- 验收辅助端点：运行标识 + Provider 逻辑调用计数 + 慢任务释放（C1 第 7 条）----
@@ -1018,7 +1041,7 @@ def acceptance_info() -> dict:
         "code_sha": MANIFEST["code_sha"],
         "provider_logical_calls": PROVIDER.calls,
         "provider_stages": PROVIDER.stages,
-        "started_at": datetime.now(UTC).isoformat(),
+        "started_at": STARTED_AT,
     }
     if ARGS.profile == "multi":
         info.update({

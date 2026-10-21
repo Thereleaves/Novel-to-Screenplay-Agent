@@ -16,6 +16,7 @@ const failedRun = process.env.ACCEPTANCE_FAILED_RUN_ID ?? ''
 const nullRun = process.env.ACCEPTANCE_NULL_VALIDATION_RUN_ID ?? ''
 const secondProject = process.env.ACCEPTANCE_SECOND_PROJECT_ID ?? ''
 const secondRun = process.env.ACCEPTANCE_SECOND_RUN_ID ?? ''
+const reviewRun = process.env.ACCEPTANCE_REVIEW_RUN_ID ?? ''
 
 function requireSeed(...ids: string[]) {
   test.skip(ids.some((id) => !id), 'BLOCKED: required scenario seed IDs were not supplied')
@@ -88,6 +89,10 @@ test('D01 real resume returns 202 and a gated run stays RUNNING', async ({ page,
   expect(await response.json()).toMatchObject({ accepted: true, run_status: { status: 'RUNNING' } })
   await expect(page.locator('.ant-drawer').getByText('运行中', { exact: true })).toBeVisible()
   expect((await readRun(request, pendingRun)).status).toBe('RUNNING')
+  // Settle this consumed seed before another run publishes into the same project.
+  // Concurrent same-project publication is outside this single-run demo acceptance.
+  expect((await request.post(`${api}/api/_acceptance/release`)).status()).toBe(200)
+  await expect.poll(async () => (await readRun(request, pendingRun)).status, { timeout: 15000 }).toBe('COMPLETED')
 })
 
 test('D02 failed run shows its error and no new results', async ({ page, request }) => {
@@ -168,4 +173,54 @@ test('D06 invalid run receives 404 and visible feedback', async ({ page, request
   expect((await responsePromise).status()).toBe(404)
   await expect(page.getByText(/无法恢复该运行记录/)).toBeVisible()
   await expect(page).not.toHaveURL(/\?run=/)
+})
+
+test('A07 real review blocks resume then publishes a refreshable bundle', async ({ page, request }, info) => {
+  requireSeed(reviewRun)
+  expect(await readRun(request, reviewRun)).toMatchObject({
+    phase: 'REVIEW', status: 'WAITING_REVIEW', review_required: true,
+  })
+  const resumeUrl = `${api}/api/runs/${encodeURIComponent(reviewRun)}/resume`
+  expect((await request.post(resumeUrl)).status()).toBe(409)
+  const initial = await request.get(`${api}/api/runs/${encodeURIComponent(reviewRun)}/results`)
+  expect(await initial.json()).toMatchObject({ screenplay: null, rolebooks: [], validation: null })
+  await page.goto(`/projects/${project}/structure?run=${encodeURIComponent(reviewRun)}`)
+  await expect(page.getByRole('button', { name: /继续生成$/ })).toBeDisabled()
+  await page.getByRole('tab', { name: /评审 \(D2\)$/ }).click()
+  await expect(page.locator('.review-item-card')).toHaveCount(1)
+  const acceptPromise = page.waitForResponse((res) => res.request().method() === 'POST'
+    && decodeURIComponent(new URL(res.url()).pathname).startsWith(`/api/runs/${reviewRun}/reviews/`))
+  await page.getByRole('button', { name: /确认$/ }).click()
+  expect((await acceptPromise).status()).toBe(200)
+  await expect(page.getByText('所有评审项已处理完毕')).toBeVisible()
+  await page.getByRole('button', { name: /继续生成$/ }).click()
+  const resumePromise = page.waitForResponse((res) => res.request().method() === 'POST'
+    && pathIs(res.url(), `/api/runs/${reviewRun}/resume`))
+  await page.getByRole('button', { name: '继续执行', exact: true }).click()
+  const resumed = await resumePromise
+  expect(resumed.status()).toBe(202)
+  expect(await resumed.json()).toMatchObject({ accepted: true, run_status: { status: 'RUNNING' } })
+  // D01 proves the held RUNNING UI. Its shared gate may already be open here,
+  // so A07 must allow a fast real completion instead of requiring a transient UI.
+  // Only the explicitly test-only Provider gate is controlled; API results are never mocked.
+  expect((await request.post(`${api}/api/_acceptance/release`)).status()).toBe(200)
+  await expect.poll(async () => (await readRun(request, reviewRun)).status, { timeout: 15000 }).toBe('COMPLETED')
+  await expect(page.locator('.ant-drawer').getByText('暂无问题', { exact: true })).toBeVisible()
+  await expect(page.locator('.ant-modal')).toBeHidden()
+  await page.locator('.ant-drawer').getByRole('button', { name: 'Close', exact: true }).click()
+  const before = await pageResults(page, reviewRun, () =>
+    page.getByRole('menuitem', { name: '完整剧本' }).click())
+  completedBundle(before)
+  const screenplay = before.screenplay!.content as components['schemas']['CanonicalScreenplay']
+  await expect(page.getByText(screenplay.scenes[0].blocks[0].text, { exact: true }).first()).toBeVisible()
+  const after = await pageResults(page, reviewRun, () => page.reload())
+  expect(after).toEqual(before)
+  const books = await pageResults(page, reviewRun, () => page.getByRole('menuitem', { name: '角色本' }).click())
+  expect(books.rolebooks).toEqual(before.rolebooks)
+  const book = books.rolebooks[0].content as components['schemas']['Rolebook']
+  await expect(page.getByText(book.scenes[0].core.lines[0].text, { exact: true }).first()).toBeVisible()
+  await info.attach('live-generated-bundle.json', {
+    body: Buffer.from(JSON.stringify(before, null, 2)), contentType: 'application/json',
+  })
+  await info.attach('live-rolebook.png', { body: await page.screenshot(), contentType: 'image/png' })
 })

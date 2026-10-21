@@ -75,6 +75,7 @@ test('canonical review -> explicit resume 202 -> null validation remains display
   // Each status transition may trigger one read. Same-object updates must not loop.
   await page.waitForTimeout(300)
   expect(resultReads).toBeLessThan(8)
+  await expect(page.locator('.ant-modal')).toBeHidden()
   await page.getByRole('dialog', { name: /运行状态/ }).getByRole('button', { name: 'Close', exact: true }).click()
   ready = true
   await page.getByRole('menuitem', { name: '对照视图' }).click()

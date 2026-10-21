@@ -11,26 +11,26 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-16
-status: PR40_PR41_MERGED / PR42_A_FIXES_LOCAL_PASS / C_ACCEPTANCE_ENV_BLOCKED
+last_updated: 2026-10-21
+status: PR42_MERGED / PR43_A_FIXES_LOCAL_PASS / SINGLE_RUN_DEMO_LOCAL_PASS
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: C_RUNTIME_INTEGRATION_PUSHED / A_MAINLINE_MERGED_VIA_PR39 / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
-  code_commit: f8fc9d8
+  push_status: A_MIDTERM_FIXES_LOCAL / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  code_commit: SEE_LOCAL_GIT_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/c-single-scene-runtime-20261008
-  inspected_commit: 4a1d6f2
-  published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/c-single-scene-runtime-20261008
-  pr_status: PR34_PR38_PR39_MERGED_MAIN_VERIFIED / C_RUNTIME_INTEGRATION_PR_OPEN
-  pr_query_status: MAIN_ANCESTRY_VERIFIED
-  pr_creation: C_RUNTIME_INTEGRATION_PR_CREATED
+  working_branch: codex/a-midterm-demo-20261021
+  inspected_commit: 9dd540b
+  published_commit: C_PR43_d36de90
+  remote_branch: codex/c-single-scene-acceptance-20261014
+  pr_status: PR42_MERGED / PR43_A_FIXES_LOCAL
+  pr_query_status: HEAD_VERIFIED_VIA_GIT / CHECKS_UNVERIFIED_API_ACCESS
+  pr_creation: A_INTEGRATION_PR_NOT_CREATED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -892,9 +892,12 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-当前行动（2026-10-16，替代下方历史口径）：D 接收 PR #42 的 A 代修，核对远端 CI；
-C 交付独立验收环境/种子后，D 补 D01–D06 真实证据，A 复审。main 已到 785034e，
-包含 PR #40/#41。详见 `notes/handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md`。
+当前行动（2026-10-21，替代下方历史口径）：C PR #43 `d36de90` 已交付，
+A 在 `codex/a-midterm-demo-20261021` 接手审计、修复及 Demo 工作，不再等待 B/D 新交付。
+main 核对为 `9dd540b`（PR #42 已合并）。下一步核对 A 修复分支的远端 CI/评审并集成，
+随后完成答辩电脑三轮重置演示及备用录像。A 未直接合并 PR #43；本地测试不能代替远端门禁。
+见 `notes/reviews/C_PR43_A_TAKEOVER_2026-10-21.md` 与
+`notes/handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md`。
 
 > **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
 > 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
@@ -913,6 +916,18 @@ C 交付独立验收环境/种子后，D 补 D01–D06 真实证据，A 复审�
 AgentState/OpenAPI 未新增共享字段。
 
 # 14. Update Log
+
+## 2026-10-21
+
+- 接收 C PR #43 独立服务及六种子环境，A 在独立工作树修复 single 首次建表、慢任务计时、
+  停机释放/超时退出和旧目录误复用；没有生产 API/Domain 契约变化。
+- 原 D01–D06 真实浏览器测试通过，A07 新增从复核到实际发布及刷新恢复的完整链路。
+- 最终本地验证：574 pytest passed / 16 skipped；195 前端单测；18 次模拟浏览器回归；
+  单任务顺序执行的 7 项真实浏览器验收；Ruff/lint/build/OpenAPI 比对通过，依赖审计 0 告警。
+- 按用户决定，中期 Demo 后续全部由 A/Codex 接手；历史“等 C/D”条目不再作为当前前置依赖。
+- 固定样例使用测试 Provider，不声称任意小说上传链路或答辩电脑彩排已完成。
+- 追加真实验收发现同项目两任务同时发布会争用版本而安全失败；Demo 限定单任务，
+  D01 完成后才执行 A07。并发问题尚未修复，后续开放多任务前须治理，详见本轮审计。
 
 ## 2026-10-16
 
