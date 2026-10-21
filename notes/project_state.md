@@ -12,25 +12,25 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-10-21
-status: PR42_MERGED / PR43_A_FIXES_PUSHED_LOCAL_PASS / REMOTE_CI_UNVERIFIED
+status: PR44_MERGED / A_LINUX_DEMO_THREE_ROUNDS_PASS / WINDOWS_ACCEPTANCE_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A_MIDTERM_FIXES_PUSHED / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  push_status: PR44_MERGED / REHEARSAL_CHANGES_LOCAL_ONLY
   code_commit: SEE_LOCAL_GIT_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-midterm-demo-20261021
-  inspected_commit: 9dd540b
+  working_branch: codex/a-midterm-rehearsal-20261021
+  inspected_commit: cf4619b
   published_commit: SEE_REMOTE_BRANCH_HEAD
   remote_branch: codex/a-midterm-demo-20261021
-  pr_status: PR42_MERGED / A_INTEGRATION_PR_CREATION_BLOCKED
-  pr_query_status: HEAD_VERIFIED_VIA_GIT / CHECKS_UNVERIFIED_API_ACCESS
-  pr_creation: API_404 / GH_NOT_AUTHENTICATED / WEB_CREATE_REQUIRED
+  pr_status: PR44_MERGED / REHEARSAL_PR_NOT_CREATED
+  pr_query_status: MERGE_VERIFIED_VIA_GIT / PR44_CHECKS_FROM_USER_SCREENSHOT
+  pr_creation: REHEARSAL_BRANCH_LOCAL_ONLY / API_REPOSITORY_ACCESS_UNAVAILABLE
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -892,15 +892,20 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-当前行动（2026-10-21，替代下方历史口径）：C PR #43 `d36de90` 已交付，
-A 在 `codex/a-midterm-demo-20261021` 接手审计、修复及 Demo 工作，不再等待 B/D 新交付。
-main 核对为 `9dd540b`（PR #42 已合并）。下一步核对 A 修复分支的远端 CI/评审并集成，
-随后完成答辩电脑三轮重置演示及备用录像。A 未直接合并 PR #43；本地测试不能代替远端门禁。
-A 修复 `730bdf5` 已推送至同名 A 分支。GitHub 接口仍 404，gh 未登录，当前需维护者
-从 A 分支向 main 创建 PR；工作流仅响应 PR 或 main push，普通 feature push 不触发它。
-可粘贴正文见 `notes/handoffs/A_MIDTERM_DEMO_PR_BODY_2026-10-21.md`。
-见 `notes/reviews/C_PR43_A_TAKEOVER_2026-10-21.md` 与
-`notes/handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md`。
+当前行动（2026-10-21，替代下方历史口径）：PR #44 已由用户合并，Git 确认
+`main@cf4619b` 包含 C 的交付和 A 修复。用户截图显示 PR44 两项 CI 通过；未独立查询
+当前 main push CI。C 最新 `1ea24e3` 仅更新 Vite，实际依赖已在 main；版本声明下限
+由 A 本轮同步，不再等待 C/D 新交付。
+
+A 在 `codex/a-midterm-rehearsal-20261021` 修复首次进入运行链接的项目加载竞争，
+清除剧本/角色本写死的日期、修订说明与覆盖率声明，并完成 Windows 启动脚本与手册。
+最终代码 `20ad94d` 的 Linux 真实后端三轮录像验收均为 7 passed / 0 skipped，
+每轮独立种子并正常退出；前端 200 单测、lint/build 通过。Windows 答辩电脑实机三轮仍待 A 执行。
+本轮分支尚未推送、未创建 PR、未合并；后续先发布独立分支走 CI，再冻结答辩版本。
+部署方式已确定为 Windows 本机运行，不是服务器端口转发。
+见 `notes/handoffs/MIDTERM_DEMO_WINDOWS_2026-10-21.md` 与
+`notes/handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md`，完整本轮证据索引见
+`notes/reviews/A_MIDTERM_REHEARSAL_2026-10-21.md`。
 
 > **PR #39 已合并；完成 A 输入异常边界修复的独立 PR、Reviewer 和 CI 门禁；同时核查 C 的
 > 领取版本、完整发布、validation/run 绑定和最终状态四项方案，由 A 定稿。C 再从
