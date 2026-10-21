@@ -1,0 +1,1 @@
+{"decision_id":"decision:acc:C06A-FAILURE","structure_artifact_id":"structure:proj_acc_demo:v2","run_status":{"run_id":"run:acc_demo:0001","project_id":"proj_acc_demo","phase":"ADAPT","task":null,"status":"PENDING","progress":0.0,"review_required":false,"result_artifact_id":"structure:proj_acc_demo:v2","error":null},"stale_artifact_ids":[],"replayed":false}

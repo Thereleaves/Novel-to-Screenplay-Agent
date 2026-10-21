@@ -56,7 +56,7 @@ test('canonical review -> explicit resume 202 -> null validation remains display
   await page.getByPlaceholder('在此粘贴小说文本…').fill('合成测试文本，不调用真实模型。'.repeat(40))
   await page.getByRole('button', { name: '开始解析' }).click()
   await expect(page).toHaveURL(/\/structure$/)
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('dialog', { name: /运行状态/ }).getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.getByRole('button', { name: /继续生成$/ })).toBeDisabled()
   await page.getByRole('tab', { name: /评审 \(D2\)$/ }).click()
   await expect(page.locator('.review-item-card')).toHaveCount(1)
@@ -75,7 +75,8 @@ test('canonical review -> explicit resume 202 -> null validation remains display
   // Each status transition may trigger one read. Same-object updates must not loop.
   await page.waitForTimeout(300)
   expect(resultReads).toBeLessThan(8)
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.locator('.ant-modal')).toBeHidden()
+  await page.getByRole('dialog', { name: /运行状态/ }).getByRole('button', { name: 'Close', exact: true }).click()
   ready = true
   await page.getByRole('menuitem', { name: '对照视图' }).click()
   await expect(page).toHaveURL(/\/compare$/)
