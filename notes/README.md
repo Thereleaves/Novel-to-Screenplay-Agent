@@ -25,6 +25,7 @@ P0 收缩决策。计划条目只有在实际实现并验证后，才能在 `pro
 
 当前 runtime handoff：
 
+- [A 中期 Demo 集成 PR 提交说明 — 2026-10-21](handoffs/A_MIDTERM_DEMO_PR_BODY_2026-10-21.md)
 - [中期 Demo 启动与演示手册 — 2026-10-21](handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md)
 - [C PR43 审计与 A 接手记录 — 2026-10-21](reviews/C_PR43_A_TAKEOVER_2026-10-21.md)
 - [D PR42 修复与真实验收交接 — 2026-10-16](handoffs/D_PR42_FIX_RECEIPT_2026-10-16.md)

@@ -88,6 +88,12 @@ RUNNING 后释放并等待完成，再进入 A07。此调整是明确单任务�
 Git SSH 已能读取 PR head，但当前 GitHub API 权限未能核实远端 checks/reviews，
 本地通过不能替代 PR 门禁。未执行合并、未改写 C 远端分支。
 
+后续提交状态：A 修复 `730bdf5` 已通过 SSH 推送至
+`codex/a-midterm-demo-20261021`，远端已核对。再次查询 PR 和 workflow 接口仍返回
+404，`gh auth status` 显示未登录，故未创建 A 集成 PR、未核实 CI。
+仓库工作流仅监听 PR 和 main push，需先创建 A → main 的 PR 才能触发本次 PR 检查。
+可粘贴正文见 `notes/handoffs/A_MIDTERM_DEMO_PR_BODY_2026-10-21.md`。
+
 A 接管剩余 Demo 工作，使用本轮修复分支与
 `notes/handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md` 准备演示。
 后续需核对最终分支 CI/评审后集成，再由 A 在实际答辩电脑连续三轮重跑、录制备用视频。

@@ -12,13 +12,13 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-10-21
-status: PR42_MERGED / PR43_A_FIXES_LOCAL_PASS / SINGLE_RUN_DEMO_LOCAL_PASS
+status: PR42_MERGED / PR43_A_FIXES_PUSHED_LOCAL_PASS / REMOTE_CI_UNVERIFIED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: A_MIDTERM_FIXES_LOCAL / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
+  push_status: A_MIDTERM_FIXES_PUSHED / MAIN_C_D_SOURCE_BRANCHES_NOT_MODIFIED
   code_commit: SEE_LOCAL_GIT_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
@@ -26,11 +26,11 @@ repository:
   inspected_branch: origin/main
   working_branch: codex/a-midterm-demo-20261021
   inspected_commit: 9dd540b
-  published_commit: C_PR43_d36de90
-  remote_branch: codex/c-single-scene-acceptance-20261014
-  pr_status: PR42_MERGED / PR43_A_FIXES_LOCAL
+  published_commit: SEE_REMOTE_BRANCH_HEAD
+  remote_branch: codex/a-midterm-demo-20261021
+  pr_status: PR42_MERGED / A_INTEGRATION_PR_CREATION_BLOCKED
   pr_query_status: HEAD_VERIFIED_VIA_GIT / CHECKS_UNVERIFIED_API_ACCESS
-  pr_creation: A_INTEGRATION_PR_NOT_CREATED
+  pr_creation: API_404 / GH_NOT_AUTHENTICATED / WEB_CREATE_REQUIRED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -896,6 +896,9 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 A 在 `codex/a-midterm-demo-20261021` 接手审计、修复及 Demo 工作，不再等待 B/D 新交付。
 main 核对为 `9dd540b`（PR #42 已合并）。下一步核对 A 修复分支的远端 CI/评审并集成，
 随后完成答辩电脑三轮重置演示及备用录像。A 未直接合并 PR #43；本地测试不能代替远端门禁。
+A 修复 `730bdf5` 已推送至同名 A 分支。GitHub 接口仍 404，gh 未登录，当前需维护者
+从 A 分支向 main 创建 PR；工作流仅响应 PR 或 main push，普通 feature push 不触发它。
+可粘贴正文见 `notes/handoffs/A_MIDTERM_DEMO_PR_BODY_2026-10-21.md`。
 见 `notes/reviews/C_PR43_A_TAKEOVER_2026-10-21.md` 与
 `notes/handoffs/MIDTERM_DEMO_RUNBOOK_2026-10-21.md`。
 
@@ -919,6 +922,8 @@ AgentState/OpenAPI 未新增共享字段。
 
 ## 2026-10-21
 
+- A 修复分支已通过 SSH 推送；远端 C head 仍为 d36de90，main 仍为 9dd540b。
+  PR 创建及远端 CI 查询被 API 404 / gh 未认证阻挡，未合并任何 PR。
 - 接收 C PR #43 独立服务及六种子环境，A 在独立工作树修复 single 首次建表、慢任务计时、
   停机释放/超时退出和旧目录误复用；没有生产 API/Domain 契约变化。
 - 原 D01–D06 真实浏览器测试通过，A07 新增从复核到实际发布及刷新恢复的完整链路。
