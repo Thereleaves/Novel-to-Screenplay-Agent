@@ -69,3 +69,5 @@ htmlcov/
 # Misc
 .cache/
 .temp/
+
+tests/acceptance/.run/
