@@ -231,11 +231,11 @@ vs1b:
   real_canonical_scene: GOLDEN_SCENE_1_PRIVATE_LOCAL / DETERMINISTIC_PASS / A_ACCEPTED_LEGACY_POLICY
   diagnostic_entrypoint: PR31_MERGED / GOLDEN_SCENE_1_12_LINE_REAL_PASS / PHYSICAL_CALLS_1
 issue37:
-  design: ADR015_AND_IMPLEMENTATION_SPEC_PUBLISHED / NOT_MERGED
-  publication: SSH_FAST_FORWARD_VERIFIED / A_BRANCH_AND_PR36_UPDATED
-  verified_content_commit: 338810a03efdc238859924aed8188a6047a5aed8
-  latest_head: SEE_REMOTE_BRANCH_HEAD / PUBLICATION_STATUS_FOLLOWUP
-  remote_ci: NOT_INDEPENDENTLY_QUERIED / CONNECTOR_404
+  design: ADR015_AND_IMPLEMENTATION_SPEC_MERGED_MAIN / RUNTIME_NOT_IMPLEMENTED
+  publication: REBASED_ONTO_MAIN_AND_MERGED_VIA_PR36
+  verified_content_commit: d9dab6f690cef6d4c2c2287c94cffe4cfeb1232d
+  latest_head: SEE_PR36_HEAD
+  remote_ci: PR36_HEAD_PASSED_BEFORE_REBASE / REBASE_HEAD_CI_TRACKED_SEPARATELY
   issue_comment: REPLY_FILE_PUBLISHED / NOT_POSTED_OR_CLOSED
   remote_a_branch: codex/a-pr36-issue37-audit
   remote_pr36_branch: workbuddy/b-4a27757d
@@ -949,6 +949,10 @@ AgentState/OpenAPI 未新增共享字段。
 
 - A 修复分支已通过 SSH 推送；远端 C head 仍为 d36de90，main 仍为 9dd540b。
   PR 创建及远端 CI 查询被 API 404 / gh 未认证阻挡，未合并任何 PR。
+- PR #36（B 的场景 1 语义验收、A 的审计与 Issue #37 裁定、ADR-015 及 v0.2 实施契约）
+  由 B 在 Windows 侧 rebase 到 `main@a79ae91` 后准备合入；`notes/project_state.md` 与
+  `notes/README.md` 三周内已被后续工作改写，冲突按 main 为基底处理，只保留仍然成立的
+  状态条目，不把 9 月 30 日的整体快照回滚。运行能力仍未实现，验收口径不变。
 - 接收 C PR #43 独立服务及六种子环境，A 在独立工作树修复 single 首次建表、慢任务计时、
   停机释放/超时退出和旧目录误复用；没有生产 API/Domain 契约变化。
 - 原 D01–D06 真实浏览器测试通过，A07 新增从复核到实际发布及刷新恢复的完整链路。
