@@ -37,7 +37,7 @@ clarification:
   status: MERGED_MAIN_VERIFIED
 review:
   b_semantic_matrix: COMPLETE
-  b_vs1b_scene1_semantic: B_REPORTED_PASS / A_ACCEPTED_ADR015_LEGACY_POLICY / VISUALIZATION_NOT_COVERED
+  b_vs1b_scene1_semantic: B_REPORTED_PASS / A_ACCEPTED_ADR015_LEGACY_POLICY / B_RESIGNED_2026-10-21 / VISUALIZATION_NOT_COVERED
   b_final_review: MERGE_GATE_SATISFIED / APPROVAL_DETAILS_NOT_INDEPENDENTLY_QUERIED
   c_feedback_audit: COMPLETE
   c_final_review: PR7_MERGED_MAIN_VERIFIED
@@ -239,7 +239,7 @@ issue37:
   issue_comment: REPLY_FILE_PUBLISHED / NOT_POSTED_OR_CLOSED
   remote_a_branch: codex/a-pr36-issue37-audit
   remote_pr36_branch: workbuddy/b-4a27757d
-  legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNATURE_PENDING
+  legacy_acceptance: SPEC_REVIEW_FIXTURE_ALIGNED / B_RESIGNED_2026-10-21
   future_contract: VOICE_OVER_BLOCK / EXPLICIT_MODES / LEGACY_DEFAULT / REVIEWED_INNER_OWNER
   implementation_spec: WRITTEN_NOT_IMPLEMENTED / notes/contracts/inner_voice_v0.2_implementation_contract.md
   owner_review: SEPARATE_STATUS_EVIDENCE / SET_INNER_VOICE_OWNER_AND_REOPEN_SPECIFIED
@@ -953,6 +953,9 @@ AgentState/OpenAPI 未新增共享字段。
   由 B 在 Windows 侧 rebase 到 `main@a79ae91` 后准备合入；`notes/project_state.md` 与
   `notes/README.md` 三周内已被后续工作改写，冲突按 main 为基底处理，只保留仍然成立的
   状态条目，不把 9 月 30 日的整体快照回滚。运行能力仍未实现，验收口径不变。
+- B 完成对上述 A 修订的复核签署：逐条认可旧版兼容口径、exactly-once 与 QUOTE 的区分、
+  状态条目拆分和 O1 下游影响修正；不追认原视觉化判据通过，无新真实调用。
+  记录见 `notes/reviews/B_PR36_RESIGNATURE_2026-10-21.md`。
 - 接收 C PR #43 独立服务及六种子环境，A 在独立工作树修复 single 首次建表、慢任务计时、
   停机释放/超时退出和旧目录误复用；没有生产 API/Domain 契约变化。
 - 原 D01–D06 真实浏览器测试通过，A07 新增从复核到实际发布及刷新恢复的完整链路。
