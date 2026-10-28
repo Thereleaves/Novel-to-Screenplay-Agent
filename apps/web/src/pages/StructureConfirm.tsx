@@ -62,6 +62,12 @@ export default function StructureConfirm() {
       loadProject(projectId)
     }
     const loadAll = async () => {
+      if (currentRun?.projectId === projectId && currentRun.phase === 'ANALYZE') {
+        // A newly uploaded source has no structure yet. Wait for the poller to
+        // observe REVIEW or ADAPT; do not mislabel the missing snapshot as an API gap.
+        setDataLoading(currentRun.status !== 'FAILED')
+        return
+      }
       setDataLoading(true)
       try {
         // Load story structure via store — runId comes from the current run.
@@ -88,7 +94,8 @@ export default function StructureConfirm() {
       }
     }
     loadAll()
-  }, [projectId, currentProject, currentRun?.runId, loadProject, loadStoryStructure])
+  }, [projectId, currentProject, currentRun?.runId, currentRun?.projectId,
+    currentRun?.phase, currentRun?.status, loadProject, loadStoryStructure])
 
   const structure: StructureVM | null = storyStructure
 
@@ -299,10 +306,17 @@ export default function StructureConfirm() {
 
   const loading = structureLoading || projectLoading || dataLoading
 
+  if (currentRun && currentRun.projectId === projectId && currentRun.phase === 'ANALYZE' &&
+      currentRun.status === 'FAILED') {
+    return <Result status="error" title="结构分析失败"
+      subTitle={currentRun.error?.message ?? '未发布结构，请查看运行状态中的错误码'} />
+  }
+
   if (loading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Spin tip="加载中..." />
+        <Spin />
+        <p role="status">{currentRun?.phase === 'ANALYZE' ? '正在分析文本，等待结构生成…' : '加载中...'}</p>
       </div>
     )
   }

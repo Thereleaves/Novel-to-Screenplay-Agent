@@ -131,7 +131,7 @@ export default function ImportPage() {
           setAnalyzing(false)
           return
         }
-        useStore.getState().setSourceDocumentId(result.documentId)
+        useStore.getState().setSourceDocumentId(result.sourceId)
       } else {
         // Text paste mode — send as text field
         const result = await uploadSource({
@@ -144,7 +144,7 @@ export default function ImportPage() {
           setAnalyzing(false)
           return
         }
-        useStore.getState().setSourceDocumentId(result.documentId)
+        useStore.getState().setSourceDocumentId(result.sourceId)
       }
     } catch (uploadErr) {
       // Upload failed — show the FastAPI error detail (e.g. 409) and abort.

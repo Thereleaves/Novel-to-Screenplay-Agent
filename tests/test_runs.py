@@ -142,7 +142,10 @@ def test_legacy_agent_runs_schema_compatibility(tmp_path):
         legacy_session.close()
 
 
-def test_run_status_api_contract():
+def test_run_status_api_contract(monkeypatch):
+    # This test asserts the creation projection. Execution has separate coverage.
+    from apps.api import analysis_runner
+    monkeypatch.setattr(analysis_runner, "spawn_analysis_job", lambda **_kwargs: None)
     with TestClient(app) as client:
         pid = client.post("/api/projects", json={"name": "运行契约"}).json()["id"]
         client.post(

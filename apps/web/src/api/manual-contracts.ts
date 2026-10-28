@@ -52,6 +52,7 @@ export interface SourceChapter {
 
 /** POST /api/projects/{project_id}/sources — response (multipart upload) */
 export interface SourceUploadResponse {
+  source_id?: string
   document_id: string
   source_hash: string
   span_count: number

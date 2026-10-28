@@ -120,7 +120,7 @@ describe('ImportPage: file import behaviour', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.uploadSource.mockResolvedValue({ documentId: 'doc_1' })
+    mocks.uploadSource.mockResolvedValue({ sourceId: 'src:proj_test_001:001', documentId: 'doc_1' })
     mocks.startRun.mockResolvedValue(undefined)
     cleanup()
   })
@@ -146,6 +146,7 @@ describe('ImportPage: file import behaviour', () => {
     await waitFor(() => {
       expect(mocks.startRun).toHaveBeenCalledTimes(1)
       expect(mocks.startRun).toHaveBeenCalledWith('proj_test_001')
+      expect(mocks.setSourceDocumentId).toHaveBeenCalledWith('src:proj_test_001:001')
     })
   })
 

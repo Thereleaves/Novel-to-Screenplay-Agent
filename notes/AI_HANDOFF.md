@@ -1,8 +1,38 @@
 # AI 交接 A 候选编排主线同步
 
-更新时间：2026-10-21；Owner：A。
+更新时间：2026-10-28；Owner：A。
 
 ## 当前结论
+
+答辩准备已由用户确认完成，不再以等待 Windows 演练或 C/D 答辩交付为下一步。
+当前开发基线为 `origin/main@082074b`；工作分支
+`codex/a-analyze-integration-20261028`，本轮代码仅在本地，未提交/推送/创建 PR。
+
+本轮补齐真实上传入口：`POST sources → POST runs/analyze → run_vs1a → 结构落盘`，
+有台词复核项进入 REVIEW/WAITING_REVIEW，无复核项进入 ADAPT/PENDING，二者都不自动
+调用 ADAPT；人工处理复核后显式 resume，复用已有单场景执行和原子结果发布链。
+测试 Provider 只在测试中注入，生产仍使用配置的 DeepSeek Provider，没有假成功兜底。
+
+- 单章、单场景边界；多章、多场景及角色/场景结构复核项不支持，明确 FAILED、无新结构。
+- 分析快照与 checkpoint 在同一个数据库事务发布；版本文件不覆盖，失败回滚自建文件；
+  旧 checkpoint 通过条件更新保护，不覆盖更新后的状态。
+- `source_id` 是源文件存储身份，`document_id` 是解析段落身份。上传响应新增前者；
+  结构快照新增可选 `source_id`，前端从快照恢复证据绑定，兼容旧 fixture。
+  RunStatus / Domain 不变；OpenAPI 与生成的 TypeScript 同步更新。
+- 前端等待 ANALYZE 完成才取结构，展示失败；ADAPT/PENDING 停止轮询，等待显式继续。
+- 新增 HTTP 集成测试不预置结构或剧本，只替换 Provider，覆盖上传、复核阻挡、成功产物、
+  错误脱敏、发布回滚/冲突、旧任务失效和停机取消。另有前端生命周期/证据恢复回归。
+- 限制：进程内调度、单服务进程；不是持久队列。强制杀进程可能遗留 RUNNING 或孤儿文件，
+  尚无自动恢复；不要宣称支持多 worker、任意长篇或完整 P0。
+- 本轮未调用真实付费模型；真实素材质量、耗时与成本验收仍待安排。
+
+本地验证（2026-10-28）：Python **592 passed / 16 skipped**（含新增上传链路 15 项）；
+前端 **206 passed**；Chromium route 模拟回归 **7 passed**；Ruff、ESLint、TypeScript/
+Vite build、compileall、pip check 通过。OpenAPI 导出与 TypeScript 类型已重生成。
+浏览器 7 项是 route 模拟，不是本轮真实模型端到端验收。仍有既有构建大包提示与测试
+弃用/组件警告，不作为失败；本轮未重新执行 Windows 演练、未查询新 CI。
+
+### 2026年10月21日历史记录
 
 PR #44 已合并，Git 确认 main 为 `cf4619b`。C 的固定样例验收环境和 A 的启动/退出修复
 已集成，不再等待 C/D 新交付。A 当前工作分支为 `codex/a-midterm-rehearsal-20261021`，
@@ -54,11 +84,11 @@ C 的生产调度、原子发布和报告绑定在该 main 基线上仍待接入
 
 ## 唯一 Next Action
 
-发布已通过 Linux 三轮验收的 A 独立分支走 CI，再在 Windows 答辩电脑
-安装依赖、全新重置连续演示三轮并录制备用视频。不得把自动验收录像标为 Windows 实机通过。
-
-GitHub API 仓库访问仍不可用，本轮不能声称新 PR 已创建或新 CI 已通过。
-原工作树用户未提交文件保持不变，不扩展同项目并发发布、任意小说上传或完整 P0。
+评审本轮上传到分析的接线变更，按用户授权提交独立 PR、等待远端 CI。
+合入后在独立测试项目使用获授权的一份单章单场景素材进行小预算真实 Provider 验收，
+记录模型、输入规模、调用次数、耗时、复核项、三类结果和质量问题，再决定多场景扩展。
+已有答辩 Demo 保留为回归基线；原工作树未提交文件不动。不要因本地测试通过声称远端
+CI 已通过，也不要把 fake Provider 验收写成真实模型质量验证。
 
 ## 历史下一轮 A 任务
 

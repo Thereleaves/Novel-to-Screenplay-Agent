@@ -72,6 +72,7 @@ async def create_source(
     db.commit()
 
     return {
+        "source_id": src.id,
         "document_id": doc.document_id,
         "source_hash": doc.source_hash,
         "span_count": len(doc.spans),

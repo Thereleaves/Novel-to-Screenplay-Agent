@@ -36,6 +36,7 @@ export type ProjectStatusVM =
 /* ─── Source upload ─────────────────────────────────────────────────────── */
 
 export interface SourceUploadResultVM {
+  sourceId: string
   documentId: string
   sourceHash: string
   spanCount: number
@@ -184,6 +185,7 @@ export interface ReviewItemsVM {
 /* ─── Runtime: story structure snapshot (GET /runs/{id}/structure) ──────── */
 
 export interface StructureVM {
+  sourceId?: string
   runStatus?: RunStatusVM
   /** Artifact id of the snapshot (from the contract envelope) */
   artifactId: string

@@ -80,6 +80,22 @@ describe('useStore: run actions', () => {
 
   /* ─── setCurrentRun ─────────────────────────────────────────────────── */
 
+  it('stops polling at explicit ADAPT/PENDING rather than timing out', async () => {
+    vi.mocked(getRunStatus).mockResolvedValue(createMockRun({ phase: 'ADAPT', status: 'PENDING' }))
+    useStore.getState().startRunPolling('run_test_001')
+    await vi.advanceTimersByTimeAsync(useStore.getState().runPollingIntervalMs)
+    expect(useStore.getState().currentRun?.status).toBe('PENDING')
+    expect(useStore.getState().runPollingInterval).toBeNull()
+    expect(useStore.getState().runPollingTimeoutId).toBeNull()
+  })
+
+  it('does not restart polling when recovering ADAPT/PENDING from its URL', async () => {
+    vi.mocked(getRunStatus).mockResolvedValue(createMockRun({ phase: 'ADAPT', status: 'PENDING' }))
+    await useStore.getState().loadCurrentRun('run_test_001')
+    expect(useStore.getState().currentRun?.phase).toBe('ADAPT')
+    expect(useStore.getState().runPollingInterval).toBeNull()
+  })
+
   it('does not commit or poll a URL recovery after its route becomes obsolete', async () => {
     let finish!: (run: RunStatusVM) => void
     vi.mocked(getRunStatus).mockImplementation(() => new Promise((resolve) => { finish = resolve }))

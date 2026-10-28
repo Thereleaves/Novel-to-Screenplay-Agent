@@ -201,9 +201,15 @@ describe('adapters: toRunErrorVM (via toRunStatusVM)', () => {
  * ======================================================================= */
 
 describe('adapters: upload flow (SourceUploadResponse → SourceUploadResultVM)', () => {
+  it('keeps storage source identity distinct from parsed document identity', () => {
+    const vm = toSourceUploadResultVM({ ...sampleSourceUpload, source_id: 'src:real:001', document_id: 'doc_hash' })
+    expect(vm.sourceId).toBe('src:real:001')
+    expect(vm.documentId).toBe('doc_hash')
+  })
   it('correctly maps all top-level fields with camelCase', () => {
     const vm = toSourceUploadResultVM(sampleSourceUpload)
     const expected: SourceUploadResultVM = {
+      sourceId: 'src:proj_test:001',
       documentId: 'src:proj_test:001',
       sourceHash: 'sha256_abcdef1234567890',
       spanCount: 42,

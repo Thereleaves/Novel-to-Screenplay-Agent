@@ -84,7 +84,7 @@ interface AppState {
   // ── Data: Source spans (GET /projects/{project_id}/sources/{source_id}/spans) ──
   sourceSpans: SourceSpanVM[]
   sourceSpansLoading: boolean
-  /** Document id of the uploaded source; null until a source was uploaded this session */
+  /** Storage source id; recovered from upload or a persisted structure snapshot. */
   currentSourceId: string | null
 
   // ── Data: Review (D2, view models) ─────────────────────────────────────
@@ -321,6 +321,7 @@ export const useStore = create<AppState>((set, get) => ({
       if (get().workspaceEpoch !== epoch) return
       set({
         storyStructure: structure,
+        currentSourceId: structure.sourceId ?? get().currentSourceId,
         currentRun: structure.runStatus ?? get().currentRun,
         characters: structure.characters,
         storyStructureIsMock: USE_MOCK_API,
@@ -495,7 +496,7 @@ export const useStore = create<AppState>((set, get) => ({
       get().setCurrentRun(run)
       set({ runLoading: false })
       // If run is still active, start polling
-      if (!isRunTerminal(run.status)) {
+      if (!isRunTerminal(run.status) && !(run.phase === 'ADAPT' && run.status === 'PENDING')) {
         get().startRunPolling(runId)
       }
     } catch (err) {
@@ -554,7 +555,7 @@ export const useStore = create<AppState>((set, get) => ({
         set({ currentRun: run, runPollingErrorCount: 0 })
 
         // Stop polling when run reaches a terminal state
-        if (isRunTerminal(run.status)) {
+        if (isRunTerminal(run.status) || (run.phase === 'ADAPT' && run.status === 'PENDING')) {
           get().stopRunPolling()
           if (run.status === 'COMPLETED') await get().loadRunResults(runId)
         }

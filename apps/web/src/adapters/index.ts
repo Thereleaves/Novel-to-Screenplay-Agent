@@ -128,6 +128,7 @@ export function toSourceChapterVM(dto: SourceChapter): SourceChapterVM {
 
 export function toSourceUploadResultVM(dto: SourceUploadResponse): SourceUploadResultVM {
   return {
+    sourceId: dto.source_id ?? dto.document_id,
     documentId: dto.document_id,
     sourceHash: dto.source_hash,
     spanCount: dto.span_count,
@@ -321,6 +322,7 @@ function toDialogueLineVMList(dtos: DialogueLine[] | undefined): DialogueLineVM[
 
 export function toStructureVM(dto: StructureSnapshotResponse): StructureVM {
   return {
+    ...(dto.source_id ? { sourceId: dto.source_id } : {}),
     runStatus: toRunStatusVM(dto.run_status),
     artifactId: dto.artifact_id,
     version: dto.version,

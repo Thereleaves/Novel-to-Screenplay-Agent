@@ -306,6 +306,7 @@ async def run_vs1a(
     chapter_id: str,
     state: AgentState,
     mode: VS1AMode = VS1AMode.FULL,
+    single_scene_only: bool = False,
 ) -> VS1AResult:
     """Run one VS1A checkpoint and stop before any screenplay task."""
 
@@ -345,6 +346,16 @@ async def run_vs1a(
             task=Task.EXTRACT_STRUCTURE,
             cause=exc,
         ) from exc
+
+    # The HTTP integration currently feeds a single-scene executor. Never
+    # silently select one scene or discard structure-level review blockers.
+    if single_scene_only:
+        if len(structure_core.structure.scenes) != 1:
+            raise VS1AExecutionError("ANALYZE_SINGLE_SCENE_REQUIRED", task=Task.EXTRACT_STRUCTURE)
+        if structure_core.pending_review_ids:
+            raise VS1AExecutionError(
+                "ANALYZE_STRUCTURE_REVIEW_UNSUPPORTED", task=Task.EXTRACT_STRUCTURE
+            )
 
     call_traces = [structure_trace]
     dialogue_results: list[DialogueNormalizationResult] = []
