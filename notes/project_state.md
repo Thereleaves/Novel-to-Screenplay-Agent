@@ -12,13 +12,13 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-10-28
-status: DEFENSE_READY_USER_CONFIRMED / A_UPLOAD_ANALYZE_INTEGRATION_LOCAL
+status: DEFENSE_READY_USER_CONFIRMED / A_UPLOAD_ANALYZE_INTEGRATION_PUSHED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: ANALYZE_INTEGRATION_LOCAL_ONLY
+  push_status: ANALYZE_INTEGRATION_PUSHED_VIA_SSH
   code_commit: SEE_LOCAL_GIT_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
@@ -27,10 +27,10 @@ repository:
   working_branch: codex/a-analyze-integration-20261028
   inspected_commit: 082074b
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: NONE_FOR_CURRENT_WORK
+  remote_branch: codex/a-analyze-integration-20261028
   pr_status: ANALYZE_INTEGRATION_PR_NOT_CREATED
   pr_query_status: MAIN_FETCHED_VIA_GIT / CURRENT_REMOTE_CI_NOT_QUERIED
-  pr_creation: NOT_REQUESTED
+  pr_creation: BLOCKED_CONNECTOR_404_AND_GH_NOT_LOGGED_IN
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -913,12 +913,13 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 # 13. Next Action
 
 当前行动（2026-10-28，替代下方历史口径）：用户确认答辩准备完成，A 转入真实输入功能开发。
-已从 `origin/main@082074b` 新建 `codex/a-analyze-integration-20261028`；当前仅本地变更。
+已从 `origin/main@082074b` 新建 `codex/a-analyze-integration-20261028`；实现提交 `df045ee`
+已推送同名远端分支，未合并。GitHub 连接器 404、gh 未登录，尚未自动创建 PR 或查询 CI。
 上传 → ANALYZE → 单场景结构落盘已接入，后接既有复核 / 显式 resume / 三类结果发布。
 上传与结构快照添加 `source_id` 绑定，前端等待分析完成并在刷新后恢复原文证据；生成契约已同步。
 测试只替换 Provider，不预置结构；真实模型质量、预算、耗时仍未验收。
 完整范围、限制与交接见 [AI_HANDOFF](AI_HANDOFF.md) 的 2026-10-28 当前结论。
-下一步：评审并按用户授权发布独立 PR，CI 通过后，在独立测试项目执行获授权的小预算
+下一步：用户网页创建独立 PR 或完成 gh 授权；CI 通过后，在独立测试项目执行获授权的小预算
 真实单场景样本验收。多场景、结构级人工复核、持久队列和强制退出后的恢复另行迭代。
 已准备好的 Demo 保持不变；不要恢复为“继续等待 C/D 答辩交付”。
 

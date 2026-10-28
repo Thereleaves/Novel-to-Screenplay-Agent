@@ -6,7 +6,10 @@
 
 答辩准备已由用户确认完成，不再以等待 Windows 演练或 C/D 答辩交付为下一步。
 当前开发基线为 `origin/main@082074b`；工作分支
-`codex/a-analyze-integration-20261028`，本轮代码仅在本地，未提交/推送/创建 PR。
+`codex/a-analyze-integration-20261028`；实现提交 `df045ee` 已通过 SSH 推送到同名远端分支。
+本轮复审及 Python/前端测试、lint/build/OpenAPI 一致性检查已通过。没有合并 main。
+GitHub 连接器读取仓库仍返回 404，服务器 `gh auth status` 显示未登录，故 PR 尚未创建、
+远端 CI 未验证。用户可从 GitHub 的 Compare & pull request 入口建立 PR（base=main）。
 
 本轮补齐真实上传入口：`POST sources → POST runs/analyze → run_vs1a → 结构落盘`，
 有台词复核项进入 REVIEW/WAITING_REVIEW，无复核项进入 ADAPT/PENDING，二者都不自动
@@ -31,6 +34,13 @@
 Vite build、compileall、pip check 通过。OpenAPI 导出与 TypeScript 类型已重生成。
 浏览器 7 项是 route 模拟，不是本轮真实模型端到端验收。仍有既有构建大包提示与测试
 弃用/组件警告，不作为失败；本轮未重新执行 Windows 演练、未查询新 CI。
+发布复查：`npm audit --audit-level=high` 退出 0，但报告 Vitest / @vitest/mocker
+测试工具链的 **2 项 moderate**，不是零漏洞；本次未升级依赖，后续单独更新并回归。
+
+建议 PR 标题：`feat: connect uploaded source analysis to single-scene runtime`。
+PR 摘要：真实上传至单场景分析落盘，复核/显式 resume 复用现有发布链；补齐源文件身份与
+刷新后的证据读取；无 Domain 或数据库迁移；生产仅支持单进程、单章、单场景。
+验证数值与非真实模型边界见上文，需等待 PR 的 Python/Web CI，不直接合并。
 
 ### 2026年10月21日历史记录
 
@@ -84,7 +94,8 @@ C 的生产调度、原子发布和报告绑定在该 main 基线上仍待接入
 
 ## 唯一 Next Action
 
-评审本轮上传到分析的接线变更，按用户授权提交独立 PR、等待远端 CI。
+为已推送的本轮上传到分析接线分支创建 PR、等待远端 CI；当前 API 授权不足，
+可由用户在网页创建 PR，或在服务器完成 gh 登录后再继续自动操作。
 合入后在独立测试项目使用获授权的一份单章单场景素材进行小预算真实 Provider 验收，
 记录模型、输入规模、调用次数、耗时、复核项、三类结果和质量问题，再决定多场景扩展。
 已有答辩 Demo 保留为回归基线；原工作树未提交文件不动。不要因本地测试通过声称远端
