@@ -40,7 +40,8 @@ export async function getReviewItems(
   if (USE_MOCK_API) return toReviewItemsVM(await apiGetReviewItems(projectId, runId))
   const snapshot = await getRunStructure(runId)
   if (snapshot.run_status.project_id !== projectId) throw new Error('运行不属于当前项目')
-  const spans = sourceId ? (await getSourceSpans(projectId, sourceId)).spans : []
+  const boundSourceId = snapshot.source_id ?? sourceId
+  const spans = boundSourceId ? (await getSourceSpans(projectId, boundSourceId)).spans : []
   const story = snapshot.structure
   const items = (story.dialogues ?? []).filter((line) => line.review_status === 'PENDING').map((line) => {
     const scene = (story.scenes ?? []).find((item) => item.id === line.scene_id)

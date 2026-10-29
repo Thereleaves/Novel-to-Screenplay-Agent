@@ -19,7 +19,8 @@ tests/                 # pytest 单测
 data/                  # 运行期产物（已 gitignore）
 ```
 
-后续由其他成员补充：`packages/agent/`（A）、`packages/prompts/`（B）、`apps/web/`（D）。
+`packages/agent/`（A）、`packages/prompts/`（B）、`apps/web/`（D）均已有实现。
+当前开发状态与范围见 [工程交接](notes/AI_HANDOFF.md)。
 
 ## Development
 
@@ -59,8 +60,19 @@ Domain Schema v0.1 is exported from `packages.domain`. It is the shared Python c
 | POST | `/api/projects` | 创建项目 |
 | GET  | `/api/projects` | 项目列表 |
 | POST | `/api/projects/{id}/sources` | 上传 txt/docx 并解析为 SourceSpan |
+| POST | `/api/projects/{id}/runs/analyze` | 分析上传文本，异步生成并持久化单场景结构 |
+| GET | `/api/runs/{id}` | 查询阶段、复核状态与安全错误 |
+| GET | `/api/runs/{id}/structure` | 当前结构快照与源文件绑定 |
+| GET | `/api/projects/{id}/sources/{source_id}/spans` | 读取原文证据 |
+| POST | `/api/runs/{id}/reviews/{review_id}/accept` | 接受或改派台词复核 |
+| POST | `/api/runs/{id}/resume` | 显式启动单场景改编、派生、校验与发布 |
+| GET | `/api/runs/{id}/results` | 读取当前有效剧本、角色本和校验报告 |
 
-`analyze` / `generate` / `exports` 等接口依赖成员 A 的 Domain Schema 与成员 B 的 Prompt，后续接入。
+分析入口目前限定单章、单场景；多场景或非台词类结构复核会明确失败，不截断输入。
+有待复核台词时必须先复核；没有待复核项也需显式 `resume` 才生成剧本。
+生产启动需配置真实 Provider；缺少配置返回失败，不替换成演示输出。前端导出在客户端完成，
+没有通用服务端 `generate` / `exports` 接口。此链路已由测试 Provider 验证工程接线，
+不代表任意小说质量验收通过。保持单服务进程运行；进程崩溃恢复与持久队列仍未实现。
 
 ## Git workflow
 

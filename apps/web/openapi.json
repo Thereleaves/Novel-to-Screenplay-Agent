@@ -1179,6 +1179,17 @@
             "title": "Schema Version",
             "type": "string"
           },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
           "structure": {
             "$ref": "#/components/schemas/StoryStructure"
           },

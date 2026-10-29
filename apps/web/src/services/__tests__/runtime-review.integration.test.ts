@@ -41,6 +41,17 @@ describe('runtime integration: real client/service/store with C-validated fixtur
     expect((await getReviewItems('proj_demo', runId)).pendingCount).toBe(0)
   })
 
+  it('recovers source binding from the persisted snapshot after a reload', async () => {
+    const snapshot = { ...fixture.structure, source_id: 'src:proj_demo:001' }
+    const fetch = vi.fn(async (url: string) => reply(url.endsWith('/structure') ? snapshot : fixture.spans))
+    vi.stubGlobal('fetch', fetch)
+    await useStore.getState().loadStoryStructure(runId)
+    expect(useStore.getState().currentSourceId).toBe('src:proj_demo:001')
+    const queue = await getReviewItems('proj_demo', runId)
+    expect(queue.items[0].sourceSpans[0].originalText).toBe('你来了。')
+    expect(fetch.mock.calls.some(([url]) => url.endsWith('/sources/src%3Aproj_demo%3A001/spans'))).toBe(true)
+  })
+
   it('posts canonical review identity independently from decision_id and allows null speaker', async () => {
     const fetch = vi.fn(async (_url: string, _init?: RequestInit) => reply(fixture.accept))
     vi.stubGlobal('fetch', fetch)

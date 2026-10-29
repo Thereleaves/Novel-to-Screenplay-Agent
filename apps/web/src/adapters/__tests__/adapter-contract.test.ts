@@ -138,6 +138,7 @@ describe('adapters: source upload', () => {
   it('toSourceUploadResultVM maps all fields', () => {
     const vm = toSourceUploadResultVM(sampleSourceUpload)
     const expected: SourceUploadResultVM = {
+      sourceId: 'src:proj_test123:001',
       documentId: 'src:proj_test123:001',
       sourceHash: 'sha256_abcdef',
       spanCount: 42,

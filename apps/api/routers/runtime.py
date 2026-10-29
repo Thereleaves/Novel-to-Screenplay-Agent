@@ -88,6 +88,7 @@ class StructureSnapshotResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     artifact_id: str
+    source_id: str | None = None
     version: int
     schema_version: str
     structure: StoryStructure
@@ -219,6 +220,7 @@ def get_run_structure(run_id: str, db=Depends(get_db)) -> StructureSnapshotRespo
     artifact, structure = _load_structure(db, state)
     return StructureSnapshotResponse(
         artifact_id=artifact.id,
+        source_id=state.source_artifact_id,
         version=artifact.version,
         schema_version=artifact.schema_version,
         structure=structure,

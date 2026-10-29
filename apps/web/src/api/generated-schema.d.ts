@@ -613,6 +613,8 @@ export interface components {
             run_status: components["schemas"]["RunStatus"];
             /** Schema Version */
             schema_version: string;
+            /** Source Id */
+            source_id?: string | null;
             structure: components["schemas"]["StoryStructure"];
             /** Version */
             version: number;
