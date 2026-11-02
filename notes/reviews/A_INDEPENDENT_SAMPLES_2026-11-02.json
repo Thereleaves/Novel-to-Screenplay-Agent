@@ -106,5 +106,13 @@
     "Earlier rainy_archive bounded-correction pass remains historical evidence, not a fresh validation of the latest extraction prompts.",
     "Production semantic guard for arbitrary text, durable workers, multi-scene execution and v0.2 inner-voice modes remain outside this change."
   ],
-  "publication_gate": "Reviewable feature branch, not approval to merge. GitHub connector repository lookup returns 404; gh is unauthenticated, SSH fetch works. Do not claim remote CI until PR checks are actually readable."
+  "publication_gate": "Reviewable feature branch, not approval to merge. GitHub connector repository lookup returns 404; gh is unauthenticated, SSH fetch works. Do not claim remote CI until PR checks are actually readable.",
+  "publication": {
+    "code_commit": "76e3f004447b276612868c001f7493e54b5da5c6",
+    "ssh_push": "SUCCESS; new remote branch created and matching upstream configured",
+    "pr": "NOT_CREATED; connector repository lookup 404 and gh not authenticated",
+    "remote_ci": "UNVERIFIED; current workflow listens only to pull_request and main push, not feature-branch push",
+    "main": "Not modified or merged",
+    "followup_commit": "Publication status recorded in a subsequent documentation-only commit."
+  }
 }

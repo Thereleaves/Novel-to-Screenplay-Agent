@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-02
-status: FEATURE_PUBLICATION_IN_PROGRESS / REAL_ACCEPTANCE_PARTIAL / SPEAKER_ID_CONSISTENCY_UNRESOLVED
+status: FEATURE_BRANCH_PUSHED / REAL_ACCEPTANCE_PARTIAL / SPEAKER_ID_CONSISTENCY_UNRESOLVED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: PR48_MERGED / PROMPT_FIX_AND_ACCEPTANCE_LOCAL_ONLY
-  code_commit: SEE_LOCAL_GIT_HEAD
+  push_status: FEATURE_BRANCH_PUSHED_VIA_SSH
+  code_commit: 76e3f004447b276612868c001f7493e54b5da5c6
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -27,9 +27,9 @@ repository:
   working_branch: codex/a-real-input-acceptance-20261029
   inspected_commit: c7698c4
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: NONE_FOR_ACCEPTANCE_BRANCH
-  pr_status: PR48_MERGED / PROMPT_FIX_AND_ACCEPTANCE_LOCAL_ONLY
-  pr_query_status: MERGE_VERIFIED_VIA_GIT / PR48_CI_FROM_USER_SCREENSHOT
+  remote_branch: codex/a-real-input-acceptance-20261029
+  pr_status: NOT_CREATED_FOR_ACCEPTANCE_BRANCH / NO_MAIN_MERGE
+  pr_query_status: CONNECTOR_REPO_404 / REMOTE_CI_UNVERIFIED
   pr_creation: BLOCKED_CONNECTOR_REPO_404_AND_GH_UNAUTHENTICATED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
@@ -922,8 +922,10 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 Python 645 passed / 16 skipped，Ruff/compileall/pip check/diff check 通过。
 Web 206 tests、mocked Chromium smoke 7、lint/build、OpenAPI 无漂移通过。
 npm audit high 门槛通过；开发依赖图 18 moderate、生产依赖 0，未改依赖。
-功能分支提交发布中；SSH fetch 正常，main 仍 c7698c4；插件仓库 404、gh 未登录，
-PR/远端 CI 未核验。不直接合并；下一步开发说话人证据一致性与冲突复核路径，
+功能代码提交 `76e3f00` 已通过 SSH 推送到当前同名远端功能分支，upstream 已正确绑定；
+main 仍 c7698c4，未合并。插件仓库 404、gh 未登录，PR 未创建/远端 CI 未核验。
+现有 CI 仅触发于 PR 或 main push，功能分支 push 本身不触发该工作流。
+不直接合并；下一步开发说话人证据一致性与冲突复核路径，
 需同时验证后置线索、代词、未知说话人、招牌与真正朗读，不按关键词静默改人。
 
 历史行动（2026-11-02，有界修正授权后）：

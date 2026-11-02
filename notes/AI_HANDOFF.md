@@ -30,7 +30,9 @@ Web 206 tests / Linux Chromium mocked smoke 7、lint/build、OpenAPI 无漂移�
 无新 Windows 或真实模型浏览器验收。Python 最终计数和发布状态见 project_state。
 SSH 正常；GitHub 插件仓库 404，gh 未登录，远端 PR/CI 尚不可核验。
 详细证据：[独立样本回归](reviews/A_INDEPENDENT_SAMPLES_2026-11-02.json)。
-当前正整理功能分支提交，未修改 main。下方“未提交/单样本通过”为各阶段历史记录。
+代码提交 `76e3f00` 已通过 SSH 推送至上述功能分支，upstream 正确绑定，未修改 main。
+PR 尚未创建；CI 只监听 PR/main push，本次功能分支 push 不触发 CI，不声称远端全绿。
+下方“未提交/单样本通过”为各阶段历史记录。
 
 ### 历史：有界 QUOTE 修正已实现，真实单样本完整链路通过（2026-11-02）
 
