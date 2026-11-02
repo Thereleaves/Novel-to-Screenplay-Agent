@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-02
-status: FEATURE_BRANCH_PUSHED / REAL_ACCEPTANCE_PARTIAL / SPEAKER_ID_CONSISTENCY_UNRESOLVED
+status: SOURCE_SPEAKER_CONFLICT_REVIEW_IMPLEMENTED_LOCAL / REAL_ACCEPTANCE_PARTIAL
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -912,7 +912,19 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-02，独立样本回归，替代下方历史口径）：
+最新行动（2026-11-02，明确说话人冲突门禁）：
+已实现 source-only 受限直接话语线索检查，冲突台词保留原 ID/置信度等并标 PENDING。
+组装结构允许带内部冲突标记的高置信度 PENDING，其他复核规则不变。无共享 schema
+或提示词版本变更，无自动换人或额外模型调用。此前真实错配输出回放仅第 4 句复核，
+两份成功历史样本无新增复核；HTTP 集成证实复核前 resume 409/零 ADAPT，人工改派后
+完整发布。Python 670 passed / 16 skipped；Ruff/compileall/diff check 通过。
+本轮无付费调用，旧证据未改；不是新真实模型/浏览器验收。仅新分析受保护，旧结构
+不回写、不自动追认为合格；复杂句式/代词等仍不保证。详见
+`notes/reviews/A_SPEAKER_EVIDENCE_GUARD_2026-11-02.json`。
+改动准备提交至同一功能分支；不合并 main。下一步做新版本的新鲜真实输入与复核验收，
+同时解决 PR 创建/远端 CI 核验；专用复核原因展示尚未扩展现有 API/UI。
+
+历史行动（2026-11-02，独立样本回归）：
 已支持三份原创样本、source/oracle 哈希绑定和本地完整性拒绝。温室首次全链路通过，
 修表店回归发现标题分场及招牌误判，分别补 structure v0.1.1 / dialogue v0.1.2 规则；
 最新仍有高置信度 speaker_id 错配（reasoning 与 ID 矛盾），样本验收未通过，停止付费重试。

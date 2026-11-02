@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from packages.agent.speaker_evidence import explicit_speaker_ids
 from packages.agent.structure_normalization import (
     RawConfidence,
     RawNonBlankStr,
@@ -69,6 +70,7 @@ class DialogueReviewPayload(BaseModel):
     alternatives: list[AlternativeSpeaker] = Field(default_factory=list)
     review_reason: str | None = None
     reasoning: str
+    source_attribution_conflict: bool = False
 
 
 class DialogueNormalizationResult(BaseModel):
@@ -208,8 +210,15 @@ def normalize_dialogue_set(
 
     dialogue_lines: list[DialogueLine] = []
     review_payloads: list[DialogueReviewPayload] = []
+    spans_by_id = {span.id: span.normalized_text for span in source_spans}
     for ordinal, (_raw_index, raw_line) in enumerate(indexed_lines, start=1):
         line_id = make_dialogue_line_id(scene.id, ordinal)
+        conflict = raw_line.speaker_type == "CHARACTER" and bool(
+            explicit_speaker_ids(
+                raw_line.text, [spans_by_id[sid] for sid in raw_line.span_ids],
+                characters, cast_ids,
+            ) - {raw_line.speaker_id}
+        )
         dialogue_lines.append(
             DialogueLine(
                 id=line_id,
@@ -222,15 +231,19 @@ def normalize_dialogue_set(
                 source_span_ids=list(raw_line.span_ids),
                 evidence_level=EvidenceLevel(raw_line.evidence_level),
                 confidence=raw_line.confidence,
-                review_status=_review_status(raw_line),
+                review_status=ReviewStatus.PENDING if conflict else _review_status(raw_line),
             )
         )
         review_payloads.append(
             DialogueReviewPayload(
                 line_id=line_id,
                 alternatives=[item.model_copy(deep=True) for item in raw_line.alternative_speakers],
-                review_reason=raw_line.review_reason,
+                review_reason=(
+                    "SOURCE_SPEAKER_CONFLICT: 原文紧邻引文的明确说话人线索与人物 ID 不一致，请核对原文。"
+                    if conflict else raw_line.review_reason
+                ),
                 reasoning=raw_line.reasoning,
+                source_attribution_conflict=conflict,
             )
         )
 
@@ -295,6 +308,8 @@ def assemble_story_structure(
     dialogue_ids: set[str] = set()
     for scene in structure_core.structure.scenes:
         result = result_by_scene[scene.id]
+        conflicts = {payload.line_id for payload in result.review_payloads
+                     if payload.source_attribution_conflict}
         scene_span_ids = set(scene.source_span_ids)
         cast_ids = set(scene.cast_ids)
         for ordinal, line in enumerate(result.dialogue_lines, start=1):
@@ -324,7 +339,7 @@ def assemble_story_structure(
                 if line.speaker_type is SpeakerType.UNKNOWN
                 or (
                     line.speaker_type is SpeakerType.CHARACTER
-                    and line.confidence < 0.70
+                    and (line.confidence < 0.70 or line.id in conflicts)
                 )
                 else ReviewStatus.NOT_REQUIRED
             )

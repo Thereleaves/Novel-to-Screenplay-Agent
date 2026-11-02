@@ -128,8 +128,9 @@ speaker_type == NARRATOR 或 INNER_VOICE
 | 说话个体可分辨但文中无名 | `CHARACTER` | 填无名实体 | 0.60–0.70 | **PENDING** |
 | 多人同场、无法判定 | `UNKNOWN` | `null` | < 0.70 | **PENDING**，并填 `alternative_speakers` |
 | 心理活动 / 叙述声音 | `INNER_VOICE` / `NARRATOR` | `null` | — | `NOT_REQUIRED` |
+| 原文明确姓名话语线索与 ID 冲突（A 规范化检查） | `CHARACTER` | 保留模型原 ID | 不改置信度 | **PENDING**，优先于上方高置信度免复核规则 |
 
-三条硬性要求：
+硬性要求：
 
 1. **不猜人。** 无法判定就 `UNKNOWN` + `null` + 低置信度。宁可进 Review，不可为提高"完整率"指派一个错误 speaker。
 2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；无法给出合法
@@ -139,6 +140,18 @@ speaker_type == NARRATOR 或 INNER_VOICE
    A5.1b hard normalization error。
 4. CHARACTER attribution 的 `confidence < 0.70` 进入 Review；`reasoning` 必填，否则视为
    输出不完整。
+5. 2026-11-02 A 确定性守卫：在台词引用的 SourceSpan 中，仅匹配唯一一次、完整相等
+   （仅忽略空白）的顶层引文，以及紧邻的“姓名说/问/回答/答/喊（道）”句式。
+   姓名/别名必须全角色表唯一且属于场内 cast；发现与返回 ID 冲突时只标 PENDING，
+   不自动改 ID/type/confidence/text。程序集内部 review payload 记
+   `source_attribution_conflict` 和固定说明，组装结构时接受这种高置信度 PENDING。
+   该字段不是 raw、Domain 或 HTTP 字段，当前接口不持久化或展示此专用说明；
+   前端仍通过已有 PENDING 状态和原文证据完成复核。
+6. 该守卫不解析模型 reasoning，不猜代词，不做词义推理；嵌套/破损引号、重复引文、
+   共享别名、受话人复杂句式、跨段引文、未匹配句式均不据此判断正确或错误。
+   未触发不等于语义正确；NARRATOR/INNER_VOICE 抽取完整性仍需单独验收。
+   只作用于新分析，不迁移既有结构或重开人工 APPROVED 项；历史未复核产物需重新
+   分析或人工核对，不能因升级代码自动追认为已校验。
 
 ## 6. 证据行为
 

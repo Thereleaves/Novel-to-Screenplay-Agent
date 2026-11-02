@@ -193,6 +193,60 @@ def test_structure_review_fails_explicitly(env):
     no_artifacts(rid)
 
 
+def test_source_speaker_conflict_requires_review_before_any_adapt(env, monkeypatch):
+    client, _provider, _ = env
+
+    class ConflictProvider(UploadProvider):
+        async def generate_json(self, **kwargs):
+            result = await super().generate_json(**kwargs)
+            if kwargs["stage"] == "EXTRACT_STRUCTURE":
+                result.characters.append(result.characters[0].model_copy(update={"mention": "苏晚"}))
+                result.scenes[0].cast_mentions.append("苏晚")
+            return result
+
+    provider = ConflictProvider()
+    provider.review = False  # High confidence, legal but wrong cast ID.
+    monkeypatch.setattr(single_scene_runner, "_default_provider_factory", lambda: provider)
+    pid, _source = upload(client, '林澈和苏晚站在巷口。\n\n“你来了。”苏晚说。')
+    rid = start(client, pid)
+    status = settled(client, rid)
+    assert (status["phase"], status["status"]) == ("REVIEW", "WAITING_REVIEW")
+    snapshot = client.get(f"/api/runs/{rid}/structure").json()
+    story = snapshot["structure"]
+    line = story["dialogues"][0]
+    assert line["confidence"] == 0.99 and line["review_status"] == "PENDING"
+    assert line["speaker_id"] == story["characters"][0]["id"]  # Never silently fixed.
+    assert client.post(f"/api/runs/{rid}/resume").status_code == 409
+    assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE"]
+    with get_session() as session:
+        assert load_run(session, rid).pending_review_ids == [line["id"]]
+        assert [a.type for a in session.scalars(select(Artifact).where(Artifact.project_id == pid))] == ["structure"]
+    results = client.get(f"/api/runs/{rid}/results").json()
+    assert results["screenplay"] is None and results["rolebooks"] == [] and results["validation"] is None
+
+    target = story["characters"][1]["id"]
+    accepted = client.post(f"/api/runs/{rid}/reviews/{line['id']}/accept", json={
+        "decision_id": "decision:source-conflict:1", "action": "REASSIGN_SPEAKER",
+        "expected_structure_artifact_id": snapshot["artifact_id"],
+        "expected_speaker_id": line["speaker_id"], "to_character_id": target,
+    })
+    assert accepted.status_code == 200, accepted.text
+    corrected = client.get(f"/api/runs/{rid}/structure").json()["structure"]["dialogues"][0]
+    assert corrected["speaker_id"] == target and corrected["review_status"] == "APPROVED"
+    assert corrected["confidence"] == 0.99
+    assert accepted.json()["run_status"]["status"] == "PENDING"
+    provider.adapt_payload = {"source_scene_id": story["scenes"][0]["id"], "blocks": [
+        {"block_type": "SCENE_HEADING", "text": "EXT. 巷口 - NIGHT",
+         "source_span_ids": story["scenes"][0]["source_span_ids"], "transformation_type": "PARAPHRASE"},
+        {"block_type": "DIALOGUE", "text": corrected["text"], "line_id": corrected["id"],
+         "speaker_id": target, "confidence": corrected["confidence"],
+         "source_span_ids": corrected["source_span_ids"], "transformation_type": "QUOTE"},
+    ]}
+    assert client.post(f"/api/runs/{rid}/resume").status_code == 202
+    assert settled(client, rid)["status"] == "COMPLETED"
+    assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE", "ADAPT_SCENE"]
+
+
 def test_provider_error_is_safe_and_retry_can_create_new_run(env):
     client, provider, _ = env
     provider.failure = RuntimeError("secret-api-key PRIVATE_SOURCE_TEXT")

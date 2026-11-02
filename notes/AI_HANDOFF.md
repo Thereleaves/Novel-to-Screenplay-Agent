@@ -7,7 +7,26 @@
 PR #48 已合并到 `main@c7698c4`，Git 祖先关系和文件树已验证；用户提供的截图显示
 PR Python/Web 均通过，无冲突。以下 10 月 28 日 PR 未创建的状态已过时，保留作历史。
 
-### 最新：扩样回归完成；存在高置信度说话人错配，不能宣称全面通过（2026-11-02）
+### 最新：明确原文说话人冲突已接入生产复核门禁（2026-11-02）
+
+在 dialogue normalization 中新增受限原文线索检查：唯一顶层引文 + 紧邻明确姓名
+言说线索与 speaker_id 冲突时，保留 ID/正文/type/confidence，标为 PENDING。
+不依赖模型 reasoning、不猜人、不降低置信度，不增加模型调用或修改共享 schema。
+UNKNOWN/低置信度的既有复核规则保持；代词、重复/嵌套引文和复杂句式不作归属判断。
+
+此前真实失败 `single-scene-ovesxfkh` 零模型回放：仅第 4 句进入复核，置信度仍 0.95；
+温室 5 句、雨夜档案室 7 句历史回放未新增复核。历史文件哈希不变，不是新鲜模型实测。
+真实 HTTP + fake Provider 测试验证 REVIEW/WAITING_REVIEW、resume 409、零 ADAPT，
+人工 REASSIGN 后才继续并 COMPLETED。不能把集成测试说成真实模型/浏览器验收。
+
+Python **670 passed / 16 skipped**，Ruff/compileall/diff check 通过。
+详情：[说话人线索守卫](reviews/A_SPEAKER_EVIDENCE_GUARD_2026-11-02.json)。
+局限：只覆盖明确直接话语句式，不是通用语义核验；旧持久化结构不自动扫描/迁移；
+专用复核原因仅在内部 payload，现有 HTTP/UI 使用 PENDING 与原文证据。
+后续：基于新版本做新鲜真实样本验收，补复杂归属/内心话/非对白召回；PR/CI 仍需核验，
+不直接合并。此节发布状态以 project_state 当前记录为准。
+
+### 历史：扩样回归完成；存在高置信度说话人错配，不能宣称全面通过（2026-11-02）
 
 分支 `codex/a-real-input-acceptance-20261029`，本日 fetch 后 main 仍为 `c7698c4`。
 新增原创修表店/温室文本及调用前固定的 expected；验收脚本支持 sample 选择、保存
