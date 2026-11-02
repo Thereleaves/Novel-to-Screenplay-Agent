@@ -126,7 +126,7 @@ pytest tests/agent/test_vs1b_semantic_fixtures.py -v
 
 跨 owner 说明：该文件属 A。本次由 B 在骑士指示下实施，记录见 `notes/handoffs/B_QUOTE_FIDELITY_GUARD_HANDOFF.md`，**待 A 接受、调整或驳回**。
 
-### 8.3 仍未覆盖（不在本次范围）
+### 8.3 初版未覆盖（历史范围；新进展见 §8.4）
 
 - `PARAPHRASE` 的滥用（逐字内容标成 `PARAPHRASE`）——方向相反，属保守错误，不产生误导；
 - 不引用 `line_id` 的块正文（纯动作、场景标题）；
@@ -134,8 +134,56 @@ pytest tests/agent/test_vs1b_semantic_fixtures.py -v
 
 素材侧说明：Golden 的旁白/内心活动标注已另行交付（`notes/fixtures/golden/expected_non_character_lines.json`，12 条），判据见 `notes/eval/non_character_line_annotation_v0.1.md`。
 
+### 8.4 A 后续实施 IV-Q-01（2026-10-29，Prompt v0.1.2）
+
+- 新生成路径中，没有 line_id 的 QUOTE 正文必须是其显式引用的某一个
+  SourceSpan.normalized_text 的非空连续片段；去除全部空白，不转换文字或标点。
+  可以引用段落的一部分，不要求整段或整句；这与有 line_id 时必须匹配台词全文不同。
+- 不拼接多个段落，也不删去段落中间的内容后拼成一句 QUOTE；改写、压缩需如实标注
+  PARAPHRASE / COMPRESS。支持多条 source_span_ids 时，至少一条须包含完整片段；
+  此检查不证明其他附加证据相关性，也不判断摘录是否断章取义。
+- 范围包括 ACTION、SCENE_HEADING、PARENTHETICAL、TRANSITION；无 line_id 的
+  DIALOGUE 仍直接拒绝。有 line_id 的引用仍使用原来的全文等值校验。
+- 失败沿用 VS1B_NORMALIZATION_FAILED → FAILED，不发布新剧本/角色本/报告；
+  不自动重标标签，不添加语义 repair。§8.2 和旧 handoff 中“会消耗一次 repair”
+  是历史描述，当前 run_vs1b 的 normalization 失败不会触发 Provider repair。
+- 原始失败和 v0.1.1 实测产物保留，不回写、不追认为新规则合格；历史 UI/export
+  的 QUOTE 标签仍不等于经过新守卫验证。新规则没有改变 Domain 或启动 v0.2 内心话模式。
+- 回归覆盖连续片段、空白容差、改主语/标点、拼接、错引、空文本、标题及其他块类型；
+  HTTP resume 集成验证拒绝后无新产物、逻辑模型调用一次。详见当日真实验收 JSON。
+
 ## 9. 后续
+
+2026-11-02 最新实施：用户授权一次 QUOTE 专项修正；首错类型不是 QuoteFidelityError
+时仍立即失败。无 line_id 块只可由模型修正标签，绑定台词只可恢复原句；其余字段
+不变，修正后重跑全部校验。最多两次逻辑调用，第三次禁止；不存在代码自动重标。
+因此语义负例 009 的固定错误 Provider 在初次和修正时都返回错误，预期调用数由 1
+改为 2，仍为确定性 FAILED，不把失败 fixture 改成成功。§8.4 的无修正策略为历史。
+最新预算、保护字段及 Provider 内 schema repair 的区别见
+`notes/contracts/single_scene_execution_candidate_v0.1.md` §3.1。
 
 - **B2**：C 的安全运行环境与 A 的诊断输出就绪后，按本表审阅指定场景，记录模型 / prompt 版本 / fixture / 提交，报通过项与失败项；失败先给可复现问题与单一验证假设。
 - 保持 `STOP_PROMPT_ONLY`；本批不启动 v0.3 规则堆叠。
 - 多章 fixture 属 Issue #28 后续设计建议，不阻塞 P0。
+
+## 10. 原创真实输入回归（A，2026-11-02）
+
+`scripts/run_real_upload_acceptance.py` 默认 dry-run，只有 `--execute` 才允许真实模型调用。
+可选 `--sample rainy_archive|repair_shop|greenhouse`，每次 analyze 创建独立证据目录。
+resume 使用目录中保存的 sample/source/oracle 哈希，拒绝错样本和修改后的验收答案。
+
+```bash
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --sample greenhouse
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --sample greenhouse
+# 人工检查上述命令输出目录中的 analyze-quality.json、结构和原文后，才运行：
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step resume --workdir <该次证据目录>
+```
+
+expected.json 是**本地验收答案**，不发给 Provider、不修改模型输出、不是通用生产门禁。
+不匹配时 analyze/resume 返回 3；resume 不请求生产接口，ADAPT 调用为 0。
+生产状态可能仍为 ADAPT/PENDING，不得把这种本地阻挡写成生产自动拒绝。
+历史失败保留，不原地重跑；提示词修订后的复测使用新目录和新的版本记录。
+
+本轮温室完整通过；修表店先后发现标题误分场、招牌误归旁白、说话人 ID 与 reasoning
+矛盾。前两项已补提示规则；最后一项未解决且阻止该样本验收。停止付费重试，
+不得把修订后反复使用的样本称为独立盲测。详见 `../reviews/A_INDEPENDENT_SAMPLES_2026-11-02.json`。

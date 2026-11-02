@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-02",
+  "owner": "A",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "baseline": "c7698c4 plus uncommitted local changes",
+  "verdict": "ANALYSIS_SAMPLE_PASS_ADAPT_FAILED_SAFE",
+  "previous_report": "notes/reviews/A_REAL_INPUT_2026-10-29.json",
+  "changes": {
+    "dialogue_prompt": "v0.1.1: scan all paragraphs, include explicit unquoted inner speech, distinguish a specific thought from merely describing the act of thinking. Generic positive/negative examples, no acceptance-answer injection.",
+    "screenplay_prompt": "v0.1.3: generic example of separating dialogue and surrounding actions, distinguish joined excerpts from contiguous quotation, preserve narrative order, do not claim visualization merely by labeling psychological prose VISUALIZE.",
+    "acceptance_harness": "Local original-sample oracle checks scene, cast, location/time, exact spoken text/speakers, inner voice and extra lines. Analyze exits 3 on mismatch; resume checks again before POST and returns without ADAPT if mismatch. Expected answers never enter Provider messages or replace outputs.",
+    "provenance": "Per-step metadata now records both prompt versions/hashes and normalizer hash.",
+    "unchanged": "Schema/domain, strict QUOTE guards, review gating, single logical ADAPT call limit and atomic publication. No semantic repair, auto-retagging, state reset or blind retry."
+  },
+  "tests": {
+    "full_python_passed": 622,
+    "full_python_skipped": 16,
+    "focused_prompt_and_harness_after_final_wording": 96,
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "historical_analysis_oracle_replay": {
+      "single-scene-h2i88t98": "PASS",
+      "single-scene-xyv8h7t7": "FAIL: inner voice missing, line count incomplete"
+    },
+    "scope": "Prompt tests protect wording and metadata, not probabilistic model reliability. Local oracle tests cover omissions, duplicates, wrong speakers and extra narration without mutating outputs."
+  },
+  "real_attempt": {
+    "local_evidence": "data/real_acceptance/single-scene-ow861jiz",
+    "project_id": "proj_a8ba314ba3f8",
+    "run_id": "run:proj_a8ba314ba3f8:af5c29fe3bc946c083dbb9bd4eb782a9",
+    "model": "deepseek-chat",
+    "source": "notes/fixtures/original/rainy_archive_20261029.txt",
+    "transport": "Production API via in-process TestClient with real Provider; not browser/Windows acceptance",
+    "analysis": {
+      "status": "ADAPT/PENDING",
+      "local_quality_check": "PASS",
+      "scenes": 1,
+      "characters": 2,
+      "spoken_exact_matches": 6,
+      "inner_voice_lines": 1,
+      "pending_reviews": 0,
+      "elapsed_seconds": 11.14
+    },
+    "resume": {
+      "status": "ADAPT/FAILED",
+      "error_code": "VS1B_NORMALIZATION_FAILED",
+      "exact_rule_from_offline_replay": "Unbound QUOTE is not a contiguous cited source excerpt: block 3",
+      "invalid_unbound_quote_ordinals": [3, 7],
+      "explanations": {
+        "3": "Removed embedded spoken sentence and joined surrounding actions, still tagged QUOTE.",
+        "7": "Changed source pronoun '他' to '陈砚', still tagged QUOTE."
+      },
+      "inner_voice_in_raw": "Correct line_id and exact input text; ACTION, speaker_id=null, QUOTE. Not evidence of successful publication.",
+      "elapsed_seconds": 8.17
+    },
+    "published_artifact_counts": {"structure": 1, "screenplay": 0, "rolebook": 0, "validation": 0},
+    "readback": "New application process, Provider factory forbids calls; GET results equals saved failed response and shows empty outputs. Read-only SQLite count confirms structure only.",
+    "usage": {
+      "provider_call_records": 3,
+      "diagnostic_model_calls": 0,
+      "repair_records": 0,
+      "prompt_tokens": 8107,
+      "completion_tokens": 3657,
+      "total_tokens": 11764,
+      "summed_model_latency_ms": 16431,
+      "billing": "Actual monetary charge unverified; SDK transport retries may not be separate records."
+    }
+  },
+  "limitations": [
+    "Single sample, not statistical evidence that inner-voice recall is solved.",
+    "Generic production extraction recall validation is not implemented; the new oracle is acceptance-only.",
+    "No successful full chain under the latest strict guard; older success remains historical.",
+    "No actual review case, multi-scene test, UI/Windows rerun or new remote CI verification."
+  ],
+  "next_decision": {
+    "proposal": "Authorize one targeted normalization-feedback correction, then rerun all strict checks; at most two logical ADAPT calls per scene, fail and publish nothing if correction still fails.",
+    "not_implemented": true,
+    "reason": "Current VS1B, single-scene invocation budget and candidate result contracts explicitly enforce zero/one logical call. Changing only the Provider prompt is insufficient and silently adding calls would violate those contracts.",
+    "required_scope_if_approved": "Version the execution budget/contract, count and log both calls, constrain feedback to safe structured rules, preserve review/stale-claim guards, ensure no partial publication, test repair success/failure/Provider outage/no third call and rerun real acceptance."
+  },
+  "publication": "All work remains local, uncommitted and unpushed; all prior evidence directories preserved."
+}

@@ -251,7 +251,8 @@ def _verify_candidate_binding(
     """重新解析完整发布契约并取得独立副本，拒绝校验后被修改的嵌套对象。
 
     复用 A 的角色本确定性一致性、状态与候选绑定校验，避免维护不完整的第二套规则。
-    logical_calls=1 表达本发布入口要求的 READY_TO_PUBLISH 形态，不是计费计数。
+    logical_calls=1 是重验 READY_TO_PUBLISH 的合法占位，不是实际调用或计费计数；
+    真实执行允许首次生成 + 至多一次 QUOTE 修正，使用量以 Provider 记录为准。
     """
     return SingleSceneExecutionResult.model_validate({
         "outcome": "READY_TO_PUBLISH",

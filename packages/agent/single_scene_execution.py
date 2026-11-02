@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from packages.agent.quote_repair import CALL_VERSION as QUOTE_REPAIR_VERSION
 from packages.agent.state import AgentError, AgentState, NonEmptyStr, RunLifecycleStatus
 from packages.agent.validation import (
     derive_rolebook,
@@ -42,12 +43,14 @@ class _BoundedInvocation:
 
     def __init__(self, provider: LLMProvider) -> None:
         self.provider = provider
-        self.logical_calls: Literal[0, 1] = 0
+        self.logical_calls: Literal[0, 1, 2] = 0
 
     async def generate_json(self, **kwargs: Any) -> BaseModel:
-        if self.logical_calls:
-            raise RuntimeError("Single-scene execution permits one logical call")
-        self.logical_calls = 1
+        if self.logical_calls >= 2 or (
+            self.logical_calls == 1 and kwargs.get("prompt_version") != QUOTE_REPAIR_VERSION
+        ):
+            raise RuntimeError("Single-scene execution permits generation and one quote correction")
+        self.logical_calls += 1
         return await self.provider.generate_json(**kwargs)
 
     async def generate_text(self, **kwargs: Any) -> str:
@@ -99,15 +102,15 @@ class SingleSceneExecutionResult(BaseModel):
 
     outcome: Literal["BLOCKED_REVIEW", "FAILED", "READY_TO_PUBLISH"]
     state: AgentState
-    logical_calls: Literal[0, 1]
+    logical_calls: Literal[0, 1, 2]
     candidate: SingleSceneCandidate | None = None
     validation: ValidationReport | None = None  # Failure diagnostics, not published results.
 
     @model_validator(mode="after")
     def validate_outcome(self) -> SingleSceneExecutionResult:
         if self.outcome == "READY_TO_PUBLISH":
-            if self.candidate is None or self.logical_calls != 1:
-                raise ValueError("READY_TO_PUBLISH requires a complete one-call candidate")
+            if self.candidate is None or self.logical_calls not in (1, 2):
+                raise ValueError("READY_TO_PUBLISH requires a complete bounded-call candidate")
             if (
                 self.state.phase is not Phase.VERIFY
                 or self.state.lifecycle_status is not RunLifecycleStatus.RUNNING
@@ -147,7 +150,7 @@ def _failure(
     state: AgentState,
     *,
     code: str,
-    logical_calls: Literal[0, 1],
+    logical_calls: Literal[0, 1, 2],
     cause_type: str | None = None,
     validation: ValidationReport | None = None,
 ) -> SingleSceneExecutionResult:

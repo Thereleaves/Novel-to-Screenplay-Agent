@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-02",
+  "owner": "A",
+  "verdict": "BOUNDED_QUOTE_REPAIR_IMPLEMENTED_SINGLE_SAMPLE_REAL_CHAIN_PASS",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "baseline": "c7698c4 plus uncommitted local changes",
+  "authorization": "User continued after being asked to authorize initial generation plus at most one correction.",
+  "previous_report": "notes/reviews/A_REAL_INPUT_2026-11-02.json",
+  "execution_contract": {
+    "revision": "single-scene candidate v0.1.1, original filename retained",
+    "logical_adapt_budget": 2,
+    "trigger": "First normalization failure must be typed QuoteFidelityError. Other first failures do not trigger correction.",
+    "repair_prompt": "screenplay_quote_repair@v0.1",
+    "feedback": "All detectable QUOTE mismatches as block ordinals and fixed rule codes. No arbitrary exception/Provider error strings.",
+    "permitted_edits": "Unbound offending blocks: transformation_type only, to PARAPHRASE or COMPRESS. Bound offending blocks: text only, restored to original dialogue. No edits to other blocks, metadata, IDs, evidence, speakers, confidence, rationale, block count or order.",
+    "validation": "Scope comparison, full normalization, deterministic rolebooks, VERIFY, then existing claim/CAS and atomic publication.",
+    "failure_policy": "No third logical call; failed or out-of-scope correction yields no candidate or published outputs. Cancellation propagates.",
+    "request_budget_note": "Provider may separately perform one JSON schema repair inside each logical call; SDK transport retries are another layer. Do not equate two logical calls with two HTTP requests.",
+    "schema": "No Domain, raw, HTTP or database schema change."
+  },
+  "offline_validation": {
+    "python_passed": 638,
+    "python_skipped": 16,
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "coverage": [
+      "Multiple quote defects corrected in a single second response, original inputs unchanged.",
+      "Repeat error, deleted/reordered blocks, changed evidence/confidence/body/scene/label rejected.",
+      "Second-call schema error and Provider outage fail safely.",
+      "Third logical call rejected; a second ordinary generation is also rejected.",
+      "Cancellation during correction propagates without another call.",
+      "Production HTTP resume publishes corrected candidate atomically.",
+      "Review added during correction invalidates claim; no new artifacts and updated review state preserved.",
+      "Unresolved initial review still means zero model calls."
+    ],
+    "fixture_change": "vs1b-sem-009 remains a deterministic failure. A fixed bad Provider now returns the same error twice, so expected logical_calls changes from 1 to 2."
+  },
+  "real_acceptance": {
+    "local_evidence": "data/real_acceptance/single-scene-1vumunt7",
+    "project_id": "proj_ad002dac7280",
+    "run_id": "run:proj_ad002dac7280:88381ca2c240414a9f49fd7a37be0b73",
+    "source": "notes/fixtures/original/rainy_archive_20261029.txt",
+    "model": "deepseek-chat",
+    "transport": "Production API via in-process TestClient and real Provider, not browser/Windows acceptance",
+    "analysis": "PASS local oracle: one scene, two characters, six exact spoken lines/speakers and one inner voice; no pending review.",
+    "status": "VERIFY/COMPLETED",
+    "correction": {
+      "logical_adapt_calls": 2,
+      "triggered_blocks": [6, 11, 14],
+      "actual_diff": "Only transformation_type changed from QUOTE to PARAPHRASE in those three blocks; all body text and other fields unchanged.",
+      "normalization_after_correction": "PASS",
+      "unbound_quote_blocks_remaining": 9,
+      "all_remaining_quotes_verified": true
+    },
+    "content_checks": {
+      "input_line_ids_exactly_once": 7,
+      "inner_voice": "ACTION, speaker_id=null, exact input text with original line_id",
+      "rolebook_spoken_lines": 6,
+      "rolebook_text_and_speaker_match": true,
+      "inner_voice_excluded_from_spoken_rolebooks": true,
+      "manual_story_review": "Two people, closed door, unopened letter, rain/water threat and lifting the letter retained. Sample action/dialogue order inspected; no material story contradiction observed."
+    },
+    "artifacts": {"structure": 1, "screenplay": 1, "rolebook": 2, "validation": 1},
+    "validation": {"passed": true, "issues": []},
+    "readback": "New application process with forbidden Provider factory: GET results equals saved results; structure/source spans readable. Read-only SQLite counts and artifact JSON content agree with API. Checkpoint records correction prompt version.",
+    "usage": {
+      "provider_call_records": 4,
+      "analysis_calls": 2,
+      "initial_generation_calls": 1,
+      "quote_correction_calls": 1,
+      "json_schema_repair_records": 0,
+      "prompt_tokens": 14159,
+      "completion_tokens": 6745,
+      "total_tokens": 20904,
+      "summed_model_latency_ms": 26272,
+      "analysis_elapsed_seconds": 9.96,
+      "resume_elapsed_seconds": 19.27,
+      "billing": "Actual monetary charge not verified. Logger repaired=false refers to Provider JSON repair, not the separate quote-correction call identified by prompt_version."
+    }
+  },
+  "limitations": [
+    "One original short sample passed; no statistical reliability claim or claim of generic extraction recall guarantees.",
+    "Repair is QUOTE-specific, not general semantic revision, full-story consistency checking or multi-scene generation.",
+    "Real sample had no pending human review; review/stale/cancellation behavior verified offline.",
+    "No new Windows/browser acceptance, remote CI or merge audit.",
+    "Historical outputs are not rewritten or automatically certified under current rules."
+  ],
+  "next_steps": [
+    "Publish a reviewed feature commit/PR and run CI when requested.",
+    "Add independent scenes with non-dialogue quoted text, ambiguous attribution and mixed narration; measure recall, correction success/failure and token overhead.",
+    "Retain all earlier failed runs and the new successful run as separate evidence."
+  ],
+  "publication": "Local uncommitted/unpushed changes only; no PR or merge performed."
+}

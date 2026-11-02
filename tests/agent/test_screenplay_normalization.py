@@ -172,6 +172,96 @@ def test_valid_scene_is_deterministic_domain_valid_and_strips_reasoning() -> Non
     ).passed
 
 
+@pytest.mark.parametrize(
+    ("omit_line_id", "include_cue", "error"),
+    [
+        (True, True, "Raw screenplay omitted input line_ids"),
+        (False, True, "QUOTE block text does not match the input line"),
+        (False, False, None),
+    ],
+)
+def test_real_inner_voice_failure_regression(omit_line_id, include_cue, error) -> None:
+    """Minimal reproduction of 2026-10-29 diagnostic output, not a new model call.
+
+    Fixing only the missing ID must not bypass the independent QUOTE guard.
+    """
+    _, scene, structure, spans = _context()
+    line = structure.dialogues[1]
+    line.speaker_type = SpeakerType.INNER_VOICE
+    line.text = "只要信纸还没有湿透，就还来得及。"
+    line.cue_before = "陈砚心想，"
+    # Supply the actual excerpt rather than the helper's placeholder "source 1".
+    spans[1].normalized_text = line.cue_before + line.text
+    spans[1].original_text = spans[1].normalized_text
+    raw = _raw()
+    block = raw.blocks[2]
+    block.line_id = None if omit_line_id else line.id
+    block.text = (line.cue_before if include_cue else "") + line.text
+    block.transformation_type = "QUOTE"
+    before = raw.model_dump(mode="json")
+    if error:
+        with pytest.raises(ValueError, match=error):
+            _normalize(raw, scene, structure, spans)
+    else:
+        normalized = _normalize(raw, scene, structure, spans)
+        inner = normalized.blocks[2]
+        assert inner.block_type.value == "ACTION"
+        assert inner.line_id == line.id
+        assert inner.speaker_id is None
+        assert inner.text == line.text
+        assert sum(b.line_id == line.id for b in normalized.blocks) == 1
+    assert raw.model_dump(mode="json") == before
+
+
+@pytest.mark.parametrize(
+    ("text", "cited", "accepted"),
+    [
+        ("他压低声音。", [0], True),
+        ("他 压低\n声音。", [0], True),
+        ("雨敲着窗。", [0, 1], True),
+        ("陈砚压低声音。", [0], False),
+        ("他压低声音", [0], True),  # A contiguous excerpt, not a full-line quote.
+        ("他压低声音！", [0], False),
+        ("他压低声音。门关着。", [0], False),  # Omitted middle sentence.
+        ("门关着。雨敲着窗。", [0, 1], False),  # Cross-paragraph concatenation.
+        ("雨敲着窗。", [0], False),  # Exists in scene, but not cited.
+        ("他压低声音。", [1], False),
+        (" \n　", [0], False),
+    ],
+)
+def test_unbound_quote_must_be_one_contiguous_cited_excerpt(text, cited, accepted):
+    _, scene, structure, spans = _context()
+    spans[0].normalized_text = "他压低声音。窗外一片漆黑。门关着。"
+    spans[1].normalized_text = "雨敲着窗。"
+    raw = _raw()
+    block = raw.blocks[3]
+    block.text = text
+    block.transformation_type = "QUOTE"
+    block.source_span_ids = [spans[i].id for i in cited]
+    before = raw.model_dump(mode="json")
+    if accepted:
+        assert _normalize(raw, scene, structure, spans).blocks[3].text == text
+    else:
+        with pytest.raises(ValueError, match="Unbound QUOTE is not a contiguous cited"):
+            _normalize(raw, scene, structure, spans)
+    assert raw.model_dump(mode="json") == before
+
+
+@pytest.mark.parametrize("kind", ["SCENE_HEADING", "ACTION", "PARENTHETICAL", "TRANSITION"])
+def test_unbound_quote_guard_covers_all_non_dialogue_types(kind):
+    _, scene, structure, spans = _context()
+    raw = _raw()
+    block = raw.blocks[0] if kind == "SCENE_HEADING" else raw.blocks[3]
+    block.block_type = kind
+    block.transformation_type = "QUOTE"
+    block.source_span_ids = [spans[0].id]
+    block.text = "Not present in source"
+    with pytest.raises(ValueError, match="Unbound QUOTE"):
+        _normalize(raw, scene, structure, spans)
+    block.transformation_type = "PARAPHRASE"
+    assert _normalize(raw, scene, structure, spans)
+
+
 def test_one_scene_normalizes_with_other_scenes_in_structure() -> None:
     _, scene, structure, spans = _context()
     other_span = _span(3)
@@ -421,7 +511,7 @@ def test_review_gate_prepares_one_offline_prompt_when_clear() -> None:
     assert plan.messages is not None
     assert [item["role"] for item in plan.messages] == ["system", "user"]
     assert plan.state.phase is Phase.ADAPT
-    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1"
+    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1.3"
 
 
 def test_a3_validation_rejects_invalid_input_evidence() -> None:

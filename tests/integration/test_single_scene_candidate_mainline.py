@@ -118,7 +118,7 @@ def test_candidate_failure_does_not_mutate_merged_c_checkpoint(joint_env, failur
             )
         )
         assert result.outcome == "FAILED" and result.candidate is None
-        assert result.logical_calls == provider.calls == (0 if failure == "version" else 1)
+        assert result.logical_calls == provider.calls == (0 if failure == "version" else 2)
         with Session(env["engine"]) as session:
             assert load_run(session, joint.RUN_ID) == claimed
         assert _artifact_ids(env["engine"]) == before_ids

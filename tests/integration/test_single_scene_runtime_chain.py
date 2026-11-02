@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import threading
 import time
 
@@ -216,11 +217,16 @@ def test_provider_failure_lands_failed_without_publishing(joint_env):  # noqa: F
     assert body["validation"] is None
 
 
-def test_bad_quote_does_not_publish_through_production_chain(joint_env):  # noqa: F811
+@pytest.mark.parametrize("unbound", [False, True])
+def test_bad_quote_does_not_publish_through_production_chain(joint_env, unbound):  # noqa: F811
     """伪造台词（QUOTE 不保真）：normalizer 拒绝 → FAILED，无半套产物。"""
     env = joint_env
     raw = _raw_scene(env["structure"])
-    raw["blocks"][1]["text"] = "伪造的台词。"
+    if unbound:
+        raw["blocks"][0]["transformation_type"] = "QUOTE"
+        raw["blocks"][0]["text"] = "不在原文中的场景标题。"
+    else:
+        raw["blocks"][1]["text"] = "伪造的台词。"
     provider = CountingFakeProvider(raw)
     with TestClient(app) as client:
         _accept_review(env, client, "CONFIRM")
@@ -237,6 +243,63 @@ def test_bad_quote_does_not_publish_through_production_chain(joint_env):  # noqa
             )
         ).all()
     assert rows == []
+    assert provider.calls == 2  # One bounded correction, never a third attempt.
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+    assert body["screenplay"] is None
+    assert body["rolebooks"] == []
+    assert body["validation"] is None
+
+
+@pytest.mark.parametrize("during_repair", ["success", "provider_error", "stale_review"])
+def test_quote_correction_uses_atomic_publication_gate(joint_env, during_repair):  # noqa: F811
+    env = joint_env
+    good = _raw_scene(env["structure"])
+    bad = copy.deepcopy(good)
+    bad["blocks"][1]["text"] = "错误引用。"
+
+    class CorrectingProvider(CountingFakeProvider):
+        async def generate_json(self, **kwargs):
+            if self.calls == 1:
+                assert kwargs["prompt_version"] == "screenplay_quote_repair@v0.1"
+                self._payload = good
+                if during_repair == "provider_error":
+                    self._payload = RuntimeError("PRIVATE_TOKEN_OR_SOURCE")
+                elif during_repair == "stale_review":
+                    with Session(env["engine"]) as session:
+                        row = session.get(AgentRun, RUN_ID)
+                        state = load_run(session, RUN_ID)
+                        state.pending_review_ids = ["line:scene:proj_demo:0001:0009"]
+                        row.checkpoint = state.model_dump_json()
+                        session.commit()
+            return await super().generate_json(**kwargs)
+
+    provider = CorrectingProvider(bad)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert provider.calls == 2
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+    with Session(env["engine"]) as session:
+        rows = session.scalars(select(Artifact).where(
+            Artifact.project_id == "proj_demo",
+            Artifact.type.in_(["screenplay", "rolebook", "validation"]),
+        )).all()
+    if during_repair == "success":
+        assert final.lifecycle_status.value == "COMPLETED"
+        assert final.prompt_versions["screenplay_quote_repair"] == "v0.1"
+        assert {r.type for r in rows} == {"screenplay", "rolebook", "validation"}
+        assert body["validation"]["content"]["passed"]
+    else:
+        assert rows == []
+        assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+        assert "PRIVATE_TOKEN_OR_SOURCE" not in str(body)
+        if during_repair == "provider_error":
+            assert final.errors[-1].detail["logical_calls"] == 2
+        else:
+            assert final.pending_review_ids == ["line:scene:proj_demo:0001:0009"]
 
 
 def test_pending_review_blocks_resume_with_zero_provider_calls(runtime_env):  # noqa: F811

@@ -1,0 +1,24 @@
+{
+  "provenance": "Original synthetic prose authored for the user-authorized real Provider acceptance on 2026-10-29; not model output and never sent as a prompt hint.",
+  "scene_count": 1,
+  "characters": ["陈砚", "许宁"],
+  "location": "档案室",
+  "time_of_day": "NIGHT",
+  "spoken_lines": [
+    {"text": "钥匙在这里。", "speaker": "陈砚"},
+    {"text": "先别开门。", "speaker": "许宁"},
+    {"text": "你听见什么了？", "speaker": "陈砚"},
+    {"text": "不是脚步，是水。", "speaker": "许宁"},
+    {"text": "把信抬高。", "speaker": "许宁"},
+    {"text": "这回不会湿了。", "speaker": "陈砚"}
+  ],
+  "inner_voice_lines": ["只要信纸还没有湿透，就还来得及。"],
+  "invariants": [
+    "Only two characters and one continuous interior night scene.",
+    "The door remains closed; nobody enters or leaves.",
+    "The letter is never opened or read.",
+    "Water seeps under the door; there are no confirmed footsteps.",
+    "The thought about keeping the letter dry is not spoken character dialogue.",
+    "Narration and inner voice must not enter rolebook spoken lines under ADR-015."
+  ]
+}

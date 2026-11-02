@@ -193,6 +193,11 @@ P0 可保守失效整章剧本及全部派生角色本，不建立通用 DAG；�
 | IV-D-01 | D | 类型生成、复核/模式 UI、剧本/角色本/导出；依赖 C OpenAPI |
 | IV-Q-01 | A 协调 B/D | 无 line_id QUOTE 展示风险与提示方案；不扩大本轮保真守卫 |
 
+2026-10-29 后续进展（不改变上表原始交付范围）：A 已为新生成路径补充无 line_id
+QUOTE 的连续原文片段守卫，并同步 Prompt v0.1.2，详见
+`notes/eval/vs1b_scene_acceptance_v0.1.md` §8.4。历史产物与旧 UI/export 标签未迁移，
+仍不可追认为已校验。此项不等于 v0.2 的共享模型、owner review 或声音模式已实现。
+
 启用前至少验证：旧请求/旧 artifact replay；九种选项组合与未知值拒绝；owner 缺失
 Provider 零调用；普通 review 不能清 owner review；合法归属接受后的显式 resume；
 stale/越界/错类型请求拒绝；同 ID replay/conflict；事务中途失败回滚；reopen 失效；

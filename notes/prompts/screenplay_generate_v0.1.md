@@ -1,17 +1,41 @@
-# screenplay_generate@v0.1
+# screenplay_generate@v0.1.3
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · VS1B 契约: `notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`
 
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `screenplay_generate` |
-| `prompt_version` | `v0.1` |
+| `prompt_version` | `v0.1.3` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawScreenplayScene, model_tier="quality")` |
 | `stage` | `ADAPT_SCENE`（与 `packages.domain.Task.ADAPT_SCENE` 一致） |
 | `model_tier` | `quality` |
 | 调用粒度 | **一次一个场景**，P0 不要求一次生成整章 |
 
 ## 1. 职责
+
+2026-11-02 后续：首次生成沿用 v0.1.3；用户授权 QUOTE 专项有界修正，独立版本
+`screenplay_quote_repair@v0.1`（实际指令在 `packages/agent/quote_repair.py`）。
+仅类型化 QUOTE 错误触发，最多一次；模型只能在指定块更正标签或恢复原台词，
+不得改其他字段。所有硬门禁重跑；详见单场景候选契约 v0.1.1。
+下面早期修订里的“不增加 repair”仅描述当时版本，不代表当前执行预算。
+
+2026-11-02 A 集成修订（v0.1.3）：加入非验收原文的动作/对白拆分对比例，
+强调抽去对白再拼接动作不能标 QUOTE、保留原叙事顺序，以及心理原句不能仅靠
+VISUALIZE 标签冒充可观察动作。v0.1.2 的确定性守卫完全保留，不自动重标、不增加 repair。
+
+2026-10-29 A 后续修订（v0.1.2 / IV-Q-01）：无 line_id 的 QUOTE 必须是所引
+某一个 SourceSpan.normalized_text 中的非空连续片段（只忽略空白）。不接受跨段拼接、
+段内删句后拼接、改主语或标点；这些应标 PARAPHRASE / COMPRESS。normalizer 同步
+强制执行，失败为 VS1B_NORMALIZATION_FAILED，无语义自动 repair、不发布新产物。
+适用于本次修改之后的新生成路径；不回写历史产物，不证明历史 QUOTE 已校验。
+有 line_id 的 QUOTE 仍与该台词全文相等，不改为子串比较；Domain/schema 不变。
+
+2026-10-29 A 集成修订（v0.1 → v0.1.1）：真实原创样本诊断发现 INNER_VOICE
+漏 line_id，且 QUOTE 拼入 cue_before。本次只强化既有 exactly-once 和引用规则，
+不改 raw/domain schema、输入形状、normalizer、review 门禁或失败不发布策略。
+保留文件名和 Python 模块路径以兼容导入；调用记录使用新 prompt_version。
+回归依据见 `notes/reviews/A_REAL_INPUT_2026-10-29.json`，覆盖漏 ID、
+拼接提示语拒绝、正确 ACTION 原句接受。该修订不代表支持多场景或提高实测成功率的统计证明。
 
 一个已确认的 `Scene` → 一个 `ScreenplayScene`。输出必须**块级可追溯**：每块要么引用 `source_span_ids`，要么是 `ADDITION` 且带 `rationale`。
 
@@ -147,6 +171,10 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
 3. speaker_type=NARRATOR / INNER_VOICE 的台词（speaker_id 为 null）→ 输出 ACTION
    块（旁白/画外音），line_id 引用该台词，speaker_id 必须为 null；禁止把这类
    台词输出为 DIALOGUE 块。
+   ACTION 不等于没有台词引用：来自 dialogues 的旁白/内心话也必须照抄 line_id，
+   不能写成 null；只有不对应任何输入台词的环境/动作块才可使用 line_id=null。
+   若以旁白保留内心原句，使用 ACTION + 原 line_id + speaker_id=null + QUOTE，
+   text 仅照抄该条 dialogues.text。cue_before 是上下文，不是台词正文。
 
 输出结构硬规则：
 4. block_type ∈ {SCENE_HEADING, ACTION, DIALOGUE, PARENTHETICAL, TRANSITION}，
@@ -157,8 +185,32 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
 6. transformation_type ∈ {QUOTE, PARAPHRASE, VISUALIZE, COMPRESS, ADDITION}：
    关键原句用 QUOTE，改写用 PARAPHRASE，心理/描写转动作用 VISUALIZE，
    背景压缩用 COMPRESS，新增桥接用 ADDITION。
+   对绑定 line_id 的 QUOTE，text 必须逐字保留对应 dialogues.text（含标点），
+   不得拼入 cue_before、角色名、“某人心想”、括号或引号。改写正文必须如实标注
+   PARAPHRASE 或 VISUALIZE，同时保留原 line_id，不得用改写标签掩盖遗漏台词。
+   场景标题由地点/时间组合生成时用 PARAPHRASE，不要误标为逐字引用 QUOTE。
+   对 line_id=null 的 QUOTE，text 去除空白后必须是所引某一个 source_span 的
+   normalized_text 中的非空连续片段；不能跨段拼接、删去中间内容、改主语或标点。
+   删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
 7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
 8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
+
+动作拆分示例（仅示意，不能复制示例内容或编造 ID）：
+原文“她推开窗，说：‘风停了。’随后收起雨伞。”
+若把对白单列为 DIALOGUE，剩下“她推开窗，随后收起雨伞。”不是连续原文，
+必须标 PARAPHRASE，不能因每个动作都来自原文就标 QUOTE。
+也可以按原叙事顺序输出：ACTION“她推开窗，说：”、DIALOGUE“风停了。”、
+ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标 QUOTE。
+不要将对白后的动作提前到对白前；去掉说话提示语、改代词或合并句子也是改写。
+保留心理原句的 ACTION 是旁白，不是可观察动作；不能仅换成 VISUALIZE 标签就
+声称完成视觉化。无可靠外部行为依据时保留原句及对应 line_id，不虚构新动作。
+
+输出前自检（不要输出自检过程）：
+逐一核对 dialogues 的所有 line_id（包括 INNER_VOICE / NARRATOR），每个在 blocks
+中出现恰好一次；输出非空 line_id 的集合必须与输入完全一致。再核对每个绑定台词的
+QUOTE.text 与对应 dialogues.text 完全相同，不能把 cue_before 拼进去。
+再核对所有 line_id=null 的 QUOTE：能否在某一条所引原文中连续找到完整 text？
+删除中间对白再合并动作不满足此条件，必须拆成连续片段或如实标注改写。
 ```
 
 **User message：** §2 输入 JSON 原样下发

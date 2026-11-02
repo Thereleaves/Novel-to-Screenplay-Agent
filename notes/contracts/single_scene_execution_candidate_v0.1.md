@@ -1,4 +1,7 @@
-# A → C 单场景执行候选契约 v0.1
+# A → C 单场景执行候选契约 v0.1.1
+
+2026-11-02 修订：用户确认“首次生成 + 至多一次反馈修正”。本次只开放 QUOTE 保真
+错误的受限修正，不增加通用重试。文件路径兼容保留，Domain/raw/HTTP schema 不变。
 
 状态：A 内部实现契约；**待 C 接入确认，不是新的 HTTP/数据库共享契约**。
 原实现基线：`codex/a-single-scene-joint-acceptance-20260930@fc2821a`。
@@ -55,14 +58,35 @@ C 的任务边界应处理该异常，并根据已持有的可信 run/claim 标�
 | outcome | Provider 逻辑调用 | candidate | state |
 |---|---:|---|---|
 | BLOCKED_REVIEW | 0 | null | REVIEW / WAITING_REVIEW |
-| FAILED | 0 或 1 | null | FAILED，安全 AgentError；校验报告可作诊断 |
-| READY_TO_PUBLISH | 1 | 完整候选包 | VERIFY / RUNNING，task=null，无新结果指针 |
+| FAILED | 0、1 或 2 | null | FAILED，安全 AgentError；校验报告可作诊断 |
+| READY_TO_PUBLISH | 1 或 2 | 完整候选包 | VERIFY / RUNNING，task=null，无新结果指针 |
 
 candidate 含 run/source/structure/scene/target-format 绑定、CanonicalScreenplay、
 按 DIALOGUE speaker 首次出现顺序派生的完整角色本集合、汇总 ValidationReport。
 只为有 DIALOGUE 的角色派生角色本；无台词角色不创建空书。
 report 汇总引用、证据、角色本一致性校验；ERROR 阻止候选包返回，WARNING
-保留但不伪装为 ERROR。不执行自动 REPAIR。
+保留但不伪装为 ERROR。不执行通用自动 REPAIR；QUOTE 专项修正见下节。
+
+### 3.1 QUOTE 专项修正预算
+
+- 首次规范化抛出类型化 QuoteFidelityError 才允许第二次逻辑 ADAPT_SCENE 调用。
+  Provider/JSON/schema/上下文/身份/证据等其他首错立即失败；VERIFY 失败也不重试。
+- 反馈收集所有可确定的 QUOTE 不一致，仅包含块序号和固定规则码，不使用任意异常
+  文本或 Provider 报错。原输入和第一次 raw 作为待校验数据提供给模型，代码不改标签。
+- 无 line_id 的误标块：只许模型把 transformation_type 改为 PARAPHRASE 或 COMPRESS；
+  正文、ID、证据、置信度、理由等不变。有 line_id 的误引块：只许恢复输入台词正文，
+  QUOTE 标签不变。其他块完全不变；禁止增删或重排。超范围修改即失败。
+- 修正后重新执行全部 normalizer、DERIVE、VERIFY，再经既有原子发布/CAS 检查。
+  一次修正仍失败不进行第三次；错误结果不含候选。复核门禁仍在首次调用前生效；
+  生成或修正中 claim 失效时不得发布，也不得覆盖新的复核状态。
+- 第二次调用使用独立日志版本 screenplay_quote_repair@v0.1，成功 checkpoint 同步记录
+  该版本；logical_calls 精确记录 0/1/2。旧发布适配器内重建结果时的 1 只是形状占位，
+  不作为使用量统计。真实用量看 Provider 日志。
+- “两次”指逻辑 generate_json 调用。每次 Provider 仍有最多一次 JSON schema 修复；
+  最多四条应用层模型请求（若无 transport retry）。SDK 网络重试是另一层，不声称
+  两次逻辑调用等于两次 HTTP 请求或固定账单；不因本次改动提高 SDK 重试数。
+- 该路径不解决上游漏抽、叙事顺序或其他语义质量。未绑定动作重标由模型决定，
+  代码的逐字段检查不能证明 PARAPHRASE/COMPRESS 完全保义，仍需语义验收。
 
 旧口径保持：QUOTE 仅忽略空白，标点不放宽；NARRATOR/INNER_VOICE → ACTION，
 speaker=null，不进入角色本；不实施 v0.2 新 VOICE_OVER/profile 方案。

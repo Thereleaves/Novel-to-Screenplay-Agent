@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1`` runtime asset（B-owned）。
+"""``screenplay_generate@v0.1.3`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -35,7 +35,7 @@ from packages.domain import (
 )
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1"
+PROMPT_VERSION = "v0.1.3"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -58,6 +58,10 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
 3. speaker_type=NARRATOR / INNER_VOICE 的台词（speaker_id 为 null）→ 输出 ACTION
    块（旁白/画外音），line_id 引用该台词，speaker_id 必须为 null；禁止把这类
    台词输出为 DIALOGUE 块。
+   ACTION 不等于没有台词引用：来自 dialogues 的旁白/内心话也必须照抄 line_id，
+   不能写成 null；只有不对应任何输入台词的环境/动作块才可使用 line_id=null。
+   若以旁白保留内心原句，使用 ACTION + 原 line_id + speaker_id=null + QUOTE，
+   text 仅照抄该条 dialogues.text。cue_before 是上下文，不是台词正文。
 
 输出结构硬规则：
 4. block_type ∈ {SCENE_HEADING, ACTION, DIALOGUE, PARENTHETICAL, TRANSITION}，
@@ -68,8 +72,32 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
 6. transformation_type ∈ {QUOTE, PARAPHRASE, VISUALIZE, COMPRESS, ADDITION}：
    关键原句用 QUOTE，改写用 PARAPHRASE，心理/描写转动作用 VISUALIZE，
    背景压缩用 COMPRESS，新增桥接用 ADDITION。
+   对绑定 line_id 的 QUOTE，text 必须逐字保留对应 dialogues.text（含标点），
+   不得拼入 cue_before、角色名、“某人心想”、括号或引号。改写正文必须如实标注
+   PARAPHRASE 或 VISUALIZE，同时保留原 line_id，不得用改写标签掩盖遗漏台词。
+   场景标题由地点/时间组合生成时用 PARAPHRASE，不要误标为逐字引用 QUOTE。
+   对 line_id=null 的 QUOTE，text 去除空白后必须是所引某一个 source_span 的
+   normalized_text 中的非空连续片段；不能跨段拼接、删去中间内容、改主语或标点。
+   删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
 7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
-8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。"""
+8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
+
+动作拆分示例（仅示意，不能复制示例内容或编造 ID）：
+原文“她推开窗，说：‘风停了。’随后收起雨伞。”
+若把对白单列为 DIALOGUE，剩下“她推开窗，随后收起雨伞。”不是连续原文，
+必须标 PARAPHRASE，不能因每个动作都来自原文就标 QUOTE。
+也可以按原叙事顺序输出：ACTION“她推开窗，说：”、DIALOGUE“风停了。”、
+ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标 QUOTE。
+不要将对白后的动作提前到对白前；去掉说话提示语、改代词或合并句子也是改写。
+保留心理原句的 ACTION 是旁白，不是可观察动作；不能仅换成 VISUALIZE 标签就
+声称完成视觉化。无可靠外部行为依据时保留原句及对应 line_id，不虚构新动作。
+
+输出前自检（不要输出自检过程）：
+逐一核对 dialogues 的所有 line_id（包括 INNER_VOICE / NARRATOR），每个在 blocks
+中出现恰好一次；输出非空 line_id 的集合必须与输入完全一致。再核对每个绑定台词的
+QUOTE.text 与对应 dialogues.text 完全相同，不能把 cue_before 拼进去。
+再核对所有 line_id=null 的 QUOTE：能否在某一条所引原文中连续找到完整 text？
+删除中间对白再合并动作不满足此条件，必须拆成连续片段或如实标注改写。"""
 
 # §6 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = (

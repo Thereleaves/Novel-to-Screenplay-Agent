@@ -1,7 +1,7 @@
-"""``structure_extract@v0.1`` runtime asset（B-owned）。
+"""``structure_extract@v0.1.1`` runtime asset（A integration revision）。
 
 来源：``notes/prompts/structure_extract_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2，属于 **NO SEMANTIC CHANGE / RUNTIME PACKAGING ONLY**。
+逐字对齐该文档 §8 / §2；v0.1.1 明确标题不构成独立剧情场景。
 
 本模块只做 ``list[SourceSpan] → deterministic messages``：
 
@@ -17,7 +17,7 @@ import json
 from packages.domain import Phase, SourceSpan, Task
 
 PROMPT_ID = "structure_extract"
-PROMPT_VERSION = "v0.1"
+PROMPT_VERSION = "v0.1.1"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -37,6 +37,10 @@ SYSTEM_MESSAGE = """你是剧本改编流水线中的结构抽取器。任务：
 3. 每个角色、每个场景必须给 evidence_span_ids，且只能引用输入中出现过的 span id；
    编造 span id 视为本次输出失败。
 4. 场景区间必须连续、互不重叠，并覆盖全部输入 span。
+   章节标题、编号、分隔符不是剧情场景，不得仅因这些文字单独创建场景。
+   开头或场间的纯标题 span 随后续正文归入场景区间；末尾纯分隔符归入前一场景。
+   标题只用于保持原文覆盖，不得虚构人物、事件、地点或时段来填充标题场景。
+   真正的地点、时间或叙事转场仍须分场，不得为了凑成单场景而合并不同剧情场景。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
    写入 unresolved（kind="ALIAS_CONFLICT"），不得任选其一。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。

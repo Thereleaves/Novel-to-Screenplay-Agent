@@ -86,7 +86,9 @@ def test_fresh_single_review_block_and_terminal_result(tmp_path, scenario):
         expected = "COMPLETED" if scenario == "success" else "FAILED"
         wait_until(lambda: result(client, run)["run_status"]["status"] == expected)
         output = result(client, run)
-        assert client.get("/api/_acceptance/info").json()["provider_logical_calls"] == 1
+        assert client.get("/api/_acceptance/info").json()["provider_logical_calls"] == (
+            2 if scenario == "bad_quote" else 1
+        )
         if scenario == "success":
             assert output["screenplay"] and output["rolebooks"] and output["validation"]
             assert output["validation"]["content"]["passed"] is True

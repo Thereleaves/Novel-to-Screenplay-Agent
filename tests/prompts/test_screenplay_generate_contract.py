@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.3`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -144,7 +144,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1"
+    assert asset.PROMPT_VERSION == "v0.1.3"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -152,7 +152,17 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.3"
+
+
+def test_inner_voice_linkage_and_quote_instructions_are_explicit() -> None:
+    assert "来自 dialogues 的旁白/内心话也必须照抄 line_id" in asset.SYSTEM_MESSAGE
+    assert "text 仅照抄该条 dialogues.text" in asset.SYSTEM_MESSAGE
+    assert "cue_before 是上下文，不是台词正文" in asset.SYSTEM_MESSAGE
+    assert "输出非空 line_id 的集合必须与输入完全一致" in asset.SYSTEM_MESSAGE
+    assert "normalized_text 中的非空连续片段" in asset.SYSTEM_MESSAGE
+    assert "不能因每个动作都来自原文就标 QUOTE" in asset.SYSTEM_MESSAGE
+    assert "不要将对白后的动作提前到对白前" in asset.SYSTEM_MESSAGE
 
 
 def test_model_tier_is_a_real_provider_tier() -> None:
