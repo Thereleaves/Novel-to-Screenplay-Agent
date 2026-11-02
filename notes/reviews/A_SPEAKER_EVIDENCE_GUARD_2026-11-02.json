@@ -41,5 +41,11 @@
     "The UI currently receives only existing PENDING status and source evidence, not the dedicated internal conflict reason."
   ],
   "next_steps": ["Fresh real-input acceptance of the final prompt/guard combination, including human review when required.", "Review unsupported attribution cases before broadening grammar; never silently change a speaker or reduce confidence to fabricate a pass.", "Create PR and verify remote CI before considering merge."],
-  "publication": "Local changes pending feature-branch commit/push; main untouched."
+  "publication": {
+    "code_commit": "886293af93f952db5d12d64fc67e8279313ca29f",
+    "ssh_push": "SUCCESS to codex/a-real-input-acceptance-20261029",
+    "pr_ci": "PR not created; remote CI unverified; existing connector/gh access blocker remains",
+    "main": "Untouched",
+    "documentation_followup": "Publication status recorded separately after successful code push."
+  }
 }

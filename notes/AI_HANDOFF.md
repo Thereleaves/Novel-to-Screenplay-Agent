@@ -25,6 +25,7 @@ Python **670 passed / 16 skipped**，Ruff/compileall/diff check 通过。
 专用复核原因仅在内部 payload，现有 HTTP/UI 使用 PENDING 与原文证据。
 后续：基于新版本做新鲜真实样本验收，补复杂归属/内心话/非对白召回；PR/CI 仍需核验，
 不直接合并。此节发布状态以 project_state 当前记录为准。
+代码提交 `886293a` 已推送至原功能分支；PR 未创建、远端 CI 未核验，main 未改。
 
 ### 历史：扩样回归完成；存在高置信度说话人错配，不能宣称全面通过（2026-11-02）
 

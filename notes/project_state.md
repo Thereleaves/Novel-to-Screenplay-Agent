@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-02
-status: SOURCE_SPEAKER_CONFLICT_REVIEW_IMPLEMENTED_LOCAL / REAL_ACCEPTANCE_PARTIAL
+status: SOURCE_SPEAKER_CONFLICT_REVIEW_PUSHED / REAL_ACCEPTANCE_PARTIAL
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: FEATURE_BRANCH_PUSHED_VIA_SSH
-  code_commit: 76e3f004447b276612868c001f7493e54b5da5c6
+  code_commit: 886293af93f952db5d12d64fc67e8279313ca29f
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -921,7 +921,8 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 本轮无付费调用，旧证据未改；不是新真实模型/浏览器验收。仅新分析受保护，旧结构
 不回写、不自动追认为合格；复杂句式/代词等仍不保证。详见
 `notes/reviews/A_SPEAKER_EVIDENCE_GUARD_2026-11-02.json`。
-改动准备提交至同一功能分支；不合并 main。下一步做新版本的新鲜真实输入与复核验收，
+代码提交 `886293a` 已通过 SSH 推送至同一功能分支；未合并 main。
+OpenAPI JSON/types 再生成无差异。下一步做新版本的新鲜真实输入与复核验收，
 同时解决 PR 创建/远端 CI 核验；专用复核原因展示尚未扩展现有 API/UI。
 
 历史行动（2026-11-02，独立样本回归）：
