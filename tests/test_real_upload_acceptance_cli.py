@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -148,4 +149,31 @@ def test_local_quality_gate_detects_extraction_gaps_without_mutating_outputs(dam
         story["dialogues"].append({"speaker_type": "NARRATOR", "speaker_id": None, "text": "extra"})
     before = copy.deepcopy(story)
     assert check_analysis(story, expected)["passed"] is (damage is None)
+    assert story == before
+
+
+@pytest.mark.parametrize("damage", [None, "scene_swap", "line_scene", "duplicate_id", "missing_scene"])
+def test_two_scene_oracle_checks_membership_not_only_flat_recall(damage):
+    expected = json.loads(SAMPLES["archive_courtyard"].with_suffix(".expected.json").read_text())
+    names = expected["characters"]
+    story = {
+        "characters": [{"id": name, "canonical_name": name} for name in names],
+        "scenes": [{"id": str(i), "location": scene["location"], "time_of_day": scene["time_of_day"]}
+                   for i, scene in enumerate(expected["scenes"])],
+        "dialogues": [{"id": f"{i}:{j}", "scene_id": str(i), "speaker_type": "CHARACTER",
+                       "speaker_id": line["speaker"], "text": line["text"], "review_status": "NOT_REQUIRED"}
+                      for i, scene in enumerate(expected["scenes"])
+                      for j, line in enumerate(scene["spoken_lines"])],
+    }
+    if damage == "scene_swap":
+        story["scenes"].reverse()
+    elif damage == "line_scene":
+        story["dialogues"][0]["scene_id"] = "1"
+    elif damage == "duplicate_id":
+        story["dialogues"][3]["id"] = story["dialogues"][1]["id"]
+    elif damage == "missing_scene":
+        story["scenes"].pop()
+    before = copy.deepcopy(story)
+    for after_review in (False, True):
+        assert check_analysis(story, expected, after_review=after_review)["passed"] is (damage is None)
     assert story == before
