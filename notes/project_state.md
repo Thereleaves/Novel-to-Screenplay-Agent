@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: CONSERVATIVE_CUE_POLICY_UPDATED / LIVE_STYLE_VALIDATION_PENDING / DO_NOT_MERGE
+status: INDEPENDENT_PRINT_ROOM_FIDELITY_PASS / STYLE_PARTIAL / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: SEE_FEATURE_BRANCH_HEAD_FOR_CUE_POLICY_V017
+  code_commit: c0808d1
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -911,6 +911,20 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，独立打印室真实样本）：
+先提交原创原文和本地 oracle（c0808d1），干净工作树启动一次分析、一次 resume，
+零诊断重试、零人工/自动复核。分析四句台词、三角色、场景和时间均符合预期。
+真实生成 v0.1.7 完成，产出 14 块剧本、3 角色本和校验报告；3 条 Provider 记录，
+11,622 tokens，无 repair，SDK 底层重试/实际账单未核验。
+逐块核对受话人、低声语气、否定说话、左右纸堆及动作先后均保留；裸“陆衡说：”
+仍为块 9，文体简化目标未达成，不因验证 passed 宣称成熟剧本质量。
+19 个精确顺序锚点；块 3/6/9/11 未完全对齐，WARNING/INFO 原样保留。
+全量 Python 786 passed / 16 skipped，既有 Starlette 弃用警告保留；Web 未改未重跑。
+报告：reviews/A_PRINT_ROOM_REAL_ACCEPTANCE_2026-11-03.json；本地证据：
+data/real_acceptance/single-scene-tir43zm4。新 run 未做浏览器/Windows 验收。
+下一步：扩展未知身份和歧义指代的独立输入覆盖，再决定是否将纯提示语省略提升为
+明确文体门禁；不自动删除正文、不扩大 repair、不重复生成挑选结果，main 不合并。
 
 最新行动（2026-11-03，提示语保真边界修订）：
 screenplay_generate 升为 v0.1.7，文档与运行时同步。仅明确归属相邻已确认

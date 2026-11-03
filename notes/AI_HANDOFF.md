@@ -4,6 +4,16 @@
 
 ## 当前结论
 
+### 最新：独立打印室真实验收（2026-11-03）
+
+在干净 c0808d1 上运行预先固定的 print_room 原文/oracle，一次分析加一次 resume，
+3 条真实 Provider 记录、11,622 tokens、无 repair；完成 14 块剧本、3 角色本及报告。
+受话人、声调、否定与动作先后经 agent 逐块核对保留；块 9“陆衡说：”仍在，故为
+样本保真通过/文体部分完成，不是整体质量认证。顺序 WARNING/INFO 不删。
+证据 data/real_acceptance/single-scene-tir43zm4；结构化报告见
+reviews/A_PRINT_ROOM_REAL_ACCEPTANCE_2026-11-03.json。旧输出完全不动。
+后续优先独立未知身份/歧义输入覆盖；不盲目加强删除规则或循环抽样，main 不合并。
+
 ### 最新增量：提示语保真边界（2026-11-03）
 
 生成提示词 v0.1.7 收紧省略条件，文档与 runtime 同步；不做确定性文本删除。
