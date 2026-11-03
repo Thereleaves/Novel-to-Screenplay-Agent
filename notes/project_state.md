@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: MULTI_SCENE_ATOMIC_STORAGE_TESTED / PRODUCTION_STILL_SINGLE_SCENE
+status: MULTI_SCENE_RESUME_HTTP_TESTED / UPLOAD_ANALYSIS_STILL_SINGLE_SCENE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -911,6 +911,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，多场景后台 resume 接线）：
+后台遇到多场景结构时先全批预检/复核门禁，再顺序编排并调用严格原子发布入口。
+每场前新 Session 比对整批 claim，期间无网络持有事务；版本失效停止下一场，
+发布前再 CAS，不覆盖其他执行者的新状态。单场景分支保留。
+失败仅写安全 MULTI_SCENE_EXECUTION_FAILED 及失败场景/已验证场景 ID/调用数；
+无部分结果。取消条件化收尾 FAILED，协程继续传播；线程最外层消费 CancelledError，
+避免无接收者的线程 traceback（初次新取消测试发现，已修复）。
+7 项真实 HTTP/SQLite/文件 + fake Provider 集成覆盖：两场成功、首/后场失败、
+场间 claim 变化停调用、取消、孤立 RUNNING 不重试、后场 canonical PENDING 零调用。
+状态策略是整批 claim + 现有粗粒度进度；尚无持久逐场进度/断点恢复。强杀后
+RUNNING 不会自动重试，也尚不能自动恢复，不能宣称 crash-recovery 完成。
+重要范围：analysis_runner 仍 single_scene_only=True，本批只接已存在多场景结构
+的 resume，不代表上传整章→分析→生成已打通。下一步审计多场景分析归属并接通
+上传分析，再做浏览器和一次有界真实多场景验收；前端/共享 schema 未改。
+最终 Python 869 passed / 16 skipped，Ruff/compileall/diff check 通过；新增测试
+中的字符串枚举序列化警告已改为 ReviewStatus.PENDING，仅保留既有 Starlette 警告。
+本轮零真实模型调用，Web 未改未重跑、远端 CI 未核验，不合并 main。
 
 最新行动（2026-11-03，多场景严格发布边界）：
 新增 publish_multi_scene_candidate，重新读取 claim 指定的结构/源文，验证项目、

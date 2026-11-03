@@ -4,6 +4,18 @@
 
 ## 当前结论
 
+### 最新：多场景 resume 后台接线（2026-11-03）
+
+严格多场景预检→逐场执行→统一发布已接生产 resume。每场前核对 claim，失效则
+不再调用后场；首/后场失败不发布，取消安全收尾，失败只存受控 ID/代码/调用数。
+7 项真实 HTTP/SQLite/文件 + fake Provider 测试；无真实模型调用。
+仅整批 claim 和粗粒度进度，无逐场持久 checkpoint。孤立 RUNNING 禁止重复 resume，
+但没有强杀恢复功能。analysis_runner 仍 single_scene_only=True，上传整章未打通。
+下一步审计/接通多场景分析，再做浏览器与有界真实模型验收；不能把 seeded 结构
+HTTP 测试当成真实上传链路。单场景行为仍保留，不合并 main。
+最终 Python 869/16 skipped，Ruff/compileall/diff check 通过；仅既有 Starlette
+弃用警告，Web 未改未重跑、远端 CI 未核验。
+
 ### 最新：严格多场景原子发布边界（2026-11-03）
 
 新增存储入口重读精确结构/源文、校验 claim/项目/格式/全场覆盖，逐场重做

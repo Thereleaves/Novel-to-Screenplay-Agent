@@ -1,6 +1,7 @@
 """Offline sequential candidate orchestration. Never publishes or marks completion."""
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -45,6 +46,7 @@ class MultiSceneResult:
 async def execute_multi_scene(
     provider: LLMProvider, structure: StoryStructure, source_spans: list[SourceSpan],
     *, state: AgentState, structure_artifact_id: str, target_format: str,
+    before_scene: Callable[[str], Awaitable[None]] | None = None,
 ) -> MultiSceneResult:
     # Plan validation is synchronous and rejects malformed inputs before any await.
     plan = build_multi_scene_plan(
@@ -64,6 +66,8 @@ async def execute_multi_scene(
     verified: list[str] = []
     calls = 0
     for item in plan.scenes:
+        if before_scene is not None:
+            await before_scene(item.scene_id)
         scene_structure = StoryStructure(
             characters=story.characters, scenes=[scenes[item.scene_id]],
             dialogues=[line for line in story.dialogues if line.scene_id == item.scene_id],
