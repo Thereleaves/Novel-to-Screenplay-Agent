@@ -1,0 +1,362 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "status": "FRESH_UNKNOWN_REVIEW_CLOSED / INJECTED_FAILURE_ISOLATED / NO_MAIN_MERGE",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "base_commit": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+  "code_commit": "See publication commit in project_state; runs used base plus recorded local edits.",
+  "change": {
+    "scope": "Acceptance harness, original source/oracle, review helper, tests and documentation only; production API/Domain/DB/Prompt unchanged.",
+    "sample": "Original dark_archive source and expected oracle fixed before paid analysis. Oracle never sent to Provider. UNKNOWN deliberately not guessed.",
+    "review": "Explicit --apply-synthetic-review required; isolated local acceptance only; provider factory forbidden during probes/review; confirmation does not resume.",
+    "fault": "Explicit --inject-provider-failure during resume only; real analysis then local ADAPT exception, no paid ADAPT or real outage claim.",
+    "guards": "Default dry-run; incompatible flag/step rejected; original sample/oracle hash binding; existing step status blocks repeat; no production project mutation."
+  },
+  "verification": {
+    "python": "733 passed / 16 skipped; 1 pre-existing Starlette deprecation warning",
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "diff_check": "PASS",
+    "focused_tests": "37 passed",
+    "real_review_trigger": "Real model produced UNKNOWN/null/confidence 0.4/PENDING; no output injection.",
+    "review_actor": "Scripted fixed synthetic-author decision; NOT a human reviewer or automatic production attribution.",
+    "review_guards": "resume 409 REVIEWS_OUTSTANDING; UNKNOWN CONFIRM 422; replay identical; changed decision 409; stale structure 409; one durable receipt.",
+    "generated_result": "One real ADAPT after explicit resume; COMPLETED, 1 screenplay/3 rolebooks/1 validation; no quote/schema repair.",
+    "failure": "Local injected ADAPT RuntimeError -> FAILED/VS1B_PROVIDER_FAILED; no result rows/files/current results; repeated resume 409; raw error marker not exposed.",
+    "readback": "Independent process GET/results with readonly SQLite, no lifespan initialization. API/saved/file/index equality; all files and DB hashes unchanged; zero Provider instances.",
+    "frontend": "Not rerun: no frontend changes. Previous 206 unit / 7 mocked Chromium results are historical, not this batch.",
+    "windows": "NOT_RUN_THIS_BATCH",
+    "real_model_browser": "NOT_RUN_THIS_BATCH",
+    "remote_ci": "NOT_VERIFIED",
+    "merge": "NOT_PERFORMED_USER_REQUEST"
+  },
+  "usage": {
+    "model_call_records": 5,
+    "total_tokens": 15642,
+    "summed_model_latency_ms": 19201,
+    "analysis_runs": 2,
+    "real_adapt_calls": 1,
+    "quote_correction_calls": 0,
+    "provider_schema_repair_records": 0,
+    "local_injected_adapt_calls": 1,
+    "review_network_calls": 0,
+    "billing": "Not verified. SDK transport retries may not be separate records.",
+    "selection": "One fresh run per case; no retry-until-pass or population success-rate claim."
+  },
+  "remaining": [
+    "Further independent complex materials and real-model browser review-to-result/refresh acceptance.",
+    "Speech cue prose remains; SOURCE_ORDER_PARTIAL and scope INFO are not full fidelity certification.",
+    "Single-scene scope only; no whole novel, multi-scene orchestration, durable queue/crash recovery.",
+    "No automatic review for real-user uncertain lines; synthetic author assignment is test-only.",
+    "Remote PR/CI unverified; main intentionally not merged."
+  ],
+  "runs": [
+    {
+      "workdir": "single-scene-8o80ebfo",
+      "identity": {
+        "project_id": "proj_3f9f43bd9b9d",
+        "run_id": "run:proj_3f9f43bd9b9d:962e8bc8df70453a87d3a113dae3b048",
+        "source_path": "notes/fixtures/original/dark_archive_20261103.txt",
+        "sample": "dark_archive",
+        "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+        "expected_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+        "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+        "harness": "local opt-in acceptance script"
+      },
+      "analyze_status": "WAITING_REVIEW",
+      "final_status": "COMPLETED",
+      "model_records": 3,
+      "tokens": 10348,
+      "latency_ms": 12549,
+      "step_provenance": {
+        "analyze-code": {
+          "structure_prompt_version": "v0.1.1",
+          "structure_message_sha256": "8d625cd0047134dab94b1c12548eef1833898f4e63a1a3d08086ce6c8cfb465a",
+          "prompt_version": "v0.1.6",
+          "quote_repair_version": "screenplay_quote_repair@v0.1",
+          "quote_repair_sha256": "99d9a37b94d440713bb0fbf9f1e542f5e4054ce5befd453170bedcb2d512fcf6",
+          "dialogue_prompt_version": "v0.1.2",
+          "dialogue_message_sha256": "a0303b86b541f460a150e3cd4e2bcc8f4ec67a23489b4828c86062926a0b340a",
+          "normalizer_sha256": "4b89de1b59dde3295a8d79831d10d68e8c1550ae02c2024ac3c82b1823b5269f",
+          "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+          "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+          "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+          "sample": "dark_archive",
+          "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+          "expected_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+          "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501"
+        },
+        "review-probe-code": {
+          "structure_prompt_version": "v0.1.1",
+          "structure_message_sha256": "8d625cd0047134dab94b1c12548eef1833898f4e63a1a3d08086ce6c8cfb465a",
+          "prompt_version": "v0.1.6",
+          "quote_repair_version": "screenplay_quote_repair@v0.1",
+          "quote_repair_sha256": "99d9a37b94d440713bb0fbf9f1e542f5e4054ce5befd453170bedcb2d512fcf6",
+          "dialogue_prompt_version": "v0.1.2",
+          "dialogue_message_sha256": "a0303b86b541f460a150e3cd4e2bcc8f4ec67a23489b4828c86062926a0b340a",
+          "normalizer_sha256": "4b89de1b59dde3295a8d79831d10d68e8c1550ae02c2024ac3c82b1823b5269f",
+          "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+          "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+          "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+          "sample": "dark_archive",
+          "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+          "expected_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+          "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+          "injected_provider_failure": false,
+          "synthetic_review_automation": true,
+          "harness_sha256": "4a5e7e3dea8d598ceb4e8a5fe16b45356679dd200af4cf0254e6ee3fa57a08ca",
+          "review_helper_sha256": "41ed2a2f45d3f1170c50c2c8fad3ef603638a570b91ceb303e31dd3d5cefc962"
+        },
+        "review-code": {
+          "structure_prompt_version": "v0.1.1",
+          "structure_message_sha256": "8d625cd0047134dab94b1c12548eef1833898f4e63a1a3d08086ce6c8cfb465a",
+          "prompt_version": "v0.1.6",
+          "quote_repair_version": "screenplay_quote_repair@v0.1",
+          "quote_repair_sha256": "99d9a37b94d440713bb0fbf9f1e542f5e4054ce5befd453170bedcb2d512fcf6",
+          "dialogue_prompt_version": "v0.1.2",
+          "dialogue_message_sha256": "a0303b86b541f460a150e3cd4e2bcc8f4ec67a23489b4828c86062926a0b340a",
+          "normalizer_sha256": "4b89de1b59dde3295a8d79831d10d68e8c1550ae02c2024ac3c82b1823b5269f",
+          "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+          "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+          "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+          "sample": "dark_archive",
+          "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+          "expected_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+          "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+          "injected_provider_failure": false,
+          "synthetic_review_automation": true,
+          "harness_sha256": "4a5e7e3dea8d598ceb4e8a5fe16b45356679dd200af4cf0254e6ee3fa57a08ca",
+          "review_helper_sha256": "41ed2a2f45d3f1170c50c2c8fad3ef603638a570b91ceb303e31dd3d5cefc962"
+        },
+        "resume-code": {
+          "structure_prompt_version": "v0.1.1",
+          "structure_message_sha256": "8d625cd0047134dab94b1c12548eef1833898f4e63a1a3d08086ce6c8cfb465a",
+          "prompt_version": "v0.1.6",
+          "quote_repair_version": "screenplay_quote_repair@v0.1",
+          "quote_repair_sha256": "99d9a37b94d440713bb0fbf9f1e542f5e4054ce5befd453170bedcb2d512fcf6",
+          "dialogue_prompt_version": "v0.1.2",
+          "dialogue_message_sha256": "a0303b86b541f460a150e3cd4e2bcc8f4ec67a23489b4828c86062926a0b340a",
+          "normalizer_sha256": "4b89de1b59dde3295a8d79831d10d68e8c1550ae02c2024ac3c82b1823b5269f",
+          "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+          "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+          "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+          "sample": "dark_archive",
+          "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+          "expected_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+          "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+          "injected_provider_failure": false,
+          "synthetic_review_automation": false,
+          "harness_sha256": "4a5e7e3dea8d598ceb4e8a5fe16b45356679dd200af4cf0254e6ee3fa57a08ca",
+          "review_helper_sha256": "41ed2a2f45d3f1170c50c2c8fad3ef603638a570b91ceb303e31dd3d5cefc962"
+        }
+      },
+      "evidence_sha256": {
+        "analyze-quality.json": "f4a4368519bea3615862094fc728369d235c14c2b1b64ca3b0e9ea00dc274321",
+        "analyze-code.json": "ec0d5eafea94717dad9191ef3984816fdd9651ffb5a588b7a73f66095536325f",
+        "analyze-raw-outputs.json": "aa3bec31a5248d000e89c8c28101a738b06af3f98ee5a50f6903132dd4ed3950",
+        "review-status.json": "9644b0e4ef9d40b58759ee0d89b7d61c4d613281953fae4c2ebbd1ea4f40815f",
+        "review-structure.json": "cda1efb66185fe7ac2033e701a499209304a5fbba88fca3fc4d2de3164961e0c",
+        "review-probe-structure.json": "90d7a4e1a9e77687d2bd75a71ad12f29b8370f1016ed1cc2a3634b3261c53afb",
+        "review-probe-calls.json": "15a34c6daf5abbf04cbbef47181b10b7e137909717914f966cd4919af99a91ed",
+        "resume-structure.json": "c42c77b9efb32cb099bde00287ec866ef0f6a45de17d15f0dcf28ee7eecb127c",
+        "review-calls.json": "ad8ddbf4ccbc5e8254de7eb4961ade0bd537862cf87a9cf3cd000a01ae3fb4b0",
+        "identity.json": "3d46b17a1148a1ba9479a62596cedd1fef1698f2382860dfa7b42af0aa6cdb52",
+        "source.json": "a7c83498bdd46ac10446228e096d28537e0a9bf0664d5c402257a06338586d80",
+        "review-probe-code.json": "ececf43425f9429a9660060fc9a386cf20a9021b513e25fd471ef897bfa2d624",
+        "resume-input-check.json": "f4a4368519bea3615862094fc728369d235c14c2b1b64ca3b0e9ea00dc274321",
+        "review-code.json": "ececf43425f9429a9660060fc9a386cf20a9021b513e25fd471ef897bfa2d624",
+        "analyze-calls.json": "6a93f66f693f469bcc4b4ae96ed891a750940b7f18a2650e4fe4a8e968ac80e1",
+        "review-probe-status.json": "beb07c80799f7ed45ecaeadc83bc6ad6e2e6e95f1bb6a225ae0501a9bcc77edb",
+        "resume-code.json": "39edb79486cb92d199a761971f737fd54dc4ec6c9198ba29b9d55b69b76ee0be",
+        "resume-calls.json": "350885787233e40b6ef79362adbc43869ae91895404cde154b3b16e73c339411",
+        "analyze-status.json": "82b649d007111c9f7bc5cd9943ae0bd89c204e39a7e451279af9f73153de701e",
+        "resume-status.json": "7a0b2d3eee7e81be3f89f183cd7cc4dc6ee0caa3ed5d6b14e148ae58cc7b1a99",
+        "analyze-results.json": "0d747d1e1c2d48f4086c07b91c995bb41939c746a10533149a224439399bad28",
+        "resume-raw-outputs.json": "e64bae7ce21c65b4b1bd83c6e7eb4cfa77b5605d02a32acc75c65e5a4f0228d1",
+        "resume-results.json": "07dbfae0ba1b4025c1bc3ae74b0bd979e483630b8f8528c2c0cd5b50c606c1e7",
+        "analyze-structure.json": "90d7a4e1a9e77687d2bd75a71ad12f29b8370f1016ed1cc2a3634b3261c53afb",
+        "app.db": "f06ddb0cbee5b8f0b63fc2c7ee7c8937d64999f61910eba03b0883d4088649d5"
+      },
+      "artifact_counts": {
+        "screenplay": 1,
+        "rolebook": 3,
+        "validation": 1
+      },
+      "review": {
+        "scope": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE; no human reviewer claim",
+        "resume_blocked": "REVIEWS_OUTSTANDING",
+        "unknown_confirm_rejected": "UNKNOWN_SPEAKER_CONFIRM",
+        "probe_left_state_unchanged": true,
+        "applied": [
+          {
+            "line_id": "line:scene:proj_3f9f43bd9b9d:0001:0002",
+            "to_character_id": "char:proj_3f9f43bd9b9d:0002",
+            "decision_id": "decision:synthetic-author:run:proj_3f9f43bd9b9d:962e8bc8df70453a87d3a113dae3b048:line:scene:proj_3f9f43bd9b9d:0001:0002",
+            "structure_artifact_id": "structure:proj_3f9f43bd9b9d:v2",
+            "receipt_replay_identical": true,
+            "conflicting_decision_rejected": true,
+            "stale_version_rejected": true
+          }
+        ],
+        "run_status": {
+          "run_id": "run:proj_3f9f43bd9b9d:962e8bc8df70453a87d3a113dae3b048",
+          "project_id": "proj_3f9f43bd9b9d",
+          "phase": "ADAPT",
+          "task": null,
+          "status": "PENDING",
+          "progress": 0.35,
+          "review_required": false,
+          "result_artifact_id": "structure:proj_3f9f43bd9b9d:v2",
+          "error": null
+        },
+        "status": "PENDING"
+      },
+      "validation": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_3f9f43bd9b9d:0001:0003",
+              "block:screenplay-scene:proj_3f9f43bd9b9d:0001:0006",
+              "block:screenplay-scene:proj_3f9f43bd9b9d:0001:0009"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 12 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:proj_3f9f43bd9b9d:0001"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": true,
+        "schema_version": "0.1"
+      },
+      "fresh_process_readback": {
+        "api_saved_db_file_agree": true,
+        "files_and_db_unchanged": true,
+        "sqlite_mode": "ro",
+        "provider_instantiations": 0,
+        "lifespan_database_initialization": false,
+        "review_receipts": 1
+      },
+      "content_review": {
+        "reviewer": "A agent source comparison, not human acceptance",
+        "canonical_preservation": "Only UNKNOWN/null/PENDING changed to CHARACTER/Chen Yan/APPROVED; line ID, text, evidence, confidence 0.4 and other lines unchanged.",
+        "rolebook": "Reviewed line belongs to Chen Yan's rolebook with original line ID.",
+        "event_order": "Compared source and all 11 blocks: check-lock instruction before hands placed; light off before unknown dialogue; stop reaction after dialogue; light on/hand withdrawn before final lock observation; no box opened/moved or person leaving.",
+        "presentation": "PARTIAL: standalone attribution in block 3 remains; blocks 6 and 9 retain attached speech cues. No automatic deletion or full polish claim.",
+        "semantic_boundary": "Source leaves identity unresolvable. Chen Yan is a predefined synthetic-author choice, not inferred source truth. Uncertainty prose preserved.",
+        "order_gate": "12 exact anchors, no proven inversion; SOURCE_ORDER_PARTIAL WARNING on blocks 3/6/9 and scope INFO remain."
+      }
+    },
+    {
+      "workdir": "single-scene-ki994ta0",
+      "identity": {
+        "project_id": "proj_084bb25cf18e",
+        "run_id": "run:proj_084bb25cf18e:eb3f79f37dcb415ebc1eb03bc573f8f4",
+        "source_path": "notes/fixtures/original/packing_room_20261103.txt",
+        "sample": "packing_room",
+        "source_sha256": "62ee3de86b36c02fa4639f5abbabf457db6f2abc4efaaa633b7b72cd6f71ee5a",
+        "expected_sha256": "257fe59d40bf236a622563d8265fa916ba49099222947430ca83305ddab87d8e",
+        "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+        "harness": "local opt-in acceptance script"
+      },
+      "analyze_status": "PENDING",
+      "final_status": "FAILED",
+      "model_records": 2,
+      "tokens": 5294,
+      "latency_ms": 6652,
+      "step_provenance": {
+        "resume-code": {
+          "structure_prompt_version": "v0.1.1",
+          "structure_message_sha256": "8d625cd0047134dab94b1c12548eef1833898f4e63a1a3d08086ce6c8cfb465a",
+          "prompt_version": "v0.1.6",
+          "quote_repair_version": "screenplay_quote_repair@v0.1",
+          "quote_repair_sha256": "99d9a37b94d440713bb0fbf9f1e542f5e4054ce5befd453170bedcb2d512fcf6",
+          "dialogue_prompt_version": "v0.1.2",
+          "dialogue_message_sha256": "a0303b86b541f460a150e3cd4e2bcc8f4ec67a23489b4828c86062926a0b340a",
+          "normalizer_sha256": "4b89de1b59dde3295a8d79831d10d68e8c1550ae02c2024ac3c82b1823b5269f",
+          "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+          "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+          "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+          "sample": "packing_room",
+          "source_sha256": "62ee3de86b36c02fa4639f5abbabf457db6f2abc4efaaa633b7b72cd6f71ee5a",
+          "expected_sha256": "257fe59d40bf236a622563d8265fa916ba49099222947430ca83305ddab87d8e",
+          "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+          "injected_provider_failure": true,
+          "synthetic_review_automation": false,
+          "harness_sha256": "4a5e7e3dea8d598ceb4e8a5fe16b45356679dd200af4cf0254e6ee3fa57a08ca",
+          "review_helper_sha256": "41ed2a2f45d3f1170c50c2c8fad3ef603638a570b91ceb303e31dd3d5cefc962"
+        },
+        "analyze-code": {
+          "structure_prompt_version": "v0.1.1",
+          "structure_message_sha256": "8d625cd0047134dab94b1c12548eef1833898f4e63a1a3d08086ce6c8cfb465a",
+          "prompt_version": "v0.1.6",
+          "quote_repair_version": "screenplay_quote_repair@v0.1",
+          "quote_repair_sha256": "99d9a37b94d440713bb0fbf9f1e542f5e4054ce5befd453170bedcb2d512fcf6",
+          "dialogue_prompt_version": "v0.1.2",
+          "dialogue_message_sha256": "a0303b86b541f460a150e3cd4e2bcc8f4ec67a23489b4828c86062926a0b340a",
+          "normalizer_sha256": "4b89de1b59dde3295a8d79831d10d68e8c1550ae02c2024ac3c82b1823b5269f",
+          "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+          "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+          "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+          "sample": "packing_room",
+          "source_sha256": "62ee3de86b36c02fa4639f5abbabf457db6f2abc4efaaa633b7b72cd6f71ee5a",
+          "expected_sha256": "257fe59d40bf236a622563d8265fa916ba49099222947430ca83305ddab87d8e",
+          "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+          "injected_provider_failure": false,
+          "synthetic_review_automation": false,
+          "harness_sha256": "4a5e7e3dea8d598ceb4e8a5fe16b45356679dd200af4cf0254e6ee3fa57a08ca",
+          "review_helper_sha256": "41ed2a2f45d3f1170c50c2c8fad3ef603638a570b91ceb303e31dd3d5cefc962"
+        }
+      },
+      "evidence_sha256": {
+        "analyze-status.json": "f150ff623cf9a484d8b6d8bab8ffcbfcf69379d3da975bc57b714ffdb021da78",
+        "analyze-quality.json": "f4a4368519bea3615862094fc728369d235c14c2b1b64ca3b0e9ea00dc274321",
+        "resume-results.json": "198cfeeea5a5de0cf2a957b7e198e23a6aa386f10d9f6c7dd14ca4fe7725fad1",
+        "fault-check.json": "2f51db26a7d25d564cba937feb26a05098f8ef3c3d42f6b37884a05fa9d746a4",
+        "resume-input-check.json": "f4a4368519bea3615862094fc728369d235c14c2b1b64ca3b0e9ea00dc274321",
+        "analyze-structure.json": "7445d35bfa779376752d3bdb048cc8993c7d02fb11aa99bb6844b37ab1a8bc03",
+        "identity.json": "9af0528f09de5a5197213795ef597076396382c3a2b9342a43d5c0b0ec9a03b5",
+        "resume-code.json": "e1b1044a147bb86c778829a99605c9854c052c91b7c96b1fa082516937e2ade5",
+        "analyze-code.json": "2e696c155ea484b5f90f58c1ac86f36a860ca8f9bd1eb4771cc5c227e3bd6385",
+        "resume-status.json": "21b73d215094d9fcf7a36064bb0b220b33cf31620cdb5805b1033e369d3e6b80",
+        "resume-calls.json": "d2188a42aef65ffd822bb6315bbf6747780f3878da26cd46b1c368062eb94649",
+        "source.json": "3dc3cb1dd86347056d44faae7076772fc8dfdc40e1c3affdea96dfa422c9d507",
+        "analyze-results.json": "e87de95d516c0e49cac3a1b9dd3ba7d4461f53b8accd802bb62dad9c255f277b",
+        "analyze-raw-outputs.json": "d78e99dcd406faf31f46ca6e6968d15dc9c79a90e4504fc4cf4823b7dbcd6d4d",
+        "analyze-calls.json": "ff6d78b1b2208150e2657951ece6c643e48304250392d2a3d11d400b6c2b04af",
+        "resume-structure.json": "cea7cfab11cb31e649f4b34a3460696bee6d4daee68f28f32a5237703ff32473",
+        "app.db": "0b416f6224e2d5b29a805e3e09dd665f4e07bce2fb62464e8aa6a73c8961b157"
+      },
+      "artifact_counts": {
+        "screenplay": 0,
+        "rolebook": 0,
+        "validation": 0
+      },
+      "injected_fault": {
+        "scope": "INJECTED_LOCAL_PROVIDER_FAILURE_NOT_A_REAL_OUTAGE",
+        "failed_without_results": true,
+        "repeat_resume_rejected": true,
+        "no_result_artifact_rows_or_files": true,
+        "raw_error_marker_not_exposed": true,
+        "network_adapt_calls": 0,
+        "logical_injected_calls": 1
+      },
+      "fresh_process_readback": {
+        "api_saved_db_file_agree": true,
+        "files_and_db_unchanged": true,
+        "sqlite_mode": "ro",
+        "provider_instantiations": 0,
+        "lifespan_database_initialization": false,
+        "review_receipts": 0
+      }
+    }
+  ]
+}

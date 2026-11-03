@@ -67,6 +67,53 @@ def test_analysis_cannot_reuse_existing_data_directory(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+@pytest.mark.parametrize("args", [
+    ("--step", "review"),
+    ("--apply-synthetic-review",),
+    ("--step", "review-probe", "--apply-synthetic-review"),
+    ("--inject-provider-failure",),
+    ("--step", "review", "--apply-synthetic-review", "--inject-provider-failure"),
+])
+def test_exercise_flags_reject_ambiguous_modes_even_in_dry_run(args):
+    assert invoke(*args).returncode == 2
+
+
+@pytest.mark.parametrize("args", [
+    ("--step", "review-probe"),
+    ("--step", "review", "--apply-synthetic-review"),
+    ("--step", "resume", "--inject-provider-failure"),
+])
+def test_exercises_default_to_dry_run_and_reject_external_directories(args, tmp_path):
+    assert "DRY_RUN" in invoke(*args).stdout
+    result = invoke(*args, "--execute", "--workdir", str(tmp_path))
+    assert result.returncode == 2
+    assert "isolated local acceptance directory" in result.stderr
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_unknown_oracle_requires_pending_and_post_review_resolution():
+    expected = {
+        "scene_count": 1, "characters": ["甲"], "location": "室内", "time_of_day": "NIGHT",
+        "spoken_lines": [], "inner_voice_lines": [], "unknown_lines": ["谁在那？"],
+        "reviewed_spoken_lines": [{"text": "谁在那？", "speaker": "甲"}],
+    }
+    story = {
+        "characters": [{"id": "char:p:0001", "canonical_name": "甲"}],
+        "scenes": [{"location": "室内", "time_of_day": "NIGHT"}],
+        "dialogues": [{"speaker_type": "UNKNOWN", "speaker_id": None,
+                       "text": "谁在那？", "review_status": "PENDING"}],
+    }
+    assert check_analysis(story, expected)["passed"]
+    assert not check_analysis(story, expected, after_review=True)["passed"]
+    line = story["dialogues"][0]
+    line["review_status"] = "APPROVED"
+    assert not check_analysis(story, expected)["passed"]
+    line.update(speaker_type="CHARACTER", speaker_id="char:p:0001")
+    assert check_analysis(story, expected, after_review=True)["passed"]
+    line["review_status"] = "PENDING"
+    assert not check_analysis(story, expected, after_review=True)["passed"]
+
+
 @pytest.mark.parametrize("damage", [
     None, "missing_inner", "inner_as_character", "duplicate_inner", "wrong_speaker",
     "wrong_valid_speaker", "extra_narrator",
