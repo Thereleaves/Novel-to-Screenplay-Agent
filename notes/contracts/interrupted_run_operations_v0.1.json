@@ -1,0 +1,33 @@
+{
+  "scope": "SQLite ADAPT/RUNNING with exact structure version, task=None, no pending reviews and no result pointers. ANALYZE recovery is not supported by this tool.",
+  "tool": "scripts/close_interrupted_run.py",
+  "default": "Read-only inspection of an existing explicitly named SQLite database; no server boot, schema creation, model call or write.",
+  "operator_steps": [
+    "Identify the exact database and run ID; do not infer that a run is orphaned from a missing entry in one process-local job registry.",
+    "Stop ALL API and worker processes that can own the database/run. Confirm no ongoing model request should be kept. The tool cannot prove worker death; this acknowledgement is the operator's responsibility.",
+    "Back up the stopped database and project artifacts using the team's backup procedure. Do not delete any existing results or orphan files as part of this operation.",
+    "Run the inspection command. Save the printed receipt and exact checkpoint_sha256. Confirm eligible=true and correct project/run identity.",
+    "Run the execute command with that digest and --confirm-workers-stopped. A changed checkpoint rejects the operation; inspect the new state instead of blindly retrying.",
+    "Inspect again: status must be FAILED with eligible=false. Save the execute receipt containing before/after hashes. Original structure, progress and artifacts are retained; no new screenplay/rolebook/report is published.",
+    "Restart services only after inspecting the result. The original run remains terminal and resume returns 409. Any new analysis/generation is a separate explicit user action with fresh model cost, not automatic recovery."
+  ],
+  "commands_from_repository_root": {
+    "inspect": "PYTHONPATH=. python scripts/close_interrupted_run.py --database /absolute/path/app.db --run-id RUN_ID",
+    "execute": "PYTHONPATH=. python scripts/close_interrupted_run.py --database /absolute/path/app.db --run-id RUN_ID --execute --confirm-workers-stopped --expected-checkpoint-sha256 DIGEST_FROM_INSPECTION"
+  },
+  "safety": [
+    "Database must already exist; inspection uses SQLite mode=ro, execution mode=rw; never creates a missing database.",
+    "Explicit worker-stop acknowledgement and exact 64-character checkpoint SHA256 required for writes.",
+    "CAS checks again at mutation; stale ORM sessions and concurrent checkpoint changes cannot overwrite newer state.",
+    "Late workers cannot publish or overwrite FAILED after the fence. An already in-flight provider request may still incur cost; the tool is not a remote request cancellation mechanism.",
+    "COMPLETED, PENDING, REVIEW, ANALYZE or runs with result pointers are rejected.",
+    "No source text, credentials or raw exception details in output; receipts contain run/project IDs, status, progress and hashes."
+  ],
+  "not_promised": [
+    "Process liveness detection, heartbeat, distributed lease or automatic recovery",
+    "Resume from last completed scene: scene candidates remain memory-only",
+    "Reclaiming model charges or deleting filesystem orphans",
+    "Atomic database/filesystem crash recovery"
+  ],
+  "verification": "Temporary SQLite unit/CLI and real HTTP scheduling with fake Provider. No production or historical acceptance run was modified by the recovery tool."
+}

@@ -232,7 +232,7 @@ async def _run_single_scene_job(
     """生产执行链主体；每个阶段使用独立 Session，网络调用期间无事务。
 
     ``claimed_checkpoint`` 是 HTTP 层 claim 提交后的 checkpoint 串（DB 当前
-    值）：阶段 1 从它恢复状态，全部写回都以它为 CAS 基线；生成期间该串被
+    值）：阶段 1 从它恢复状态；多场景进度 CAS 成功后推进本任务基线。该串被
     任何写入（新复核/纠错）替换时，发布与失败写回都会被拒绝（ClaimStale）。
     """
     from packages.storage.db import get_session
@@ -330,11 +330,29 @@ async def _run_single_scene_job(
                     if row is None or row.checkpoint != claimed_checkpoint:
                         raise ClaimStaleError("Multi-scene claim changed")
 
+            verified_count = 0
+
+            async def record_verified_scene(_scene_id: str) -> None:
+                nonlocal claimed_state, claimed_checkpoint, verified_count
+                assert claimed_state is not None
+                verified_count += 1
+                # Progress is informational, not a durable candidate checkpoint.
+                # Reserve the final 5% for aggregate verification/publication.
+                updated = claimed_state.model_copy(update={
+                    "progress": max(claimed_state.progress,
+                                    0.35 + 0.60 * verified_count / len(plan.scenes)),
+                })
+                _write_back(updated)
+                # Advance only after commit; never adopt another writer's state.
+                claimed_state = updated
+                claimed_checkpoint = updated.model_dump_json()
+
             await check_claim(plan.scenes[0].scene_id)
             multi = await execute_multi_scene(
                 provider_factory(), structure, spans, state=preclaim,
                 structure_artifact_id=state.structure_artifact_id,
                 target_format=project_target_format, before_scene=check_claim,
+                after_scene=record_verified_scene,
             )
             if multi.outcome == "READY_CANDIDATE":
                 with get_session() as publish_session:
@@ -343,7 +361,7 @@ async def _run_single_scene_job(
                         claimed_checkpoint=claimed_checkpoint, data_dir=data_dir,
                     )
             else:
-                failed = _safe_error_state(state, "MULTI_SCENE_EXECUTION_FAILED")
+                failed = _safe_error_state(claimed_state, "MULTI_SCENE_EXECUTION_FAILED")
                 failed.errors[-1] = failed.errors[-1].model_copy(update={"detail": {
                     "failed_scene_id": multi.failed_scene_id,
                     "verified_scene_ids": list(multi.verified_scene_ids),

@@ -6,7 +6,15 @@
 
 # 0. Metadata
 
-最新增量（2026-11-03）：首个冻结双场原创样例已通过真实模型上传链路及 Linux Chromium
+最新增量（2026-11-03）：每场 VERIFY 后持久化进度并 CAS 推进自有 claim，统一发布前
+最多 95%；失败/取消保留进度，不发布半套结果。新增默认只读的孤立 ADAPT/RUNNING
+收尾工具：确认全部 worker 停机 + 精确 checkpoint SHA 后显式 FAILED，拒绝旧任务
+覆盖，不自动重试或删除产物。操作契约见 contracts/interrupted_run_operations_v0.1.json。
+尚无持久候选断点续跑/自动存活检测；本轮只用测试库与 fake Provider，无真实模型调用。
+Python 896 passed / 16 skipped，Ruff/compileall/diff check 通过。Web 未改未重跑，远端 CI
+未核验；下一步扩充长输入/多场失败边界，并设计持久候选后再考虑断点续跑。
+
+上一增量（2026-11-03）：首个冻结双场原创样例已通过真实模型上传链路及 Linux Chromium
 只读验收（切场、刷新、完整 JSON 导出、跨场角色本）；5 次逻辑调用、零 repair，18 块、
 2 本角色本，报告保留 2 WARNING + 2 INFO。见 reviews/A_MULTI_SCENE_REAL_ACCEPTANCE_2026-11-03.json。
 尚不证明自然长章质量；逐场进度、强杀恢复、Windows 多场验收仍未完成。没有合并 main。
@@ -25,7 +33,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: TWO_SCENE_REAL_MODEL_AND_LINUX_BROWSER_READBACK_ACCEPTED / LONG_RUN_RECOVERY_PENDING
+status: MULTI_SCENE_PROGRESS_AND_OPERATOR_FENCING_IMPLEMENTED / DURABLE_RESUME_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK

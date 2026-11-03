@@ -4,6 +4,20 @@
 
 ## 当前结论
 
+### 最新：逐场进度与孤立运行显式收尾（2026-11-03）
+
+每场 VERIFY 后 CAS 推进 checkpoint 的 progress，再推进任务自有 claim；两场示例
+首场 65%、全场 95%、统一发布才 100%。失败/取消保留已完成进度，没有中间产物指针。
+新增 scripts/close_interrupted_run.py：默认只读，写入需确认所有拥有者进程已停止，
+以及精确 checkpoint SHA256；只将合格 ADAPT/RUNNING 终止为 FAILED，不调用模型、
+不清文件、不重试。旧工作进程晚返回也不能覆盖操作者收尾或发布旧候选。
+操作步骤和边界见 contracts/interrupted_run_operations_v0.1.json。仅测试库模拟恢复，
+没有对历史/真实运行执行恢复写入。它不是自动检测死进程，也不是从下一场断点续跑；
+场景候选仍只在内存中。无共享 schema/OpenAPI 变化，不合并 main。
+最终 Python 896 passed / 16 skipped，Ruff/compileall/diff check 通过；仅既有 Starlette
+弃用警告。本轮 Web 未改未重跑，远端 CI 未核验。下一步扩充多场长输入与失败边界，
+再评估中间候选持久化方案，不能以 percentage 当作可续跑 checkpoint。
+
 ### 最新：首个双场真实模型与浏览器只读验收（2026-11-03）
 
 冻结提交 d9c4683，原创 archive_courtyard（档案室 DAY→庭院 NIGHT）；一次 analyze

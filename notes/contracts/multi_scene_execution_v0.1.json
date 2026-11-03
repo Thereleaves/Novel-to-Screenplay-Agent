@@ -1,5 +1,5 @@
 {
-  "status": "ONE_TWO_SCENE_REAL_MODEL_AND_BROWSER_READBACK_ACCEPTED",
+  "status": "SCENE_PROGRESS_AND_EXPLICIT_INTERRUPTED_RUN_CLOSURE_IMPLEMENTED",
   "baseline": "main@280281bd979e475075db50bc1f8303f88580bdee",
   "implemented": {
     "entrypoint": "packages.agent.multi_scene_plan.build_multi_scene_plan",
@@ -23,8 +23,8 @@
     "completion_proposed": "COMPLETED only for the explicit input plan, never proof an entire novel has been processed."
   },
   "not_yet_implemented": [
-    "Per-scene progress/checkpoint persistence",
-    "Explicit recovery of orphaned RUNNING checkpoints after process death",
+    "Durable per-scene candidate checkpoint and resume-from-next-scene",
+    "Automatic worker liveness detection or distributed leases",
     "Natural long-chapter multi-scene quality and stress acceptance",
     "Frontend multi-scene progress and failed-scene display",
     "Windows multi-scene acceptance"
@@ -36,7 +36,7 @@
     "no_automatic_merge": true
   },
   "next_batch": [
-    "Design per-scene progress and explicit recovery for orphaned RUNNING jobs; never auto-retry them on restart.",
+    "Exercise longer multi-scene jobs and operator recovery; design durable candidates separately before considering resume-from-next-scene.",
     "Expand frozen long-chapter and multi-scene edge-case fixtures without claiming generalization from one synthetic sample."
   ],
   "offline_execution_verified": [
@@ -57,12 +57,12 @@
     "http_enabled": true
   },
   "runtime_policy": {
-    "claim": "Whole-run immutable claimed checkpoint; fresh database session checks before every scene and final CAS at publication.",
-    "progress": "Existing coarse run progress only; no durable per-scene completion/restart checkpoint.",
+    "claim": "Whole-run claim with owned checkpoint CAS advancement after each verified scene; fresh session checks before each scene, final CAS at publication. Never adopt an unrelated writer's checkpoint.",
+    "progress": "After verified scene n/N, max(previous, 0.35 + 0.60*n/N). All scenes verified means 95%, not completion; only aggregate publication yields 100%. Percentage survives cancellation/failure but is not a durable candidate or restart checkpoint.",
     "failure": "FAILED without published artifacts; controlled detail stores failed scene, verified scene IDs and logical call count.",
     "cancellation": "Conditional FAILED cleanup then propagation to async caller; terminal thread boundary consumes CancelledError after cleanup.",
-    "process_death": "RUNNING checkpoint remains blocked from duplicate resume; recovery is not implemented.",
+    "process_death": "RUNNING remains blocked from duplicate resume. Explicit offline operator tool can fence eligible ADAPT/RUNNING into FAILED after worker-stop acknowledgement and exact checkpoint SHA256. No auto-retry, partial publication, artifact deletion or in-place continuation.",
     "model_usage": "Only fake Provider integration tests in this batch.",
-    "http_tests": ["success", "first-scene failure", "later-scene failure", "claim change stops next call", "cancellation", "orphan RUNNING no retry", "canonical later-scene review blocks all calls"]
+    "http_tests": ["success", "first-scene failure", "later-scene failure", "claim change stops next call", "cancellation", "orphan RUNNING no retry", "canonical later-scene review blocks all calls", "inter-scene progress has no partial results", "operator fence blocks late first/last scene"]
   }
 }

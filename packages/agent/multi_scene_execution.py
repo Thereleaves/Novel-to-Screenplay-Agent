@@ -47,7 +47,13 @@ async def execute_multi_scene(
     provider: LLMProvider, structure: StoryStructure, source_spans: list[SourceSpan],
     *, state: AgentState, structure_artifact_id: str, target_format: str,
     before_scene: Callable[[str], Awaitable[None]] | None = None,
+    after_scene: Callable[[str], Awaitable[None]] | None = None,
 ) -> MultiSceneResult:
+    """Run all scenes; hooks may fence execution but never publish partial output.
+
+    after_scene fires only after that scene verifies, before aggregate validation.
+    Hook errors propagate to the owning runner without exposing a candidate.
+    """
     # Plan validation is synchronous and rejects malformed inputs before any await.
     plan = build_multi_scene_plan(
         structure, source_spans, state=state, structure_artifact_id=structure_artifact_id,
@@ -90,6 +96,8 @@ async def execute_multi_scene(
             )
         completed.append(result.candidate.screenplay.scenes[0])
         verified.append(item.scene_id)
+        if after_scene is not None:
+            await after_scene(item.scene_id)
     # Derive whole-run rolebooks anew: concatenating per-scene books would duplicate
     # character IDs and leave all scene_order values at zero.
     try:

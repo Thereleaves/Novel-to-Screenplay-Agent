@@ -61,6 +61,7 @@ def test_multi_scene_http_all_or_nothing(multi_env, fail_at):
         body = client.get(f"/api/runs/{RUN_ID}/results").json()
     if fail_at is None:
         assert final.lifecycle_status.value == "COMPLETED"
+        assert final.progress == 1.0
         assert len(body["screenplay"]["content"]["scenes"]) == 2
         assert len(body["rolebooks"]) == 1
         assert body["validation"]["content"]["passed"]
@@ -70,6 +71,8 @@ def test_multi_scene_http_all_or_nothing(multi_env, fail_at):
         assert final.errors[-1].code == "MULTI_SCENE_EXECUTION_FAILED"
         assert final.errors[-1].detail["logical_calls"] == fail_at
         assert final.errors[-1].detail["failed_scene_id"] == f"scene:proj_demo:{fail_at:04d}"
+        if fail_at == 2:
+            assert final.progress == pytest.approx(0.65)
         assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
         with Session(multi_env["engine"]) as session:
             assert session.scalars(select(Artifact).where(Artifact.type != "structure")).all() == []
@@ -106,6 +109,7 @@ def test_second_scene_cancellation_fails_without_publication(multi_env):
         body = client.get(f"/api/runs/{RUN_ID}/results").json()
     assert final.lifecycle_status.value == "FAILED"
     assert final.errors[-1].code == "EXECUTION_CANCELLED"
+    assert final.progress == pytest.approx(0.65)
     assert len(provider.calls) == 2
     assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
 
@@ -139,3 +143,55 @@ def test_later_scene_pending_in_canonical_structure_blocks_generation(multi_env)
     assert final.lifecycle_status.value == "WAITING_REVIEW"
     assert final.pending_review_ids == [story.dialogues[1].id]
     assert not provider.calls
+
+
+def test_progress_is_visible_between_scenes_without_partial_results(multi_env):
+    observed = []
+
+    class Observe(Provider):
+        async def generate_json(self, **kwargs):
+            with Session(multi_env["engine"]) as session:
+                state = load_run(session, RUN_ID)
+                observed.append(state.progress)
+                assert state.lifecycle_status is RunLifecycleStatus.RUNNING
+                assert state.screenplay_artifact_id is None
+                assert state.rolebook_artifact_ids == []
+            return await super().generate_json(**kwargs)
+
+    with TestClient(app) as client:
+        assert _resume_via_http(client, Observe()).status_code == 202
+        final = _wait_for_job_settled(multi_env)
+    assert len(observed) == 2
+    assert observed[1] == pytest.approx(0.65) and observed[0] < observed[1]
+    assert final.lifecycle_status is RunLifecycleStatus.COMPLETED
+
+
+@pytest.mark.parametrize("fence_at", [1, 2])
+def test_operator_fence_blocks_late_worker_progress_and_publication(multi_env, fence_at):
+    from packages.storage.models import AgentRun
+    from packages.storage.run_recovery import checkpoint_digest, close_interrupted_run
+
+    def fence():
+        # Simulate a late worker despite the operator acknowledgement. The CAS
+        # must still reject it, rather than adopting the newly FAILED checkpoint.
+        with Session(multi_env["engine"]) as session:
+            digest = checkpoint_digest(session.get(AgentRun, RUN_ID).checkpoint)
+            close_interrupted_run(session, run_id=RUN_ID,
+                                  expected_checkpoint_sha256=digest, workers_stopped=True)
+            session.commit()
+
+    class LateWorker(Provider):
+        async def generate_json(self, **kwargs):
+            if len(self.calls) + 1 == fence_at:
+                fence()
+            return await super().generate_json(**kwargs)
+
+    provider = LateWorker()
+    with TestClient(app) as client:
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(multi_env)
+        assert client.get(f"/api/runs/{RUN_ID}/results").json()["screenplay"] is None
+        assert client.post(f"/api/runs/{RUN_ID}/resume").status_code == 409
+    assert final.errors[-1].code == "EXECUTION_INTERRUPTED_BY_OPERATOR"
+    assert final.lifecycle_status is RunLifecycleStatus.FAILED
+    assert len(provider.calls) == fence_at
