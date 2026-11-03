@@ -6,7 +6,13 @@
 
 # 0. Metadata
 
-最新增量（2026-11-03）：每场 VERIFY 后持久化进度并 CAS 推进自有 claim，统一发布前
+最新增量（2026-11-03）：新增 10512 汉字/12 场/24 条重复台词的真实上传集成矩阵，
+fake Provider 验证 8 种成功/后场失败/复核/取消/聚合/最终文件回滚边界。无生产缺陷发现，
+没有真实模型长文本质量结论。已完成私有候选 journal + 显式新续跑任务的设计，尚未实现；
+下一批先做私有候选持久化及崩溃边界，不开放自动续跑。详情见本轮 JSON 验收与设计契约。
+全量 Python 904 passed / 16 skipped，Ruff/diff check 通过；Web 未改未重跑，远端 CI 未核验。
+
+上一增量（2026-11-03）：每场 VERIFY 后持久化进度并 CAS 推进自有 claim，统一发布前
 最多 95%；失败/取消保留进度，不发布半套结果。新增默认只读的孤立 ADAPT/RUNNING
 收尾工具：确认全部 worker 停机 + 精确 checkpoint SHA 后显式 FAILED，拒绝旧任务
 覆盖，不自动重试或删除产物。操作契约见 contracts/interrupted_run_operations_v0.1.json。
@@ -33,7 +39,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: MULTI_SCENE_PROGRESS_AND_OPERATOR_FENCING_IMPLEMENTED / DURABLE_RESUME_DEFERRED
+status: TWELVE_SCENE_SYNTHETIC_BOUNDARIES_VERIFIED / PRIVATE_CANDIDATE_JOURNAL_DESIGNED_ONLY
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK

@@ -1,0 +1,47 @@
+{
+  "status": "PASSED_SYNTHETIC_ORCHESTRATION_MATRIX",
+  "test_file": "tests/integration/test_long_multi_scene_chain.py",
+  "fixture": {
+    "construction": "Deterministic original repeated paragraphs generated in the test, not a natural novel",
+    "chapters": 1, "scenes": 12, "paragraphs": 24,
+    "characters_total": 11908, "hanzi": 10512, "utf8_bytes": 35572,
+    "canonical_characters": 2, "dialogue_lines": 24,
+    "repeated_dialogue": "我记住了。"
+  },
+  "transport": "Actual upload/parser, FastAPI HTTP, background execution, SQLite and artifact files; deterministic fake Provider; zero real model requests",
+  "verified": [
+    "Full uploaded paragraphs reach EXTRACT_STRUCTURE without truncation.",
+    "Reversed raw scene arrays normalize into source order; 房间10 does not sort before 房间2.",
+    "Each ATTRIBUTE_DIALOGUE and ADAPT_SCENE prompt contains exactly its two original source paragraphs, with no cross-scene leakage or truncation.",
+    "All 24 repeated utterances retain distinct line IDs and correct per-character rolebook membership.",
+    "Twelve-scene success publishes one complete screenplay, two global rolebooks covering scene_order 0..11, and a passing report; fresh session restores final pointers.",
+    "Progress observed before scene calls is 35%,40%,45%,50%,55%,60%,65%,70%,75%,80%,85%,90%; only final publication yields 100%.",
+    "No public result pointer or result Artifact row exists while scenes are executing."
+  ],
+  "matrix": [
+    {"case": "success", "adapt_calls": 12, "final": "COMPLETED", "progress": 1.0},
+    {"case": "middle_failure", "adapt_calls": 6, "final": "FAILED", "progress": 0.60},
+    {"case": "last_failure", "adapt_calls": 12, "final": "FAILED", "progress": 0.90},
+    {"case": "last_attribution_failure", "adapt_calls": 0, "final": "FAILED", "no_structure_published": true},
+    {"case": "last_review", "adapt_calls": 0, "final": "WAITING_REVIEW", "resume_http": 409},
+    {"case": "last_cancel", "adapt_calls": 12, "final": "FAILED", "progress": 0.90},
+    {"case": "aggregate_failure", "adapt_calls": 12, "final": "FAILED", "progress": 0.95},
+    {"case": "publication_failure", "adapt_calls": 12, "final": "FAILED", "progress": 0.95,
+     "fault": "Final validation file link fails after screenplay and both rolebooks staged; all newly staged result files roll back"}
+  ],
+  "failure_assertions": "No screenplay/rolebook/report files or Artifact rows after failure; no raw provider marker exposed; terminal resume returns 409.",
+  "regression": {
+    "python": "904 passed, 16 skipped; existing Starlette deprecation warning",
+    "ruff": "passed",
+    "diff_check": "passed",
+    "web": "Unchanged; not rerun this batch",
+    "remote_ci": "Not verified",
+    "main_merge": false
+  },
+  "limits": [
+    "Not real-model long-context quality, latency, cost, throughput or concurrency stress evidence.",
+    "No production defect found in these eight scenarios; this batch adds regression coverage, not a new user-facing generation capability.",
+    "No unbounded source-size promise or upload limit change.",
+    "Durable candidate continuation remains design-only; see notes/contracts/durable_scene_resume_design_v0.1.json."
+  ]
+}

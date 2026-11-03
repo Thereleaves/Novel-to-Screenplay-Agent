@@ -4,6 +4,20 @@
 
 ## 当前结论
 
+### 最新：12 场长输入边界与断点方案（2026-11-03）
+
+新增 tests/integration/test_long_multi_scene_chain.py：10512 汉字、24 段、12 场、
+24 条重复台词、2 个全局角色；真实上传/HTTP/SQLite/文件，fake Provider。
+8 场景覆盖成功、中/末场失败、末场归属失败/复核/取消、聚合失败和最终文件发布失败。
+逐场输入不泄漏、不截断，源序不受 raw 数组逆序/房间10字符串排序影响，失败无半套产物。
+所有测试通过，未发现需改动生产逻辑的问题；不能充当长文本真实模型质量或性能验收。
+细节见 reviews/A_LONG_MULTI_SCENE_BOUNDARY_2026-11-03.json。
+已选定后续方向：私有已验证候选 journal，未来显式创建带来源的新运行；保留旧失败运行。
+方案见 contracts/durable_scene_resume_design_v0.1.json，**尚未实现**。下一实现批次仅做
+私有候选持久化/崩溃边界，暂不开放续跑 API，不自动重试，不合并 main。
+本轮全量 Python 904 passed / 16 skipped，Ruff/diff check 通过；仅既有 Starlette
+弃用警告。Web 未改未重跑，无真实模型调用，远端 CI 未核验。
+
 ### 最新：逐场进度与孤立运行显式收尾（2026-11-03）
 
 每场 VERIFY 后 CAS 推进 checkpoint 的 progress，再推进任务自有 claim；两场示例
