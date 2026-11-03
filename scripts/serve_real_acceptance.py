@@ -1,0 +1,147 @@
+"""Opt-in loopback server for a registered synthetic real-model browser run.
+
+No fake responses or test Provider. Only the selected run's review/resume writes
+are allowed. Historical evidence and ordinary production databases are excluded.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sqlite3
+import subprocess
+from dataclasses import asdict
+from pathlib import Path
+
+from scripts.run_real_upload_acceptance import ROOT, check_analysis, sample_paths, save
+
+
+def validate_workdir(workdir: Path) -> tuple[Path, dict]:
+    workdir = workdir.resolve()
+    if workdir.parent != (ROOT / "data/real_acceptance").resolve():
+        raise ValueError("Only isolated local acceptance directories are allowed")
+    if not (workdir / "app.db").is_file():
+        raise ValueError("Existing acceptance database required")
+    identity = json.loads((workdir / "identity.json").read_text("utf-8"))
+    if identity.get("sample") != "dark_archive":
+        raise ValueError("Only the registered synthetic-author review sample is supported")
+    _, _, oracle = sample_paths(None, identity)
+    snapshot = json.loads((workdir / "analyze-structure.json").read_text("utf-8"))
+    if snapshot["run_status"]["project_id"] != identity["project_id"]:
+        raise ValueError("Project identity mismatch")
+    if snapshot["run_status"]["run_id"] != identity["run_id"]:
+        raise ValueError("Run identity mismatch")
+    if not check_analysis(snapshot["structure"], json.loads(oracle.read_text("utf-8")))["passed"]:
+        raise ValueError("Original analysis must pass its fixed oracle")
+    return workdir, identity
+
+
+def write_allowed(method: str, path: str, run_id: str, *, read_only: bool) -> bool:
+    if method in {"GET", "HEAD", "OPTIONS"}:
+        return True
+    prefix = f"/api/runs/{run_id}"
+    return not read_only and method == "POST" and (
+        path == prefix + "/resume"
+        or (path.startswith(prefix + "/reviews/") and path.endswith("/accept"))
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--workdir", type=Path)
+    parser.add_argument("--read-only", action="store_true", help="Reject every write and Provider call")
+    args = parser.parse_args()
+    if not args.execute:
+        print("DRY_RUN: no server, mutations or Provider calls")
+        return 0
+    if args.workdir is None:
+        parser.error("--workdir is required")
+    workdir, identity = validate_workdir(args.workdir)
+    prefix = "browser-readback-server" if args.read_only else "browser-server"
+    if (workdir / f"{prefix}-code.json").exists():
+        raise ValueError("Server evidence already exists; do not overwrite or blindly retry")
+    os.environ["DATABASE_URL"] = f"sqlite:///{workdir / 'app.db'}"
+    os.environ["PROJECT_DATA_DIR"] = str(workdir / "projects")
+    import uvicorn
+    from fastapi.responses import JSONResponse
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from apps.api import main as api_main
+    from apps.api import single_scene_runner
+    from packages.infra import LLMCallLogger
+    from packages.storage.runs import load_run
+
+    # Uvicorn's lifespan has not initialized the global DB yet. Preflight is read-only.
+    uri = (workdir / "app.db").as_uri() + "?mode=ro"
+    engine = create_engine("sqlite://", creator=lambda: sqlite3.connect(uri, uri=True))
+    with Session(engine) as session:
+        state = load_run(session, identity["run_id"])
+    engine.dispose()
+    if not args.read_only and state.lifecycle_status.value != "WAITING_REVIEW":
+        raise ValueError("Review server requires an unconsumed waiting-review run")
+    if not args.read_only and not api_main.settings.deepseek_api_key:
+        raise ValueError("Configured real Provider credentials required")
+    logger = LLMCallLogger()
+    factory = single_scene_runner._default_provider_factory
+    provider_instances = []
+
+    def record():
+        records = [asdict(item) for item in logger.records]
+        for item in records:
+            item.pop("cost", None)
+        save(workdir / f"{prefix}-calls.json", {
+            "transport": "Loopback Uvicorn; production Provider, no mocked business responses",
+            "read_only": args.read_only, "provider_instances": len(provider_instances),
+            "provider_call_records": records, "billing": "Not verified",
+        })
+
+    def observed_factory():
+        if args.read_only or provider_instances:
+            raise RuntimeError("Acceptance server Provider allowance exhausted")
+        provider = factory()
+        provider_instances.append(provider)
+        provider.logger = logger
+        generate = provider.generate_json
+
+        async def observed(**kwargs):
+            try:
+                return await generate(**kwargs)
+            finally:
+                record()
+
+        provider.generate_json = observed
+        record()
+        return provider
+
+    @api_main.app.middleware("http")
+    async def isolated_writes(request, call_next):
+        if not write_allowed(request.method, request.url.path, identity["run_id"], read_only=args.read_only):
+            return JSONResponse({"detail": "Acceptance server rejects this write"}, status_code=403)
+        return await call_next(request)
+
+    save(workdir / f"{prefix}-code.json", {
+        "base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "local_changes": subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).splitlines(),
+        "server_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "run_id": identity["run_id"], "read_only": args.read_only,
+        "scope": "Synthetic-author acceptance only; not human review or generic production server",
+    })
+    single_scene_runner._default_provider_factory = observed_factory
+    record()
+    try:
+        uvicorn.run(api_main.app, host="127.0.0.1", port=18000, access_log=False, log_level="warning")
+    finally:
+        single_scene_runner._default_provider_factory = factory
+        record()
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001 — no credential-bearing exception payloads
+        print(f"ACCEPTANCE_SERVER_FAILED: {type(exc).__name__}", flush=True)
+        raise SystemExit(1) from None

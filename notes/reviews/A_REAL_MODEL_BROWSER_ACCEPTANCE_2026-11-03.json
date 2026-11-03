@@ -1,0 +1,258 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "status": "REAL_MODEL_BROWSER_REVIEW_AND_RESTART_READBACK_PASS / TWO_UI_FIXES / NO_MAIN_MERGE",
+  "base_commit": "15ce3a599859e995e177e82f365fbe1dd7f0e0ce",
+  "code_commit": "See project_state publication record",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "workdir": "data/real_acceptance/single-scene-pxzdzzyw",
+  "changes": {
+    "production_ui": [
+      "Review panel's legacy Mock banner now depends on USE_MOCK_API, matching the layout/drawer; true and false cases covered.",
+      "Screenplay scene menu now uses automatic item height and wrapping for its two-line labels; real and mocked Chromium geometry checks prevent clipping."
+    ],
+    "acceptance_tools": [
+      "Explicit opt-in loopback production-provider server on 18000; isolated synthetic acceptance DB only; selected run review/resume writes only; one Provider instance.",
+      "Separate Playwright real-model config on 15173, retries 0, no mock routes or release endpoint; Vitest excludes this suite.",
+      "Fresh output directory per browser invocation, worker inherits same directory; code hashes captured; screenshots/path-only HTTP traffic/results saved; no trace/video or request headers.",
+      "Read-only server restart forbids every write/Provider instance; ordinary existing demo on 8000 untouched."
+    ],
+    "unchanged": "Production Python API/Domain/DB/Prompt/validators unchanged; no model output editing or automatic uncertain real-user assignment."
+  },
+  "scope": {
+    "analysis": "One fresh real analysis via opt-in TestClient harness before the browser; upload/ANALYZE are not claimed as browser-driven.",
+    "browser": "Automated Linux Chromium over actual loopback HTTP, real production model and durable storage; not human or Windows acceptance.",
+    "decision": "Predefined synthetic-author assignment to Chen Yan, not an inference from the ambiguous source.",
+    "main": "Not merged, user requested continued feature-branch work.",
+    "provenance": "Execution used base 15ce3a5 plus evolving local edits. Successful attempts contain file hashes. Final scene layout fix was checked in read-only browser mode, not by regenerating."
+  },
+  "verification": {
+    "python": "742 passed / 16 skipped",
+    "web_unit": "208 passed",
+    "mocked_chromium": "7 passed after final layout change; separate from real-model suite",
+    "real_model_browser": "1 full review/generation/refresh scenario passed",
+    "restarted_readonly_browser": "2 read-only passes on the same completed run; latter includes final layout/animation-stabilized capture checks, not independent generated samples",
+    "ruff": "PASS",
+    "build": "PASS; existing >500kB chunk warning",
+    "lint": "PASS",
+    "types": "App build and explicit acceptance-config/spec TypeScript checks PASS",
+    "compileall": "PASS for new Python files",
+    "diff_check": "PASS",
+    "browser_errors": "Zero uncaught page errors in successful scenarios; existing Ant Design/React console warnings retained.",
+    "readback": "Results before/after frontend refresh and after backend process restart are equal; artifact indexes/files agree. DB SHA256 unchanged across restart/readback. Read-only browser sends no writes and starts no Provider.",
+    "review": "Resume blocked with 409 before review; UNKNOWN confirm disabled; one browser REASSIGN response 200; no Provider before explicit resume 202; original line content/evidence/confidence 0.3 preserved.",
+    "results": "COMPLETED; 1 screenplay, 3 rolebooks, 1 validation; target rolebook contains assigned line; WARNING and scope INFO shown.",
+    "remote_ci": "NOT_VERIFIED",
+    "windows": "NOT_RUN",
+    "cleanup": "Both task-owned backend processes and test-owned Vite servers stopped; existing demo service untouched."
+  },
+  "visual_and_content_review": {
+    "scene_menu": "Compared screenshots and bounding boxes: scene number and heading no longer vertically clipped.",
+    "rolebook": "Chen Yan selected with assigned dialogue visible; colors captured with animations disabled.",
+    "validation": "Order-warning text and limited-coverage INFO are visible; not suppressed as a cosmetic fix.",
+    "capture_limit": "Screenshots are supporting viewport evidence, not a complete pixel-level audit. Full-page capture on this host showed off-viewport paint gaps; assertions and saved result equality independently verify content.",
+    "events": "12 output blocks preserve compared lock-check, hands placed, light off, unknown line, stop, light on/hand withdrawn, final observation and no-open/no-move constraints.",
+    "remaining_style": "Standalone attribution block 3 and attached cues in blocks 6/10 remain. No deletion, polishing certification or general semantic success-rate claim."
+  },
+  "development_failures_retained": [
+    "Initial server preflight used global get_session before lifespan; fixed to read-only independent SQLAlchemy preflight. No browser or generation ran in that failed start.",
+    "First browser attempt: controller/worker double config evaluation collided with evidence guard; replaced with per-invocation directory inherited by workers.",
+    "Second: accessible button name includes icon; fixed locator. Revealed real-mode Mock banner bug.",
+    "Third: Ant Design readonly search input was covered by selected label; switched to visible selector/option without force. No browser review/resume writes or ADAPT in these three failed attempts.",
+    "Initial Vitest discovery picked up explicit real-model suite; excluded it alongside other browser suites. Final unit suite passes.",
+    "All failed browser reports retained, not overwritten. Exactly one actual ADAPT call; no retry-until-model-pass."
+  ],
+  "usage": {
+    "model_call_records": 3,
+    "total_tokens": 10391,
+    "summed_model_latency_ms": 12862,
+    "quote_repair_calls": 0,
+    "provider_schema_repair_records": 0,
+    "readback_model_calls": 0,
+    "billing": "Not verified; SDK transport retries may not be separate records."
+  },
+  "remaining": [
+    "Single-scene only; independent complex samples, full upload-to-results browser acceptance and Windows verification remain.",
+    "Speech-cue presentation quality and limited semantic/order coverage remain; don't weaken fidelity guards or auto-approve uncertain real-user lines.",
+    "Persistent queue/crash recovery, multi-scene orchestration and general export product completeness are not newly certified.",
+    "No main merge or remote CI success claim."
+  ],
+  "evidence": {
+    "identity": {
+      "project_id": "proj_435bd1566549",
+      "run_id": "run:proj_435bd1566549:948816603a0e4a59930fbf7e3256a194",
+      "sample": "dark_archive",
+      "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+      "expected_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+      "code_sha": "15ce3a599859e995e177e82f365fbe1dd7f0e0ce",
+      "harness": "local opt-in acceptance script"
+    },
+    "original_unknown": [
+      {
+        "id": "line:scene:proj_435bd1566549:0001:0002",
+        "scene_id": "scene:proj_435bd1566549:0001",
+        "speaker_id": null,
+        "speaker_type": "UNKNOWN",
+        "text": "先别动箱子。",
+        "emotion": null,
+        "cue_before": "黑暗里有人说：",
+        "source_span_ids": [
+          "src:dark_archive_20261103_tx_790360b1:0:3"
+        ],
+        "evidence_level": "E4",
+        "confidence": 0.3,
+        "review_status": "PENDING"
+      }
+    ],
+    "artifact_counts": {
+      "structure": 2,
+      "screenplay": 1,
+      "rolebook": 3,
+      "validation": 1
+    },
+    "receipts": [
+      [
+        "REASSIGN_SPEAKER",
+        "line:scene:proj_435bd1566549:0001:0002",
+        "structure:proj_435bd1566549:v2"
+      ]
+    ],
+    "db_sha256": "b174aaf0a195d698e9c01faac2ee1778e59dfa1f30b47c96cbe655ebfac863c1",
+    "result_sha256": "939af524fe28587ead4f382a508c52441642ae2a78ecc47f6d659ec345044a83",
+    "saved_results_api_db_files_agree": true,
+    "model_records": 3,
+    "tokens": 10391,
+    "latency_ms": 12862,
+    "stages": {
+      "EXTRACT_STRUCTURE": 1,
+      "ATTRIBUTE_DIALOGUE": 1,
+      "ADAPT_SCENE": 1
+    },
+    "provider_schema_repairs": 0,
+    "attempts": [
+      {
+        "directory": "browser-readback-a6zGLK",
+        "stats": {
+          "startTime": "2026-11-03T04:41:34.834Z",
+          "duration": 7892.767,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "results": [
+          {
+            "status": "passed",
+            "duration_ms": 5969,
+            "browser_write_requests": [],
+            "page_errors": []
+          }
+        ]
+      },
+      {
+        "directory": "browser-readback-tq4PrH",
+        "stats": {
+          "startTime": "2026-11-03T04:42:48.299Z",
+          "duration": 8587.365,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "results": [
+          {
+            "status": "passed",
+            "duration_ms": 6450,
+            "browser_write_requests": [],
+            "page_errors": []
+          }
+        ]
+      },
+      {
+        "directory": "browser-review",
+        "stats": {
+          "startTime": "2026-11-03T04:36:31.363Z",
+          "duration": 1583.966,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "results": [
+          {
+            "status": "failed",
+            "duration_ms": 0
+          }
+        ]
+      },
+      {
+        "directory": "browser-review-7RwrcM",
+        "stats": {
+          "startTime": "2026-11-03T04:40:30.229Z",
+          "duration": 19934.148,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "results": [
+          {
+            "status": "passed",
+            "duration_ms": 18083,
+            "browser_write_requests": [
+              {
+                "method": "POST",
+                "path": "/api/runs/run%3Aproj_435bd1566549%3A948816603a0e4a59930fbf7e3256a194/reviews/line%3Ascene%3Aproj_435bd1566549%3A0001%3A0002/accept",
+                "status": 200
+              },
+              {
+                "method": "POST",
+                "path": "/api/runs/run%3Aproj_435bd1566549%3A948816603a0e4a59930fbf7e3256a194/resume",
+                "status": 202
+              }
+            ],
+            "page_errors": []
+          }
+        ]
+      },
+      {
+        "directory": "browser-review-JfYsl9",
+        "stats": {
+          "startTime": "2026-11-03T04:37:05.892Z",
+          "duration": 9011.216999999999,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "results": [
+          {
+            "status": "failed",
+            "duration_ms": 6986,
+            "browser_write_requests": [],
+            "page_errors": []
+          }
+        ]
+      },
+      {
+        "directory": "browser-review-w2MM7o",
+        "stats": {
+          "startTime": "2026-11-03T04:38:11.914Z",
+          "duration": 122124.816,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "results": [
+          {
+            "status": "timedOut",
+            "duration_ms": 120191,
+            "browser_write_requests": [],
+            "page_errors": []
+          }
+        ]
+      }
+    ]
+  }
+}

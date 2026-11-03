@@ -15,7 +15,7 @@ import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
 import type { CharacterVM, DialogueLineVM, StructureVM } from '@/types/viewModels'
 import type { ReviewItemVM } from '@/types/viewModels'
-import { ApiError } from '@/api/client'
+import { ApiError, USE_MOCK_API } from '@/api/client'
 
 const { Text } = Typography
 
@@ -507,7 +507,7 @@ export default function StructureConfirm() {
                 ) : (
                   <>
                     {/* Mock mode badge */}
-                    <Alert
+                    {USE_MOCK_API && <Alert
                       type="info"
                       showIcon
                       icon={<FileTextOutlined />}
@@ -518,7 +518,7 @@ export default function StructureConfirm() {
                         </Space>
                       }
                       style={{ marginBottom: 16 }}
-                    />
+                    />}
 
                     {/* Conflict alert */}
                     {(reviewConflict || showConflictModal) && (

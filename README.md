@@ -116,6 +116,54 @@ PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step resum
 可分享的结论和哈希见 [复核与失败验收报告](notes/reviews/A_REVIEW_FAILURE_ACCEPTANCE_2026-11-03.json)。
 这些是 TestClient API 验收，不替代 Windows 或浏览器人工验收，也不证明任意小说质量。
 
+### 真实模型浏览器复核与重启读回
+
+这套测试与旧 `e2e:acceptance` 的测试 Provider 场景分开，默认不进入 `npm test` 或
+`npm run e2e`。它使用 Linux Chromium、真实 API/存储和真实模型，但改派选择是原创
+样本在调用前固定的测试作者设定，**不是真人复核或 Windows 验收**。
+
+1. 按上文另起一次 `dark_archive` 的真实 `analyze`，检查标准答案通过且状态为
+   `REVIEW/WAITING_REVIEW`。不要先执行脚本 `review`/`resume`，让浏览器消费这个新运行。
+2. 在仓库根目录启动专用后端（虚拟环境已激活）：
+
+   ```bash
+   PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --workdir <workdir>
+   ```
+
+   仅监听 `127.0.0.1:18000`，只允许指定运行的复核/继续写入；其他写操作返回 403。
+   使用生产 Provider，最多创建一个实例，不提供测试 release 接口或伪造结果。
+   现有 Demo 的 8000 端口不受影响。命令省略 `--execute` 仅 dry-run。
+
+3. 另一个终端进入 `apps/web`，执行（把路径替换为本次 workdir 的绝对路径）：
+
+   ```bash
+   REAL_ACCEPTANCE_EXECUTE=1 REAL_ACCEPTANCE_WORKDIR=<absolute-workdir> npx playwright test --config=playwright.real-model.config.ts
+   ```
+
+   测试自行启动 `127.0.0.1:15173` 的隔离 Vite，不复用已有服务。会实际点击改派、
+   继续生成，并检查门禁、未生成时的空结果、剧本/角色本/报告和刷新一致性；普通
+   resume 会产生真实模型费用。自动重试为 0，开始前必须仍为待复核状态。
+4. 确认运行已结束后用 Ctrl+C 停止专用后端；以只读模式重新启动：
+
+   ```bash
+   PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --read-only --workdir <workdir>
+   ```
+
+   然后在 `apps/web` 执行：
+
+   ```bash
+   REAL_ACCEPTANCE_EXECUTE=1 REAL_ACCEPTANCE_MODE=readback REAL_ACCEPTANCE_WORKDIR=<absolute-workdir> npx playwright test --config=playwright.real-model.config.ts
+   ```
+
+   此模式仅检查已完成运行的读回，所有写操作被禁止，Provider 不可实例化。
+   结束后停止本次专用服务。不要在生成进行中关服务，也不要重置数据库重新刷通过。
+
+每次浏览器尝试使用新 `browser-review-*` / `browser-readback-*` 目录，保留失败记录、
+截图、报告、最终结果与代码哈希；不覆盖旧报告。后端调用计数在 `browser-server-calls.json`，
+只读服务器单独记录。浏览器流量记录仅含方法/路径/状态，不采集请求头或密钥，trace/video 关闭。
+若脚本定位失败，先确认状态未被消费、没有新模型调用；已生成的运行只能用 readback，
+不能重复 review。文体提示语与顺序检查覆盖限制仍需另行评估，页面成功不等于完整保真。
+
 ## Git workflow
 
 `main` should be protected and remain runnable. Work on a focused feature branch, open a pull request, request at least one review, and merge only after relevant checks pass. Shared-contract changes must state their B/C/D impact and update dependent fixtures and generated types in the same integration cycle.

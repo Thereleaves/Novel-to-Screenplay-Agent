@@ -163,10 +163,11 @@ export default function ScreenplayPage() {
 
   const sceneMenuItems = screenplay.scenes.map((s, idx) => ({
     key: String(idx),
+    style: { height: 'auto', lineHeight: 1.5, padding: '8px 12px' },
     label: (
-      <Space direction="vertical" size={0}>
+      <Space direction="vertical" size={0} style={{ width: '100%', whiteSpace: 'normal' }}>
         <Text>第 {idx + 1} 场</Text>
-        <Text type="secondary" style={{ fontSize: 11 }}>
+        <Text type="secondary" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>
           {s.blocks.find((b) => b.block_type === 'heading')?.text ?? ''}
         </Text>
       </Space>
@@ -196,6 +197,7 @@ export default function ScreenplayPage() {
         <Col xs={24} lg={5}>
           <Card title={<Space><FileTextOutlined /> 场次目录</Space>} size="small">
             <Menu
+              className="screenplay-scene-menu"
               mode="inline"
               selectedKeys={[String(selectedSceneIdx)]}
               items={sceneMenuItems}
