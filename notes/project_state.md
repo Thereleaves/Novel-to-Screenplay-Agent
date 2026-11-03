@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: PR49_MERGED / MULTI_SCENE_OFFLINE_PREFLIGHT / PRODUCTION_STILL_SINGLE_SCENE
+status: MULTI_SCENE_OFFLINE_ORCHESTRATION / PRODUCTION_STILL_SINGLE_SCENE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -911,6 +911,21 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，多场景离线顺序编排）：
+新增 execute_multi_scene，先全批预检/复核阻挡，首次 await 前复制并验证全部输入，
+按计划顺序复用真实单场景 ADAPT→DERIVE→VERIFY；测试使用 fake Provider，零真实调用。
+全部成功后聚合剧本，并从聚合剧本重新派生每角色一本角色本，scene_order 不重置，
+再执行全局引用/证据/角色本/顺序校验。只有 READY_CANDIDATE 暴露完整内存候选；
+首场/后场/聚合失败均不返回半份候选，只有已验证场景 ID、失败 ID/代码和调用数。
+每场最多生成+一次 QUOTE repair，不增加场景重试，取消异常向上传递。未写数据库/
+文件，不修改调用方 state，不标记 COMPLETED。新增 10 项编排测试。
+生产 HTTP 尚未启用多场景；下步设计持久化 progress/claim 与严格聚合存储验证，再
+接原子发布，验证后场失败/claim 过期都不发布。离线 dataclass 不能直接当可信入库请求。
+初次 fake 测试误取 prompt scene.source_span_ids，改用实际 source_spans 字段后通过；
+生产 Prompt/单场景接口未改。Web/API/schema 均未改。
+本轮 Python 847 passed / 16 skipped；Ruff/compileall/diff check 通过，既有
+Starlette 警告保留。Web 未重跑、远端 CI 未核验；无真实模型调用。
 
 最新行动（2026-11-03，PR #49 后多场景第一批）：
 远端 main@280281b 已包含 56d331f，祖先关系与文件树核验通过。旧 PR 未提交/禁止

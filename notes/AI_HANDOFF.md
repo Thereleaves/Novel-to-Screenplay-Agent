@@ -4,6 +4,17 @@
 
 ## 当前结论
 
+### 最新：多场景离线编排（2026-11-03）
+
+execute_multi_scene 已复用单场景执行器顺序生成，全部通过才聚合剧本并重新派生
+跨场景角色本，再做全局校验。失败只留 ID/代码/调用数，不暴露部分候选；
+后场 pending 阻挡零调用，输入在 await 前快照化，取消传播，每场修复预算独立。
+新增 10 项 fake Provider 测试；没有真实模型调用，没有持久化/HTTP 切换。
+下一步 progress/claim 适配与严格聚合发布契约，离线 dataclass 不可直接作为入库请求；
+生产仍拒绝多场景。当前分支 codex/a-multi-scene-plan-20261103，不合并 main。
+本轮 Python 847 passed / 16 skipped；Ruff/compileall/diff check 通过，Web 未改
+未重跑，远端 CI 未核验。真实多场景模型质量尚未验收。
+
 ### 最新：PR #49 已合并，多场景离线预检（2026-11-03）
 
 main@280281b 包含 56d331f，祖先关系和文件树已核验；下方“待用户提交 PR”已过时。

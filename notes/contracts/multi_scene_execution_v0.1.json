@@ -1,12 +1,13 @@
 {
-  "status": "INTERNAL_PLAN_ONLY_NOT_PRODUCTION_ENABLED",
+  "status": "OFFLINE_SEQUENTIAL_CANDIDATES_NOT_PRODUCTION_ENABLED",
   "baseline": "main@280281bd979e475075db50bc1f8303f88580bdee",
   "implemented": {
     "entrypoint": "packages.agent.multi_scene_plan.build_multi_scene_plan",
+    "orchestrator": "packages.agent.multi_scene_execution.execute_multi_scene",
     "io": false,
-    "model_calls": 0,
+    "model_calls": "Planner zero; explicit orchestrator uses supplied Provider with one generation and at most one QUOTE repair per scene",
     "publication": false,
-    "returns": "Frozen run/project/structure-version identifiers, ordered per-scene ID references, whole-run pending-review set",
+    "returns": "Plan plus READY_CANDIDATE only after all scenes and aggregate validation; failure has IDs/codes but no partial candidate",
     "ready_meaning": "Structurally valid plan only; not semantic approval or permission to publish"
   },
   "first_iteration_policy": {
@@ -23,8 +24,6 @@
   },
   "not_yet_implemented": [
     "Multi-scene runtime/checkpoint and per-scene progress persistence",
-    "Executing scene slices without losing global identity and whole-run review gates",
-    "Cross-scene aggregation and global validation",
     "Atomic aggregate publication and interruption/restart policy",
     "Frontend multi-scene progress and failed-scene display",
     "Real-model multi-scene acceptance"
@@ -36,8 +35,17 @@
     "no_automatic_merge": true
   },
   "next_batch": [
-    "Add offline sequential orchestration with explicit per-scene outcomes and bounded calls.",
-    "Test later-scene failure leaves no publishable aggregate; earlier verified candidates remain diagnostics only.",
-    "Only after those tests, extend persistence claim/publication and production HTTP integration."
+    "Define persisted execution progress/claim adaptation; planner currently expects pre-claim PENDING or WAITING_REVIEW.",
+    "Add strict aggregate storage validation; offline candidate dataclasses are not trusted publication requests.",
+    "Extend atomic publication and HTTP integration with later-scene failure and stale-claim tests before enabling multi-scene resume."
+  ],
+  "offline_execution_verified": [
+    "Actual single-scene ADAPT/DERIVE/VERIFY reused with fake Provider.",
+    "Scene input snapshots captured before first await; global canonical IDs preserved.",
+    "Whole-run rolebooks re-derived instead of concatenating scene books, preserving scene_order.",
+    "First/later scene failure and aggregate error expose no partial candidate.",
+    "Later-scene pending review prevents every model call.",
+    "Each scene retains its own bounded QUOTE repair; cancellation propagates.",
+    "No database/file writes, HTTP changes, COMPLETED transition, or real-model acceptance in this batch."
   ]
 }
