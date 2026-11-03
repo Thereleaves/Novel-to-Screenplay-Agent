@@ -31,6 +31,9 @@ if (process.env.TEST_WORKER_INDEX === undefined) {
     'apps/web/src/pages/StructureConfirm.tsx',
     'apps/web/src/pages/ScreenplayPage.tsx',
     'apps/web/src/pages/ImportPage.tsx', 'apps/web/src/pages/ProjectList.tsx',
+    'apps/web/src/pages/RolebookPage.tsx', 'apps/web/src/pages/ComparePage.tsx',
+    'apps/web/src/components/ExportPanel.tsx', 'apps/web/src/utils/exporter.ts',
+    'apps/web/src/adapters/index.ts',
   ]
   fs.writeFileSync(path.join(evidence, 'provenance.json'), JSON.stringify({
     baseCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),

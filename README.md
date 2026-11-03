@@ -199,6 +199,37 @@ HTTP 模型请求的硬上限。实际分析包含 EXTRACT/ATTRIBUTE，改编仍
 若脚本定位失败，先确认状态未被消费、没有新模型调用；已生成的运行只能用 readback，
 不能重复 review。文体提示语与顺序检查覆盖限制仍需另行评估，页面成功不等于完整保真。
 
+### 剧本与角色本的本地导出
+
+在完成生成的运行中，打开“完整剧本 → 导出剧本”或“角色本 → 导出角色本”；
+“对照视图 → 导出剧本/角色本”也使用同一面板。角色本页默认导出当前角色，切换
+角色会重置面板，避免沿用上一个角色的预览。选择格式后可预览，再点击下载。
+
+- Markdown `.md`：带格式的阅读副本；原文符号经过转义，渲染后显示原文字面内容。
+- Word（HTML `.doc`）：HTML 阅读副本，**不是原生 DOCX**；Office 可能提示格式与
+  扩展名不一致，本批没有验证 Windows Office 的打开效果，不应要求关闭安全保护。
+- JSON `.json`：完整页面展示模型与导出上下文，**不是 canonical artifact，也不是
+  可恢复项目的备份**。不要将它直接送回运行接口或当作数据库/原文归档。
+
+下载要求当前项目匹配、运行 `COMPLETED`、不再需要复核、校验报告明确通过且没有
+ERROR。报告未到达、失败或状态不一致时，仍可查看已有页面，但不能预览/下载。
+WARNING 不被当作失败或隐藏：运行 ID、运行结果产物 ID 与校验提示始终写入文件，
+即使关闭可选文档头元数据也保留；`passed` 不代表完整语义保真。
+证据开关仅控制剧本阅读副本中的引用 ID，不是打包原文；JSON 保留全部展示字段。
+文件名包含版本/运行标识并做 Windows 文件名清理，下载不修改后端状态或旧产物。
+页面显示“已发起下载”只说明请求交给浏览器，请在下载目录确认文件。
+
+导出自动测试包括单测、模拟 API 的浏览器实际下载，以及既有真实产物的只读下载。
+若原验收目录已保存过只读服务日志，可显式指定一个新标签保留本次证据：
+
+```bash
+PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --read-only --readback-label export-check --workdir <workdir>
+```
+
+再按上文 `REAL_ACCEPTANCE_MODE=readback` 命令运行浏览器测试。标签不能重复覆盖日志，
+仅支持小写字母/数字/连字符且只允许在只读模式使用。测试会保存实际下载文件，
+检查剧本正文、角色切换、运行信息和校验提示；不重新生成，不调用模型。
+
 ## Git workflow
 
 `main` should be protected and remain runnable. Work on a focused feature branch, open a pull request, request at least one review, and merge only after relevant checks pass. Shared-contract changes must state their B/C/D impact and update dependent fixtures and generated types in the same integration cycle.

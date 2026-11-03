@@ -232,10 +232,13 @@ export default function ComparePage() {
 
       {showExport && (
         <ExportPanel
+          key={currentRun?.runId}
           screenplay={screenplay}
           characters={characters}
           rolebooks={rolebooks}
-          projectId={projectId ?? 'proj_demo'}
+          projectId={projectId ?? ''}
+          run={currentRun}
+          validation={validationReport}
         />
       )}
 

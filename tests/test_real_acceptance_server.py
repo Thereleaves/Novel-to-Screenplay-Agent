@@ -23,6 +23,9 @@ def test_server_default_does_not_start_or_require_credentials():
     (["--fresh-upload"], 0),
     (["--fresh-upload", "--read-only"], 2),
     (["--fresh-upload", "--workdir", "/tmp/unused"], 2),
+    (["--read-only", "--readback-label", "export-check"], 0),
+    (["--readback-label", "export-check"], 2),
+    (["--read-only", "--readback-label", "../overwrite"], 2),
 ])
 def test_fresh_server_explicit_mode_without_network(flags, code):
     result = subprocess.run(

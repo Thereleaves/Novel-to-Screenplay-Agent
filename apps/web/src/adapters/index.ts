@@ -417,6 +417,7 @@ function toValidationReportVM(envelope: ValidationEnvelope): ValidationReportVM 
     suggestion: i.repairable ? '可自动修复' : null,
   }))
   return {
+    passed: content.passed,
     // Backend ValidationReport has no project_id — keep the VM field for
     // UI-shape compatibility (pages only display issues).
     project_id: '',

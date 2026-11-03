@@ -11,6 +11,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import tempfile
@@ -56,7 +57,12 @@ def main() -> int:
     parser.add_argument("--workdir", type=Path)
     parser.add_argument("--read-only", action="store_true", help="Reject every write and Provider call")
     parser.add_argument("--fresh-upload", action="store_true", help="Fresh empty DB; browser creates project and uploads")
+    parser.add_argument("--readback-label", help="New evidence label for another read-only session; never overwrites prior logs")
     args = parser.parse_args()
+    if args.readback_label and (
+        not args.read_only or not re.fullmatch(r"[a-z0-9-]{1,40}", args.readback_label)
+    ):
+        parser.error("--readback-label requires --read-only and 1-40 lowercase letters/digits/hyphens")
     if args.fresh_upload and (args.workdir is not None or args.read_only):
         parser.error("--fresh-upload cannot reuse a workdir or be read-only")
     if not args.execute:
@@ -80,6 +86,8 @@ def main() -> int:
     else:
         workdir, identity = validate_workdir(args.workdir)
     prefix = "browser-readback-server" if args.read_only else "browser-server"
+    if args.readback_label:
+        prefix = f"browser-readback-{args.readback_label}-server"
     if (workdir / f"{prefix}-code.json").exists():
         raise ValueError("Server evidence already exists; do not overwrite or blindly retry")
     os.environ["DATABASE_URL"] = f"sqlite:///{workdir / 'app.db'}"

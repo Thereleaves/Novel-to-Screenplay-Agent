@@ -9,6 +9,7 @@ import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
+import ExportPanel from '@/components/ExportPanel'
 import type { ScreenplayBlockVM, ScreenplayBlockTypeVM, SourceSpanVM } from '@/types/viewModels'
 
 const { Title, Text } = Typography
@@ -27,6 +28,8 @@ export default function ScreenplayPage() {
   const {
     currentRun,
     currentSourceId,
+    rolebooks,
+    validationReport,
     screenplay,
     screenplayLoading,
     screenplayNotAvailable,
@@ -44,6 +47,7 @@ export default function ScreenplayPage() {
   const [error, setError] = useState<string | null>(null)
   const [selectedSceneIdx, setSelectedSceneIdx] = useState(0)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
+  const [showExport, setShowExport] = useState(false)
 
   useEffect(() => {
     if (!projectId) return
@@ -185,9 +189,15 @@ export default function ScreenplayPage() {
         <h1 className="page-title" style={{ margin: 0 }}>完整剧本</h1>
         <Space>
           <Button icon={<ScissorOutlined />} disabled>局部重写 (P1)</Button>
-          <Button icon={<ExportOutlined />} type="primary">导出剧本</Button>
+          <Button icon={<ExportOutlined />} type="primary" onClick={() => setShowExport(!showExport)}>
+            {showExport ? '收起导出' : '导出剧本'}
+          </Button>
         </Space>
       </div>
+
+      {showExport && <ExportPanel key={currentRun?.runId} screenplay={screenplay}
+        characters={characters} rolebooks={rolebooks} projectId={projectId ?? ''}
+        run={currentRun} validation={validationReport} />}
 
       <div style={{ marginBottom: 16 }}>
         <VersionMeta version={screenplay.version} />
