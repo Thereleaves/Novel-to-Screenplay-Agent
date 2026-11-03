@@ -4,6 +4,18 @@
 
 ## 当前结论
 
+### 最新：单场景候选收敛（2026-11-03）
+
+HTTP 长提示倒置发布门禁四组合通过：正确可发布、倒置失败无新结果，有/无一次
+QUOTE 修复均不额外重试。引号边界新增 5 项离线测试，真实泛化不冒称覆盖。
+sound_booth 真实旧结果的只读 Chromium（browser-readback-L9uKGU）通过刷新、
+证据、警告和剧本/两角色本导出；零模型/仅 GET，不是重做 UI 复核生成。
+最终 Python 817/16 skipped、Web 224、模拟 Chromium 10、真实只读 Chromium 1；
+Ruff/lint/build/独立 TS/compileall/diff check 通过，专用服务已停止。
+远端 CI 仍未知：gh 未认证，连接器调用未取得状态；main 不合并。报告
+reviews/A_SINGLE_SCENE_CANDIDATE_2026-11-03.json。下一步补真实复杂引用/重复覆盖、
+解决远端 CI 核验，再进入多场景设计。旧产物和校验报告均不改。
+
 ### 最新：歧义代词与安全顺序覆盖（2026-11-03）
 
 sound_booth 首次真实分析正确等待 UNKNOWN 复核，未猜“他”；按预固定合成作者

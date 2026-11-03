@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,7 +27,7 @@ from apps.api.main import app
 from packages.agent import AgentState, RunLifecycleStatus
 from packages.domain import Phase, StoryStructure
 from packages.infra import LLMProvider
-from packages.storage.models import AgentRun, Artifact
+from packages.storage.models import AgentRun, Artifact, SourceDocument
 from packages.storage.runs import load_run
 from tests.integration.test_runtime_single_scene_acceptance import (  # noqa: F401
     _raw_scene,
@@ -228,6 +230,68 @@ def test_source_order_coverage_notice_survives_publication_and_readback(joint_en
     assert {issue["issue_code"] for issue in report["issues"]} >= {
         "SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED",
     }
+
+
+@pytest.mark.parametrize("inverted", [False, True])
+@pytest.mark.parametrize("quote_repair_first", [False, True])
+def test_long_cue_order_gate_through_http_publication(
+    joint_env, inverted, quote_repair_first,  # noqa: F811
+):
+    env = joint_env
+    cue = "苏晚抬眼看清门口的身影，对林澈说："
+    first_line = env["structure"].dialogues[0]
+    source = cue + "“" + first_line.text + "”"
+    spans = [
+        span.model_copy(update={"original_text": source, "normalized_text": source})
+        if span.id in first_line.source_span_ids else span
+        for span in env["spans"]
+    ]
+    with Session(env["engine"]) as session:
+        document = session.get(SourceDocument, "source:proj_demo:001")
+        Path(document.text_path).with_name("spans.json").write_text(
+            json.dumps([span.model_dump(mode="json") for span in spans], ensure_ascii=False),
+            encoding="utf-8",
+        )
+    raw = _raw_scene(env["structure"])
+    raw["blocks"].insert(2 if inverted else 1, {
+        "block_type": "ACTION", "text": cue, "source_span_ids": first_line.source_span_ids,
+        "transformation_type": "QUOTE",
+    })
+    bad = copy.deepcopy(raw)
+    if quote_repair_first:
+        next(block for block in bad["blocks"] if block.get("line_id"))["text"] = "错误引用。"
+
+    class Provider(CountingFakeProvider):
+        async def generate_json(self, **kwargs):
+            if self.calls == 1 and quote_repair_first:
+                assert kwargs["prompt_version"] == "screenplay_quote_repair@v0.1"
+                self._payload = raw
+            return await super().generate_json(**kwargs)
+
+    provider = Provider(bad)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert provider.calls == (2 if quote_repair_first else 1)
+    assert final.lifecycle_status.value == ("FAILED" if inverted else "COMPLETED")
+    assert ("SOURCE_ORDER_INVERSION" in [i.issue_code for i in final.validation_issues]) is inverted
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+        assert client.post(f"/api/runs/{RUN_ID}/resume").status_code == 409
+    assert provider.calls == (2 if quote_repair_first else 1)
+    if inverted:
+        assert final.errors[-1].code == "SINGLE_SCENE_VERIFY_FAILED"
+        assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+        with Session(env["engine"]) as session:
+            assert session.scalars(select(Artifact).where(
+                Artifact.project_id == "proj_demo",
+                Artifact.type.in_(["screenplay", "rolebook", "validation"]),
+            )).all() == []
+        for kind in ("screenplay", "rolebook", "validation"):
+            assert not list(Path(env["data_dir"]).glob(f"**/artifacts/{kind}/*"))
+    else:
+        assert body["screenplay"] and body["rolebooks"] and body["validation"]["content"]["passed"]
 
 
 def test_duplicate_resume_does_not_add_provider_calls(joint_env):  # noqa: F811

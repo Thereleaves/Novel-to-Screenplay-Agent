@@ -28,7 +28,7 @@ def validate_workdir(workdir: Path) -> tuple[Path, dict]:
     if not (workdir / "app.db").is_file():
         raise ValueError("Existing acceptance database required")
     identity = json.loads((workdir / "identity.json").read_text("utf-8"))
-    if identity.get("sample") not in {"dark_archive", "dark_archive_browser"}:
+    if identity.get("sample") not in {"dark_archive", "dark_archive_browser", "sound_booth"}:
         raise ValueError("Only the registered synthetic-author review sample is supported")
     _, _, oracle = sample_paths(None, identity)
     snapshot = json.loads((workdir / "analyze-structure.json").read_text("utf-8"))

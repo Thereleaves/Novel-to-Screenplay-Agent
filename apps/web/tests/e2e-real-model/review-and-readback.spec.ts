@@ -12,6 +12,7 @@ const identity = JSON.parse(fs.readFileSync(path.join(workdir, 'identity.json'),
 const root = path.resolve(import.meta.dirname, '../../../..')
 const samples: Record<string, string> = {
   dark_archive: 'dark_archive_20261103', dark_archive_browser: 'dark_archive_browser_20261103',
+  sound_booth: 'sound_booth_20261103',
 }
 if (!samples[identity.sample]) throw new Error('Unregistered review fixture')
 const fixture = path.join(root, 'notes/fixtures/original', samples[identity.sample])
@@ -152,7 +153,9 @@ test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable resu
     const before = await readResults(page, () => page.goto(projectPath + '/screenplay' + query))
     expect(before.run_status).toMatchObject({ run_id: identity.run_id, status: 'COMPLETED' })
     expect(before.screenplay?.type).toBe('screenplay')
-    expect(before.rolebooks).toHaveLength(3)
+    expect(before.rolebooks).toHaveLength(new Set(
+      structure.dialogues.filter((line) => line.speaker_id).map((line) => line.speaker_id),
+    ).size)
     expect(before.validation?.content).toMatchObject({ passed: true })
     const screenplay = before.screenplay!.content as components['schemas']['CanonicalScreenplay']
     const bound = screenplay.scenes[0].blocks.filter((block) => block.line_id === unknown.id)

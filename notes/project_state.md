@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: AMBIGUOUS_PRONOUN_REVIEW_FIDELITY_PASS / PREFIX_ORDER_GUARD_EXTENDED / DO_NOT_MERGE
+status: SINGLE_SCENE_LOCAL_CANDIDATE_VERIFIED / REMOTE_CI_UNVERIFIED / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -911,6 +911,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，按序收敛单场景候选）：
+新增长提示动作倒置的真实 HTTP 后台发布测试，正确/倒置 × 有/无一次 QUOTE 修复
+四组合通过。倒置 VERIFY 失败、数据库和文件无新结果、新 Session 读回为空；
+重复 resume 409，不增调用。均 fake Provider，不能写成真实模型测试。
+边界矩阵补四种引号与纸上引用提示的离线回归；重复/引号复杂输入的真实泛化仍未
+建立，不把原有单样本通过扩展成全面通过。
+只读浏览器支持 sound_booth，角色本数量从已归属角色集合导出，不再硬编码 3。
+browser-readback-L9uKGU 验证最新真实产物刷新/证据/警告/三格式剧本下载/两角色本
+下载和切换；零模型、仅 GET、结果 JSON 语义与旧记录一致，原结果哈希不变。
+这是读取既有真实生成结果，不是重新做浏览器复核/生成；Windows 未测。
+最终 Python 817 passed / 16 skipped；Web 224 passed / 16 files；模拟 Chromium
+10 passed，真实结果只读 Chromium 1 passed；Ruff/lint/build/独立 TS/compileall/
+diff check 通过。专用 18000 服务已停止，原 Demo 不动。
+远端 CI 未核验：gh 未登录（exit 4），连接器调用参数绑定失败未取得状态；不将
+本地成功替代远端检查。报告 reviews/A_SINGLE_SCENE_CANDIDATE_2026-11-03.json。
+下一步：补真实复杂引用/重复输入覆盖，核验远端 CI；之后进入多场景最小闭环设计。
+文体冗余非阻断但继续记录；保持不合并 main，不发布“整章已完成”等超范围结论。
 
 最新行动（2026-11-03，歧义代词复核与顺序检查覆盖）：
 sound_booth 原创样本及 oracle 在 63dd756 固定；分析正确输出 UNKNOWN/null/E4/0.3，

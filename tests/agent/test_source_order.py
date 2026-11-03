@@ -211,6 +211,20 @@ def test_multiple_documents_abstain_instead_of_guessing_order():
 CUE = "顾舟抬眼看了看墙上的钟，对韩川说："
 
 
+@pytest.mark.parametrize(("opening", "closing"), [("“", "”"), ("「", "」"), ("『", "』"), ('"', '"')])
+def test_cue_boundary_handles_supported_quote_pairs(opening, closing):
+    data = context([CUE + opening + LINE + closing], [(LINE, True, 0), (CUE, False, 0)])
+    report = validate_source_order(**data)
+    assert not report.passed
+    assert "SOURCE_ORDER_INVERSION" in codes(report)
+
+
+def test_quoted_written_cue_without_canonical_dialogue_is_not_certified():
+    source = "纸条上写着：“" + CUE + "”"
+    report = validate_source_order(**context([source], [(CUE, False, 0)]))
+    assert report.passed and "SOURCE_ORDER_PARTIAL" in codes(report)
+
+
 @pytest.mark.parametrize("reversed_order", [False, True])
 def test_long_exact_cue_prefix_can_anchor_against_unique_canonical_line(reversed_order):
     entries = [(CUE, False, 0), (LINE, True, 0)]
