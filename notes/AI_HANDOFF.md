@@ -7,7 +7,40 @@
 PR #48 已合并到 `main@c7698c4`，Git 祖先关系和文件树已验证；用户提供的截图显示
 PR Python/Web 均通过，无冲突。以下 10 月 28 日 PR 未创建的状态已过时，保留作历史。
 
-### 最新：完整浏览器上传→真实分析→复核→生成与重启读回通过（2026-11-03）
+### 最新：本地导出入口接通，真实产物下载验收通过（2026-11-03）
+
+代码 `c7869a5` 已推送原功能分支；main 仍 `c7698c4`，不合并。剧本页和角色本页的
+空按钮已接入既有 ExportPanel，对照页也使用同一导出门禁；不是从零新增后端导出
+任务。角色本页默认当前角色，切换角色/运行重置面板，显示名从结构角色名解析。
+适配器保留 validation.passed；项目不匹配、未完成、仍需复核、报告缺失/false/ERROR
+均不能预览或下载。空角色本不能偷偷换成剧本，已有页面内容可继续查看。
+
+Markdown/HTML 转义原文和元数据；转场不再大写或追加箭头。文件名带版本/运行并做
+Windows 非法字符清理，Blob 延迟释放；文档头开关不影响运行 ID、结果产物 ID 和
+校验警告的保留。去掉重复“全部”选项，禁用不适用开关，“已发起下载”不冒称已保存。
+JSON 是页面 VM（非 canonical/项目备份），Word 是 HTML .doc（非原生 DOCX）；
+Windows Office 未验收，不能宣称完整跨平台办公文档交付。证据 ID 不是原文归档。
+
+复用上一批真实产物 `browser-upload-kw52b2ex`，不重新生成。只读浏览器实际下载
+三种剧本文件、陈砚和另一角色的角色本 JSON；检查正文、行 ID、角色、运行与校验
+提示，刷新结果不变。3 次成功（最后 `browser-readback-COaSbd`），3 次真实数据
+开发失败记录保留：图标名、Markdown 转义断言、隐藏 radio 定位；修复后点击可见
+label，不强制点击。模拟测试失败目录亦保留。全部只读、零 Provider，DB 哈希仍为
+`b1336458118b3293a91e14ae49808ef90ee610838309fa06ebbe1e0947584d5d`。
+新增 `--read-only --readback-label <new-label>`，只读重复启动可另存日志，不覆盖旧证据。
+
+Python **768 passed / 16 skipped**；Web **224 passed**；mocked Chromium **10 passed**；
+lint/build/单独 TS/Ruff/compileall/diff check 通过，OpenAPI 零漂移。既有警告保留，
+无新 Windows 或远端 CI 核验。专用服务均已停止，原 Demo 服务未动。
+运行基于 898818c + 本地修改，最终浏览器保存受影响文件哈希，不伪称干净提交实跑。
+README 已更新操作与范围；报告：
+[本地导出验收](reviews/A_LOCAL_EXPORT_ACCEPTANCE_2026-11-03.json)。
+
+下一步优先生成文体与独立复杂输入：先明确纯归属提示语的省略边界，不能删除其中
+真实动作/语气/受话人/不确定性，也不能在导出时删正文伪造生成质量提升。
+原生 DOCX、canonical/原文归档、多场景和持久队列仍是独立后续项。不合并 main。
+
+### 历史：完整浏览器上传→真实分析→复核→生成与重启读回通过（2026-11-03）
 
 代码 `8ab234a` 已推送现有功能分支；`main@c7698c4` 未变，仍不合并。新增
 `serve_real_acceptance.py --execute --fresh-upload` 与 Playwright `upload` 模式，

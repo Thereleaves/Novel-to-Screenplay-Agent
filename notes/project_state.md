@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: REAL_BROWSER_FRESH_UPLOAD_TO_RESULTS_AND_RESTART_PASS / PRESENTATION_PARTIAL / DO_NOT_MERGE
+status: GUARDED_LOCAL_EXPORT_AND_REAL_RESULT_DOWNLOADS_PASS / PRESENTATION_PARTIAL / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: FRESH_BROWSER_UPLOAD_ACCEPTANCE_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: 8ab234ab178859f3f809937dd478f819796ef71f
+  push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: c7869a54413143d81a2cd4e838956515b24db6fe
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -912,7 +912,31 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-03，从空项目到真实生成的完整浏览器验收）：
+最新行动（2026-11-03，本地导出入口与真实产物下载验收）：
+接通剧本页/角色本页原来的空按钮，复用并加固对照视图既有 ExportPanel。角色本页
+默认当前角色，切换角色/运行重置面板；导出名称从结构角色名解析，缺失角色本不
+替换成剧本。适配器保留 validation.passed，只有匹配项目、COMPLETED、无需复核、
+报告明确通过且无 ERROR 才能预览/下载；报告缺失仍可查看已有页面，但导出阻挡。
+Markdown/HTML 字段转义，不再擅自大写转场正文/补箭头；文件名清理 Windows 非法
+字符，Blob URL 延迟释放且清理。运行/结果产物标识和全部展示校验提示始终随文件
+输出，关闭文档头也不隐藏警告。移除含义重复的“全部”选项，禁用无效选项，提示
+只说“已发起下载”，不冒称操作系统已保存。JSON 为 VM，不是 canonical/项目备份；
+Word 是 HTML .doc，不是原生 DOCX，未验证 Windows Office 打开效果。
+既有真实产物只读下载完成：剧本 MD/.doc/JSON，陈砚及切换到另一角色的角色本 JSON，
+正文顺序/行 ID/角色/校验提示检查通过。3 次只读成功，最终 browser-readback-COaSbd；
+3 次真实数据测试开发失败保留（图标名称、Markdown 转义断言、隐藏单选框定位），
+均零业务写入/零模型，未重新生成或改旧产物。新 --readback-label 可分开保存只读
+服务日志且禁止覆盖；原数据库哈希 b1336458… 不变，结果等于上一批原结果。
+Python 768 passed / 16 skipped；Web 224 passed；mocked Chromium 10 passed；
+lint/build/单独 TS/Ruff/compileall/diff check 通过，OpenAPI 再生成零差异。已有
+Ant Design/Starlette/包体警告保留，无新 Windows/远端 CI 核验，本批模型调用 0。
+代码 c7869a5 已推送原分支；执行为 898818c + 记录的本地修改，非干净 SHA 实跑。
+专用只读服务/Vite 已停止，原 Demo 未动，main 仍 c7698c4，不合并。
+README 有实际导出/只读复查步骤；报告 `notes/reviews/A_LOCAL_EXPORT_ACCEPTANCE_2026-11-03.json`。
+下一步：生成文体质量与独立复杂输入。先固定纯归属提示语的可省略边界，保留动作、
+语气、受话人和不确定性，不通过导出删文伪造改善；原生 DOCX/原文归档/多场景另行推进。
+
+历史行动（2026-11-03，从空项目到真实生成的完整浏览器验收）：
 新增 `--fresh-upload` 与 Playwright `upload` 模式，在空隔离库实际创建项目、上传
 TXT、点击开始解析，不预插分析或产物。扩展暗灯档案室原创样本满足现有前端最低
 300 汉字限制；旧样本/标准答案不变，扩展样本不是独立剧情。调用前固定源文/oracle
