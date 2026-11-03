@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: REAL_MODEL_BROWSER_REVIEW_AND_RESTART_PASS / TWO_UI_FIXES / PRESENTATION_PARTIAL / DO_NOT_MERGE
+status: REAL_BROWSER_FRESH_UPLOAD_TO_RESULTS_AND_RESTART_PASS / PRESENTATION_PARTIAL / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: REAL_BROWSER_ACCEPTANCE_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: 5b3c0c1374cc2b17a3bd3baf50cf2944dcd1e7f3
+  push_status: FRESH_BROWSER_UPLOAD_ACCEPTANCE_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: 8ab234ab178859f3f809937dd478f819796ef71f
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -912,7 +912,32 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-03，真实模型浏览器与后端重启验收）：
+最新行动（2026-11-03，从空项目到真实生成的完整浏览器验收）：
+新增 `--fresh-upload` 与 Playwright `upload` 模式，在空隔离库实际创建项目、上传
+TXT、点击开始解析，不预插分析或产物。扩展暗灯档案室原创样本满足现有前端最低
+300 汉字限制；旧样本/标准答案不变，扩展样本不是独立剧情。调用前固定源文/oracle
+哈希，浏览器上传后哈希一致。真实模型得到 UNKNOWN/E4/null/0.35/PENDING；
+UI 与 API 409 复核阻挡有效，固定测试作者选择改派陈砚（非模型推断/真人复核）后
+显式 resume，生成 1 剧本/3 角色本/1 报告，1 条复核回执，行身份/证据/置信度保留。
+新辅助服务器串行限制单项目/源文/运行，固定样本质量不符则阻挡后续写入；不是生产
+鉴权或通用语义门禁。两个 Provider 实例分别分析/改编，共 3 条调用记录、11,117 tokens，
+无 QUOTE/JSON 修正，实际费用未核验。后端重启后 2 次只读通过，后一次补原文证据
+面板核对；零写/零模型，结果与原结果/DB 索引/5 份产物文件一致，DB 哈希不变。
+保留 2 个脚本开发失败：创建按钮含空格（发生在业务写入/模型调用前）；新增只读
+断言误用展示字段而非 canonical normalized_text（零写/零模型）。修复后只读验证，
+没有重置数据库或重复生成刷通过。本批 13 个剧本块的已对照事件未见倒序/遗漏，
+但纯归属提示块 3/7、动作混提示块 11 仍在；PARTIAL WARNING 与 scope INFO 保留。
+Python 765 passed / 16 skipped；Web 208 passed；mocked Chromium 7 passed；完整
+真实浏览器 1 次通过、重启只读 2 次通过。build/lint/单独 TS/Ruff/compileall/pip check/
+diff check 通过，OpenAPI 再生成零差异。保留已有警告；无新 Windows/远端 CI 验证。
+代码 8ab234a 已推送原分支；运行基于 f537ea5 + 已记录本地修改，不伪称干净 SHA。
+报告 `notes/reviews/A_FULL_BROWSER_UPLOAD_ACCEPTANCE_2026-11-03.json`；README 有
+从空项目启动及重启步骤。专用后端/Vite 已停止，原 Demo 服务未动，main 仍 c7698c4。
+下一批：定义纯归属提示语的保守省略规则并改善文体（不能连同动作/语气/受话人一起删），
+扩充独立复杂输入。另确认“导出剧本”按钮目前无 onClick，不能宣称完整导出产品已完成；
+导出、持久队列与多场景另行推进。不合并 main，不改旧产物、不降低保真守卫。
+
+历史行动（2026-11-03，真实模型浏览器与后端重启验收）：
 新鲜 dark_archive 分析由既有 TestClient 脚本执行，真实得到 UNKNOWN/PENDING、
 confidence 0.3；之后 Linux Chromium 经独立 Uvicorn/Vite 实际改派陈砚、显式 resume，
 生成 1 剧本/3 角色本/1 报告。无 route mock/测试 Provider，固定测试作者设定不是

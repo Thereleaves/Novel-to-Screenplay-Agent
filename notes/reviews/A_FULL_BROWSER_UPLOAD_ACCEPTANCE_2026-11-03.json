@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "status": "REAL_BROWSER_CREATE_UPLOAD_ANALYZE_REVIEW_GENERATE_AND_RESTART_PASS / NO_MAIN_MERGE",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "execution_base_commit": "f537ea50b9f910aa1cafd2d5f2a1ab436b0f83a6",
+  "code_commit": "8ab234ab178859f3f809937dd478f819796ef71f",
+  "execution_provenance": "Executed with recorded local changes; per-attempt provenance and server-code JSON retained. Do not claim a clean final-commit execution. Final source-evidence assertion was added after the full-chain pass and verified in readback, without regenerating.",
+  "scope": "Linux Chromium, real production API, Provider and storage. Automated fixed synthetic-author choice, not human review or new Windows acceptance.",
+  "changes": [
+    "Fresh upload server starts with an empty isolated DB; browser creates project, selects the actual TXT file and triggers analysis.",
+    "Stateful write guard reads real DB rows, restricts one project/source/run, checks source/oracle hashes and original/reviewed analysis quality, serializes writes, rejects unrelated or repeated creation/upload/analysis.",
+    "At most two Provider instances: one analysis instance and one adaptation instance; existing production correction budgets unchanged. Not a generic authentication or semantic gate.",
+    "Separate expanded original fixture exceeds the existing UI minimum; old fixture/oracle unchanged. Same dark-archive plot, not independent scenario diversity.",
+    "Browser checks upload hash, actual review block, assignment identity preservation, explicit generation, result refresh, rolebook, warnings and uploaded-source evidence. No mocked route, seeded output or test Provider.",
+    "Viewport screenshots replace full-page captures; no claim of full-page pixel coverage. Production UI/API/schema/Prompt unchanged in this batch."
+  ],
+  "verification": {
+    "python": "765 passed / 16 skipped",
+    "focused_python": "57 passed",
+    "web_unit": "208 passed / 15 files",
+    "mocked_chromium": "7 passed",
+    "real_browser": "One complete fresh upload run passed; two read-only passes on its unchanged results after backend restart, latest including uploaded-source evidence.",
+    "lint_build_types": "Ruff, ESLint, production build, separate real-browser TypeScript check passed",
+    "other_checks": "compileall, pip check and git diff --check passed; regenerated OpenAPI JSON/types have no diff",
+    "remote_ci": "NOT_VERIFIED",
+    "windows": "NOT_RUN_THIS_BATCH",
+    "known_warnings": "Existing Starlette deprecation, Ant Design Spin/message and large JS chunk warnings retained."
+  },
+  "evidence": {
+    "workdir": "data/real_acceptance/browser-upload-kw52b2ex",
+    "sample": "dark_archive_browser",
+    "source_sha256": "f8e4593278462e9d7b1a7e55f4be25e9a8426a848d6ea4e105341ba5b945eea5",
+    "expected_sha256": "dcef715063c4fcd4e5192c878e01ef2c43117d1b1d549a88b0df3391ac8c4d20",
+    "project_id": "proj_06bba2a9d5b3",
+    "run_id": "run:proj_06bba2a9d5b3:98ebec9c94b044cbae165c7a20dfd3a0",
+    "analysis": "All fixed-oracle checks passed; 1 scene, 3 characters, 2 known lines and 1 UNKNOWN/E4/null/0.35/PENDING line.",
+    "author_choice": "Assign 先别动箱子。 to 陈砚 as predeclared synthetic author choice, not source inference. Dialogue ID/text/evidence/confidence preserved; 1 durable review receipt.",
+    "before_review": "UI continue and direct-confirm disabled; diagnostic API resume returns 409 REVIEWS_OUTSTANDING. Diagnostic request is not browser traffic.",
+    "before_resume": "After assignment: ADAPT/PENDING; no screenplay/rolebooks/validation; only analysis Provider instance exists.",
+    "browser_writes": [
+      "POST /api/projects -> 201",
+      "POST /api/projects/{project}/sources -> 200; hash equals registered TXT bytes",
+      "POST /api/projects/{project}/runs/analyze -> 201",
+      "POST /api/runs/{run}/reviews/{line}/accept -> 200",
+      "POST /api/runs/{run}/resume -> 202"
+    ],
+    "artifact_counts": {"structure": 2, "screenplay": 1, "rolebook": 3, "validation": 1},
+    "db_sha256_before_and_after_restart_readback": "b1336458118b3293a91e14ae49808ef90ee610838309fa06ebbe1e0947584d5d",
+    "full_chain_saved_result_sha256": "70b7a873ddecaf00fcd23da4cac0b12107ba15ef9ca6a28c62fa91ee6ba46b94",
+    "readback_results": "Both saved readback result objects deep-equal full-chain results. SQLite artifact IDs resolve to files whose parsed contents equal all 5 result payloads.",
+    "readback_provider_instances": 0,
+    "readback_browser_write_requests": 0,
+    "passing_attempts": [
+      {"directory": "browser-upload-dpFo94", "test_duration_ms": 25066, "scope": "Full browser create/upload/analyze/review/generate/refresh"},
+      {"directory": "browser-readback-xKV6Qx", "test_duration_ms": 5447, "scope": "Restart readback"},
+      {"directory": "browser-readback-USJPaq", "test_duration_ms": 5280, "scope": "Restart readback plus uploaded-source evidence panel"}
+    ],
+    "failed_attempts_preserved": [
+      {"directory": "browser-upload-Ud92Xf", "reason": "Test locator used 创建, but Ant Design accessible name is 创 建. Fixed with scoped whitespace-aware locator. No project/write/model call occurred."},
+      {"directory": "browser-readback-nu6JmB", "reason": "New evidence assertion used VM text instead of canonical normalized_text; fixed to generated SourceSpan response type. Only GETs; no model calls or regenerated output."}
+    ],
+    "cleanup": "Task-owned backend and Vite stopped; ports 18000/15173 no listeners. Existing demo service untouched."
+  },
+  "usage": {
+    "provider_instances": 2,
+    "model_call_records": 3,
+    "stages": {"EXTRACT_STRUCTURE": 1, "ATTRIBUTE_DIALOGUE": 1, "ADAPT_SCENE": 1},
+    "total_tokens": 11117,
+    "summed_latency_ms": 12207,
+    "quote_repair_calls": 0,
+    "schema_repair_records": 0,
+    "billing": "Not verified; SDK transport retries may not be represented as separate records."
+  },
+  "content_review": {
+    "blocks": 13,
+    "observed": "Compared source/output: lock-check, hand placement, lights off, uncertain warning, stopping, lights on/hand withdrawn, lock observation and final no-opening/no-leaving constraints remain in order. No missing or reordered compared events found; not generic semantic certification.",
+    "remaining_style": "Pure attribution blocks 3 and 7 remain; block 11 combines a real action with an attribution cue and must not be deleted wholesale. No old result rewritten or automatic prose deletion.",
+    "validation": "SOURCE_ORDER_PARTIAL WARNING for blocks 3/7/11 and SOURCE_ORDER_SCOPE_LIMITED INFO remain visible; 20 exact anchors compared, not full fidelity approval."
+  },
+  "next": [
+    "Define conservative speech-cue omission/preservation rules and negative examples before improving presentation; preserve actual actions, recipient/delivery/unknown semantics and source evidence.",
+    "Expand truly independent complex inputs; current added file is an expanded existing plot, not independent generalization evidence.",
+    "Export is not newly certified: the current screenplay export button has no onClick implementation. Address this separately rather than claim a complete end-user authoring product.",
+    "Persistent queue/crash recovery, multi-scene orchestration and new Windows acceptance remain outside this batch.",
+    "Keep feature branch; no main merge or remote CI success claim."
+  ]
+}
