@@ -95,7 +95,7 @@ def test_invocation_budget_forbids_third_call_even_with_repair_marker():
         bounded = _BoundedInvocation(provider)
         kwargs = {
             "stage": "ADAPT_SCENE", "messages": [], "response_model": type(repaired()),
-            "model_tier": "quality", "prompt_version": "screenplay_generate@v0.1.3", "trace": [],
+            "model_tier": "quality", "prompt_version": "screenplay_generate@v0.1.4", "trace": [],
         }
         await bounded.generate_json(**kwargs)
         kwargs["prompt_version"] = CALL_VERSION

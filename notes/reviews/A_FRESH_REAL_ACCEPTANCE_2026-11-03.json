@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "verdict": "TECHNICAL_CHAINS_PASS; NARRATIVE_ORDER_ACCEPTANCE_PARTIAL",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "baseline": "1e11d93b5e1fa2bf51b559ec13dcac619622cebd",
+  "main_checked": "c7698c4f647b95102aee70c12a344c2fb8d6df68; unchanged after fetch",
+  "method": {
+    "transport": "Production upload/analyze/resume/results endpoints through in-process FastAPI TestClient, real configured deepseek-chat Provider. Not browser or Windows acceptance.",
+    "sample_policy": "Original samples and predefined extraction expected JSON unchanged. One fresh analysis/generation per sample/version; failed historical evidence untouched. No expected answers injected into model input.",
+    "batch_1": "Three existing regression samples at clean committed baseline, screenplay_generate v0.1.3. Not held-out statistical evaluation.",
+    "batch_2": "After manual review found order drift, one targeted rerun each for repair_shop and rainy_archive under v0.1.4. No repeated unchanged retries.",
+    "readback": "Each of five runs read in a separate fresh application process with Provider factory forbidden. Results equal saved results; source/structure readable; read-only SQLite counts and artifact JSON contents match API.",
+    "checks": "Every input line referenced exactly once; bound QUOTE equals line text; each unbound QUOTE is a nonempty contiguous cited excerpt, whitespace-only tolerance; rolebook spoken lines match text/speaker exactly; inner voices remain ACTION/null with line_id and excluded from spoken rolebook lines."
+  },
+  "batch_1": [
+    {
+      "sample": "repair_shop", "evidence": "data/real_acceptance/single-scene-7b4m0i_l",
+      "analysis": "PASS: one scene, two characters, four correct spoken lines; sign not a dialogue.",
+      "status": "VERIFY/COMPLETED", "blocks": 11, "bound_lines": 4, "rolebook_lines": 4,
+      "unbound_quotes_checked": 3, "calls": 3, "tokens": 9391,
+      "latency_ms": 13541, "analyze_seconds": 10.55, "resume_seconds": 7.92,
+      "manual_order": "FAIL: block 3 moves Zhou's hand-spreading action before the question in block 4; block 7 moves pointing before the original preceding instruction in block 8. Existing machine verification did not detect this."
+    },
+    {
+      "sample": "greenhouse", "evidence": "data/real_acceptance/single-scene-zhlpn6eq",
+      "analysis": "PASS: one scene, two characters, four spoken lines plus one inner thought.",
+      "status": "VERIFY/COMPLETED", "blocks": 13, "bound_lines": 5, "rolebook_lines": 4,
+      "unbound_quotes_checked": 7, "calls": 3, "tokens": 9468,
+      "latency_ms": 12446, "analyze_seconds": 10.26, "resume_seconds": 7.34,
+      "manual_review": "No observed order reversal in the compared action/dialogue sequence; pot remains intact, roots untouched, cracked tray replaced without invented recovery. This run used v0.1.3, not the final v0.1.4."
+    },
+    {
+      "sample": "rainy_archive", "evidence": "data/real_acceptance/single-scene-ysvswfpc",
+      "analysis": "PASS: one scene, two characters, six spoken lines plus one inner thought.",
+      "status": "VERIFY/COMPLETED", "blocks": 17, "bound_lines": 7, "rolebook_lines": 6,
+      "unbound_quotes_checked": 4, "calls": 4, "tokens": 20061,
+      "latency_ms": 24677, "analyze_seconds": 10.71, "resume_seconds": 17.4,
+      "quote_correction": "One call; only block 4 transformation_type changed QUOTE to PARAPHRASE. No body/order edits.",
+      "manual_order": "FAIL: block 6 places crouching/listening and withdrawing the hand before 先别开门 in block 7; other paragraph actions similarly bundled ahead of dialogue. Label correction is not order correction."
+    }
+  ],
+  "prompt_revision": {
+    "version": "screenplay_generate@v0.1.4",
+    "reason": "Old example described relabeling combined action as PARAPHRASE and only optionally described sequential splitting, despite another sentence prohibiting advancement. Clarify that relabeling never excuses action/dialogue reordering.",
+    "change": "Explicit intra-paragraph action/dialogue/reaction ordering rule, and wrong-versus-correct splitting example. No source-specific answer injection.",
+    "unchanged": "Raw/Domain/HTTP/database schemas; all production validation; QUOTE correction scope and two-call logical budget; source-speaker review guard.",
+    "limit": "Prompt guidance only, not a deterministic temporal/causal validator."
+  },
+  "batch_2": [
+    {
+      "sample": "repair_shop", "evidence": "data/real_acceptance/single-scene-h9slc0ck",
+      "analysis": "PASS with unchanged oracle", "status": "VERIFY/COMPLETED",
+      "blocks": 13, "bound_lines": 4, "rolebook_lines": 4, "unbound_quotes_checked": 8,
+      "calls": 3, "tokens": 9275, "latency_ms": 11822,
+      "analyze_seconds": 8.78, "resume_seconds": 6.82,
+      "manual_order": "PASS for compared sample: question block 5 precedes hand action block 6; instruction block 10 precedes pointing/returning screw block 11. No observed action/dialogue reversal; watch remains stopped and sign remains written text."
+    },
+    {
+      "sample": "rainy_archive", "evidence": "data/real_acceptance/single-scene-f7v406v3",
+      "analysis": "PASS with unchanged oracle", "status": "VERIFY/COMPLETED",
+      "blocks": 21, "bound_lines": 7, "rolebook_lines": 6, "unbound_quotes_checked": 8,
+      "calls": 4, "tokens": 20821, "latency_ms": 24439,
+      "analyze_seconds": 11.06, "resume_seconds": 16.3,
+      "quote_correction": "One call; only transformation_type changed QUOTE to PARAPHRASE in blocks 3, 6, 11, 14, 19. Body and other fields unchanged.",
+      "manual_order": "PARTIAL/NOT_FULL_PASS: instruction block 7 now precedes reactions block 8; question block 9 precedes reactions block 10; water explanation block 12 precedes reaction block 13. However block 3 still puts the key's impact sound before 钥匙在这里 in block 4, whereas the source narrates the sound after that line. Stop targeted reruns; retain this limitation."
+    }
+  ],
+  "all_runs": {
+    "artifacts_per_run": {"structure": 1, "screenplay": 1, "rolebook": 2, "validation": 1},
+    "machine_validation_per_run": {"passed": true, "issues": []},
+    "human_review": "No actual model output in this batch triggered pending review. The guard's review/409/correction behavior remains supported by prior recorded-output replay and deterministic HTTP integration, not a fresh real-model review round.",
+    "provider_records": 17, "total_tokens": 69016, "summed_latency_ms": 86925,
+    "quote_correction_calls": 2, "provider_schema_repair_records": 0,
+    "billing": "Actual monetary charge not verified. Logical calls, Provider JSON repair and SDK transport retries are distinct.",
+    "preservation": "All five runs retained, including technically published outputs that failed manual order review; no retroactive rewriting or certification."
+  },
+  "local_validation": {
+    "python_passed": 671, "python_skipped": 16,
+    "ruff_compileall_diff_check": "PASS",
+    "initial_suite_failure": "One stale prompt-version assertion v0.1.3 updated to v0.1.4; final full suite passed.",
+    "web": "No frontend/API-schema changes. No new browser or Windows run in this turn."
+  },
+  "remaining_work": [
+    "Define source-order anchor semantics and supported cases before adding deterministic order checks. Separate uniquely aligned source excerpts from unalignable paraphrases; do not guess positions or automatically reorder blocks.",
+    "Decide safe handling of proven inversions and unresolved alignment; do not expand QUOTE repair into automatic story rewriting without an explicit contract revision.",
+    "Recheck all samples on the final order-validation version, including human-review and failure-safe paths. Small regression success is not general reliability.",
+    "Create PR and verify actual remote CI; do not merge based only on these local results."
+  ],
+  "github_access": "2026-11-03: SSH fetch works; connector repository lookup still 404; gh api user reports not authenticated; no exposed PR head equals the feature branch head. No PR created or main merge performed.",
+  "publication": "Prompt v0.1.4, tests and this report are local pending commit/push at report preparation."
+}

@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.3`` runtime asset（B-owned，A 集成修订）。
+"""``screenplay_generate@v0.1.4`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -35,7 +35,7 @@ from packages.domain import (
 )
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1.3"
+PROMPT_VERSION = "v0.1.4"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -81,12 +81,16 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
    删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
 7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
 8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
+9. 保持原文的动作—对白—反应先后次序，包括同一段内部；不得把整段动作集中放到
+   对白前。命令后的执行、问话后的反应不能提前；PARAPHRASE/COMPRESS 也不得绕过
+   此约束。无法保序地合并时拆成多个 ACTION，台词仍恰好引用一次。
 
 动作拆分示例（仅示意，不能复制示例内容或编造 ID）：
 原文“她推开窗，说：‘风停了。’随后收起雨伞。”
-若把对白单列为 DIALOGUE，剩下“她推开窗，随后收起雨伞。”不是连续原文，
-必须标 PARAPHRASE，不能因每个动作都来自原文就标 QUOTE。
-也可以按原叙事顺序输出：ACTION“她推开窗，说：”、DIALOGUE“风停了。”、
+错误示例：ACTION“她推开窗，随后收起雨伞。”再接 DIALOGUE“风停了。”。
+这不仅不是连续原文，而且提前了收伞动作；即使改标 PARAPHRASE 也仍然错误，
+不能因每个动作都来自原文就标 QUOTE。
+正确示例必须按原叙事顺序输出：ACTION“她推开窗，说：”、DIALOGUE“风停了。”、
 ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标 QUOTE。
 不要将对白后的动作提前到对白前；去掉说话提示语、改代词或合并句子也是改写。
 保留心理原句的 ACTION 是旁白，不是可观察动作；不能仅换成 VISUALIZE 标签就

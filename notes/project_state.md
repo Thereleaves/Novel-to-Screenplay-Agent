@@ -11,8 +11,8 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-11-02
-status: SOURCE_SPEAKER_CONFLICT_REVIEW_PUSHED / REAL_ACCEPTANCE_PARTIAL
+last_updated: 2026-11-03
+status: REAL_TECHNICAL_CHAINS_PASS / NARRATIVE_ORDER_PARTIAL / PROMPT_V014_LOCAL
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -912,7 +912,19 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-02，明确说话人冲突门禁）：
+最新行动（2026-11-03，新鲜真实验收）：
+三份原样本在 1e11d93 上分析/生成/发布/新进程读回均通过；人工发现两份存在动作
+提前，不能将机器报告 passed=true 视为完整保真。screenplay_generate 已本地升级
+v0.1.4，明确标签修正不能替代顺序保持。两个问题样本各复测一次：修表店通过顺序
+对照；雨夜档案室主要因果顺序改善，但钥匙响声仍先于原本在前的对白，未全面通过。
+报告 `notes/reviews/A_FRESH_REAL_ACCEPTANCE_2026-11-03.json`；本轮 17 条调用记录 /
+69,016 tokens，实际金额未核验。5 个运行/旧失败证据全部保留，不原地改产物。
+Python 671 passed / 16 skipped，Ruff/compileall/diff check 通过。没有新的真实复核
+触发、浏览器或 Windows 验收。当前变化准备推送，不合并 main。
+下一步冻结顺序锚点/未对齐改写的处理规则，再补确定性时序检查；不自动重排剧情，
+不扩展 QUOTE repair 范围。PR 未创建，插件 404、gh 未登录，远端 CI 未核验。
+
+历史行动（2026-11-02，明确说话人冲突门禁）：
 已实现 source-only 受限直接话语线索检查，冲突台词保留原 ID/置信度等并标 PENDING。
 组装结构允许带内部冲突标记的高置信度 PENDING，其他复核规则不变。无共享 schema
 或提示词版本变更，无自动换人或额外模型调用。此前真实错配输出回放仅第 4 句复核，

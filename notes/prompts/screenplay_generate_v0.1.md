@@ -1,17 +1,22 @@
-# screenplay_generate@v0.1.3
+# screenplay_generate@v0.1.4
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · VS1B 契约: `notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`
 
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `screenplay_generate` |
-| `prompt_version` | `v0.1.3` |
+| `prompt_version` | `v0.1.4` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawScreenplayScene, model_tier="quality")` |
 | `stage` | `ADAPT_SCENE`（与 `packages.domain.Task.ADAPT_SCENE` 一致） |
 | `model_tier` | `quality` |
 | 调用粒度 | **一次一个场景**，P0 不要求一次生成整章 |
 
 ## 1. 职责
+
+2026-11-03 A 集成修订（v0.1.4）：真实回归虽通过现有机器校验，但两份样本出现
+对白后动作提前。将动作拆分例中的“改标后可合并”歧义改为明确反例；保序约束独立于
+QUOTE 标签，PARAPHRASE/COMPRESS 也不能提前反应。不改变 schema、模型预算或
+QUOTE 修正范围；这是提示约束，不是新增确定性因果校验，仍须人工对照验收。
 
 2026-11-02 后续：首次生成沿用 v0.1.3；用户授权 QUOTE 专项有界修正，独立版本
 `screenplay_quote_repair@v0.1`（实际指令在 `packages/agent/quote_repair.py`）。
@@ -194,12 +199,16 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
    删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
 7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
 8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
+9. 保持原文的动作—对白—反应先后次序，包括同一段内部；不得把整段动作集中放到
+   对白前。命令后的执行、问话后的反应不能提前；PARAPHRASE/COMPRESS 也不得绕过
+   此约束。无法保序地合并时拆成多个 ACTION，台词仍恰好引用一次。
 
 动作拆分示例（仅示意，不能复制示例内容或编造 ID）：
 原文“她推开窗，说：‘风停了。’随后收起雨伞。”
-若把对白单列为 DIALOGUE，剩下“她推开窗，随后收起雨伞。”不是连续原文，
-必须标 PARAPHRASE，不能因每个动作都来自原文就标 QUOTE。
-也可以按原叙事顺序输出：ACTION“她推开窗，说：”、DIALOGUE“风停了。”、
+错误示例：ACTION“她推开窗，随后收起雨伞。”再接 DIALOGUE“风停了。”。
+这不仅不是连续原文，而且提前了收伞动作；即使改标 PARAPHRASE 也仍然错误，
+不能因每个动作都来自原文就标 QUOTE。
+正确示例必须按原叙事顺序输出：ACTION“她推开窗，说：”、DIALOGUE“风停了。”、
 ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标 QUOTE。
 不要将对白后的动作提前到对白前；去掉说话提示语、改代词或合并句子也是改写。
 保留心理原句的 ACTION 是旁白，不是可观察动作；不能仅换成 VISUALIZE 标签就
