@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: FRESH_UNKNOWN_REVIEW_CLOSED / INJECTED_FAILURE_ISOLATED / PRESENTATION_PARTIAL / DO_NOT_MERGE
+status: REAL_MODEL_BROWSER_REVIEW_AND_RESTART_PASS / TWO_UI_FIXES / PRESENTATION_PARTIAL / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: REVIEW_FAILURE_ACCEPTANCE_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: 22a4970341888283bdfecb484dd4a2cfc5eee014
+  push_status: REAL_BROWSER_ACCEPTANCE_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: 5b3c0c1374cc2b17a3bd3baf50cf2944dcd1e7f3
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -912,7 +912,30 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-03，新鲜 UNKNOWN 复核与失败隔离）：
+最新行动（2026-11-03，真实模型浏览器与后端重启验收）：
+新鲜 dark_archive 分析由既有 TestClient 脚本执行，真实得到 UNKNOWN/PENDING、
+confidence 0.3；之后 Linux Chromium 经独立 Uvicorn/Vite 实际改派陈砚、显式 resume，
+生成 1 剧本/3 角色本/1 报告。无 route mock/测试 Provider，固定测试作者设定不是
+原文推断或真人复核，上传/ANALYZE 尚不能声称由浏览器完成。
+复核前按钮/HTTP 均阻挡、UNKNOWN 不能直接确认，复核不调用模型；生成后前端刷新
+读回一致。停止后端后用只读模式重启，浏览器两次只读验收均通过（后一次含布局修复），
+零写请求/零 Provider，结果与前次/数据库索引/文件一致，DB SHA256 不变。
+实际发现并修复两个界面问题：真实数据被评审页无条件标成 Mock；场次目录两行文字
+被默认菜单高度裁切。新增真假模式单测与浏览器几何断言。完整截图有宿主机视口外
+绘制缺失，截图仅作为视口辅助证据，不伪称全页像素级验收；内容由 HTTP/DOM 另行检查。
+本批仅 3 条真实模型记录/10,391 tokens，1 次 ADAPT，无 QUOTE/JSON 修正，费用未核验。
+保留三个开发期浏览器失败记录（配置重复加载、图标按钮名、选择框点击定位）；均在
+改派/生成之前，未以反复生成刷通过。后端、Vite 已停止，原 Demo 8000 服务未动。
+Python 742 passed / 16 skipped；Web 208 passed；mocked Chromium 7 passed；
+真实浏览器 1 个完整场景 + 同一结果重启后的 2 次只读检查。build/lint/类型检查/Ruff/
+compileall/diff check 通过，保留 Ant Design/React 与包体大小警告。
+代码 5b3c0c1，调用/浏览器运行基于 15ce3a5 + 本地修改，成功尝试保存代码哈希。
+报告 `notes/reviews/A_REAL_MODEL_BROWSER_ACCEPTANCE_2026-11-03.json`，README 有完整命令。
+main 仍为 c7698c4，远端 CI 未核验，按用户要求不合并。
+下一批：完整上传→分析→复核的浏览器链路、独立复杂材料及纯归属提示语的文体改进；
+先定义可省略范围再改善生成，不直接删旧产物/放宽保真门禁；Windows 尚未新增验收。
+
+历史行动（2026-11-03，新鲜 UNKNOWN 复核与失败隔离）：
 原创暗灯档案室样本在调用前固定源文/标准答案/测试作者选择；真实分析得到
 UNKNOWN/null/confidence 0.4/PENDING，不注入或改写模型输出。实际 HTTP 验证未复核
 resume 409、UNKNOWN 直接确认 422，探测不改状态、零 Provider。脚本按固定作者设定

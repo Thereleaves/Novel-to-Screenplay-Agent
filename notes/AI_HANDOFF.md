@@ -7,7 +7,38 @@
 PR #48 已合并到 `main@c7698c4`，Git 祖先关系和文件树已验证；用户提供的截图显示
 PR Python/Web 均通过，无冲突。以下 10 月 28 日 PR 未创建的状态已过时，保留作历史。
 
-### 最新：新鲜 UNKNOWN 复核闭环与失败隔离通过，保持不合并（2026-11-03）
+### 最新：真实模型浏览器与重启读回通过，两项 UI 修复（2026-11-03）
+
+新增隔离 `serve_real_acceptance.py`（18000）与独立 Playwright 配置/Vite（15173），
+不用测试 Provider、route mock 或 release 门；显式 opt-in、单运行写权限、最多一个
+Provider 实例，每次浏览器尝试新建证据目录并保存代码哈希，自动重试为 0。
+
+新鲜 dark_archive 的分析仍由 TestClient 脚本完成；UNKNOWN/confidence 0.3/PENDING
+真实触发后，浏览器完成阻挡检查、改派陈砚、显式继续、显示剧本/3 角色本/报告和
+刷新一致性。改派是调用前固定的测试作者选择，不是模型推断或真人复核。
+后端停止后以只读模式重启，同一结果的两次浏览器读回通过；后一次覆盖最终布局修复。
+零写请求/零 Provider，DB SHA256 不变，API/保存结果/产物索引/文件一致。
+
+修复：评审页真实数据误标 Mock（按 USE_MOCK_API 显示，并测试真假两种模式）；
+场次目录默认高度裁切两行文字（自适应高度/换行，真实及模拟浏览器断言无垂直裁切）。
+保留三个开发期浏览器失败尝试：配置重复加载、图标按钮名称、选择框命中遮挡。
+这些都在业务写入/生成之前；成功后只做读回，没有多次生成刷成功。
+截图作视口辅助证据，宿主机 full-page 存在视口外绘制缺失，不宣称全页像素验收。
+
+Python **742 passed / 16 skipped**；Web **208 passed**；mocked Chromium **7 passed**；
+真实浏览器 **1 个完整场景 + 同一结果 2 次只读检查**；build/lint/类型/Ruff/compileall/
+diff check 通过。保留既有 React/Ant Design/包体警告，无新 Windows 验收或远端 CI 核验。
+本批 3 条真实模型记录/10,391 tokens，1 次 ADAPT，无 QUOTE/JSON 修正，费用未核验。
+代码 **5b3c0c1**；执行时是 15ce3a5 + 记录的本地修改，不能伪称最终干净提交实跑。
+专用后端和 Vite 已停止，原 Demo 服务未动。发布状态见 project_state。
+README 有启动/复核/重启只读的完整步骤；报告：
+[真实模型浏览器验收](reviews/A_REAL_MODEL_BROWSER_ACCEPTANCE_2026-11-03.json)。
+
+仍有纯“某人说”块/附带归属语，顺序报告保留 PARTIAL WARNING 与范围 INFO；不代表
+完整润色或任意小说稳定性。下一批完整上传→分析的浏览器接入、独立复杂材料、文体
+约束与生成质量；先定义可省略的纯提示语边界，不自动删旧产物、不合并 main。
+
+### 历史：新鲜 UNKNOWN 复核闭环与失败隔离通过，保持不合并（2026-11-03）
 
 新增原创暗灯档案室样本，调用前固定源文、expected 与测试作者选择。真实模型输出
 UNKNOWN/null/confidence 0.4/PENDING；复核前 resume 409，UNKNOWN 直接确认 422。

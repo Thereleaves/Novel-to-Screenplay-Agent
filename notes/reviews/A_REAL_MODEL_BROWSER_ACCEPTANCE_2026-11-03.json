@@ -3,7 +3,7 @@
   "owner": "A",
   "status": "REAL_MODEL_BROWSER_REVIEW_AND_RESTART_READBACK_PASS / TWO_UI_FIXES / NO_MAIN_MERGE",
   "base_commit": "15ce3a599859e995e177e82f365fbe1dd7f0e0ce",
-  "code_commit": "See project_state publication record",
+  "code_commit": "5b3c0c1374cc2b17a3bd3baf50cf2944dcd1e7f3",
   "branch": "codex/a-real-input-acceptance-20261029",
   "workdir": "data/real_acceptance/single-scene-pxzdzzyw",
   "changes": {
