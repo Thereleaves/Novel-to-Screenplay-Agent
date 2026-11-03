@@ -6,7 +6,14 @@
 
 # 0. Metadata
 
-最新增量（2026-11-03）：单章节上传现支持逐场分析→整批复核→多场景 resume→统一发布。
+最新增量（2026-11-03）：首个冻结双场原创样例已通过真实模型上传链路及 Linux Chromium
+只读验收（切场、刷新、完整 JSON 导出、跨场角色本）；5 次逻辑调用、零 repair，18 块、
+2 本角色本，报告保留 2 WARNING + 2 INFO。见 reviews/A_MULTI_SCENE_REAL_ACCEPTANCE_2026-11-03.json。
+尚不证明自然长章质量；逐场进度、强杀恢复、Windows 多场验收仍未完成。没有合并 main。
+最终回归 Python 883 passed / 16 skipped，Web 224 passed；lint/build/Ruff/compileall/diff check
+通过，远端 CI 未核验。临时只读服务已关闭。
+
+上一增量（2026-11-03）：单章节上传现支持逐场分析→整批复核→多场景 resume→统一发布。
 真实上传测试修复了发布器丢失源文件版本前缀的问题。双场成功、跨场重复台词独立 ID、
 共享角色、后场复核阻挡、后场归属/改编失败无半套发布，均由 HTTP/SQLite/文件加 fake
 Provider 验证。Python 876 passed / 16 skipped，Ruff/compileall/diff check 通过。
@@ -18,7 +25,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: MULTI_SCENE_UPLOAD_HTTP_TESTED_FAKE_PROVIDER / REAL_MODEL_ACCEPTANCE_PENDING
+status: TWO_SCENE_REAL_MODEL_AND_LINUX_BROWSER_READBACK_ACCEPTED / LONG_RUN_RECOVERY_PENDING
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK

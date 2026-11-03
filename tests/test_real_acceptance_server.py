@@ -10,6 +10,16 @@ from scripts.acceptance_upload import upload_write_allowed
 from scripts.serve_real_acceptance import validate_workdir, write_allowed
 
 
+def test_multi_scene_browser_sample_cannot_enable_writes(monkeypatch, tmp_path):
+    from scripts import serve_real_acceptance as server
+
+    monkeypatch.setattr(sys, "argv", ["server", "--execute", "--workdir", str(tmp_path)])
+    monkeypatch.setattr(server, "validate_workdir", lambda _: (tmp_path, {"sample": "archive_courtyard"}))
+    with pytest.raises(ValueError, match="read-only browser acceptance only"):
+        server.main()
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_server_default_does_not_start_or_require_credentials():
     result = subprocess.run(
         [sys.executable, "scripts/serve_real_acceptance.py"],

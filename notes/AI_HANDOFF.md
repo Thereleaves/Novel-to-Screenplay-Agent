@@ -4,6 +4,21 @@
 
 ## 当前结论
 
+### 最新：首个双场真实模型与浏览器只读验收（2026-11-03）
+
+冻结提交 d9c4683，原创 archive_courtyard（档案室 DAY→庭院 NIGHT）；一次 analyze
+三次逻辑调用、一次 resume 两次逻辑调用，零 repair，合计记录 15078 tokens。
+4 条台词、18 个剧本块、2 本各覆盖两场的全局角色本、1 份 passing 报告。
+重复“我记住了。”分别归苏晚/林澈，ID 独立；保留 2 WARNING + 2 INFO，未淡化覆盖边界。
+新增逐场 oracle 和 Linux Chromium 只读测试：双场切换/刷新/完整 JSON 导出/角色本
+通过，GET only、零 Provider；临时服务器已停。细节与本地证据 SHA 见
+reviews/A_MULTI_SCENE_REAL_ACCEPTANCE_2026-11-03.json。
+这不是自然长篇泛化或 Windows 多场验收；纯说话提示仍有冗余 ACTION。下一步优先
+明确长运行的逐场进度与孤立 RUNNING 恢复策略，再扩充长章/多场失败边界。
+不重跑选优，不合并 main，不把本地通过写成远端 CI 通过。
+最终 Python 883 passed / 16 skipped；Web 224 passed / 16 files；Ruff、Web lint、
+TypeScript/Vite build、compileall、diff check 均通过。现有 Starlette/AntD 与大包警告保留。
+
 ### 最新：多场景真实上传入口接通（2026-11-03）
 
 analysis_runner 不再限制单场景，仍限制单章节；独立的 reject_structure_review

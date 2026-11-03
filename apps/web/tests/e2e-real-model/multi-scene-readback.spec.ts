@@ -1,0 +1,83 @@
+/** Read-only UI acceptance of already persisted real-model two-scene output. */
+import { test, expect } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+import type { components } from '../../src/api/generated-schema'
+import { recordApiTraffic } from '../helpers/api-traffic'
+
+const workdir = fs.realpathSync(process.env.REAL_ACCEPTANCE_WORKDIR!)
+const identity = JSON.parse(fs.readFileSync(path.join(workdir, 'identity.json'), 'utf8'))
+type Results = components['schemas']['RunResultsResponse']
+
+test('two-scene real output survives selection, refresh and complete exports', async ({ page, request }, info) => {
+  test.skip(identity.sample !== 'archive_courtyard', 'Requires frozen two-scene fixture')
+  expect(process.env.REAL_ACCEPTANCE_MODE).toBe('readback')
+  const traffic = recordApiTraffic(page)
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  const api = 'http://127.0.0.1:18000'
+  const runPath = `/api/runs/${identity.run_id}`
+  const base = `/projects/${identity.project_id}`
+  const query = `?run=${encodeURIComponent(identity.run_id)}`
+  const saved = JSON.parse(fs.readFileSync(path.join(workdir, 'resume-results.json'), 'utf8')) as Results
+  try {
+    const response = await request.get(api + runPath + '/results')
+    expect(response.status()).toBe(200)
+    expect(await response.json()).toEqual(saved)
+    const screenplay = saved.screenplay!.content as components['schemas']['CanonicalScreenplay']
+    const report = saved.validation!.content as components['schemas']['ValidationReport']
+    expect(screenplay.scenes).toHaveLength(2)
+    expect(saved.rolebooks).toHaveLength(2)
+    expect(report.passed).toBe(true)
+    const snapshot = await (await request.get(api + runPath + '/structure')).json()
+    await page.goto(base + '/screenplay' + query)
+    const menus = page.locator('.screenplay-scene-menu .ant-menu-item')
+    await expect(menus).toHaveCount(2)
+    for (let i = 0; i < 2; i++) {
+      await menus.nth(i).click()
+      for (const block of screenplay.scenes[i].blocks) {
+        await expect(page.getByText(block.text, { exact: true }).first()).toBeVisible()
+      }
+      const screenshot = info.outputPath(`scene-${i + 1}.png`)
+      await page.screenshot({ path: screenshot, fullPage: true })
+      await info.attach(`scene-${i + 1}`, { path: screenshot, contentType: 'image/png' })
+    }
+    await page.reload()
+    await expect(menus).toHaveCount(2)
+    await menus.nth(1).click()
+    await expect(page.getByText('先等通知，还是不要拆。', { exact: true }).first()).toBeVisible()
+    await page.getByRole('button', { name: /导出剧本$/ }).click()
+    await page.locator('label').filter({ has: page.getByRole('radio', { name: 'JSON', exact: true }) }).click()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: /下载/ }).click(),
+    ])
+    const exportPath = info.outputPath('two-scene-screenplay.json')
+    await download.saveAs(exportPath)
+    const exported = JSON.parse(fs.readFileSync(exportPath, 'utf8'))
+    expect(exported.scenes.map((s: { blocks: { text: string }[] }) => s.blocks.map((b) => b.text)))
+      .toEqual(screenplay.scenes.map((s) => s.blocks.map((b) => b.text)))
+    expect(exported.export_context.validation.issues.map((i: { code: string }) => i.code))
+      .toEqual(report.issues.map((i) => i.issue_code))
+    await info.attach('two-scene-export', { path: exportPath })
+    await page.getByRole('menuitem', { name: '角色本' }).click()
+    for (const artifact of saved.rolebooks) {
+      const book = artifact.content as components['schemas']['Rolebook']
+      expect(book.scenes.map((s) => s.core.scene_order)).toEqual([0, 1])
+      const name = snapshot.structure.characters.find((c: { id: string }) => c.id === book.character_id).canonical_name
+      await page.getByRole('button', { name: new RegExp(name) }).click()
+      for (const scene of book.scenes) {
+        for (const line of scene.core.lines) {
+          await expect(page.getByText(line.text, { exact: true }).first()).toBeVisible()
+        }
+      }
+    }
+    await page.reload()
+    await expect(page.getByRole('button', { name: /林澈/ })).toBeVisible()
+    expect(await (await request.get(api + runPath + '/results')).json()).toEqual(saved)
+    expect(errors).toEqual([])
+    expect(traffic().filter((entry) => entry.method !== 'GET')).toEqual([])
+  } finally {
+    await info.attach('http-traffic.json', { body: Buffer.from(JSON.stringify(traffic(), null, 2)), contentType: 'application/json' })
+    await info.attach('page-errors.json', { body: Buffer.from(JSON.stringify(errors)), contentType: 'application/json' })
+  }
+})
