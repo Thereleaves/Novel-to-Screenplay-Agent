@@ -4,6 +4,18 @@
 
 ## 当前结论
 
+### 最新：多场景真实上传入口接通（2026-11-03）
+
+analysis_runner 不再限制单场景，仍限制单章节；独立的 reject_structure_review
+在逐场归属前拒绝结构级复核。原 normalization 继续要求段落完整覆盖且不重叠。
+真实 HTTP/SQLite/文件 + fake Provider 覆盖双场成功、跨场重复台词独立 ID、
+共享角色、后场复核阻挡整批、后场归属失败不发布结构、后场改编失败不发布结果。
+上传链路揭示并修复发布器的源文件路径错误：保留 v001_ 前缀，不能固定 spans.json。
+真实模型和多场景浏览器验收尚未执行；下一步先冻结双场样例/预期再做有界调用。
+无共享 schema/OpenAPI 变更，不合并 main。
+最终 Python 876 passed / 16 skipped；Ruff、compileall、diff check 通过，只有既有
+Starlette 弃用警告。Web 未改未重跑，远端 CI 未核验。
+
 ### 最新：多场景 resume 后台接线（2026-11-03）
 
 严格多场景预检→逐场执行→统一发布已接生产 resume。每场前核对 claim，失效则

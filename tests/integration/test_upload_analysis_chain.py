@@ -167,28 +167,127 @@ def test_upload_to_persisted_results(env, review):
         assert restored.screenplay_artifact_id == results["screenplay"]["artifact_id"]
 
 
-@pytest.mark.parametrize("scene_count", [0, 2])
-def test_unsupported_scene_count_never_calls_dialogue_or_publishes(env, scene_count):
+def test_empty_scenes_never_calls_dialogue_or_publishes(env):
     client, provider, _ = env
-    provider.scenes = scene_count
+    provider.scenes = 0
     pid, _ = upload(client)
     rid = start(client, pid)
     status = settled(client, rid)
     assert status["status"] == "FAILED"
-    assert status["error"]["code"] == (
-        "ANALYZE_SINGLE_SCENE_REQUIRED" if scene_count else "VS1A_STRUCTURE_NORMALIZATION_FAILED"
-    )
+    assert status["error"]["code"] == "VS1A_STRUCTURE_NORMALIZATION_FAILED"
     assert provider.calls == ["EXTRACT_STRUCTURE"]
     no_artifacts(rid)
 
 
-def test_structure_review_fails_explicitly(env):
+@pytest.mark.parametrize("scenes", [1, 2])
+def test_structure_review_fails_explicitly(env, scenes):
     client, provider, _ = env
     provider.character_confidence = 0.3
+    provider.scenes = scenes
     pid, _ = upload(client)
     rid = start(client, pid)
     status = settled(client, rid)
     assert status["error"]["code"] == "ANALYZE_STRUCTURE_REVIEW_UNSUPPORTED"
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+    no_artifacts(rid)
+
+
+@pytest.mark.parametrize("failure_stage", [None, "ATTRIBUTE_DIALOGUE", "ADAPT_SCENE"])
+@pytest.mark.parametrize("review", [False, True])
+def test_multi_scene_upload_review_resume(env, monkeypatch, failure_stage, review):
+    client, _, _ = env
+
+    class MultiProvider(UploadProvider):
+        async def generate_json(self, **kwargs):
+            stage = kwargs["stage"]
+            if stage == failure_stage and self.calls.count(stage) == 1:
+                self.calls.append(stage)
+                raise RuntimeError("private provider failure")
+            if stage == "ADAPT_SCENE":
+                self.adapt_payload = self.outputs[self.calls.count(stage)]
+            return await super().generate_json(**kwargs)
+
+    provider = MultiProvider()
+    provider.scenes = 2
+    provider.review = review
+    monkeypatch.setattr(single_scene_runner, "_default_provider_factory", lambda: provider)
+    # Deliberate repeated text: separate scene/line IDs must survive end to end.
+    pid, _ = upload(client, '林澈在巷口说：“你来了。”\n\n林澈走到门口，又说：“你来了。”')
+    rid = start(client, pid)
+    status = settled(client, rid)
+    assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE", "ATTRIBUTE_DIALOGUE"]
+    if failure_stage == "ATTRIBUTE_DIALOGUE":
+        assert status["status"] == "FAILED"
+        no_artifacts(rid)
+        return
+    assert status["status"] == ("WAITING_REVIEW" if review else "PENDING"), status
+    snapshot = client.get(f"/api/runs/{rid}/structure").json()
+    story = snapshot["structure"]
+    assert len(story["scenes"]) == len(story["dialogues"]) == 2
+    assert len({line["id"] for line in story["dialogues"]}) == 2
+    assert len({line["speaker_id"] for line in story["dialogues"]}) == 1
+    if review:
+        for index, line in enumerate(story["dialogues"]):
+            # Even after approving the first scene, the second blocks all ADAPT.
+            assert client.post(f"/api/runs/{rid}/resume").status_code == 409
+            snapshot = client.get(f"/api/runs/{rid}/structure").json()
+            accepted = client.post(f"/api/runs/{rid}/reviews/{line['id']}/accept", json={
+                "decision_id": f"decision:multi:{index}", "action": "CONFIRM",
+                "expected_structure_artifact_id": snapshot["artifact_id"],
+                "expected_speaker_id": line["speaker_id"],
+            })
+            assert accepted.status_code == 200, accepted.text
+        story = client.get(f"/api/runs/{rid}/structure").json()["structure"]
+    provider.outputs = [{
+        "source_scene_id": scene["id"], "blocks": [{
+            "block_type": "SCENE_HEADING", "text": "EXT. 巷口 - NIGHT",
+            "source_span_ids": scene["source_span_ids"], "transformation_type": "PARAPHRASE",
+        }, *[{
+            "block_type": "DIALOGUE", "line_id": line["id"], "speaker_id": line["speaker_id"],
+            "text": line["text"], "confidence": line["confidence"],
+            "source_span_ids": line["source_span_ids"], "transformation_type": "QUOTE",
+        } for line in story["dialogues"] if line["scene_id"] == scene["id"]]],
+    } for scene in story["scenes"]]
+    assert client.post(f"/api/runs/{rid}/resume").status_code == 202
+    final = settled(client, rid)
+    assert provider.calls[-2:] == ["ADAPT_SCENE", "ADAPT_SCENE"]
+    results = client.get(f"/api/runs/{rid}/results").json()
+    if failure_stage == "ADAPT_SCENE":
+        assert final["status"] == "FAILED", final
+        assert results["screenplay"] is None and results["rolebooks"] == []
+        assert results["validation"] is None
+        with get_session() as session:
+            assert all(a.type == "structure" for a in session.scalars(
+                select(Artifact).where(Artifact.project_id == pid)))
+        return
+    assert final["status"] == "COMPLETED", final
+    scenes = results["screenplay"]["content"]["scenes"]
+    assert [scene["source_scene_id"] for scene in scenes] == [s["id"] for s in story["scenes"]]
+    assert [b["line_id"] for s in scenes for b in s["blocks"] if b["block_type"] == "DIALOGUE"] == [
+        line["id"] for line in story["dialogues"]]
+    assert len(results["rolebooks"]) == 1
+    assert results["validation"]["content"]["passed"]
+    with get_session() as session:
+        assert load_run(session, rid).screenplay_artifact_id == results["screenplay"]["artifact_id"]
+
+
+def test_overlapping_analysis_stops_before_dialogue(env, monkeypatch):
+    client, _, _ = env
+
+    class OverlappingProvider(UploadProvider):
+        async def generate_json(self, **kwargs):
+            result = await super().generate_json(**kwargs)
+            if kwargs["stage"] == "EXTRACT_STRUCTURE":
+                result.scenes.append(result.scenes[0].model_copy(deep=True))
+            return result
+
+    provider = OverlappingProvider()
+    provider.review = False
+    monkeypatch.setattr(single_scene_runner, "_default_provider_factory", lambda: provider)
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    status = settled(client, rid)
+    assert status["error"]["code"] == "VS1A_STRUCTURE_NORMALIZATION_FAILED"
     assert provider.calls == ["EXTRACT_STRUCTURE"]
     no_artifacts(rid)
 

@@ -1,5 +1,5 @@
 {
-  "status": "MULTI_SCENE_RESUME_HTTP_TESTED_UPLOAD_ANALYSIS_STILL_SINGLE_SCENE",
+  "status": "MULTI_SCENE_UPLOAD_HTTP_TESTED_FAKE_PROVIDER",
   "baseline": "main@280281bd979e475075db50bc1f8303f88580bdee",
   "implemented": {
     "entrypoint": "packages.agent.multi_scene_plan.build_multi_scene_plan",
@@ -23,20 +23,20 @@
     "completion_proposed": "COMPLETED only for the explicit input plan, never proof an entire novel has been processed."
   },
   "not_yet_implemented": [
-    "Multi-scene runtime/checkpoint and per-scene progress persistence",
+    "Per-scene progress/checkpoint persistence",
     "Explicit recovery of orphaned RUNNING checkpoints after process death",
-    "Upload analysis multi-scene enablement and real end-to-end acceptance",
+    "Real-model upload multi-scene end-to-end acceptance",
     "Frontend multi-scene progress and failed-scene display",
     "Real-model multi-scene acceptance"
   ],
   "compatibility": {
-    "production_resume": "Branches to strict multi-scene execution for valid non-overlapping multi-scene structures; existing single-scene path retained. Upload analysis still enforces single_scene_only.",
+    "production_resume": "Upload analysis attributes every scene in one chapter; structure-level review still rejects before dialogue calls. Resume branches to strict multi-scene execution for valid non-overlapping structures; existing single-scene path retained.",
     "shared_schema_and_openapi": "Unchanged",
     "existing_artifacts": "Unchanged",
     "no_automatic_merge": true
   },
   "next_batch": [
-    "Audit upload analysis scene attribution and explicitly enable multi-scene analysis with integration tests.",
+    "Freeze a two-scene source/oracle and run bounded real-model upload acceptance.",
     "Add browser multi-scene progress/selection and one bounded real-model acceptance.",
     "Design explicit recovery for orphaned RUNNING jobs; never auto-retry them on restart."
   ],

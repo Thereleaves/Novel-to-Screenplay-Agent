@@ -1,4 +1,4 @@
-"""Strict multi-scene publication boundary; production HTTP remains single-scene."""
+"""Strict multi-scene publication boundary for production resume."""
 from __future__ import annotations
 
 import json
@@ -68,7 +68,7 @@ def publish_multi_scene_candidate(
             raise ValueError
         story = StoryStructure.model_validate(payload)
         spans = [SourceSpan.model_validate(value) for value in json.loads(
-            Path(source.text_path).with_name("spans.json").read_text(encoding="utf-8"),
+            Path(source.text_path.replace("normalized.txt", "spans.json")).read_text(encoding="utf-8"),
         )]
         preclaim = state.model_copy(update={"lifecycle_status": RunLifecycleStatus.PENDING})
         plan = build_multi_scene_plan(

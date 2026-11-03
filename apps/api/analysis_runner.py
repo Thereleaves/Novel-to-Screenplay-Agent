@@ -105,7 +105,7 @@ async def _run_analysis(state: AgentState, data_dir: str) -> None:
         code = "ANALYZE_EXECUTION_FAILED"
         result = await run_vs1a(
             provider, spans, chapter_id=f"chapter:{state.project_id}:0001",
-            state=state, single_scene_only=True,
+            state=state, reject_structure_review=True,
         )
         structure = result.story_structure
         if structure is None:
