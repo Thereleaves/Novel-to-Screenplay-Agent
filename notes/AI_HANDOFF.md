@@ -4,6 +4,17 @@
 
 ## 当前结论
 
+### 最新：PR #49 已合并，多场景离线预检（2026-11-03）
+
+main@280281b 包含 56d331f，祖先关系和文件树已核验；下方“待用户提交 PR”已过时。
+当前新分支 codex/a-multi-scene-plan-20261103 基于该 main，原工作区不动。
+新增 multi_scene_plan：固定版本、源文顺序、引用检查、全批复核门禁，纯离线零调用。
+同段跨场景/范围重叠暂拒绝；生产 resume 仍只支持单场景，不改 Domain/API/DB。
+设计 contracts/multi_scene_execution_v0.1.json 提议顺序执行、全成功才原子发布，
+后场失败不能发布半份成果。下一批先做离线编排失败矩阵，再接持久化和 HTTP。
+本轮 Python 837 passed / 16 skipped，新增 18 项；Ruff/diff check 通过，零模型，
+Web 未改未重跑。远端 CI 未核验。
+
 ### 最新：两项真实覆盖完成，可提交 PR（2026-11-03）
 
 在 f3abf4a 干净工作树各跑一次 repeated_reply / written_quote 分析与生成，

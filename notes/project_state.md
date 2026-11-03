@@ -12,23 +12,23 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: BOUNDED_REPEAT_AND_WRITTEN_QUOTE_ACCEPTANCE_PASS / READY_TO_SUBMIT_PR / DO_NOT_MERGE
+status: PR49_MERGED / MULTI_SCENE_OFFLINE_PREFLIGHT / PRODUCTION_STILL_SINGLE_SCENE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: SEE_FEATURE_HEAD_FOR_PREFIX_ORDER_GUARD
+  code_commit: SEE_MULTI_SCENE_FEATURE_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-real-input-acceptance-20261029
-  inspected_commit: c7698c4
+  working_branch: codex/a-multi-scene-plan-20261103
+  inspected_commit: 280281b
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-real-input-acceptance-20261029
-  pr_status: NOT_CREATED_FOR_ACCEPTANCE_BRANCH / NO_MAIN_MERGE
+  remote_branch: codex/a-multi-scene-plan-20261103
+  pr_status: PR49_MERGED / NEW_MULTI_SCENE_BRANCH_NO_PR
   pr_query_status: CONNECTOR_REPO_404 / REMOTE_CI_UNVERIFIED
   pr_creation: BLOCKED_CONNECTOR_REPO_404_AND_GH_UNAUTHENTICATED
   a2_ready: true
@@ -911,6 +911,21 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，PR #49 后多场景第一批）：
+远端 main@280281b 已包含 56d331f，祖先关系与文件树核验通过。旧 PR 未提交/禁止
+该 PR 合并等历史状态不再代表当前；本轮不自动合并新分支，远端 CI 未重新核验。
+从该 main 新建 codex/a-multi-scene-plan-20261103，新增离线多场景预检，不接生产。
+固定结构版本，按源文坐标排序；拒绝重复 ID、跨文档/重叠范围、无效 cast/台词/
+证据引用；任一场景 PENDING、UNKNOWN 或 checkpoint 待复核都阻挡整批。
+返回不可变 ID 计划，不复制原文到诊断，不修改输入、不调用模型、不生成/发布产物。
+范围限制：同段跨场景暂拒绝，READY 不证明语义保真/源文全覆盖；存储项目归属仍
+须由后续调用方核验。生产单场景 resume 数量限制保持不变，不能声称多场景可运行。
+设计边界见 contracts/multi_scene_execution_v0.1.json：第一版顺序执行，任一失败
+不发布半份结果，全场验证后统一聚合和原子发布；调度/聚合/持久化尚待实现。
+下一批先做离线顺序编排和后场失败测试，再接 claim/发布/HTTP，最后前端与真实验收。
+本轮全量 Python 837 passed / 16 skipped，新增预检 18 项；Ruff/diff check 通过，
+无模型调用，Web 未改未重跑。初次 Ruff pairwise 提示已修正，既有 Starlette 警告保留。
 
 最新行动（2026-11-03，PR 前两项真实覆盖收尾）：
 在干净 f3abf4a 上执行预先固定的 repeated_reply / written_quote 两份原创样本，

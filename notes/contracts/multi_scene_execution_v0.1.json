@@ -1,0 +1,43 @@
+{
+  "status": "INTERNAL_PLAN_ONLY_NOT_PRODUCTION_ENABLED",
+  "baseline": "main@280281bd979e475075db50bc1f8303f88580bdee",
+  "implemented": {
+    "entrypoint": "packages.agent.multi_scene_plan.build_multi_scene_plan",
+    "io": false,
+    "model_calls": 0,
+    "publication": false,
+    "returns": "Frozen run/project/structure-version identifiers, ordered per-scene ID references, whole-run pending-review set",
+    "ready_meaning": "Structurally valid plan only; not semantic approval or permission to publish"
+  },
+  "first_iteration_policy": {
+    "input": "One exact persisted structure version and one source document; caller must verify project ownership in storage.",
+    "scene_order": "Source chapter/paragraph coordinates, not lexical scene IDs or supplied scene array order.",
+    "scene_boundaries": "Nonempty, disjoint paragraph ranges. Shared paragraphs or overlapping ranges are rejected, not silently split.",
+    "dialogue_order": "Retain canonical dialogue order within each scene; no text-based deduplication or automatic speaker inference.",
+    "characters": "Reuse global canonical IDs; require each character speaker in the scene cast.",
+    "review": "Any checkpoint pending ID, PENDING line or UNKNOWN speaker blocks the whole run before model calls.",
+    "execution_proposed": "Sequential scene execution; bounded per-scene QUOTE repair only, no automatic scene retries.",
+    "failure_proposed": "Stop on first failure; retain diagnostics but publish no partial new screenplay/rolebooks/report set.",
+    "publication_proposed": "Aggregate all verified scene candidates; recheck claim and structure version; publish one complete atomic result set.",
+    "completion_proposed": "COMPLETED only for the explicit input plan, never proof an entire novel has been processed."
+  },
+  "not_yet_implemented": [
+    "Multi-scene runtime/checkpoint and per-scene progress persistence",
+    "Executing scene slices without losing global identity and whole-run review gates",
+    "Cross-scene aggregation and global validation",
+    "Atomic aggregate publication and interruption/restart policy",
+    "Frontend multi-scene progress and failed-scene display",
+    "Real-model multi-scene acceptance"
+  ],
+  "compatibility": {
+    "production_resume": "Still rejects multi-scene inputs; existing single-scene path unchanged.",
+    "shared_schema_and_openapi": "Unchanged",
+    "existing_artifacts": "Unchanged",
+    "no_automatic_merge": true
+  },
+  "next_batch": [
+    "Add offline sequential orchestration with explicit per-scene outcomes and bounded calls.",
+    "Test later-scene failure leaves no publishable aggregate; earlier verified candidates remain diagnostics only.",
+    "Only after those tests, extend persistence claim/publication and production HTTP integration."
+  ]
+}
