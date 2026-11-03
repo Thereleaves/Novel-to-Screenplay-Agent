@@ -1,0 +1,20 @@
+{
+  "notice": "Original synthetic acceptance material. Fixed before model calls; local oracle only, never sent to Provider.",
+  "scene_count": 1,
+  "characters": ["谢宁", "方禾"],
+  "location": "库房",
+  "time_of_day": "DAY",
+  "spoken_lines": [
+    {"text": "先把标签写好。", "speaker": "谢宁"},
+    {"text": "知道了。", "speaker": "方禾"},
+    {"text": "现在把箱盖合上。", "speaker": "谢宁"},
+    {"text": "知道了。", "speaker": "方禾"}
+  ],
+  "inner_voice_lines": [],
+  "manual_checks": [
+    "保留两条文字相同但 line_id 不同的知道了，不合并、不漏写。",
+    "第一条知道了之后才写日期、等墨干、贴标签，再按四角。",
+    "合盖命令之后先放笔、收短盖、折长盖，第二条知道了之后才贴胶带。",
+    "扣笔帽发生在贴胶带之后；标签未重贴、纸箱未移动、两人未离开。"
+  ]
+}

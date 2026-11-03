@@ -25,6 +25,7 @@ SAMPLES = {
     "rainy_archive": SOURCE,
     "repair_shop": SOURCE.parent / "repair_shop_20261102.txt",
     "greenhouse": SOURCE.parent / "greenhouse_20261102.txt",
+    "packing_room": SOURCE.parent / "packing_room_20261103.txt",
 }
 
 
@@ -154,6 +155,12 @@ def main() -> int:
         ).hexdigest(),
         "normalizer_sha256": hashlib.sha256(
             (ROOT / "packages/agent/screenplay_normalization.py").read_bytes(),
+        ).hexdigest(),
+        "source_order_plan_sha256": hashlib.sha256(
+            (ROOT / "packages/prompts/source_order_plan.py").read_bytes(),
+        ).hexdigest(),
+        "source_order_validator_sha256": hashlib.sha256(
+            (ROOT / "packages/agent/validation/source_order.py").read_bytes(),
         ).hexdigest(),
         "system_message_sha256": hashlib.sha256(
             screenplay_prompt.SYSTEM_MESSAGE.encode("utf-8"),

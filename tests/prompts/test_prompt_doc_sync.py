@@ -41,7 +41,7 @@ DRIFT_MSG = (
         (
             REPO_ROOT / "notes" / "prompts" / "screenplay_generate_v0.1.md",
             screenplay_asset,
-            "screenplay_generate@v0.1.4",
+            "screenplay_generate@v0.1.6",
         ),
     ],
     ids=["structure_extract", "dialogue_attribute", "screenplay_generate"],

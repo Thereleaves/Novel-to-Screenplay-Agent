@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.4`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.6`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -144,7 +144,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1.4"
+    assert asset.PROMPT_VERSION == "v0.1.6"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -152,7 +152,7 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.4"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.6"
 
 
 def test_inner_voice_linkage_and_quote_instructions_are_explicit() -> None:
@@ -170,6 +170,29 @@ def test_action_order_is_required_even_when_labels_are_correct():
     assert "命令后的执行、问话后的反应不能提前" in asset.SYSTEM_MESSAGE
     assert "正确示例必须按原叙事顺序输出" in asset.SYSTEM_MESSAGE
     assert "也可以按原叙事顺序输出" not in asset.SYSTEM_MESSAGE
+
+
+def test_order_plan_instruction_never_excuses_omission_or_deleting_real_actions():
+    assert "不要把它前后的动作合并到同一个块" in asset.SYSTEM_MESSAGE
+    assert "这不是允许漏写" in asset.SYSTEM_MESSAGE
+    assert "不删除动作" in asset.SYSTEM_MESSAGE
+    assert "不能把对白后的“某人说”移到对白前" in asset.SYSTEM_MESSAGE
+
+
+def test_source_order_plan_is_derived_from_exact_input_not_added_story(scene, cast, dialogues, spans):
+    payload = user_payload(build(scene, cast, dialogues, spans))
+    plan = payload["source_order_plan"]
+    assert {
+        paragraph["source_span_id"]: "".join(s["text"] for s in paragraph["segments"])
+        for paragraph in plan["paragraphs"]
+    } == {s.id: s.normalized_text for s in spans}
+    located = {
+        s["line_id"] for paragraph in plan["paragraphs"] for s in paragraph["segments"]
+        if s["kind"] == "INPUT_LINE"
+    }
+    unresolved = {item["line_id"] for item in plan["unanchored_lines"]}
+    assert not located & unresolved
+    assert located | unresolved == {line.id for line in dialogues}
 
 
 def test_model_tier_is_a_real_provider_tier() -> None:
@@ -216,6 +239,7 @@ def test_payload_top_level_keys(scene, cast, dialogues, spans) -> None:
         "cast",
         "dialogues",
         "source_spans",
+        "source_order_plan",
     }
     assert payload["target_format"] == "short_drama"
     assert payload["schema_version"] == "0.1"
