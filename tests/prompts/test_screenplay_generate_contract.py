@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.6`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.7`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -28,6 +28,24 @@ from packages.infra.llm import ModelTier
 from packages.prompts import screenplay_generate_v0_1 as asset
 
 DOC = "proj_golden"
+
+
+@pytest.mark.parametrize("required_rule", [
+    "与该台词已确认的 speaker_id 一致时",
+    "不得省略绑定 line_id 的块",
+    "无法确认上述条件时保留，不猜测代词指代",
+    "不能删除否定、疑问或被引用的提示语",
+    "许宁对另外两人说：",
+    "黑暗里有人说：",
+    "周岑看清锁扣，对另外两人说：",
+    "即使人工已指定 speaker_id",
+    "不确定是否冗余时优先保留原文",
+])
+def test_conservative_cue_policy_is_delivered_to_model(required_rule):
+    # Prompt contract only: this does not prove that a live model follows it.
+    assert required_rule in asset.SYSTEM_MESSAGE
+
+
 SCENE_ID = "scene:proj_golden:0002"
 C1 = "char:proj_golden:0001"
 C2 = "char:proj_golden:0012"
@@ -144,7 +162,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1.6"
+    assert asset.PROMPT_VERSION == "v0.1.7"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -152,7 +170,7 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.6"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.7"
 
 
 def test_inner_voice_linkage_and_quote_instructions_are_explicit() -> None:

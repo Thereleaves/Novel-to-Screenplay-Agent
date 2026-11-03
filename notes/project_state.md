@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: GUARDED_LOCAL_EXPORT_AND_REAL_RESULT_DOWNLOADS_PASS / PRESENTATION_PARTIAL / DO_NOT_MERGE
+status: CONSERVATIVE_CUE_POLICY_UPDATED / LIVE_STYLE_VALIDATION_PENDING / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: c7869a54413143d81a2cd4e838956515b24db6fe
+  code_commit: SEE_FEATURE_BRANCH_HEAD_FOR_CUE_POLICY_V017
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -911,6 +911,21 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，提示语保真边界修订）：
+screenplay_generate 升为 v0.1.7，文档与运行时同步。仅明确归属相邻已确认
+CHARACTER 台词且 speaker_id 一致的裸言说提示可省略；不能删除绑定台词块。
+受话人、环境、未知身份、否定、被引用文字、动作和声调必须保留，不猜代词指代。
+更正下文历史分析：dark_archive_browser 的块 3“对另外两人”和块 7“黑暗里有人”
+并非纯冗余；块 11 也有动作/受话人，不应把删除这些块作为文体成功标准。
+无输入/旧产物清理、schema/API 变化或 repair 扩容。新增 17 项提示词与无损切片
+回归；不把字符串断言或 fake Provider 测试冒称真实模型效果。
+本轮 Python 785 passed / 16 skipped；Ruff、compileall、diff check 通过。
+初次 focused 测试缺失旧“不删除动作”保护措辞，已恢复；首次全量有两处版本断言
+仍为 v0.1.6，已同步至 v0.1.7 后重跑全量通过。历史 repair 输入夹具仍保留旧版本。
+本轮模型调用 0，Web 未改且未重跑；远端 CI 未核验。
+下一步：固定独立复杂输入与验收预期，再执行有界真实生成，逐项检查信息保留、
+动作先后和纯提示语处理；保留失败证据。旧导出验收仍有效，main 不合并。
 
 最新行动（2026-11-03，本地导出入口与真实产物下载验收）：
 接通剧本页/角色本页原来的空按钮，复用并加固对照视图既有 ExportPanel。角色本页

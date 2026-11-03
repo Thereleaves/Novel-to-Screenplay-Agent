@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.6`` runtime asset（B-owned，A 集成修订）。
+"""``screenplay_generate@v0.1.7`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -36,7 +36,7 @@ from packages.domain import (
 from packages.prompts.source_order_plan import build_source_order_plan
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1.6"
+PROMPT_VERSION = "v0.1.7"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -93,10 +93,17 @@ source_order_plan 是从原文精确切片得到的辅助材料，不是已经�
 INPUT_LINE 的 speaker_type、speaker_id、confidence 仍以 dialogues 为准，内心话
 仍为绑定 line_id 的 ACTION。SOURCE_TEXT 中的独立引号、纯“他说”等提示语不必
 机械生成空洞 ACTION；若删改提示语/引号/正文，按实际情况标注 PARAPHRASE。
-只有角色名/代词加“说、问、答”等言说词的纯归属提示，不单独输出 ACTION；角色归属
-已由绑定台词的 speaker_id 表达。尤其不能把对白后的“某人说”移到对白前。
-这条省略规则不包括动作、神态、声调或反应，例如“低声问”“转身说”“说完放下杯子”
-必须保留对应信息和原位置；同一片段中混有提示语和动作时只处理提示语，不删除动作。
+仅当提示语只含明确角色名/已明确指代的代词与裸言说词（如“许宁说：”），且它确实
+归属相邻的 CHARACTER 台词、与该台词已确认的 speaker_id 一致时，才可省略独立
+归属提示块；不得省略绑定 line_id 的块。无法确认上述条件时保留，不猜测代词指代。
+尤其不能把对白后的“某人说”移到对白前，也不能删除否定、疑问或被引用的提示语。
+受话人、环境、身份不确定性、动作、神态、声调和反应不是纯归属信息，必须保留：
+“许宁对另外两人说：”含受话人；“黑暗里有人说：”含环境和未知说话者；
+“周岑看清锁扣，对另外两人说：”同时含动作和受话人，均不能整块省略。
+即使人工已指定 speaker_id，也不能据此抹掉原文“有人”“无法分辨”的叙述信息。
+“低声问”“转身说”“说完放下杯子”“没有说”也不是可删除的纯归属提示。
+混合片段不删除动作，可保持原文，或仅改写确实冗余的归属措辞；保留其余信息及原位置，改写后
+如实标注 PARAPHRASE，不得继续标 QUOTE。不确定是否冗余时优先保留原文。
 保留所有影响事件的动作、反应和环境信息，不可为避开顺序校验而删除动作或改成模糊短句。
 unanchored_lines 表示重复、缺失或重叠等无法精确定位的输入台词；这不是允许漏写，
 仍须依据 source_spans 核对其位置，无法判断时不得猜测其前后事件。

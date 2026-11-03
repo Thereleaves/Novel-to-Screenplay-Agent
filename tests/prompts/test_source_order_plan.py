@@ -112,3 +112,19 @@ def test_overlapping_occurrences_of_one_text_are_ambiguous():
     plan = build_source_order_plan([line("aaa")], [source])
     assert len(plan["unanchored_lines"]) == 1
     assert_lossless(plan, [source])
+
+
+@pytest.mark.parametrize("cue", [
+    "许宁说：", "许宁对另外两人说：", "黑暗里有人说：",
+    "周岑看清锁扣，对另外两人说：", "她低声问：",
+    "她转身说：", "她没有说：", "纸上写着许宁说：",
+])
+def test_speech_cues_remain_lossless_input_not_automatic_cleanup(cue):
+    source = span(cue + "“先别动箱子。”")
+    dialogue = line("先别动箱子。")
+    before = source.model_dump(), dialogue.model_dump()
+    plan = build_source_order_plan([dialogue], [source])
+    assert_lossless(plan, [source])
+    assert plan["paragraphs"][0]["segments"][0]["text"] == cue + "“"
+    assert plan["unanchored_lines"] == []
+    assert before == (source.model_dump(), dialogue.model_dump())
