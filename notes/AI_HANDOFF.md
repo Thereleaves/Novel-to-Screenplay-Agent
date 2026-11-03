@@ -22,7 +22,8 @@ HTTP + test-only Provider 验证顺序失败无新剧本/角色本/报告，QUOT
 也没有第三次调用；成功结果能读回范围提示/未对齐警告。
 
 Python **693 passed / 16 skipped**；Ruff/compileall/diff check 通过。无新真实模型、
-Windows/浏览器验收，远端 CI 未核验。本轮发布状态见 project_state。
+Windows/浏览器验收，远端 CI 未核验。代码 e873ae2 已通过 SSH 推送至原功能分支，
+没有合并 main；本次没有创建 PR。当前发布状态见 project_state。
 契约修订为 v0.1.2，文件路径不变。报告和复跑命令：
 [顺序门禁回放](reviews/A_SOURCE_ORDER_GUARD_2026-11-03.json)。
 下一步：新门禁下定向真实生成验收，保留失败证据并人工核对未知改写；必要时改善

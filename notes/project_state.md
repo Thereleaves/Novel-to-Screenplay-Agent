@@ -18,8 +18,8 @@ repository:
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: SOURCE_ORDER_GUARD_LOCAL_PENDING_PUSH
-  code_commit: PENDING_SOURCE_ORDER_GUARD_COMMIT
+  push_status: SOURCE_ORDER_GUARD_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: e873ae2918baba8205b48f40ed4cebc3015e3fcc
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -923,7 +923,8 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 Ruff/compileall/diff check 通过。无新付费模型、浏览器/Windows 或远端 CI 验收。
 契约 v0.1.2；详情 `notes/reviews/A_SOURCE_ORDER_GUARD_2026-11-03.json`。
 下一步：在新门禁下做新鲜真实生成与逐段顺序核对，处理未对齐改写/生成分块质量；
-维持不合并，不通过放宽规则或无限重试获取通过结果。本轮提交/推送状态见 Metadata。
+维持不合并，不通过放宽规则或无限重试获取通过结果。代码 e873ae2 已通过 SSH 推送
+至原功能分支；本次没有执行 main 合并、创建 PR 或远端 CI 核验。
 
 历史行动（2026-11-03，新鲜真实验收）：
 三份原样本在 1e11d93 上分析/生成/发布/新进程读回均通过；人工发现两份存在动作
