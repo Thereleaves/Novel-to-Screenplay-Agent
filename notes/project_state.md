@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: SOURCE_ORDER_PLAN_V016 / FOUR_FRESH_EVENT_ORDER_CHECKS_PASS / PRESENTATION_PARTIAL / DO_NOT_MERGE
+status: FRESH_UNKNOWN_REVIEW_CLOSED / INJECTED_FAILURE_ISOLATED / PRESENTATION_PARTIAL / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: SOURCE_ORDER_PLAN_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: f6bf97f3dbb630e0a2854b6c88fa39cdb0ed32b2
+  push_status: REVIEW_FAILURE_ACCEPTANCE_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: 22a4970341888283bdfecb484dd4a2cfc5eee014
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -912,7 +912,29 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-03，源文辅助分块与新鲜真实验收）：
+最新行动（2026-11-03，新鲜 UNKNOWN 复核与失败隔离）：
+原创暗灯档案室样本在调用前固定源文/标准答案/测试作者选择；真实分析得到
+UNKNOWN/null/confidence 0.4/PENDING，不注入或改写模型输出。实际 HTTP 验证未复核
+resume 409、UNKNOWN 直接确认 422，探测不改状态、零 Provider。脚本按固定作者设定
+将测试台词改派陈砚，仅用于原创样本，不能宣称原文可推断或真人已验收。
+相同决定重放一致，不同内容复用 ID/旧结构版本均 409；只有一条持久化回执。
+确认后保持 ADAPT/PENDING，显式 resume 才真实生成；产出 1 剧本/3 角色本/1 报告。
+原 line ID/正文/证据/置信度和其他台词不变，角色本包含正确改派台词。
+另起库房样本真实分析后注入本地 ADAPT 故障，FAILED/VS1B_PROVIDER_FAILED，
+零 ADAPT 网络调用、零结果索引/文件，重复 resume 拒绝，原始异常标记不外泄。
+两份新进程只读 SQLite + GET/results 读回与存储一致，全部文件/DB 哈希不变。
+共 5 条真实模型记录/15,642 tokens，无 QUOTE/JSON 修正，费用未核验。
+Python 733 passed / 16 skipped；Ruff/compileall/diff check 通过。前端未改、未重跑，
+无新 Windows/真实模型浏览器验收；历史 Web/Chromium 数字不能算本批结果。
+11 个生成块逐段对照关键事件顺序未发现错误，但纯归属提示语仍残留，报告保留
+SOURCE_ORDER_PARTIAL WARNING/scope INFO，不能宣称完整润色/语义保真。
+代码 22a4970；真实调用是 d77a01b + 已记录的本地修改，不伪称干净提交实跑。
+报告 `notes/reviews/A_REVIEW_FAILURE_ACCEPTANCE_2026-11-03.json`；README 增完整复跑步骤。
+最新远端 main 仍为 c7698c4，PR/远端 CI 未核验，继续不合并。
+下一批：真实模型结果的浏览器复核/刷新读回验收、独立复杂文本和文体改善；
+不自动确认真实用户的不确定台词，不放宽守卫，不扩为多场景/整本。
+
+历史行动（2026-11-03，源文辅助分块与新鲜真实验收）：
 新增 lossless source_order_plan：只对唯一精确且非重叠的输入台词标注边界，
 不猜重复/缺失/重叠台词位置，切片拼接恢复原文；Prompt 内部输入扩一键。
 先测试 v0.1.5 三份，再依据纯归属提示提前问题升级 v0.1.6；v0.1.6 新跑三份原样本

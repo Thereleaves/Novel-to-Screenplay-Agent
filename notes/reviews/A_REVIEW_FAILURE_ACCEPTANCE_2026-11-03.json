@@ -4,7 +4,8 @@
   "status": "FRESH_UNKNOWN_REVIEW_CLOSED / INJECTED_FAILURE_ISOLATED / NO_MAIN_MERGE",
   "branch": "codex/a-real-input-acceptance-20261029",
   "base_commit": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
-  "code_commit": "See publication commit in project_state; runs used base plus recorded local edits.",
+  "code_commit": "22a4970341888283bdfecb484dd4a2cfc5eee014",
+  "execution_provenance": "Runs used d77a01b plus recorded local edits; not a clean 22a4970 execution.",
   "change": {
     "scope": "Acceptance harness, original source/oracle, review helper, tests and documentation only; production API/Domain/DB/Prompt unchanged.",
     "sample": "Original dark_archive source and expected oracle fixed before paid analysis. Oracle never sent to Provider. UNKNOWN deliberately not guessed.",
