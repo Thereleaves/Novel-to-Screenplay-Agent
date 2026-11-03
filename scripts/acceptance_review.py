@@ -6,6 +6,21 @@ author choices must be fixed before analysis; never infer a speaker for real use
 
 from __future__ import annotations
 
+from copy import deepcopy
+
+
+def assert_review_preserves_source(before: dict, after: dict, item: dict) -> None:
+    """Allow only the three attribution decision fields to change, never evidence."""
+    expected = deepcopy(before)
+    matches = [line for line in expected["dialogues"] if line["id"] == item["line_id"]]
+    if len(matches) != 1:
+        raise ValueError("Review target must identify exactly one source line")
+    matches[0].update(
+        speaker_id=item["to_character_id"], speaker_type="CHARACTER", review_status="APPROVED",
+    )
+    if after != expected:
+        raise ValueError("Review changed source content or unrelated structure fields")
+
 
 def plan_synthetic_review(snapshot: dict, expected: dict) -> list[dict]:
     status = snapshot["run_status"]
@@ -85,11 +100,14 @@ def exercise_review(client, run_id: str, expected: dict, *, apply: bool = False)
                 **request, "decision_id": request["decision_id"] + ":stale",
             }), 409)
             assert stale["detail"]["code"] == "STALE_STRUCTURE_VERSION"
+            reviewed = checked(client.get(url + "/structure"))
+            assert_review_preserves_source(current["structure"], reviewed["structure"], item)
             report["applied"].append({
                 **item, "decision_id": request["decision_id"],
                 "structure_artifact_id": accepted["structure_artifact_id"],
                 "receipt_replay_identical": True,
                 "conflicting_decision_rejected": True, "stale_version_rejected": True,
+                "source_and_unrelated_structure_preserved": True,
             })
     after = checked(client.get(url + "/results"))
     assert after["screenplay"] is None and after["rolebooks"] == [] and after["validation"] is None

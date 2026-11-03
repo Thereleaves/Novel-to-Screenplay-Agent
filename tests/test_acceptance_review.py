@@ -4,7 +4,11 @@ import copy
 
 import pytest
 
-from scripts.acceptance_review import exercise_review, plan_synthetic_review
+from scripts.acceptance_review import (
+    assert_review_preserves_source,
+    exercise_review,
+    plan_synthetic_review,
+)
 from tests.integration.test_upload_analysis_chain import env, settled, start, upload  # noqa: F401
 
 
@@ -23,6 +27,38 @@ def snapshot():
 def expected():
     return {"review_assignments": [{"text": "你来了。", "to_speaker": "林澈",
                                   "basis": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE"}]}
+
+
+@pytest.mark.parametrize("damage", [
+    None, "text", "confidence", "evidence_level", "cue_before", "source_span_ids",
+    "scene", "character", "extra_line",
+])
+def test_review_fidelity_guard_rejects_non_decision_changes(damage):
+    before = snapshot()["structure"]
+    before["dialogues"][0].update(
+        confidence=0.3, evidence_level="E4", cue_before="他低声说：",
+        source_span_ids=["src:p:0:0"],
+    )
+    after = copy.deepcopy(before)
+    item = {"line_id": "line:p:1", "to_character_id": "char:p:1"}
+    after["dialogues"][0].update(
+        speaker_id="char:p:1", speaker_type="CHARACTER", review_status="APPROVED",
+    )
+    if damage == "scene":
+        after["scenes"][0]["summary"] = "changed"
+    elif damage == "character":
+        after["characters"][0]["canonical_name"] = "changed"
+    elif damage == "extra_line":
+        after["dialogues"].append(copy.deepcopy(after["dialogues"][0]))
+    elif damage:
+        after["dialogues"][0][damage] = "changed"
+    original = copy.deepcopy((before, after))
+    if damage:
+        with pytest.raises(ValueError, match="changed source"):
+            assert_review_preserves_source(before, after, item)
+    else:
+        assert_review_preserves_source(before, after, item)
+    assert (before, after) == original
 
 
 @pytest.mark.parametrize("damage", [
@@ -86,6 +122,7 @@ def test_review_helper_probes_then_applies_through_actual_http_without_generatio
     accepted = exercise_review(client, rid, expected(), apply=True)
     assert accepted["status"] == "PENDING"
     assert accepted["applied"][0]["receipt_replay_identical"]
+    assert accepted["applied"][0]["source_and_unrelated_structure_preserved"]
     assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE"]
     after = client.get(f"/api/runs/{rid}/structure").json()["structure"]["dialogues"][0]
     assert after["speaker_type"] == "CHARACTER" and after["review_status"] == "APPROVED"
