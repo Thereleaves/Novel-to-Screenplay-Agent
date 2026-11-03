@@ -14,7 +14,7 @@ if (path.dirname(workdir) !== fs.realpathSync(path.join(root, 'data/real_accepta
   throw new Error('Only isolated local acceptance evidence directories allowed')
 }
 const mode = process.env.REAL_ACCEPTANCE_MODE ?? 'review'
-if (!['review', 'readback'].includes(mode)) throw new Error('Unknown real acceptance mode')
+if (!['upload', 'review', 'readback'].includes(mode)) throw new Error('Unknown real acceptance mode')
 // Config is also evaluated inside workers. Create once in the controller, then
 // inherit the fresh directory. Never let Playwright clear an earlier attempt.
 const evidence = process.env.TEST_WORKER_INDEX === undefined
@@ -30,6 +30,7 @@ if (process.env.TEST_WORKER_INDEX === undefined) {
     'apps/web/tests/e2e-real-model/review-and-readback.spec.ts',
     'apps/web/src/pages/StructureConfirm.tsx',
     'apps/web/src/pages/ScreenplayPage.tsx',
+    'apps/web/src/pages/ImportPage.tsx', 'apps/web/src/pages/ProjectList.tsx',
   ]
   fs.writeFileSync(path.join(evidence, 'provenance.json'), JSON.stringify({
     baseCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
@@ -43,7 +44,7 @@ if (process.env.TEST_WORKER_INDEX === undefined) {
 export default defineConfig({
   testDir: './tests/e2e-real-model',
   fullyParallel: false, forbidOnly: true, retries: 0, workers: 1,
-  timeout: 120000,
+  timeout: 180000,
   outputDir: path.join(evidence, 'test-results'),
   reporter: [['list'], ['json', { outputFile: path.join(evidence, 'report.json') }]],
   use: {

@@ -10,20 +10,24 @@ type Snapshot = components['schemas']['StoryStructure']
 const workdir = fs.realpathSync(process.env.REAL_ACCEPTANCE_WORKDIR!)
 const identity = JSON.parse(fs.readFileSync(path.join(workdir, 'identity.json'), 'utf8'))
 const root = path.resolve(import.meta.dirname, '../../../..')
-const oracle = JSON.parse(fs.readFileSync(path.join(root,
-  'notes/fixtures/original/dark_archive_20261103.expected.json'), 'utf8'))
+const samples: Record<string, string> = {
+  dark_archive: 'dark_archive_20261103', dark_archive_browser: 'dark_archive_browser_20261103',
+}
+if (!samples[identity.sample]) throw new Error('Unregistered review fixture')
+const fixture = path.join(root, 'notes/fixtures/original', samples[identity.sample])
+const oracle = JSON.parse(fs.readFileSync(fixture + '.expected.json', 'utf8'))
 const mode = process.env.REAL_ACCEPTANCE_MODE ?? 'review'
 const api = 'http://127.0.0.1:18000'
-const runPath = `/api/runs/${identity.run_id}`
-const projectPath = `/projects/${identity.project_id}`
-const query = `?run=${encodeURIComponent(identity.run_id)}`
+let runPath = `/api/runs/${identity.run_id}`
+let projectPath = `/projects/${identity.project_id}`
+let query = `?run=${encodeURIComponent(identity.run_id)}`
 
 function isPath(url: string, target: string) {
   return decodeURIComponent(new URL(url).pathname) === target
 }
 async function capture(page: Page, info: TestInfo, name: string) {
   const file = info.outputPath(name + '.png')
-  await page.screenshot({ path: file, fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: file, animations: 'disabled' })
   await info.attach(name, { path: file, contentType: 'image/png' })
 }
 async function readResults(page: Page, action: () => Promise<unknown>): Promise<Results> {
@@ -44,11 +48,47 @@ test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable resu
   try {
     const health = await request.get(api + '/health')
     expect(health.ok(), 'Dedicated real acceptance server required; never skip').toBe(true)
+    if (mode === 'upload') {
+      expect(identity.sample).toBe('dark_archive_browser')
+      expect(identity.project_id).toBeNull()
+      expect(identity.run_id).toBeNull()
+      await page.goto('/projects')
+      await expect(page.getByText('暂无项目', { exact: true })).toBeVisible()
+      await page.getByRole('button', { name: /创建项目$/ }).click()
+      await page.getByLabel('项目名称').fill('真实浏览器上传·档案室')
+      const [project] = await Promise.all([
+        page.waitForResponse((res) => res.request().method() === 'POST'
+          && isPath(res.url(), '/api/projects')),
+        page.getByRole('dialog', { name: '创建项目' }).getByRole('button', { name: /^创\s*建$/ }).click(),
+      ])
+      expect(project.status()).toBe(201)
+      identity.project_id = (await project.json()).id
+      projectPath = `/projects/${identity.project_id}`
+      await page.waitForURL('**' + projectPath + '/import')
+      await page.locator('input[type=file]').setInputFiles(fixture + '.txt')
+      await expect(page.getByPlaceholder('在此粘贴小说文本…')).toHaveValue(fs.readFileSync(fixture + '.txt', 'utf8'))
+      await capture(page, info, 'uploaded-file-preview')
+      const uploaded = page.waitForResponse((res) => res.request().method() === 'POST'
+        && isPath(res.url(), '/api' + projectPath + '/sources'))
+      const analyzed = page.waitForResponse((res) => res.request().method() === 'POST'
+        && isPath(res.url(), '/api' + projectPath + '/runs/analyze'))
+      await page.getByRole('button', { name: /开始解析$/ }).click()
+      const source = await uploaded
+      expect(source.status()).toBe(200)
+      expect((await source.json()).source_hash).toBe(identity.source_sha256)
+      const analysis = await analyzed
+      expect(analysis.status()).toBe(201)
+      identity.run_id = (await analysis.json()).run_id
+      runPath = `/api/runs/${identity.run_id}`
+      query = `?run=${encodeURIComponent(identity.run_id)}`
+      await expect.poll(async () => (await (await request.get(api + runPath)).json()).status,
+        { timeout: 90000, intervals: [500, 1000, 2000] }).toBe('WAITING_REVIEW')
+      await expect(page).toHaveURL(new RegExp(projectPath + '/structure'))
+    }
     const snapshotResponse = await request.get(api + runPath + '/structure')
     expect(snapshotResponse.status()).toBe(200)
     const snapshot = await snapshotResponse.json()
     expect(snapshot.run_status.project_id).toBe(identity.project_id)
-    expect(identity.sample).toBe('dark_archive')
     const structure = snapshot.structure as Snapshot
     const choice = oracle.review_assignments[0]
     expect(choice.basis).toBe('SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE')
@@ -57,7 +97,11 @@ test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable resu
     expect(target).toBeTruthy()
     expect(unknown).toBeTruthy()
 
-    if (mode === 'review') {
+    if (mode !== 'readback') {
+      expect(structure.scenes).toHaveLength(oracle.scene_count)
+      expect(structure.characters.map((c) => c.canonical_name).sort()).toEqual([...oracle.characters].sort())
+      expect(structure.dialogues.map((line) => line.text).sort()).toEqual(
+        [...oracle.spoken_lines.map((line: { text: string }) => line.text), ...oracle.unknown_lines].sort())
       expect(snapshot.run_status).toMatchObject({ phase: 'REVIEW', status: 'WAITING_REVIEW' })
       expect(unknown).toMatchObject({ speaker_type: 'UNKNOWN', speaker_id: null, review_status: 'PENDING' })
       const blocked = await request.post(api + runPath + '/resume')
@@ -91,7 +135,7 @@ test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable resu
       const beforeResume = await (await request.get(api + runPath + '/results')).json()
       expect(beforeResume).toMatchObject({ screenplay: null, rolebooks: [], validation: null })
       const calls = JSON.parse(fs.readFileSync(path.join(workdir, 'browser-server-calls.json'), 'utf8'))
-      expect(calls.provider_instances).toBe(0)
+      expect(calls.provider_instances).toBe(mode === 'upload' ? 1 : 0)
       await page.getByRole('button', { name: /继续生成$/ }).click()
       const resumeResponse = page.waitForResponse((res) => res.request().method() === 'POST'
         && isPath(res.url(), runPath + '/resume'))
@@ -128,6 +172,21 @@ test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable resu
     expect(after).toEqual(before)
     await expect(page.getByText(choice.text, { exact: true }).first()).toBeVisible()
     await capture(page, info, 'screenplay-after-refresh')
+    // Follow the generated line back to this uploaded file, not just a link count.
+    const spansResponse = await request.get(api + `/api/projects/${identity.project_id}/sources/${snapshot.source_id}/spans`)
+    expect(spansResponse.status()).toBe(200)
+    const spans = ((await spansResponse.json()) as components['schemas']['SourceSpansResponse']).spans
+    expect(bound[0].source_span_ids).toEqual(unknown.source_span_ids)
+    await page.getByText(choice.text, { exact: true }).first().click()
+    for (const id of bound[0].source_span_ids) {
+      const span = spans.find((item) => item.id === id)!
+      expect(span).toBeTruthy()
+      expect(span.normalized_text).toContain(choice.text)
+      const evidence = page.locator('.span-highlight').filter({ hasText: id })
+      await expect(evidence).toContainText(span.normalized_text)
+      await evidence.scrollIntoViewIfNeeded()
+    }
+    await capture(page, info, 'uploaded-source-evidence')
     await page.getByRole('button', { name: /运行状态$/ }).click()
     const report = before.validation!.content as components['schemas']['ValidationReport']
     for (const issue of report.issues) {

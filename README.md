@@ -122,6 +122,41 @@ PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step resum
 `npm run e2e`。它使用 Linux Chromium、真实 API/存储和真实模型，但改派选择是原创
 样本在调用前固定的测试作者设定，**不是真人复核或 Windows 验收**。
 
+#### 从空项目开始的完整上传流程（推荐）
+
+在仓库根目录、已配置真实 Provider 的虚拟环境里执行：
+
+```bash
+PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --fresh-upload
+```
+
+服务器打印新的 `data/real_acceptance/browser-upload-*` 绝对路径。在另一个终端进入
+`apps/web`，将下列占位路径替换为刚打印的路径：
+
+```bash
+REAL_ACCEPTANCE_EXECUTE=1 REAL_ACCEPTANCE_MODE=upload REAL_ACCEPTANCE_WORKDIR=<absolute-workdir> npx playwright test --config=playwright.real-model.config.ts
+```
+
+测试实际操作浏览器创建项目、选择 `.txt` 文件、点击开始解析，再做 UNKNOWN 阻挡、
+改派、显式继续、剧本/角色本/报告与刷新检查；不预先插入项目、分析结果或产物。
+使用独立的 `dark_archive_browser_20261103` 原创扩展样本，满足现有前端 300 汉字
+最低要求；旧短样本和标准答案不变。这是同一情节的扩展，不算新的独立剧情覆盖。
+源文与标准答案在调用前固定哈希，HTTP 上传后核对哈希；标准答案不发给模型。
+
+专用后端仅允许一个项目、一份源文、一次分析及该运行的复核/继续；拒绝重复创建/
+上传/分析、其他运行写入及源文哈希不符的分析。写入串行检查，分析/复核后按固定
+样本标准核对再允许继续，最多两次 Provider 实例化（分析与改编各一次），不是两个
+HTTP 模型请求的硬上限。实际分析包含 EXTRACT/ATTRIBUTE，改编仍遵守生产修正预算。
+这层隔离是验收辅助器，**不是生产权限系统或通用语义验证器**。
+
+通过后按下方第 4 步停服、以 `--read-only --workdir` 重启，并用 `readback` 检查；
+只读检查还会点击改派后的台词，验证证据面板与本次上传文件的 SourceSpan 一致。
+不要对已创建项目的目录重新执行 `upload`，也不要重置库或反复生成直到通过。
+失败时先检查保存的报告、identity 与模型调用记录；`--fresh-upload` 不允许同时
+指定 `--workdir` 或 `--read-only`，省略 `--execute` 不创建目录、不启动服务。
+
+#### 仅复核既有新鲜分析，以及重启读回
+
 1. 按上文另起一次 `dark_archive` 的真实 `analyze`，检查标准答案通过且状态为
    `REVIEW/WAITING_REVIEW`。不要先执行脚本 `review`/`resume`，让浏览器消费这个新运行。
 2. 在仓库根目录启动专用后端（虚拟环境已激活）：
@@ -158,7 +193,7 @@ PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step resum
    此模式仅检查已完成运行的读回，所有写操作被禁止，Provider 不可实例化。
    结束后停止本次专用服务。不要在生成进行中关服务，也不要重置数据库重新刷通过。
 
-每次浏览器尝试使用新 `browser-review-*` / `browser-readback-*` 目录，保留失败记录、
+每次浏览器尝试使用新 `browser-upload-*` / `browser-review-*` / `browser-readback-*` 子目录，保留失败记录、
 截图、报告、最终结果与代码哈希；不覆盖旧报告。后端调用计数在 `browser-server-calls.json`，
 只读服务器单独记录。浏览器流量记录仅含方法/路径/状态，不采集请求头或密钥，trace/video 关闭。
 若脚本定位失败，先确认状态未被消费、没有新模型调用；已生成的运行只能用 readback，

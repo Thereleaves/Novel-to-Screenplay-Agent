@@ -28,6 +28,7 @@ SAMPLES = {
     "greenhouse": SOURCE.parent / "greenhouse_20261102.txt",
     "packing_room": SOURCE.parent / "packing_room_20261103.txt",
     "dark_archive": SOURCE.parent / "dark_archive_20261103.txt",
+    "dark_archive_browser": SOURCE.parent / "dark_archive_browser_20261103.txt",
 }
 
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts.acceptance_upload import upload_write_allowed
 from scripts.serve_real_acceptance import validate_workdir, write_allowed
 
 
@@ -16,6 +17,46 @@ def test_server_default_does_not_start_or_require_credentials():
         capture_output=True, text=True, timeout=10, check=False,
     )
     assert result.returncode == 0 and "DRY_RUN" in result.stdout
+
+
+@pytest.mark.parametrize("flags,code", [
+    (["--fresh-upload"], 0),
+    (["--fresh-upload", "--read-only"], 2),
+    (["--fresh-upload", "--workdir", "/tmp/unused"], 2),
+])
+def test_fresh_server_explicit_mode_without_network(flags, code):
+    result = subprocess.run(
+        [sys.executable, "scripts/serve_real_acceptance.py", *flags],
+        env={**os.environ, "DEEPSEEK_API_KEY": "", "PYTHON_DOTENV_DISABLED": "1"},
+        capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode == code
+    if code == 0:
+        assert "DRY_RUN" in result.stdout
+
+
+@pytest.mark.parametrize("project,source,matches,run,path,allowed", [
+    (None, False, False, None, "/api/projects", True),
+    (None, False, False, None, "/api/projects/p/sources", False),
+    ("p", False, False, None, "/api/projects", False),
+    ("p", False, False, None, "/api/projects/p/sources", True),
+    ("p", False, False, None, "/api/projects/other/sources", False),
+    ("p", False, False, None, "/api/projects/p/runs/analyze", False),
+    ("p", True, False, None, "/api/projects/p/runs/analyze", False),
+    ("p", True, True, None, "/api/projects/p/runs/analyze", True),
+    ("p", True, True, "r", "/api/projects/p/runs/analyze", False),
+    ("p", True, True, "r", "/api/projects/p/sources", False),
+    ("p", True, False, "r", "/api/runs/r/resume", False),
+    ("p", True, True, "r", "/api/runs/r/resume", True),
+    ("p", True, True, "r", "/api/runs/r/reviews/line/accept", True),
+    ("p", True, True, "r", "/api/runs/other/resume", False),
+    ("p", True, True, "r", "/api/runs/other/reviews/line/accept", False),
+])
+def test_fresh_browser_write_sequence(project, source, matches, run, path, allowed):
+    kwargs = {"project_id": project, "has_source": source, "source_matches": matches, "run_id": run}
+    assert upload_write_allowed("POST", path, **kwargs) is allowed
+    assert not upload_write_allowed("DELETE", path, **kwargs)
+    assert upload_write_allowed("GET", path, **kwargs)
 
 
 def test_server_rejects_external_or_missing_directory(tmp_path):
