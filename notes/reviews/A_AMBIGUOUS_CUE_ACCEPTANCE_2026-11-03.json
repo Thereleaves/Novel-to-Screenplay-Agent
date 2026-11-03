@@ -1,0 +1,71 @@
+{
+  "scope": "Independent original sound-booth scene; real configured Provider through FastAPI TestClient, plus separate read-only validator replay",
+  "sample_commit": "63dd756",
+  "review_and_generation_commit": "1cb2e40",
+  "clean_worktrees_at_model_execution": true,
+  "prompt": "screenplay_generate@v0.1.7",
+  "evidence_directory": "data/real_acceptance/single-scene-073fc9xy",
+  "run_id": "run:proj_e639fddc0c37:0d59941950ab438fbdef2e2b12b61ae9",
+  "source_sha256": "32f76868ca2863ecdbd7807a9c4845f348d0a4fe26ea35d726fd5c39f9b4c697",
+  "oracle_sha256": "f0575300faa4fe893a74b18f43643fed6a53385d7bc42937d9a9f45b7420599e",
+  "results_sha256": "70e7c849e778f87b6593c7218773c670c38c2b8b2f8818e0432a7523d6e08e42",
+  "attempts": {"analyze": 1, "review": 1, "resume": 1, "diagnose": 0},
+  "provider": {
+    "records": 3, "total_tokens": 10935, "summed_record_latency_ms": 12099,
+    "repair_records": 0, "review_provider_calls": 0,
+    "billing_and_sdk_transport_retries_verified": false
+  },
+  "analysis": {
+    "sample_oracle_passed": true, "state": "REVIEW/WAITING_REVIEW",
+    "ambiguous_line": "里面还留着一张纸。",
+    "speaker_type": "UNKNOWN", "speaker_id": null,
+    "evidence_level": "E4", "confidence": 0.3, "review_status": "PENDING"
+  },
+  "review": {
+    "basis": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE",
+    "assigned_name": "顾舟",
+    "human_review_claim": false,
+    "resume_blocked": "REVIEWS_OUTSTANDING",
+    "direct_confirm_blocked": "UNKNOWN_SPEAKER_CONFIRM",
+    "idempotent_replay": true,
+    "conflicting_decision_rejected": true,
+    "stale_version_rejected": true,
+    "entire_structure_unchanged_except_three_attribution_decision_fields": true,
+    "results_unpublished_until_resume": true
+  },
+  "generation": {
+    "state": "VERIFY/COMPLETED", "blocks": 12, "rolebooks": 2, "validation_reports": 1,
+    "review_method": "Agent read-through against precommitted oracle; not a generic semantic validator",
+    "observations": [
+      {"blocks": [3, 4, 5], "result": "PASS", "detail": "Recipient preserved; headphones pushed only after instruction, not taken by 顾舟."},
+      {"blocks": [6, 7, 8], "result": "PASS", "detail": "Quiet speech and unresolved pronoun/voice narrative retained even after synthetic assignment; no box inspection."},
+      {"blocks": [9, 10, 11], "result": "PASS", "detail": "Clock glance and recipient precede dialogue; chair movement follows; 韩川没有说话 preserved, cable moved but headphones stay."},
+      {"blocks": [12], "result": "PASS", "detail": "Lamp turns on later; box closed, paper existence remains unverified, recorder off and door shut."}
+    ],
+    "original_validation": {"passed": true, "exact_anchors": 18, "partial_blocks": [3, 6, 9]},
+    "full_style_or_semantic_certification": false
+  },
+  "validator_improvement": {
+    "rule": "Only long unique cited action prefixes at sentence boundaries ending in colon immediately before the opening quote of a unique same-scene canonical line gain an anchor; existing minimum length and global uniqueness rules retained.",
+    "does_not_infer_speaker_or_change_text": true,
+    "replay_model_calls": 0,
+    "replay_inputs_unchanged": true,
+    "sound_booth": {"exact_anchors_before": 18, "exact_anchors_after": 19, "partial_blocks_after": [3, 6]},
+    "print_room": {"exact_anchors_before": 19, "exact_anchors_after": 20, "partial_blocks_after": [3, 6, 9]},
+    "proven_inversions": 0,
+    "old_published_reports_replaced": false,
+    "partial_warning_and_scope_notice_retained": true
+  },
+  "limitations": [
+    "Synthetic author reassignment is not human review or source-grounded speaker discovery.",
+    "New prefix-anchor logic was tested offline and replayed on saved results, not used for the original model run.",
+    "Pure cue simplification remains partial as demonstrated by the previous print-room sample.",
+    "No multi-scene, browser, Windows or remote CI claim in this batch."
+  ],
+  "verification": {
+    "python_passed": 808, "python_skipped": 16, "existing_starlette_warnings": 1,
+    "ruff": "PASS", "compileall": "PASS", "diff_check": "PASS",
+    "web_changed_or_rerun": false, "remote_ci_verified": false,
+    "development_failure": "Initial Ruff SIM102 on nested guard; combined condition, then full checks passed."
+  }
+}

@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: INDEPENDENT_PRINT_ROOM_FIDELITY_PASS / STYLE_PARTIAL / DO_NOT_MERGE
+status: AMBIGUOUS_PRONOUN_REVIEW_FIDELITY_PASS / PREFIX_ORDER_GUARD_EXTENDED / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: c0808d1
+  code_commit: SEE_FEATURE_HEAD_FOR_PREFIX_ORDER_GUARD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -911,6 +911,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，歧义代词复核与顺序检查覆盖）：
+sound_booth 原创样本及 oracle 在 63dd756 固定；分析正确输出 UNKNOWN/null/E4/0.3，
+停在 WAITING_REVIEW，不按最近人名猜“他”。在 1cb2e40 上执行固定作者选择的合成
+复核：resume 409、UNKNOWN 直接确认 422、幂等回放/冲突/旧版本拒绝均验证。
+验收脚本新增整个结构比较，只允许目标行的 speaker_id/speaker_type/review_status
+变化，保护原文、cue、置信度、证据与无关内容，新增 9 个回归场景。
+一次 resume 完成 12 块剧本、2 角色本和报告；3 条模型记录共 10,935 tokens，无
+repair，复核零模型。输出保留低声、指代未知、否定、纸张未核实和动作顺序。
+随后扩大确定性顺序检查：较长、唯一、正确引用、句边界上的冒号片段，只有紧接
+同场景唯一 canonical 台词的开引号才可锚定；不改正文、不推断角色、短/重复/错引
+仍弃权。新增 12 项顺序测试含倒置检出。两份保存结果零调用只读重放各增加 1 锚点，
+原产物/报告未变，PARTIAL 和 scope 提示保留；不是重写历史验收。
+最终 Python 808 passed / 16 skipped；Ruff、compileall、diff check 通过，既有
+Starlette 警告保留。初次 Ruff 嵌套条件提示已修正。Web 未改未重跑，远端 CI 未核验。
+报告 reviews/A_AMBIGUOUS_CUE_ACCEPTANCE_2026-11-03.json；本地证据
+data/real_acceptance/single-scene-073fc9xy。下一步继续独立复杂输入/引用提示语边界、
+发布前顺序阻挡回归；纯提示语省略尚未作为强制门禁，不扩大 repair，main 不合并。
 
 最新行动（2026-11-03，独立打印室真实样本）：
 先提交原创原文和本地 oracle（c0808d1），干净工作树启动一次分析、一次 resume，

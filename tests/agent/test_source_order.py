@@ -206,3 +206,53 @@ def test_multiple_documents_abstain_instead_of_guessing_order():
     data["screenplay"].scenes[0].blocks[0].source_span_ids = [replacement.id]
     report = validate_source_order(**data)
     assert report.passed and "SOURCE_ORDER_PARTIAL" in codes(report)
+
+
+CUE = "顾舟抬眼看了看墙上的钟，对韩川说："
+
+
+@pytest.mark.parametrize("reversed_order", [False, True])
+def test_long_exact_cue_prefix_can_anchor_against_unique_canonical_line(reversed_order):
+    entries = [(CUE, False, 0), (LINE, True, 0)]
+    if reversed_order:
+        entries.reverse()
+    data = context([CUE + "“" + LINE + "”"], entries)
+    before = data["screenplay"].model_dump()
+    report = validate_source_order(**data)
+    assert report.passed is not reversed_order
+    assert "SOURCE_ORDER_PARTIAL" not in codes(report)
+    assert ("SOURCE_ORDER_INVERSION" in codes(report)) is reversed_order
+    assert before == data["screenplay"].model_dump()
+
+
+@pytest.mark.parametrize("damage", [
+    "missing_quote", "missing_line", "repeated_line", "repeated_cue",
+    "uncited_cue", "inside_negation", "short_cue", "gap_before_quote",
+    "uncited_line", "other_scene_line",
+])
+def test_cue_anchor_abstains_without_exact_unique_boundary(damage):
+    cue = "他说：" if damage == "short_cue" else CUE
+    source = cue + "“" + LINE + "”"
+    entries = [(LINE, True, 0), (cue, False, 0)]
+    if damage == "missing_quote":
+        source = cue + LINE
+    elif damage == "missing_line":
+        entries = [(cue, False, 0)]
+    elif damage == "repeated_line":
+        source += LINE
+    elif damage == "repeated_cue":
+        source += cue
+    elif damage == "inside_negation":
+        source = "他否认" + source
+    elif damage == "gap_before_quote":
+        source = cue + "隔了一会儿“" + LINE + "”"
+    data = context([source, "无关内容。"], entries)
+    if damage == "uncited_cue":
+        data["screenplay"].scenes[0].blocks[-1].source_span_ids = ["src:doc:0:1"]
+    elif damage == "uncited_line":
+        data["structure"].dialogues[0].source_span_ids = ["src:doc:0:1"]
+    elif damage == "other_scene_line":
+        data["structure"].dialogues[0].scene_id = "scene:demo:0002"
+    report = validate_source_order(**data)
+    assert report.passed
+    assert "SOURCE_ORDER_PARTIAL" in codes(report)

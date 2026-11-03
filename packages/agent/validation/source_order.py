@@ -26,6 +26,7 @@ _QUOTES = '“”「」『』"'
 _LEFT_BOUNDARIES = set("。！？!?" + _QUOTES)
 _SENTENCE_ENDINGS = set("。！？!?")
 _MIN_ACTION_LETTERS = 8
+_OPEN_QUOTES = '“「『"'
 
 
 def _fingerprint(text: str) -> str:
@@ -46,11 +47,12 @@ def _locate(
     cited: set[str],
     sources: Sequence[tuple[SourceSpan, str]],
     action: bool,
+    cue_boundaries: set[tuple[int, int, int]] | None = None,
 ) -> _Anchor | None:
     if not text or (
         action
         and (
-            text[-1] not in _SENTENCE_ENDINGS
+            text[-1] not in _SENTENCE_ENDINGS | {"：", ":"}
             or sum(char.isalnum() for char in text) < _MIN_ACTION_LETTERS
         )
     ):
@@ -73,6 +75,11 @@ def _locate(
     if action and offset > 0 and source[offset - 1] not in _LEFT_BOUNDARIES:
         return None
     prefix = (span.chapter_index, span.paragraph_index)
+    # A colon is not a sentence terminator. Accept only a complete prefix
+    # ending exactly at the opening quote of a uniquely located input line.
+    if (action and text[-1] in {"：", ":"}
+            and (*prefix, offset + len(text)) not in (cue_boundaries or set())):
+        return None
     return _Anchor(block_id, (*prefix, offset), (*prefix, offset + len(text)))
 
 
@@ -105,6 +112,23 @@ def validate_source_order(
             {(span.chapter_index, span.paragraph_index) for span in selected}
         ) == len(selected)
         sources = [(span, _fingerprint(span.normalized_text)) for span in selected]
+        cue_boundaries: set[tuple[int, int, int]] = set()
+        if comparable:
+            for line in structure.dialogues:
+                if line.scene_id != scene.id:
+                    continue
+                located = _locate(
+                    _fingerprint(line.text), block_id="", cited=set(line.source_span_ids),
+                    sources=sources, action=False,
+                )
+                if located is None or located.start[2] == 0:
+                    continue
+                for span, text in sources:
+                    if (span.chapter_index, span.paragraph_index) != located.start[:2]:
+                        continue
+                    opening = located.start[2] - 1
+                    if text[opening] in _OPEN_QUOTES:
+                        cue_boundaries.add((*located.start[:2], opening))
         anchors: list[_Anchor] = []
         unknown: list[str] = []
         for block in output_scene.blocks:
@@ -145,6 +169,7 @@ def validate_source_order(
                     cited=cited,
                     sources=sources,
                     action=True,
+                    cue_boundaries=cue_boundaries,
                 )
                 if anchor is None:
                     unknown.append(block.id)
