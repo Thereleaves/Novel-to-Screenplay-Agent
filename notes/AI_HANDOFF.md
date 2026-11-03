@@ -4,6 +4,17 @@
 
 ## 当前结论
 
+### 最新：两项真实覆盖完成，可提交 PR（2026-11-03）
+
+在 f3abf4a 干净工作树各跑一次 repeated_reply / written_quote 分析与生成，
+均完成；6 条真实模型记录，21,277 tokens，无 repair/挑选重试。
+重复回复的 ID/角色/角色本未混淆，书面引号未误认对白，关键动作与事实不确定性
+保留；PARTIAL/scope 警告不删。样本明确消歧，非自然语料泛化认证。
+Python 819/16 skipped、Ruff/diff check 通过。无生产修复需求；报告
+reviews/A_REPEAT_QUOTE_REAL_ACCEPTANCE_2026-11-03.json。
+用户准备自行提交 main <- codex/a-real-input-acceptance-20261029，不替用户创建或
+合并 PR；提交后检查远端 CI。既有文体冗余非阻断，多场景仍属于后续范围。
+
 ### 最新：单场景候选收敛（2026-11-03）
 
 HTTP 长提示倒置发布门禁四组合通过：正确可发布、倒置失败无新结果，有/无一次

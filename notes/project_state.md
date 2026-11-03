@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: SINGLE_SCENE_LOCAL_CANDIDATE_VERIFIED / REMOTE_CI_UNVERIFIED / DO_NOT_MERGE
+status: BOUNDED_REPEAT_AND_WRITTEN_QUOTE_ACCEPTANCE_PASS / READY_TO_SUBMIT_PR / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -911,6 +911,19 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，PR 前两项真实覆盖收尾）：
+在干净 f3abf4a 上执行预先固定的 repeated_reply / written_quote 两份原创样本，
+各一次 analyze + 一次 resume，均 VERIFY/COMPLETED，无 repair，无挑选重试。
+重复台词保留两个不同 line_id/说话者，剧本和各自角色本归属正确；纸牌与纸条引用
+保留为场景信息，未误提取对白。逐块核对关键动作先后、否定与未核实事实均保留。
+两份分别产出 14/10 块剧本、各 2 角色本及报告；6 条 Provider 记录共 21,277 tokens，
+账单/SDK 底层重试未核验。重复台词不具唯一位置，PARTIAL 警告正确保留。
+样本包含明确叙述消歧提示，仅证明两项有界验收，不声称任意小说泛化。
+Python 819 passed / 16 skipped、Ruff/diff check 通过；本轮无生产逻辑/Web 改动，
+未重跑浏览器。报告 reviews/A_REPEAT_QUOTE_REAL_ACCEPTANCE_2026-11-03.json。
+当前可以由用户提交 PR：main <- codex/a-real-input-acceptance-20261029；
+提交不等于批准合并，远端 CI 仍待 PR 上核验。保持不合并 main，文体冗余仍非阻断。
 
 最新行动（2026-11-03，按序收敛单场景候选）：
 新增长提示动作倒置的真实 HTTP 后台发布测试，正确/倒置 × 有/无一次 QUOTE 修复
