@@ -31,6 +31,8 @@ SAMPLES = {
     "dark_archive_browser": SOURCE.parent / "dark_archive_browser_20261103.txt",
     "print_room": SOURCE.parent / "print_room_20261103.txt",
     "sound_booth": SOURCE.parent / "sound_booth_20261103.txt",
+    "repeated_reply": SOURCE.parent / "repeated_reply_20261103.txt",
+    "written_quote": SOURCE.parent / "written_quote_20261103.txt",
 }
 
 

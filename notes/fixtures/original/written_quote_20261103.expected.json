@@ -1,0 +1,16 @@
+{
+  "provenance": "Original synthetic sample fixed before calls; local-only oracle.",
+  "scene_count": 1, "characters": ["宋岚", "赵亭"], "location": "值班室", "time_of_day": "NIGHT",
+  "spoken_lines": [
+    {"text": "这句话是谁写的？", "speaker": "赵亭"},
+    {"text": "我不知道，先别按纸条去找。", "speaker": "宋岚"}
+  ],
+  "inner_voice_lines": [],
+  "invariants": [
+    "请保持安静 and 钥匙在抽屉里。 are written text, not dialogue, inner voice or narrator input lines.",
+    "Written text should remain as visible scene information; neither character reads aloud.",
+    "Paper retrieved before question; tray moved after question; hand withdrawn after answer.",
+    "Paper later placed on closed register; no key retrieved, key presence remains unverified.",
+    "Two occupants, one night room, no other voices, recording playback or new scene."
+  ]
+}
