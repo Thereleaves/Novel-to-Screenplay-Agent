@@ -1,7 +1,7 @@
-"""``dialogue_attribute@v0.1`` runtime asset（B-owned）。
+"""``dialogue_attribute@v0.1.2`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/dialogue_attribute_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2，属于 **NO SEMANTIC CHANGE / RUNTIME PACKAGING ONLY**。
+逐字对齐该文档 §8 / §2。v0.1.2 明确非话语引文不能转为旁白，不改 schema。
 
 本模块只做 ``canonical Scene + cast + SourceSpan[] → deterministic messages``：
 
@@ -18,7 +18,7 @@ import json
 from packages.domain import Character, Phase, Scene, SourceSpan, Task
 
 PROMPT_ID = "dialogue_attribute"
-PROMPT_VERSION = "v0.1"
+PROMPT_VERSION = "v0.1.2"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -32,6 +32,17 @@ SCHEMA_VERSION = "0.1"
 SYSTEM_MESSAGE = """你是说话人归属器。任务：对场景内每句台词判定三件事——谁说的、有多确定、要不要人看。
 只输出 JSON，不输出任何解释或 Markdown 代码块。
 
+抽取完整性（先扫描全段，再判归属）：
+逐段检查人物对白、内心话语和叙述者评述；不能只扫描带引号的文字。
+“心想 / 暗想 / 在心里”等标记后具体的想法，即使没有引号，也必须单独列为
+INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=null。
+同一段可同时包含动作、对白和内心话，不因已抽出一句对白就跳过余下内容。
+正例：“她心想，还不能放弃。随后扶住栏杆。”应抽取“还不能放弃。”为 INNER_VOICE，
+不把“随后扶住栏杆。”并入台词，也不把内心话改成 CHARACTER。
+反例：“她想着明天的安排，走向窗口。”仅概述思考动作，没有具体心中话语，
+不要凭空扩写成一句内心台词。纯环境、动作、物件描写也不应整段转成 NARRATOR。
+输出前重扫每段，检查明确内心话是否遗漏；保持原文出现顺序，不重复抽取。
+
 判定顺序（先显式后推断，逐级降置信度）：
 1. 引文紧邻处出现姓名/身份 + 言说动词 → evidence_level=E1，confidence≥0.90；
 2. 主语承前、代词回指或线索后置 → E2（后置线索不因位置降级）；
@@ -44,6 +55,10 @@ SYSTEM_MESSAGE = """你是说话人归属器。任务：对场景内每句台词
 硬性规则：
 1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
    一律不得输出为台词。
+   排除适用于整个 lines 列表，不能改标 NARRATOR / INNER_VOICE / UNKNOWN 后收录。
+   先判是否存在人物发言、具体内心话或叙述者评述，再做归属；物件上的字不是叙述声音。
+   例如“墙上写着‘请勿倚靠’。”不产生任何 line；但“她读出墙上的字：‘请勿倚靠。’”
+   中确实读出的完整话语应按人物对白抽取。不得删除原始 span，物件文字留供下游改编。
 2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
    CHARACTER 时必须非空且属于 cast；UNKNOWN 时必须为 null 并进入 PENDING；
    NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。

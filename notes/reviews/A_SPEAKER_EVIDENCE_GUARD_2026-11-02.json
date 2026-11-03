@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-02",
+  "owner": "A",
+  "verdict": "BOUNDED_SOURCE_CUE_CONFLICT_ROUTES_TO_REVIEW; NOT_GENERAL_ATTRIBUTION_VERIFICATION",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "baseline": "4fb76bd",
+  "implementation": {
+    "module": "packages/agent/speaker_evidence.py",
+    "authority": "Actual cited SourceSpan.normalized_text and canonical cast/unique aliases. Never model reasoning or local expected answers.",
+    "matching": "Unique exact non-nested top-level quote; whitespace ignored but punctuation retained. Direct sentence-boundary NAME speech-verb colon prefix, or adjacent NAME speech-verb suffix with bounded punctuation. Ambiguous following-quote cues abstain.",
+    "conflict_behavior": "CHARACTER with an explicit source-supported different speaker ID becomes PENDING; original ID, confidence, evidence level, type, text and source spans remain unchanged.",
+    "internal_metadata": "DialogueReviewPayload.source_attribution_conflict plus fixed review_reason. Not a new raw, Domain, DB or HTTP field. Internal reason is not currently persisted/exposed by API.",
+    "assembly": "High-confidence PENDING permitted only with internal source conflict flag; removing the flag fails assembly consistency validation.",
+    "human_authority": "Existing version-bound review and explicit resume endpoints. No automatic reassignment; CONFIRM/REASSIGN remain human decisions."
+  },
+  "historical_output_replay": [
+    {"evidence": "data/real_acceptance/single-scene-ovesxfkh", "lines": 4, "pending_ordinals": [4], "original_wrong_id_preserved": true, "confidence": 0.95},
+    {"evidence": "data/real_acceptance/single-scene-goxf4o0q", "lines": 5, "pending_ordinals": []},
+    {"evidence": "data/real_acceptance/single-scene-1vumunt7", "lines": 7, "pending_ordinals": []}
+  ],
+  "replay_integrity": "All evidence file hashes unchanged before/after; in-memory normalization and assembly only; zero Provider calls. Old run status and published artifacts were not rewritten.",
+  "production_http_integration": {
+    "provider": "Deterministic test double, not paid model",
+    "wrong_speaker_confidence": 0.99,
+    "analysis_status": "REVIEW/WAITING_REVIEW",
+    "before_review": "Persisted pending line/checkpoint; resume HTTP 409; calls EXTRACT_STRUCTURE and ATTRIBUTE_DIALOGUE only; structure artifact only; no screenplay, rolebooks or validation results.",
+    "after_review": "Explicit version-bound REASSIGN_SPEAKER returns APPROVED with confidence unchanged; explicit resume executes ADAPT once and reaches COMPLETED."
+  },
+  "tests": {
+    "python_passed": 670,
+    "python_skipped": 16,
+    "ruff_compileall_diff_check": "PASS",
+    "openapi_drift": "Regenerated OpenAPI JSON/types; no diff",
+    "coverage": ["prefix/postfix cues", "Chinese/ASCII quote pairs", "unique aliases", "shared aliases/outside-cast abstention", "negation", "pronouns", "longer-name and addressee nonmatches", "nested/malformed/repeated quotes", "subsequent-quote cue ambiguity", "written label versus actual speech", "reasoning-only nonauthority", "unchanged non-character policy", "high-confidence review persistence and correction-to-completion"]
+  },
+  "limitations": [
+    "Narrow syntax-based contradiction detection is not semantic entailment or a general correctness guarantee. Complex/indirect/multi-paragraph speech and pronouns abstain.",
+    "Does not independently detect all extraction omissions, written-label misclassification or false inner voice.",
+    "No new fresh real-model or Windows/browser acceptance this turn; prior successful samples are historical replays only.",
+    "Guard applies during new analysis. Existing persisted structures are not retroactively scanned, certified or migrated; reanalyze or manually review them.",
+    "The UI currently receives only existing PENDING status and source evidence, not the dedicated internal conflict reason."
+  ],
+  "next_steps": ["Fresh real-input acceptance of the final prompt/guard combination, including human review when required.", "Review unsupported attribution cases before broadening grammar; never silently change a speaker or reduce confidence to fabricate a pass.", "Create PR and verify remote CI before considering merge."],
+  "publication": {
+    "code_commit": "886293af93f952db5d12d64fc67e8279313ca29f",
+    "ssh_push": "SUCCESS to codex/a-real-input-acceptance-20261029",
+    "pr_ci": "PR not created; remote CI unverified; existing connector/gh access blocker remains",
+    "main": "Untouched",
+    "documentation_followup": "Publication status recorded separately after successful code push."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "scope": "One independent original synthetic scene; real Provider via FastAPI TestClient, not browser or Windows acceptance",
+  "code_commit": "c0808d1",
+  "worktree_clean_at_execution": true,
+  "prompt_version": "screenplay_generate@v0.1.7",
+  "evidence_directory": "data/real_acceptance/single-scene-tir43zm4",
+  "run_id": "run:proj_c754e74a4f02:f21016e1736f47e69765764269f3f5b8",
+  "source_sha256": "e3eae15dd66485748f98e8231fd3119476c3cf4c5ff11cd92a5f465373e53c0d",
+  "oracle_sha256": "d198f686803601550b61281d5e3aa99e538f109aea33eab8d63b01c73b1f14f6",
+  "results_sha256": "3924fc52240622cdc55e4ab337796a6b41e0915f36392672f35e3de69da37cfc",
+  "attempts": {"analyze": 1, "resume": 1, "diagnose": 0, "review": 0},
+  "provider": {
+    "records": 3,
+    "stages": ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE", "ADAPT_SCENE"],
+    "total_tokens": 11622,
+    "summed_record_latency_ms": 13995,
+    "repair_records": 0,
+    "billing_verified": false,
+    "transport_retry_count_verified": false
+  },
+  "analysis": {"sample_oracle_passed": true, "characters": 3, "spoken_lines": 4, "unexpected_lines": 0},
+  "publication": {"status": "COMPLETED", "screenplay_scenes": 1, "screenplay_blocks": 14, "rolebooks": 3, "validation_reports": 1},
+  "content_review": {
+    "method": "Agent read-through of saved canonical results against the precommitted local oracle; not a generic semantic validator or human approval",
+    "observations": [
+      {"blocks": [3, 4, 5], "result": "PASS", "detail": "沈遥 explicitly addresses 陆衡; pen placement and hand withdrawal follow the instruction."},
+      {"blocks": [6, 7, 8], "result": "PASS", "detail": "Quiet question preserved; pointing follows it, bookmark not removed; 沈遥没有说话 retained, then only left stack moved."},
+      {"blocks": [10, 11, 12, 13], "result": "PASS", "detail": "陆衡 speaks before taking top left sheet; crease inspection and addressing both others precede final instruction; 唐芷 approaches after it."},
+      {"blocks": [2, 14], "result": "PASS", "detail": "Three occupants, daytime room, shut doors/windows, tied right stack, empty box and stopped printer retained; no completed page count invented."},
+      {"blocks": [9], "result": "STYLE_TARGET_NOT_MET", "detail": "Bare 陆衡说： survives as a standalone ACTION. Conservative v0.1.7 permits omission but does not enforce it."}
+    ]
+  },
+  "validation_limits": {
+    "passed": true,
+    "exact_source_anchors": 19,
+    "partial_alignment_blocks": [3, 6, 9, 11],
+    "issue_codes": ["SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED"],
+    "warnings_preserved": true,
+    "full_semantic_certification": false
+  },
+  "conclusion": "SAMPLE_FIDELITY_PASS / STYLE_PARTIAL / NO_GENERALIZATION_CLAIM",
+  "offline_verification": {"python_passed": 786, "python_skipped": 16, "existing_starlette_warnings": 1, "web_rerun": false},
+  "not_covered": ["Unknown identity under v0.1.7", "Ambiguous pronouns", "Quoted speech cues", "Multi-scene inputs", "Browser readback of this new run", "Windows Office", "Remote CI"],
+  "next": "Keep this result unchanged. Expand independent unknown/ambiguous-input coverage before deciding whether pure-cue omission should become a required style gate. Do not auto-delete output or broaden repair."
+}

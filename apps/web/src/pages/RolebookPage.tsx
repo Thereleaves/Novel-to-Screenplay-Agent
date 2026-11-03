@@ -8,6 +8,7 @@ import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
+import ExportPanel from '@/components/ExportPanel'
 
 const { Title, Text } = Typography
 
@@ -15,6 +16,8 @@ export default function RolebookPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const {
     currentRun,
+    screenplay,
+    validationReport,
     rolebooks,
     rolebookLoading,
     rolebookNotAvailable,
@@ -29,6 +32,7 @@ export default function RolebookPage() {
   const [error, setError] = useState<string | null>(null)
   const [selectedCharId, setSelectedCharId] = useState('')
   const [filterScene, setFilterScene] = useState<string | null>(null)
+  const [showExport, setShowExport] = useState(false)
 
   useEffect(() => {
     if (!projectId) return
@@ -167,10 +171,14 @@ export default function RolebookPage() {
     <div className="page-container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 className="page-title" style={{ margin: 0 }}>角色本</h1>
-        <Button icon={<DownloadOutlined />} type="primary">
-          导出角色本
+        <Button icon={<DownloadOutlined />} type="primary" disabled={!screenplay} onClick={() => setShowExport(!showExport)}>
+          {showExport ? '收起导出' : '导出角色本'}
         </Button>
       </div>
+
+      {showExport && screenplay && <ExportPanel key={`${currentRun?.runId}:${selectedCharId}`}
+        screenplay={screenplay} characters={characters} rolebook={rolebook}
+        initialScope="rolebook" projectId={projectId ?? ''} run={currentRun} validation={validationReport} />}
 
       <div style={{ marginBottom: 16 }}>
         <Space wrap>

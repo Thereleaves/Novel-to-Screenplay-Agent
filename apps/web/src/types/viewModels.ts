@@ -322,6 +322,8 @@ export interface ValidationIssueVM {
 }
 
 export interface ValidationReportVM {
+  /** Preserve the backend verdict; absence must not be inferred as a pass. */
+  passed?: boolean
   project_id: string
   version: number
   issues: ValidationIssueVM[]

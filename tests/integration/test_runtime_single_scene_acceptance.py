@@ -257,7 +257,7 @@ def test_bad_quote_does_not_publish_results_or_change_checkpoint(joint_env):
                 state=state, target_format="short_drama",
             ))
         assert error.value.code == "VS1B_NORMALIZATION_FAILED"
-        assert provider.calls == 1
+        assert provider.calls == 2
         with Session(env["engine"]) as session:
             assert load_run(session, RUN_ID) == state
             assert session.scalars(select(Artifact).where(Artifact.type == "screenplay")).all() == []

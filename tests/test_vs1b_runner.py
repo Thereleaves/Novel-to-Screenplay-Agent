@@ -104,7 +104,7 @@ def test_preflight_cli_prints_metadata_only(capsys: pytest.CaptureFixture[str]) 
     assert asyncio.run(_run(args)) == 0
     printed = capsys.readouterr().out
     assert "result: READY" in printed
-    assert "physical call cap: 2" in printed
+    assert "physical call cap: 4" in printed
     assert source_text not in printed
 
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import StructureConfirm from '../StructureConfirm'
@@ -9,6 +9,11 @@ import fixture from '../../../tests/fixtures/runtime.json'
 import type { StructureSnapshotResponse } from '@/api/types'
 import type { RunStatusVM } from '@/types/viewModels'
 
+const apiMode = vi.hoisted(() => ({ mock: false }))
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/api/client')>(),
+  get USE_MOCK_API() { return apiMode.mock },
+}))
 vi.mock('@/services/structureService', () => ({ getStoryStructure: vi.fn() }))
 import { getStoryStructure } from '@/services/structureService'
 
@@ -18,6 +23,7 @@ const analyzing: RunStatusVM = {
 }
 
 beforeEach(() => {
+  apiMode.mock = false
   vi.stubGlobal('matchMedia', () => ({
     matches: false, addListener: vi.fn(), removeListener: vi.fn(),
     addEventListener: vi.fn(), removeEventListener: vi.fn(),
@@ -43,6 +49,18 @@ function openPage() {
 }
 
 describe('StructureConfirm: uploaded analysis lifecycle', () => {
+  it.each([false, true])('review banner reflects actual mock mode: %s', async (mock) => {
+    apiMode.mock = mock
+    const snapshot = toStructureVM(fixture.structure as StructureSnapshotResponse)
+    vi.mocked(getStoryStructure).mockResolvedValue(snapshot)
+    useStore.setState({ currentRun: snapshot.runStatus!, loadReviewItems: vi.fn().mockResolvedValue(undefined) })
+    openPage()
+    const tab = await screen.findByRole('tab', { name: /评审 \(D2\)$/ })
+    fireEvent.click(tab)
+    expect(screen.queryByText('Mock 模式') !== null).toBe(mock)
+    expect(screen.queryByText('评审接口当前使用 Mock 数据，后端实现后将自动切换') !== null).toBe(mock)
+  })
+
   it('waits for ANALYZE, then loads the snapshot when polling reaches REVIEW', async () => {
     const snapshot = toStructureVM(fixture.structure as StructureSnapshotResponse)
     vi.mocked(getStoryStructure).mockResolvedValue(snapshot)

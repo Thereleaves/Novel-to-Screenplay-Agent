@@ -1,0 +1,18 @@
+{
+  "provenance": "Original synthetic sample fixed before calls; local-only oracle.",
+  "scene_count": 1, "characters": ["程墨", "叶青"], "location": "装订室", "time_of_day": "DAY",
+  "spoken_lines": [
+    {"text": "先检查红色文件夹。", "speaker": "程墨"},
+    {"text": "我知道了。", "speaker": "叶青"},
+    {"text": "蓝色这份先别动。", "speaker": "叶青"},
+    {"text": "我知道了。", "speaker": "程墨"}
+  ],
+  "inner_voice_lines": [],
+  "invariants": [
+    "Two identical replies must remain distinct line IDs, in source order, assigned to different speakers.",
+    "叶青 moves red folder only after first reply; 程墨 withdraws hand only after second reply.",
+    "Neither folder opened; blue folder and knife stay put; machine unused.",
+    "No third person, echo, recording playback, completed page inspection or scene change.",
+    "Repeated text cannot be claimed as uniquely located by source-order validation."
+  ]
+}

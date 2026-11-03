@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "status": "LOCAL_EXPORT_ENTRYPOINTS_AND_REAL_PERSISTED_DOWNLOADS_PASS / NO_MAIN_MERGE",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "execution_base_commit": "898818c2fe9e9443f50b99867daa341589b9de12",
+  "code_commit": "c7869a54413143d81a2cd4e838956515b24db6fe",
+  "provenance": "Executed with local changes recorded in each browser attempt. Final successful browser provenance hashes cover exporter, panel, pages and adapter; no claim of clean final-commit execution.",
+  "changes": [
+    "Connected previously inert screenplay/rolebook export buttons to the existing local ExportPanel; ComparePage uses the same guard. Rolebook page defaults to the currently selected character and remounts export state when the character/run changes.",
+    "Preserved canonical validation.passed in the UI adapter. Export requires matching project, COMPLETED without reviewRequired, explicit passed report and no ERROR; null/false/absent verdict never inferred as passed. Existing page content may remain visible without export permission.",
+    "Resolved exported character display names from the loaded structure, retaining character IDs and original rolebook data; missing rolebook never falls back to screenplay.",
+    "Run ID, run result artifact ID and all displayed validation issues always accompany Markdown/HTML/JSON exports, even if optional document header metadata is off. JSON is explicitly a view model, not canonical or a project backup.",
+    "Escaped untrusted HTML/Markdown fields, stopped uppercasing/appending arrows to transition text, sanitized Windows filenames, delayed Blob URL release with cleanup, and clarified download-started versus disk-save success.",
+    "Removed the misleading duplicate full-export UI option; disabled irrelevant options and clarified that evidence references are IDs, not archived source documents. HTML .doc is labelled non-native DOCX.",
+    "Added safe readback evidence labels so later read-only sessions preserve earlier server logs. No changes to backend production API, shared Domain contract, Prompt, generation/verification rules or stored artifacts."
+  ],
+  "verification": {
+    "python": "768 passed / 16 skipped",
+    "web_unit": "224 passed / 16 files",
+    "mocked_chromium": "10 passed; actual browser downloads with simulated API, plus missing-report and failed-run export blockers",
+    "real_persisted_browser": "3 successful read-only runs on the same existing real-model output, final includes all three screenplay formats and two selected-character JSON rolebooks; 3 development failures retained",
+    "other": "Ruff, compileall, ESLint, build, separate real-browser/mock-export TypeScript check, diff check passed; regenerated OpenAPI JSON/types unchanged",
+    "remote_ci": "NOT_VERIFIED",
+    "windows_office": "NOT_RUN; HTML .doc compatibility/format warnings not certified",
+    "new_model_calls": 0,
+    "new_generation": false,
+    "known_warnings": "Existing Starlette deprecation, Ant Design static message/Spin and large JS chunk warnings remain."
+  },
+  "evidence": {
+    "workdir": "data/real_acceptance/browser-upload-kw52b2ex",
+    "run_id": "run:proj_06bba2a9d5b3:98ebec9c94b044cbae165c7a20dfd3a0",
+    "prior_real_output": "The existing dark_archive_browser result from the previous full-chain acceptance, not newly generated in this batch.",
+    "passing_directories": ["browser-readback-KUNG1h", "browser-readback-EaGhA7", "browser-readback-COaSbd"],
+    "final_directory": "browser-readback-COaSbd",
+    "final_test_duration_ms": 7711,
+    "comparison": "Saved results deep-equal prior full-chain results; exported JSON screenplay block text sequence equals canonical block text sequence; assigned rolebook preserves line ID/text and resolves 陈砚; switching to another character does not retain the assigned line.",
+    "warnings": "SOURCE_ORDER_PARTIAL and SOURCE_ORDER_SCOPE_LIMITED remain in exported JSON and readable-format notices. Passing validation is not full fidelity approval.",
+    "downloads_sha256": {
+      "screenplay-export.md": "b4cc0393c9f4d5d9fdf541a3c0a1f88aed0e6c25a33c98b483f6a0ae2b0a568d",
+      "screenplay-export.doc": "f74ec43bd68d81b5f5d355da40752f59e927c47bfac13ac09d8e2890bf8b78a8",
+      "screenplay-export.json": "21c79d13163d03a43a216e6ec100a8e4a0dd1a638a46a60080b04d13336d8b8d",
+      "assigned-rolebook-export.json": "04f26c50c03274f7cb155cca69ed5b0de98fccd0f48a48d83c4371cfa2537aba",
+      "other-rolebook-export.json": "ffffd6db48c93fe27fff580b90d398a0c278a632c6163327951437ebdf5d7114"
+    },
+    "db_sha256_unchanged": "b1336458118b3293a91e14ae49808ef90ee610838309fa06ebbe1e0947584d5d",
+    "server_logs": ["browser-readback-export-check-server-calls.json", "browser-readback-export-final-server-calls.json"],
+    "provider_instances": 0,
+    "browser_write_requests": 0,
+    "cleanup": "Both task-owned read-only backend processes and test-owned Vite servers stopped; original demo service untouched."
+  },
+  "development_failures_retained": [
+    "Initial simulated API handler intercepted Vite source-module URLs containing /api/; added actual API path guard. Preserved in export-mock-initial-failures.",
+    "browser-readback-qyCxWr: format accessible name included icon; explicit aria-label added.",
+    "browser-readback-LfPF5J: assertion expected unescaped underscore in Markdown run ID; corrected Markdown-format assertion, not output content. Mock counterpart retained.",
+    "browser-readback-bgcnGA: attempted to click hidden Ant Design radio input; switched to visible associated label without force. Mock counterpart retained.",
+    "Component test used Playwright-only exact option with Testing Library; removed unsupported option, then TypeScript/build passed.",
+    "All real-result attempts were read-only, with no model instantiation or regenerated output. No prior evidence was overwritten."
+  ],
+  "remaining": [
+    "Native DOCX, Windows Office verification and canonical artifact/source backup packages are not implemented or certified by these local reading exports.",
+    "Speech-cue prose remains in existing output; export deliberately preserves it. Define conservative omission boundaries before generation-quality changes.",
+    "Independent complex samples, multi-scene orchestration and persistent queue/crash recovery remain separate work.",
+    "No merge to main and no remote CI success claim."
+  ]
+}

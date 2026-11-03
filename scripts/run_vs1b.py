@@ -33,7 +33,7 @@ PROJECT_ID = "proj_golden"
 TARGET_FORMAT = "short_drama"
 MAX_OUTPUT_TOKENS = 8192
 MAX_TIMEOUT_SECONDS = 120
-MAX_PHYSICAL_CALLS = 2  # initial response and at most one structured-output repair
+MAX_PHYSICAL_CALLS = 4  # Two logical calls, each with at most one JSON schema repair.
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 GOLDEN_COMPANION = (
     REPOSITORY_ROOT / "notes" / "fixtures" / "golden" / "expected_non_character_lines.json"
@@ -128,7 +128,7 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument(
         "--execute",
         action="store_true",
-        help="Make one logical real Provider call after the local preflight.",
+        help="Generate once, with at most one targeted quote correction after local preflight.",
     )
     parser.add_argument(
         "--output",
@@ -194,7 +194,7 @@ async def _run(arguments: argparse.Namespace) -> int:
         print(f"result: RUNNER_FAILED ({type(exc).__name__})")
         return 1
 
-    if result.screenplay_scene is None or result.logical_calls != 1:
+    if result.screenplay_scene is None or result.logical_calls not in (1, 2):
         print("result: NOT_RUN")
         return 1
     if output is not None:

@@ -74,6 +74,162 @@ Domain Schema v0.1 is exported from `packages.domain`. It is the shared Python c
 没有通用服务端 `generate` / `exports` 接口。此链路已由测试 Provider 验证工程接线，
 不代表任意小说质量验收通过。保持单服务进程运行；进程崩溃恢复与持久队列仍未实现。
 
+## 隔离真实模型验收（开发分支）
+
+`scripts/run_real_upload_acceptance.py` 默认只 dry-run。以下命令在仓库根目录执行，
+假设已激活本仓库虚拟环境；设置 `PYTHONPATH=.`，避免共享虚拟环境的 editable install
+误导入另一个 worktree。`analyze` 和普通 `resume` 使用真实 Provider，会产生费用。
+证据写入独立的 `data/real_acceptance/single-scene-*`，不操作演示/用户项目。
+
+```bash
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --sample dark_archive
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step analyze --sample dark_archive
+```
+
+记下命令输出的 `workdir`。核对 `analyze-quality.json`、结构与原文；若不是预期的
+`REVIEW/WAITING_REVIEW`，停止并保留证据，不修改输出/标准答案或不断重试。
+以下 `<workdir>` 必须替换为本次输出的路径，不能填生产目录：
+
+```bash
+# 只检查阻挡与 UNKNOWN 不可直接确认，不修改复核状态、不调用模型
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step review-probe --workdir <workdir>
+# 仅针对该原创测试文本，按调用前固定的作者设定改派；不代表原文推断或人工验收
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step review --apply-synthetic-review --workdir <workdir>
+# 确认仍不自动生成；显式 resume 后才调用真实模型
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step resume --workdir <workdir>
+```
+
+确认脚本同时检查重复决定重放、不同内容复用决定 ID、过期结构版本。不要用它自动
+确认真实用户台词。`resume-input-check.json` 必须通过，生成才会开始。
+
+另起一次 `--sample packing_room --step analyze --execute`，核对分析通过后，在其
+**新目录**执行失败隔离验收（不要对已成功或失败的目录重复 resume）：
+
+```bash
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step resume --inject-provider-failure --workdir <new-workdir>
+```
+
+这一步使用本地故障注入，零 ADAPT 网络调用；退出 0 表示“失败隔离检查通过”，
+不是生成成功。应得到 `FAILED/VS1B_PROVIDER_FAILED` 和 `fault-check.json`，
+剧本/角色本/报告为空且无对应数据库记录或文件。不要把它计为真实服务商故障。
+每步保存调用/代码来源；步骤已留下状态证据时拒绝覆盖重跑。运行时产物被 Git 忽略；
+可分享的结论和哈希见 [复核与失败验收报告](notes/reviews/A_REVIEW_FAILURE_ACCEPTANCE_2026-11-03.json)。
+这些是 TestClient API 验收，不替代 Windows 或浏览器人工验收，也不证明任意小说质量。
+
+### 真实模型浏览器复核与重启读回
+
+这套测试与旧 `e2e:acceptance` 的测试 Provider 场景分开，默认不进入 `npm test` 或
+`npm run e2e`。它使用 Linux Chromium、真实 API/存储和真实模型，但改派选择是原创
+样本在调用前固定的测试作者设定，**不是真人复核或 Windows 验收**。
+
+#### 从空项目开始的完整上传流程（推荐）
+
+在仓库根目录、已配置真实 Provider 的虚拟环境里执行：
+
+```bash
+PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --fresh-upload
+```
+
+服务器打印新的 `data/real_acceptance/browser-upload-*` 绝对路径。在另一个终端进入
+`apps/web`，将下列占位路径替换为刚打印的路径：
+
+```bash
+REAL_ACCEPTANCE_EXECUTE=1 REAL_ACCEPTANCE_MODE=upload REAL_ACCEPTANCE_WORKDIR=<absolute-workdir> npx playwright test --config=playwright.real-model.config.ts
+```
+
+测试实际操作浏览器创建项目、选择 `.txt` 文件、点击开始解析，再做 UNKNOWN 阻挡、
+改派、显式继续、剧本/角色本/报告与刷新检查；不预先插入项目、分析结果或产物。
+使用独立的 `dark_archive_browser_20261103` 原创扩展样本，满足现有前端 300 汉字
+最低要求；旧短样本和标准答案不变。这是同一情节的扩展，不算新的独立剧情覆盖。
+源文与标准答案在调用前固定哈希，HTTP 上传后核对哈希；标准答案不发给模型。
+
+专用后端仅允许一个项目、一份源文、一次分析及该运行的复核/继续；拒绝重复创建/
+上传/分析、其他运行写入及源文哈希不符的分析。写入串行检查，分析/复核后按固定
+样本标准核对再允许继续，最多两次 Provider 实例化（分析与改编各一次），不是两个
+HTTP 模型请求的硬上限。实际分析包含 EXTRACT/ATTRIBUTE，改编仍遵守生产修正预算。
+这层隔离是验收辅助器，**不是生产权限系统或通用语义验证器**。
+
+通过后按下方第 4 步停服、以 `--read-only --workdir` 重启，并用 `readback` 检查；
+只读检查还会点击改派后的台词，验证证据面板与本次上传文件的 SourceSpan 一致。
+不要对已创建项目的目录重新执行 `upload`，也不要重置库或反复生成直到通过。
+失败时先检查保存的报告、identity 与模型调用记录；`--fresh-upload` 不允许同时
+指定 `--workdir` 或 `--read-only`，省略 `--execute` 不创建目录、不启动服务。
+
+#### 仅复核既有新鲜分析，以及重启读回
+
+1. 按上文另起一次 `dark_archive` 的真实 `analyze`，检查标准答案通过且状态为
+   `REVIEW/WAITING_REVIEW`。不要先执行脚本 `review`/`resume`，让浏览器消费这个新运行。
+2. 在仓库根目录启动专用后端（虚拟环境已激活）：
+
+   ```bash
+   PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --workdir <workdir>
+   ```
+
+   仅监听 `127.0.0.1:18000`，只允许指定运行的复核/继续写入；其他写操作返回 403。
+   使用生产 Provider，最多创建一个实例，不提供测试 release 接口或伪造结果。
+   现有 Demo 的 8000 端口不受影响。命令省略 `--execute` 仅 dry-run。
+
+3. 另一个终端进入 `apps/web`，执行（把路径替换为本次 workdir 的绝对路径）：
+
+   ```bash
+   REAL_ACCEPTANCE_EXECUTE=1 REAL_ACCEPTANCE_WORKDIR=<absolute-workdir> npx playwright test --config=playwright.real-model.config.ts
+   ```
+
+   测试自行启动 `127.0.0.1:15173` 的隔离 Vite，不复用已有服务。会实际点击改派、
+   继续生成，并检查门禁、未生成时的空结果、剧本/角色本/报告和刷新一致性；普通
+   resume 会产生真实模型费用。自动重试为 0，开始前必须仍为待复核状态。
+4. 确认运行已结束后用 Ctrl+C 停止专用后端；以只读模式重新启动：
+
+   ```bash
+   PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --read-only --workdir <workdir>
+   ```
+
+   然后在 `apps/web` 执行：
+
+   ```bash
+   REAL_ACCEPTANCE_EXECUTE=1 REAL_ACCEPTANCE_MODE=readback REAL_ACCEPTANCE_WORKDIR=<absolute-workdir> npx playwright test --config=playwright.real-model.config.ts
+   ```
+
+   此模式仅检查已完成运行的读回，所有写操作被禁止，Provider 不可实例化。
+   结束后停止本次专用服务。不要在生成进行中关服务，也不要重置数据库重新刷通过。
+
+每次浏览器尝试使用新 `browser-upload-*` / `browser-review-*` / `browser-readback-*` 子目录，保留失败记录、
+截图、报告、最终结果与代码哈希；不覆盖旧报告。后端调用计数在 `browser-server-calls.json`，
+只读服务器单独记录。浏览器流量记录仅含方法/路径/状态，不采集请求头或密钥，trace/video 关闭。
+若脚本定位失败，先确认状态未被消费、没有新模型调用；已生成的运行只能用 readback，
+不能重复 review。文体提示语与顺序检查覆盖限制仍需另行评估，页面成功不等于完整保真。
+
+### 剧本与角色本的本地导出
+
+在完成生成的运行中，打开“完整剧本 → 导出剧本”或“角色本 → 导出角色本”；
+“对照视图 → 导出剧本/角色本”也使用同一面板。角色本页默认导出当前角色，切换
+角色会重置面板，避免沿用上一个角色的预览。选择格式后可预览，再点击下载。
+
+- Markdown `.md`：带格式的阅读副本；原文符号经过转义，渲染后显示原文字面内容。
+- Word（HTML `.doc`）：HTML 阅读副本，**不是原生 DOCX**；Office 可能提示格式与
+  扩展名不一致，本批没有验证 Windows Office 的打开效果，不应要求关闭安全保护。
+- JSON `.json`：完整页面展示模型与导出上下文，**不是 canonical artifact，也不是
+  可恢复项目的备份**。不要将它直接送回运行接口或当作数据库/原文归档。
+
+下载要求当前项目匹配、运行 `COMPLETED`、不再需要复核、校验报告明确通过且没有
+ERROR。报告未到达、失败或状态不一致时，仍可查看已有页面，但不能预览/下载。
+WARNING 不被当作失败或隐藏：运行 ID、运行结果产物 ID 与校验提示始终写入文件，
+即使关闭可选文档头元数据也保留；`passed` 不代表完整语义保真。
+证据开关仅控制剧本阅读副本中的引用 ID，不是打包原文；JSON 保留全部展示字段。
+文件名包含版本/运行标识并做 Windows 文件名清理，下载不修改后端状态或旧产物。
+页面显示“已发起下载”只说明请求交给浏览器，请在下载目录确认文件。
+
+导出自动测试包括单测、模拟 API 的浏览器实际下载，以及既有真实产物的只读下载。
+若原验收目录已保存过只读服务日志，可显式指定一个新标签保留本次证据：
+
+```bash
+PYTHONPATH=. python scripts/serve_real_acceptance.py --execute --read-only --readback-label export-check --workdir <workdir>
+```
+
+再按上文 `REAL_ACCEPTANCE_MODE=readback` 命令运行浏览器测试。标签不能重复覆盖日志，
+仅支持小写字母/数字/连字符且只允许在只读模式使用。测试会保存实际下载文件，
+检查剧本正文、角色切换、运行信息和校验提示；不重新生成，不调用模型。
+
 ## Git workflow
 
 `main` should be protected and remain runnable. Work on a focused feature branch, open a pull request, request at least one review, and merge only after relevant checks pass. Shared-contract changes must state their B/C/D impact and update dependent fixtures and generated types in the same integration cycle.

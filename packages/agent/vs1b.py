@@ -10,7 +10,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from packages.agent import quote_repair
 from packages.agent.screenplay_normalization import (
+    QuoteFidelityError,
     RawScreenplayScene,
     normalize_screenplay_scene,
     prepare_adapt_scene,
@@ -50,7 +52,7 @@ class VS1BResult(BaseModel):
     task_status: Literal["NOT_RUN", "SUCCEEDED"]
     state: AgentState
     screenplay_scene: ScreenplayScene | None = None
-    logical_calls: Literal[0, 1]
+    logical_calls: Literal[0, 1, 2]
 
 
 def _selected_scene(structure: StoryStructure, scene_id: str) -> Scene:
@@ -69,7 +71,7 @@ async def run_vs1b_one_scene(
     state: AgentState,
     target_format: str,
 ) -> VS1BResult:
-    """Plan → at most one logical ADAPT_SCENE call → strict normalization."""
+    """Plan → generation → at most one QUOTE correction → strict normalization."""
 
     try:
         scene = _selected_scene(structure, scene_id)
@@ -94,52 +96,69 @@ async def run_vs1b_one_scene(
         f"{screenplay_generate_v0_1.PROMPT_ID}@"
         f"{screenplay_generate_v0_1.PROMPT_VERSION}"
     )
-    try:
-        response = await provider.generate_json(
-            stage=Task.ADAPT_SCENE.value,
-            messages=plan.messages,
-            response_model=RawScreenplayScene,
-            model_tier=screenplay_generate_v0_1.MODEL_TIER,
-            prompt_version=prompt_version,
-            trace=[],
-        )
-    except (ValidationError, ValueError) as exc:
-        raise VS1BExecutionError(
-            "VS1B_RAW_VALIDATION_FAILED", scene_id=scene_id, logical_calls=1, cause=exc
-        ) from exc
-    except Exception as exc:
-        raise VS1BExecutionError(
-            "VS1B_PROVIDER_FAILED", scene_id=scene_id, logical_calls=1, cause=exc
-        ) from exc
+    messages = plan.messages
+    original = None
+    issues = []
+    for calls in (1, 2):
+        try:
+            response = await provider.generate_json(
+                stage=Task.ADAPT_SCENE.value,
+                messages=messages,
+                response_model=RawScreenplayScene,
+                model_tier=screenplay_generate_v0_1.MODEL_TIER,
+                prompt_version=prompt_version if calls == 1 else quote_repair.CALL_VERSION,
+                trace=[],
+            )
+        except (ValidationError, ValueError) as exc:
+            raise VS1BExecutionError(
+                "VS1B_RAW_VALIDATION_FAILED", scene_id=scene_id, logical_calls=calls, cause=exc
+            ) from exc
+        except Exception as exc:
+            raise VS1BExecutionError(
+                "VS1B_PROVIDER_FAILED", scene_id=scene_id, logical_calls=calls, cause=exc
+            ) from exc
 
-    try:
-        if not isinstance(response, BaseModel):
-            raise TypeError("Provider.generate_json() must return a Pydantic BaseModel")
-        candidate = RawScreenplayScene.model_validate(response.model_dump(mode="python"))
-    except (TypeError, ValidationError, ValueError) as exc:
-        raise VS1BExecutionError(
-            "VS1B_RAW_VALIDATION_FAILED", scene_id=scene_id, logical_calls=1, cause=exc
-        ) from exc
+        try:
+            if not isinstance(response, BaseModel):
+                raise TypeError("Provider.generate_json() must return a Pydantic BaseModel")
+            candidate = RawScreenplayScene.model_validate(response.model_dump(mode="python"))
+        except (TypeError, ValidationError, ValueError) as exc:
+            raise VS1BExecutionError(
+                "VS1B_RAW_VALIDATION_FAILED", scene_id=scene_id, logical_calls=calls, cause=exc
+            ) from exc
 
-    try:
-        screenplay_scene = normalize_screenplay_scene(
-            candidate,
-            scene=scene,
-            structure=structure,
-            source_spans=source_spans,
-            project_id=state.project_id,
-            target_format=target_format,
-        )
-    except (TypeError, ValidationError, ValueError) as exc:
-        raise VS1BExecutionError(
-            "VS1B_NORMALIZATION_FAILED", scene_id=scene_id, logical_calls=1, cause=exc
-        ) from exc
+        try:
+            if original is not None:
+                quote_repair.validate_repair_scope(original, candidate, issues)
+            screenplay_scene = normalize_screenplay_scene(
+                candidate, scene=scene, structure=structure, source_spans=source_spans,
+                project_id=state.project_id, target_format=target_format,
+            )
+        except (TypeError, ValidationError, ValueError) as exc:
+            if calls == 1 and isinstance(exc, QuoteFidelityError):
+                issues = quote_repair.quote_issues(
+                    candidate,
+                    [line for line in structure.dialogues if line.scene_id == scene_id],
+                    source_spans,
+                )
+                if issues:
+                    original = candidate.model_copy(deep=True)
+                    messages = quote_repair.repair_messages(plan.messages, original, issues)
+                    continue
+            raise VS1BExecutionError(
+                "VS1B_NORMALIZATION_FAILED", scene_id=scene_id, logical_calls=calls, cause=exc
+            ) from exc
+        break
 
     data = plan.state.model_dump(mode="python")
+    if calls == 2:
+        data["prompt_versions"] = {
+            **data["prompt_versions"], quote_repair.PROMPT_ID: quote_repair.PROMPT_VERSION,
+        }
     data["task"] = None
     return VS1BResult(
         task_status="SUCCEEDED",
         state=AgentState.model_validate(data),
         screenplay_scene=screenplay_scene,
-        logical_calls=1,
+        logical_calls=calls,
     )

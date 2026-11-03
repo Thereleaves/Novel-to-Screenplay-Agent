@@ -282,7 +282,7 @@
   },
   "expected": {
     "task_status": null,
-    "logical_calls": 1,
+    "logical_calls": 2,
     "error_class": "deterministic",
     "deterministic_error_code": "VS1B_NORMALIZATION_FAILED",
     "semantic_verdict": null,

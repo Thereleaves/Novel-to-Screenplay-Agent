@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-02",
+  "owner": "A",
+  "verdict": "PARTIAL_REAL_ACCEPTANCE; HIGH_CONFIDENCE_SPEAKER_ID_MISMATCH_REMAINS",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "baseline": "c7698c4; origin/main fetched and unchanged on 2026-11-02",
+  "scope": "Continuation of bounded QUOTE repair: independent original samples, source-bound acceptance harness, targeted extraction prompt clarifications, local CI-equivalent checks and feature-branch publication. No main merge.",
+  "harness_changes": {
+    "samples": ["rainy_archive", "repair_shop", "greenhouse"],
+    "identity_binding": "Resume derives sample from saved identity and checks source/oracle hashes; conflicting sample rejected. Legacy original evidence recognized by exact source path.",
+    "oracle": "Predefined local expected JSON, never supplied to Provider and never used to rewrite output.",
+    "quality_failure": "Exit 3. Explicit resume checks quality before POST and makes zero ADAPT calls when rejected. This is a local acceptance guard, NOT a generic production semantic guard.",
+    "source_preservation": "Original source, chapter heading and expected answers unchanged during targeted reruns; each analyze uses a fresh directory."
+  },
+  "prompt_revisions": {
+    "structure_extract_v0.1.1": "Pure chapter titles/numbering/separators do not constitute dramatic scenes. Preserve all source spans and genuine time/place transitions; no application-side scene deletion or merging.",
+    "dialogue_attribute_v0.1.2": "Non-speech written labels are excluded under every speaker_type, not relabeled NARRATOR; actual reading aloud remains dialogue. Generic contrasting example only, not acceptance text.",
+    "unchanged_this_turn": ["screenplay_generate@v0.1.3", "screenplay_quote_repair@v0.1", "Domain/raw/API/database schemas", "single-scene limit and atomic publication guards"]
+  },
+  "attempts": [
+    {
+      "sample": "repair_shop",
+      "local_evidence": "data/real_acceptance/single-scene-tymabhoo",
+      "structure_prompt": "v0.1",
+      "status": "ANALYZE/FAILED",
+      "error_code": "ANALYZE_SINGLE_SCENE_REQUIRED",
+      "finding": "Model made the chapter title a standalone scene and the body a second scene.",
+      "published_artifacts": 0,
+      "read_only_db_verified": true,
+      "calls": 1,
+      "tokens": 2521
+    },
+    {
+      "sample": "greenhouse",
+      "local_evidence": "data/real_acceptance/single-scene-goxf4o0q",
+      "structure_prompt": "v0.1",
+      "dialogue_prompt": "v0.1.1",
+      "status": "VERIFY/COMPLETED",
+      "analysis": "One scene, two characters, four exact spoken lines/speakers and one exact unquoted inner thought; local oracle passed.",
+      "generation": "First ADAPT response passed; no QUOTE correction needed.",
+      "blocks": 13,
+      "bound_lines_exactly_once": 5,
+      "unbound_quotes_verified_against_cited_spans": 7,
+      "rolebook_spoken_lines": 4,
+      "inner_voice": "ACTION, speaker_id=null, original line_id and exact text; excluded from spoken rolebook lines.",
+      "artifacts": {"structure": 1, "screenplay": 1, "rolebook": 2, "validation": 1},
+      "validation": {"passed": true, "issues": []},
+      "readback": "New application process with forbidden Provider factory; API results identical to saved results. Read-only DB counts and artifact JSON match API. Zero model calls.",
+      "manual_story_review": "Pot remains intact, roots untouched, cracked tray replaced with whole tray, plant recovery not invented. Actions/dialogue retain source order.",
+      "calls": 3,
+      "tokens": 9544,
+      "analysis_elapsed_seconds": 7.82,
+      "resume_elapsed_seconds": 8.19
+    },
+    {
+      "sample": "repair_shop",
+      "local_evidence": "data/real_acceptance/single-scene-8688evsx",
+      "structure_prompt": "v0.1.1",
+      "dialogue_prompt": "v0.1.1",
+      "status": "ADAPT/PENDING; LOCAL_QUALITY_REJECTED",
+      "finding": "Title no longer split; four spoken lines correct, but sign text 暂停营业 incorrectly added as NARRATOR.",
+      "explicit_resume_preflight": "Exit 3, no resume POST, zero ADAPT calls.",
+      "calls": 2,
+      "tokens": 5138
+    },
+    {
+      "sample": "repair_shop",
+      "local_evidence": "data/real_acceptance/single-scene-ovesxfkh",
+      "structure_prompt": "v0.1.1",
+      "dialogue_prompt": "v0.1.2",
+      "status": "ADAPT/PENDING; LOCAL_QUALITY_REJECTED",
+      "finding": "Title and sign issues absent, four spoken lines retained; final line 现在两颗都在这里。 assigned to 孟禾 despite explicit 周岑说 in source and reasoning. Confidence 0.95, evidence E1.",
+      "explicit_resume_preflight": "Exit 3, no resume POST, zero ADAPT calls.",
+      "calls": 2,
+      "tokens": 5108,
+      "followup": "No further paid retries or edits to source/oracle. Treat as unresolved production attribution reliability risk."
+    }
+  ],
+  "usage": {
+    "scope": "Only the four fresh attempts in this report; excludes earlier rainy_archive runs.",
+    "recorded_calls": 8,
+    "tokens": 22311,
+    "quote_correction_calls": 0,
+    "provider_json_repair_records": 0,
+    "billing": "Actual charge not verified; SDK transport retries may not appear as separate records."
+  },
+  "validation": {
+    "python": "645 passed, 16 skipped; one known Starlette deprecation warning",
+    "ruff_diff_check": "PASS",
+    "web_unit": "206 passed",
+    "web_lint_and_build": "PASS; existing large bundle warning",
+    "browser_smoke": "7 passed on Linux Chromium with mocked API; NOT new real-model browser or Windows acceptance",
+    "openapi_drift": "No generated diff",
+    "compileall_pip_check": "PASS",
+    "dependency_audit": "npm audit --audit-level=high exit 0; 18 moderate findings in dev graph. npm audit --omit=dev reports 0 vulnerabilities. No dependency changes made."
+  },
+  "remaining_blocker": {
+    "priority": "P1 for unattended real-input acceptance",
+    "problem": "High-confidence legal cast ID can disagree with explicit source attribution and model reasoning. Current production structural/ID checks accept it; local sample oracle catches it only for labeled samples.",
+    "next_step": "Design a general speaker-evidence consistency check before generation. Freeze acceptance criteria using this failed output plus positive, postposed-cue, pronoun, ambiguous, written-label and read-aloud cases. Contradictions must route to review or safe failure, never silently change the speaker.",
+    "not_a_fix": "Do not reduce this sample's confidence by hand, change expected speakers, delete the sentence, or retry unchanged inputs until success. A mere prompt self-check is not a verified semantic guard."
+  },
+  "limitations": [
+    "One newly independent sample succeeded before the latest extraction prompt revisions; final stack has NOT passed all original samples.",
+    "repair_shop became a development regression case after its first failure; reruns are not independent held-out success-rate measurements.",
+    "Earlier rainy_archive bounded-correction pass remains historical evidence, not a fresh validation of the latest extraction prompts.",
+    "Production semantic guard for arbitrary text, durable workers, multi-scene execution and v0.2 inner-voice modes remain outside this change."
+  ],
+  "publication_gate": "Reviewable feature branch, not approval to merge. GitHub connector repository lookup returns 404; gh is unauthenticated, SSH fetch works. Do not claim remote CI until PR checks are actually readable.",
+  "publication": {
+    "code_commit": "76e3f004447b276612868c001f7493e54b5da5c6",
+    "ssh_push": "SUCCESS; new remote branch created and matching upstream configured",
+    "pr": "NOT_CREATED; connector repository lookup 404 and gh not authenticated",
+    "remote_ci": "UNVERIFIED; current workflow listens only to pull_request and main push, not feature-branch push",
+    "main": "Not modified or merged",
+    "followup_commit": "Publication status recorded in a subsequent documentation-only commit."
+  }
+}

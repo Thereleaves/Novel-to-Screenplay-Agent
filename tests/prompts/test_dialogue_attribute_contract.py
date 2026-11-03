@@ -1,4 +1,4 @@
-"""``dialogue_attribute@v0.1`` runtime asset 的 message builder contract tests。
+"""``dialogue_attribute@v0.1.1`` runtime asset 的 message builder contract tests。
 
 对应交付清单 §6。断言范围仅限 B 侧的运行时封装。
 """
@@ -118,16 +118,31 @@ def test_serialization_is_order_independent(scene, cast, spans) -> None:
 # --- §6 元数据契约 ---------------------------------------------------------
 
 
+def test_inner_voice_recall_instructions_include_positive_and_negative_examples() -> None:
+    assert "不能只扫描带引号的文字" in asset.SYSTEM_MESSAGE
+    assert "不因已抽出一句对白就跳过余下内容" in asset.SYSTEM_MESSAGE
+    assert "她心想，还不能放弃。" in asset.SYSTEM_MESSAGE
+    assert "不要凭空扩写成一句内心台词" in asset.SYSTEM_MESSAGE
+
+
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "dialogue_attribute"
-    assert asset.PROMPT_VERSION == "v0.1"
+    assert asset.PROMPT_VERSION == "v0.1.2"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "ATTRIBUTE_DIALOGUE"
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.2"
+
+
+def test_written_text_is_excluded_under_all_labels_but_reading_aloud_is_not():
+    assert "排除适用于整个 lines 列表" in asset.SYSTEM_MESSAGE
+    assert "不能改标 NARRATOR / INNER_VOICE / UNKNOWN 后收录" in asset.SYSTEM_MESSAGE
+    assert "中确实读出的完整话语应按人物对白抽取" in asset.SYSTEM_MESSAGE
+    assert "不得删除原始 span" in asset.SYSTEM_MESSAGE
+    assert "暂停营业" not in asset.SYSTEM_MESSAGE  # No acceptance answer injection.
 
 
 def test_model_tier_is_a_real_provider_tier() -> None:

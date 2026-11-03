@@ -1,0 +1,178 @@
+{
+  "date": "2026-10-29",
+  "owner": "A",
+  "baseline": "c7698c4",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "verdict": "V012_QUOTE_GUARD_PASS_REAL_GENERATION_FAILED_SAFE_UPSTREAM_RECALL_GAP",
+  "scope": "Production FastAPI routes through in-process TestClient, real configured Provider; not browser or Windows acceptance.",
+  "source": {
+    "path": "notes/fixtures/original/rainy_archive_20261029.txt",
+    "expected": "notes/fixtures/original/rainy_archive_20261029.expected.json",
+    "provenance": "Original synthetic text authored for this authorized acceptance, not a third-party novel or pre-seeded generation result.",
+    "characters_including_whitespace": 645,
+    "hanzi": 549,
+    "expected_sent_to_provider": false
+  },
+  "initial_identity": {
+    "project_id": "proj_5c3adead082e",
+    "run_id": "run:proj_5c3adead082e:311b4b29cb5b4e269ec978284909839b",
+    "local_evidence": "data/real_acceptance/single-scene-2y30sawy",
+    "evidence_version_control": "Runtime database, generated artifacts and captured diagnostic output remain gitignored; preserve the local directory."
+  },
+  "initial_analysis": {
+    "status": "ADAPT/PENDING",
+    "scenes": 1,
+    "characters": 2,
+    "spoken_lines": 6,
+    "spoken_text_and_speaker_exact_matches": 6,
+    "inner_voice_lines": 1,
+    "pending_review_items": 0,
+    "coverage_limit": "No low-confidence review was triggered in this real sample; do not call it real review-path acceptance.",
+    "elapsed_seconds": 11.36
+  },
+  "initial_production_resume": {
+    "status": "ADAPT/FAILED",
+    "error_code": "VS1B_NORMALIZATION_FAILED",
+    "cause_type": "ValueError",
+    "elapsed_seconds": 9.27,
+    "published_artifact_counts": {"structure": 1, "screenplay": 0, "rolebook": 0, "validation": 0},
+    "exact_failure_rule": "Unavailable for the first call: only safe error class was persisted. No claim that the later replay is its exact output."
+  },
+  "one_bounded_diagnostic_replay": {
+    "scope": "One new real ADAPT call from persisted source/structure, in memory only. Original failed state and published results remained unchanged.",
+    "status": "FAILED",
+    "elapsed_seconds": 7.92,
+    "observed_rule": "Raw screenplay omitted input line_ids",
+    "missing_line_id": "line:scene:proj_5c3adead082e:0001:0006",
+    "missing_line_type": "INNER_VOICE",
+    "input_text": "只要信纸还没有湿透，就还来得及。",
+    "output_text": "陈砚心想，只要信纸还没有湿透，就还来得及。",
+    "output_block_type": "ACTION",
+    "output_line_id": null,
+    "output_transformation_type": "QUOTE",
+    "offline_counterfactual": "An in-memory copy with only line_id repaired still fails QUOTE equality. No network call, file overwrite or publication was involved.",
+    "secondary_quality_observation": "Scene heading is marked QUOTE although its formatted wording is not verbatim source. Current quote equality guard applies to blocks bound to line_id; this unbound heading is outside that check."
+  },
+  "initial_usage": {
+    "configured_model": "deepseek-chat",
+    "provider_call_records": 4,
+    "production_chain_records": 3,
+    "diagnostic_records": 1,
+    "prompt_tokens": 10247,
+    "completion_tokens": 5294,
+    "total_tokens": 15541,
+    "summed_model_latency_ms": 23392,
+    "repair_records": 0,
+    "billing": "No monetary charge verified. Embedded price table deliberately excluded; SDK transport retries are not necessarily separate logger records."
+  },
+  "post_fix_acceptance": {
+    "prompt_version": "screenplay_generate@v0.1.1",
+    "implementation": "Document and runtime prompt synchronized: explicit INNER_VOICE ACTION linkage, cue_before exclusion from QUOTE text, full line-ID self-check and generated heading PARAPHRASE. Input/raw/domain schemas, normalizer and publisher unchanged.",
+    "regression": "Minimal diagnostic-output reproduction: omitted ID rejected, ID-only correction with cue prefix still rejected, correctly linked exact ACTION accepted. No model output was edited for publication.",
+    "offline_validation": {"python_passed": 599, "python_skipped": 16, "ruff": "PASS", "diff_check": "PASS"},
+    "identity": {
+      "project_id": "proj_194ba6c25c69",
+      "run_id": "run:proj_194ba6c25c69:d903720b09934334bac140cbd3b188fc",
+      "local_evidence": "data/real_acceptance/single-scene-h2i88t98",
+      "baseline_sha": "c7698c4",
+      "provenance": "Baseline plus uncommitted local changes; per-step code metadata records prompt hash/version, source hash and dirty paths. Not claiming baseline commit alone reproduces this result."
+    },
+    "status": "VERIFY/COMPLETED",
+    "analysis": {"scenes": 1, "characters": 2, "spoken_exact_matches": 6, "inner_voice_lines": 1, "pending_reviews": 0},
+    "checks": {
+      "input_line_ids_exactly_once": 7,
+      "bound_quote_text_matches": true,
+      "inner_voice": "ACTION; original line_id; speaker_id=null; QUOTE text exactly equals input line; no cue prefix",
+      "rolebook_spoken_lines": 6,
+      "rolebook_speaker_and_text_matches": true,
+      "inner_voice_in_rolebook_spoken_lines": false,
+      "validation_passed": true,
+      "validation_issues": [],
+      "published_artifact_counts": {"structure": 1, "screenplay": 1, "rolebook": 2, "validation": 1},
+      "readback": "Separate application process GET /results equals persisted resume result; GET structure/source spans succeeds; artifact files match API content. Provider factory set to reject any call during readback.",
+      "checkpoint_prompt_version": "v0.1.1",
+      "manual_story_review": "Two characters, closed door, unopened letter and water threat retained; no material contradiction to the expected story invariants observed."
+    },
+    "quality_caveat": {
+      "issue": "Five unbound ACTION blocks tagged QUOTE contain edited or joined excerpts, not a single verbatim span substring. This is outside the current bound-line QUOTE equality guard.",
+      "block_ordinals": [3, 5, 7, 9, 11],
+      "example": "Block 7 changes source '他压低声音' to '陈砚压低声音' while retaining QUOTE.",
+      "gate_interpretation": "Current mechanical validation passed, not a proof that every transformation label is accurate. No validator relaxation; follow-up requires specifying source-fragment quotation semantics and corresponding tests."
+    },
+    "usage": {
+      "provider_call_records": 3,
+      "diagnostic_calls": 0,
+      "repair_records": 0,
+      "prompt_tokens": 7551,
+      "completion_tokens": 3486,
+      "total_tokens": 11037,
+      "summed_model_latency_ms": 15880,
+      "analyze_elapsed_seconds": 9.47,
+      "resume_elapsed_seconds": 8.69,
+      "billing": "Actual monetary charge not verified; excludes previous attempt's 15541 tokens."
+    },
+    "limitations": [
+      "One original short single-scene sample, one fresh production chain after the prompt change; not statistical reliability evidence.",
+      "Analysis is a fresh stochastic result, not a controlled replay holding all upstream fields fixed; cannot attribute the entire outcome solely to the prompt edit.",
+      "No real low-confidence review case occurred.",
+      "In-process HTTP routing with real model calls; no new Windows/browser UI acceptance.",
+      "No multi-scene, long novel, concurrency or crash recovery acceptance."
+    ]
+  },
+  "iv_q_01_followup": {
+    "prompt_version": "screenplay_generate@v0.1.2",
+    "rule": "Unbound QUOTE must be a nonempty contiguous substring of one explicitly cited SourceSpan.normalized_text after whitespace removal. No cross-span joins, interior deletions, word or punctuation substitutions. Bound QUOTE still equals the complete input dialogue text.",
+    "scope": "New generation normalizer only; all non-dialogue block types covered. No schema changes, output retagging, semantic repair or historical artifact rewrite.",
+    "offline_validation": {
+      "python_passed": 615,
+      "python_skipped": 16,
+      "ruff": "PASS",
+      "diff_check": "PASS",
+      "old_raw_replay": "Prior v0.1.1 raw output rejected at block 3 without model calls or file changes.",
+      "http_rejection": "Test-only Provider through production resume: one logical call, FAILED, no screenplay/rolebook/validation rows or readable results."
+    },
+    "real_attempt": {
+      "local_evidence": "data/real_acceptance/single-scene-xyv8h7t7",
+      "project_id": "proj_ab851196ddfd",
+      "run_id": "run:proj_ab851196ddfd:3b48a24a3cb64ba2b5e56661b8c50fa5",
+      "status": "ADAPT/FAILED",
+      "error_code": "VS1B_NORMALIZATION_FAILED",
+      "offline_replay_exact_rule": "Unbound QUOTE is not a contiguous cited source excerpt: block 3",
+      "failure_explanation": "ACTION removes the embedded spoken sentence from source paragraph 1, joins the surrounding actions, but still claims QUOTE. Raw output was captured unchanged; exact failure reproduced offline.",
+      "unbound_quote_invalid_ordinals": [3],
+      "published_artifact_counts": {"structure": 1, "screenplay": 0, "rolebook": 0, "validation": 0},
+      "readback": "New application process GET results equals saved failure response, empty result set; Provider factory rejects any model call.",
+      "analysis_quality": {
+        "scenes": 1,
+        "characters": 2,
+        "spoken_exact_matches": 6,
+        "inner_voice_count": 0,
+        "expected_inner_voice_count": 1,
+        "issue": "ATTRIBUTE_DIALOGUE omitted the explicit inner thought. All eight source spans reached analysis. Normalization checks emitted IDs, not extraction recall, and reported no pending review.",
+        "operator_action": "Omission noticed before resume. No manual line insertion; resume used only to test new quote guard, not as full-content acceptance.",
+        "contract_basis": "dialogue_attribute system instruction for INNER_VOICE and notes/eval/non_character_line_annotation_v0.1.md explicit heart/thought markers."
+      },
+      "other_quality_observation": "Raw block 17 retains psychological prose but self-labels VISUALIZE. This is not evidence of actual visualization and is outside deterministic QUOTE validation.",
+      "usage": {
+        "provider_call_records": 3,
+        "diagnostic_calls": 0,
+        "repair_records": 0,
+        "prompt_tokens": 7516,
+        "completion_tokens": 3856,
+        "total_tokens": 11372,
+        "summed_model_latency_ms": 17921,
+        "analyze_elapsed_seconds": 10.43,
+        "resume_elapsed_seconds": 10.22,
+        "billing": "Actual monetary charge not verified. This attempt only; prior attempts retained separately."
+      }
+    },
+    "conclusion": "Safety fix works, but v0.1.2 real full generation has NOT passed. Prior v0.1.1 success remains historical under the old guard, not current acceptance. No automatic retries or additional diagnostic model calls."
+  },
+  "next_work": [
+    "Strengthen generation compliance for dialogue removal and joined action fragments with a generic contrastive example; keep deterministic rejection and do not automatically relabel outputs.",
+    "Address upstream INNER_VOICE extraction recall separately, with versioned attribution instructions and explicit positive/negative samples. Exactly-once over emitted lines cannot detect a line omitted upstream.",
+    "Require a fresh complete-chain run that passes both source-content checks and quotation guards before claiming real acceptance under v0.1.2 or a later prompt.",
+    "Review local changes through PR/CI when publication is authorized. Preserve all three evidence directories; no push/PR/merge performed."
+  ],
+  "changes_this_round": "Cumulative local work: original sample/harness, v0.1.1 inner-voice prompt clarification, then v0.1.2 unbound quotation guard plus aligned prompt/tests/docs. Bound-line guard and atomic publication unchanged. Local-only synthetic structured diagnostics; no push/PR/merge."
+}

@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.7`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -28,6 +28,24 @@ from packages.infra.llm import ModelTier
 from packages.prompts import screenplay_generate_v0_1 as asset
 
 DOC = "proj_golden"
+
+
+@pytest.mark.parametrize("required_rule", [
+    "与该台词已确认的 speaker_id 一致时",
+    "不得省略绑定 line_id 的块",
+    "无法确认上述条件时保留，不猜测代词指代",
+    "不能删除否定、疑问或被引用的提示语",
+    "许宁对另外两人说：",
+    "黑暗里有人说：",
+    "周岑看清锁扣，对另外两人说：",
+    "即使人工已指定 speaker_id",
+    "不确定是否冗余时优先保留原文",
+])
+def test_conservative_cue_policy_is_delivered_to_model(required_rule):
+    # Prompt contract only: this does not prove that a live model follows it.
+    assert required_rule in asset.SYSTEM_MESSAGE
+
+
 SCENE_ID = "scene:proj_golden:0002"
 C1 = "char:proj_golden:0001"
 C2 = "char:proj_golden:0012"
@@ -144,7 +162,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1"
+    assert asset.PROMPT_VERSION == "v0.1.7"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -152,7 +170,47 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.7"
+
+
+def test_inner_voice_linkage_and_quote_instructions_are_explicit() -> None:
+    assert "来自 dialogues 的旁白/内心话也必须照抄 line_id" in asset.SYSTEM_MESSAGE
+    assert "text 仅照抄该条 dialogues.text" in asset.SYSTEM_MESSAGE
+    assert "cue_before 是上下文，不是台词正文" in asset.SYSTEM_MESSAGE
+    assert "输出非空 line_id 的集合必须与输入完全一致" in asset.SYSTEM_MESSAGE
+    assert "normalized_text 中的非空连续片段" in asset.SYSTEM_MESSAGE
+    assert "不能因每个动作都来自原文就标 QUOTE" in asset.SYSTEM_MESSAGE
+    assert "不要将对白后的动作提前到对白前" in asset.SYSTEM_MESSAGE
+
+
+def test_action_order_is_required_even_when_labels_are_correct():
+    assert "即使改标 PARAPHRASE 也仍然错误" in asset.SYSTEM_MESSAGE
+    assert "命令后的执行、问话后的反应不能提前" in asset.SYSTEM_MESSAGE
+    assert "正确示例必须按原叙事顺序输出" in asset.SYSTEM_MESSAGE
+    assert "也可以按原叙事顺序输出" not in asset.SYSTEM_MESSAGE
+
+
+def test_order_plan_instruction_never_excuses_omission_or_deleting_real_actions():
+    assert "不要把它前后的动作合并到同一个块" in asset.SYSTEM_MESSAGE
+    assert "这不是允许漏写" in asset.SYSTEM_MESSAGE
+    assert "不删除动作" in asset.SYSTEM_MESSAGE
+    assert "不能把对白后的“某人说”移到对白前" in asset.SYSTEM_MESSAGE
+
+
+def test_source_order_plan_is_derived_from_exact_input_not_added_story(scene, cast, dialogues, spans):
+    payload = user_payload(build(scene, cast, dialogues, spans))
+    plan = payload["source_order_plan"]
+    assert {
+        paragraph["source_span_id"]: "".join(s["text"] for s in paragraph["segments"])
+        for paragraph in plan["paragraphs"]
+    } == {s.id: s.normalized_text for s in spans}
+    located = {
+        s["line_id"] for paragraph in plan["paragraphs"] for s in paragraph["segments"]
+        if s["kind"] == "INPUT_LINE"
+    }
+    unresolved = {item["line_id"] for item in plan["unanchored_lines"]}
+    assert not located & unresolved
+    assert located | unresolved == {line.id for line in dialogues}
 
 
 def test_model_tier_is_a_real_provider_tier() -> None:
@@ -199,6 +257,7 @@ def test_payload_top_level_keys(scene, cast, dialogues, spans) -> None:
         "cast",
         "dialogues",
         "source_spans",
+        "source_order_plan",
     }
     assert payload["target_format"] == "short_drama"
     assert payload["schema_version"] == "0.1"

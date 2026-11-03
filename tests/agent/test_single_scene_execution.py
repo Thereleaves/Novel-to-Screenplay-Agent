@@ -277,7 +277,7 @@ def test_fidelity_failures_discard_whole_bundle(inputs, case):
         raw.blocks[index].block_type = "DIALOGUE"
         raw.blocks[index].speaker_id = "char:demo:0001"
     result, fake = run(inputs)
-    assert_failure(result, fake, "VS1B_NORMALIZATION_FAILED", 1)
+    assert_failure(result, fake, "VS1B_NORMALIZATION_FAILED", 2 if case == "punctuation" else 1)
 
 
 def test_whitespace_only_quote_tolerance_preserved(inputs):
@@ -338,7 +338,9 @@ def test_warning_is_preserved_but_not_a_failed_report(inputs, monkeypatch):
     result, _ = run(inputs)
     assert result.outcome == "READY_TO_PUBLISH"
     assert result.candidate.validation.passed
-    assert [i.issue_code for i in result.candidate.validation.issues] == ["TEST_WARNING"]
+    assert [i.issue_code for i in result.candidate.validation.issues] == [
+        "TEST_WARNING", "SOURCE_ORDER_SCOPE_LIMITED",
+    ]
     assert result.state.validation_issues == result.candidate.validation.issues
 
 

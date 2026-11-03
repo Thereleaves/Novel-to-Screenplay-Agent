@@ -364,6 +364,12 @@ describe('adapters: toRunResultsVM (GET /runs/{id}/results)', () => {
     validation: sampleValidationEnvelope,
   }
 
+  it.each([true, false])('preserves the explicit validation verdict %s for export gating', (passed) => {
+    const dto = { ...sampleResults, validation: { ...sampleValidationEnvelope,
+      content: { ...sampleValidationEnvelope.content, issues: [], passed } } }
+    expect(toRunResultsVM(dto).validationReport?.passed).toBe(passed)
+  })
+
   it('maps run status, screenplay, rolebooks and validation together', () => {
     const vm = toRunResultsVM(sampleResults)
     const expected: RunResultsVM = {

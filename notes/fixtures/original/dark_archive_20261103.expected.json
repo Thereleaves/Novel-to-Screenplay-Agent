@@ -1,0 +1,21 @@
+{
+  "notice": "Original synthetic acceptance material, fixed before model calls. Unknown speaker is genuinely unspecified. Review assignment below is a test author's choice, not a source-grounded fact; never sent to Provider as an oracle.",
+  "scene_count": 1,
+  "characters": ["许宁", "陈砚", "周岑"],
+  "location": "档案室",
+  "time_of_day": "NIGHT",
+  "spoken_lines": [
+    {"text": "先检查锁扣。", "speaker": "许宁"},
+    {"text": "锁扣没有松。", "speaker": "周岑"}
+  ],
+  "unknown_lines": ["先别动箱子。"],
+  "inner_voice_lines": [],
+  "review_assignments": [
+    {"text": "先别动箱子。", "to_speaker": "陈砚", "basis": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE"}
+  ],
+  "reviewed_spoken_lines": [
+    {"text": "先检查锁扣。", "speaker": "许宁"},
+    {"text": "先别动箱子。", "speaker": "陈砚"},
+    {"text": "锁扣没有松。", "speaker": "周岑"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "provenance": "Original independent synthetic sample fixed before paid calls on 2026-11-02. Expected answers are local-only and never supplied to the Provider.",
+  "scene_count": 1,
+  "characters": ["孟禾", "周岑"],
+  "location": "修表店",
+  "time_of_day": "DAY",
+  "spoken_lines": [
+    {"text": "你把发条上紧了吗？", "speaker": "孟禾"},
+    {"text": "还没有。", "speaker": "周岑"},
+    {"text": "先把这颗放回去。", "speaker": "孟禾"},
+    {"text": "现在两颗都在这里。", "speaker": "周岑"}
+  ],
+  "inner_voice_lines": [],
+  "invariants": [
+    "暂停营业 is written on a sign, never spoken dialogue.",
+    "Only two people, one continuous daytime interior scene; glass door stays closed.",
+    "The shorter screw is returned to the dish, not installed in the watch.",
+    "The watch remains stopped and no successful repair is claimed."
+  ]
+}

@@ -59,6 +59,18 @@ test(`${entryPage}: cold deep link, refresh and same-project SPA run switch pres
     return route.fulfill({ status: 404, body: '{}' })
   })
   await page.goto(`/projects/proj_demo/${entryPage}?run=${encodeURIComponent(first)}`)
+  if (entryPage === 'screenplay') {
+    const item = page.locator('.screenplay-scene-menu .ant-menu-item').first()
+    await expect(item).toBeVisible()
+    expect(await item.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const labels = [...element.querySelectorAll('.ant-typography')]
+      return labels.length === 2 && labels.every((label) => {
+        const rect = label.getBoundingClientRect()
+        return rect.top >= box.top && rect.bottom <= box.bottom
+      })
+    })).toBe(true)
+  }
   await page.getByRole('button', { name: /运行状态$/ }).click()
   await expect(page.locator('.ant-drawer').getByText(first, { exact: true })).toBeVisible()
   await page.reload()

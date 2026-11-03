@@ -1,4 +1,10 @@
-# A → C 单场景执行候选契约 v0.1
+# A → C 单场景执行候选契约 v0.1.2
+
+2026-11-03 修订：VERIFY 新增保守的源文叙述顺序检查；明确倒序阻挡发布，未能
+对齐的正文保留 WARNING。没有新增模型修正预算，也没有修改 Domain/raw/HTTP schema。
+
+2026-11-02 修订：用户确认“首次生成 + 至多一次反馈修正”。本次只开放 QUOTE 保真
+错误的受限修正，不增加通用重试。文件路径兼容保留，Domain/raw/HTTP schema 不变。
 
 状态：A 内部实现契约；**待 C 接入确认，不是新的 HTTP/数据库共享契约**。
 原实现基线：`codex/a-single-scene-joint-acceptance-20260930@fc2821a`。
@@ -55,17 +61,65 @@ C 的任务边界应处理该异常，并根据已持有的可信 run/claim 标�
 | outcome | Provider 逻辑调用 | candidate | state |
 |---|---:|---|---|
 | BLOCKED_REVIEW | 0 | null | REVIEW / WAITING_REVIEW |
-| FAILED | 0 或 1 | null | FAILED，安全 AgentError；校验报告可作诊断 |
-| READY_TO_PUBLISH | 1 | 完整候选包 | VERIFY / RUNNING，task=null，无新结果指针 |
+| FAILED | 0、1 或 2 | null | FAILED，安全 AgentError；校验报告可作诊断 |
+| READY_TO_PUBLISH | 1 或 2 | 完整候选包 | VERIFY / RUNNING，task=null，无新结果指针 |
 
 candidate 含 run/source/structure/scene/target-format 绑定、CanonicalScreenplay、
 按 DIALOGUE speaker 首次出现顺序派生的完整角色本集合、汇总 ValidationReport。
 只为有 DIALOGUE 的角色派生角色本；无台词角色不创建空书。
-report 汇总引用、证据、角色本一致性校验；ERROR 阻止候选包返回，WARNING
-保留但不伪装为 ERROR。不执行自动 REPAIR。
+report 汇总引用、证据、角色本一致性和有限源文顺序校验；ERROR 阻止候选包返回，WARNING
+保留但不伪装为 ERROR。不执行通用自动 REPAIR；QUOTE 专项修正见下节。
+
+### 3.1 QUOTE 专项修正预算
+
+- 首次规范化抛出类型化 QuoteFidelityError 才允许第二次逻辑 ADAPT_SCENE 调用。
+  Provider/JSON/schema/上下文/身份/证据等其他首错立即失败；VERIFY 失败也不重试。
+- 反馈收集所有可确定的 QUOTE 不一致，仅包含块序号和固定规则码，不使用任意异常
+  文本或 Provider 报错。原输入和第一次 raw 作为待校验数据提供给模型，代码不改标签。
+- 无 line_id 的误标块：只许模型把 transformation_type 改为 PARAPHRASE 或 COMPRESS；
+  正文、ID、证据、置信度、理由等不变。有 line_id 的误引块：只许恢复输入台词正文，
+  QUOTE 标签不变。其他块完全不变；禁止增删或重排。超范围修改即失败。
+- 修正后重新执行全部 normalizer、DERIVE、VERIFY，再经既有原子发布/CAS 检查。
+  一次修正仍失败不进行第三次；错误结果不含候选。复核门禁仍在首次调用前生效；
+  生成或修正中 claim 失效时不得发布，也不得覆盖新的复核状态。
+- 第二次调用使用独立日志版本 screenplay_quote_repair@v0.1，成功 checkpoint 同步记录
+  该版本；logical_calls 精确记录 0/1/2。旧发布适配器内重建结果时的 1 只是形状占位，
+  不作为使用量统计。真实用量看 Provider 日志。
+- “两次”指逻辑 generate_json 调用。每次 Provider 仍有最多一次 JSON schema 修复；
+  最多四条应用层模型请求（若无 transport retry）。SDK 网络重试是另一层，不声称
+  两次逻辑调用等于两次 HTTP 请求或固定账单；不因本次改动提高 SDK 重试数。
+- 该路径不解决上游漏抽、叙事顺序或其他语义质量。未绑定动作重标由模型决定，
+  代码的逐字段检查不能证明 PARAPHRASE/COMPRESS 完全保义，仍需语义验收。
 
 旧口径保持：QUOTE 仅忽略空白，标点不放宽；NARRATOR/INNER_VOICE → ACTION，
 speaker=null，不进入角色本；不实施 v0.2 新 VOICE_OVER/profile 方案。
+
+### 3.2 有限源文顺序门禁（SOURCE_ORDER）
+
+- 执行位置是 DERIVE 之后、返回可发布 candidate 之前的 VERIFY，不是 Prompt 或
+  QUOTE normalizer。直接调用低层 `run_vs1b_one_scene` 不等于经过此发布门禁。
+- 在同一 scene、同一文档内，以 SourceSpan 的数值 chapter_index/paragraph_index
+  和去空白后的字符偏移定位，不依赖 ID 字符串排序、引用数组顺序或模型 reasoning。
+- 绑定 line_id 的正文：使用 canonical 台词身份定位；必须在整个 scene 源文中唯一
+  出现，且所在 span 同时被该行和该块引用。正文发生改写时仍标记未完整检查。
+- 无 line_id 的 ACTION：按 `。！？!?` 拆句，剥离片段两端引号，要求末尾为上述
+  句末符号、至少 8 个字母/数字字符（含汉字），在整个 scene 源文唯一逐字出现，
+  且源文左边界为段首、上述句末符号或引号。只忽略空白，不放宽标点、不做同义匹配。
+  必须引用该片段所在 span；多个摘录可分别定位，因此改标 PARAPHRASE/COMPRESS
+  不会免除检查。未结束短语/短句/重复文本/无法定位部分一律不猜位置。
+- 按剧本块及块内句序比较锚点。若后出现的锚点在源文中完整位于此前锚点之前
+  （不重叠），报告 `SOURCE_ORDER_INVERSION / ERROR / repairable=false`，返回
+  `FAILED / SINGLE_SCENE_VERIFY_FAILED`、candidate=null，C 条件化收尾，不发布新产物。
+- 未对齐正文用 `SOURCE_ORDER_PARTIAL / WARNING` 列出 block IDs；每个输出场景
+  都有 `SOURCE_ORDER_SCOPE_LIMITED / INFO`，说明锚点数量和范围。WARNING 不阻止
+  现有发布路径，但不是“顺序正确”：passed 仅表示没有已实现规则的 ERROR。
+- 场景标题、括注、转场不属于该正文检查；不同文档不比较，重叠片段不判倒序。
+  不证明真实事件时间、因果、遗漏、一般语义、复杂改写或合法闪回的正确性。
+  只要求当前 P0 保持原文叙述顺序，不开放自动闪回/重排。
+- 不自动重排，不新增生成/repair 调用。若此前先触发 QUOTE 错误，已有一次专项
+  修正仍可消耗；修正后顺序错误仍失败，绝不增加第三次调用。
+- 成功报告经现有 validation 关联保存/读回；失败问题留在 checkpoint 的
+  validation_issues，不生成可被误认作成功结果的报告文件。旧产物不自动重审或回写。
 
 READY_TO_PUBLISH **不代表**已持久化、COMPLETED、EXPORT 或前端可读。
 C 必须在一次可见发布中绑定剧本、全部角色本、校验报告和同一 run 的结果状态；

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Card, Space, Radio, Select, Switch, Button, Divider, Typography, Alert,
   message, Tag,
@@ -7,8 +7,8 @@ import {
   DownloadOutlined, FileMarkdownOutlined, FileWordOutlined,
   FileTextOutlined, EyeOutlined, CheckCircleOutlined,
 } from '@ant-design/icons'
-import type { ScreenplayVM, RolebookVM, CharacterVM } from '@/types/viewModels'
-import { generateExport, downloadFile, type ExportFormat, type ExportScope } from '@/utils/exporter'
+import type { ScreenplayVM, RolebookVM, CharacterVM, RunStatusVM, ValidationReportVM } from '@/types/viewModels'
+import { generateExport, downloadFile, exportBlockedReason, withExportContext, type ExportFormat, type ExportScope } from '@/utils/exporter'
 
 const { Text } = Typography
 
@@ -18,13 +18,16 @@ interface ExportPanelProps {
   rolebook?: RolebookVM
   rolebooks?: RolebookVM[]
   projectId: string
+  run: RunStatusVM | null
+  validation: ValidationReportVM | null
+  initialScope?: ExportScope
 }
 
 export default function ExportPanel({
-  screenplay, characters, rolebook, rolebooks: providedRolebooks,
+  screenplay, characters, rolebook, rolebooks: providedRolebooks, projectId, run, validation, initialScope = 'screenplay',
 }: ExportPanelProps) {
   const [format, setFormat] = useState<ExportFormat>('markdown')
-  const [scope, setScope] = useState<ExportScope>('screenplay')
+  const [scope, setScope] = useState<ExportScope>(initialScope)
   const [roleId, setRoleId] = useState<string | undefined>(rolebook?.character_id ?? providedRolebooks?.[0]?.character_id)
   const [includeEvidence, setIncludeEvidence] = useState(true)
   const [includeMetadata, setIncludeMetadata] = useState(true)
@@ -32,26 +35,36 @@ export default function ExportPanel({
   const [exported, setExported] = useState(false)
 
   const rolebooks: RolebookVM[] = providedRolebooks ?? (rolebook ? [rolebook] : [])
-  const exportUnavailable = scope === 'rolebook' && !rolebooks.some((item) => item.character_id === roleId)
+  const blockedReason = exportBlockedReason(projectId, screenplay, run, validation)
+  const exportUnavailable = Boolean(blockedReason) || (scope === 'rolebook' && !rolebooks.some((item) => item.character_id === roleId))
+
+  useEffect(() => { setPreview(null); setExported(false) },
+    [screenplay, characters, providedRolebooks, rolebook, run, validation, includeEvidence, includeMetadata])
+
+  const buildExport = () => {
+    if (exportUnavailable || !run || !validation) throw new Error(blockedReason ?? '角色本尚未就绪')
+    const selected = scope === 'rolebook' ? rolebooks.find((r) => r.character_id === roleId) : undefined
+    const rb = selected ? { ...selected, character_name:
+      characters.find((c) => c.id === selected.character_id)?.name ?? selected.character_name } : undefined
+    const result = generateExport(format, scope, { screenplay, characters, rolebook: rb }, {
+      includeEvidence, includeMetadata,
+    })
+    return { content: withExportContext(result.content, format, { run, validation }),
+      filename: `${result.filename}_v${rb?.version ?? screenplay.version}_${run.runId}` }
+  }
 
   const handlePreview = () => {
-    const rb = scope === 'rolebook' ? rolebooks.find((r) => r.character_id === roleId) : undefined
-    const result = generateExport(format, scope, { screenplay, characters, rolebook: rb }, {
-      includeEvidence,
-      includeMetadata,
-    })
-    setPreview(result.content)
+    try { setPreview(buildExport().content) }
+    catch (error) { message.error(error instanceof Error ? error.message : '预览失败') }
   }
 
   const handleDownload = () => {
-    const rb = scope === 'rolebook' ? rolebooks.find((r) => r.character_id === roleId) : undefined
-    const result = generateExport(format, scope, { screenplay, characters, rolebook: rb }, {
-      includeEvidence,
-      includeMetadata,
-    })
-    downloadFile(result.content, result.filename, format)
-    setExported(true)
-    message.success(`已导出: ${result.filename}`)
+    try {
+      const result = buildExport()
+      downloadFile(result.content, result.filename, format)
+      setExported(true)
+      message.success({ key: 'local-export', content: '已发起浏览器下载，请检查下载目录' })
+    } catch (error) { message.error(error instanceof Error ? error.message : '下载失败') }
   }
 
   const formatIcon = (fmt: ExportFormat) => {
@@ -74,6 +87,7 @@ export default function ExportPanel({
       style={{ marginBottom: 16 }}
     >
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+        {blockedReason && <Alert type="warning" showIcon message={blockedReason} />}
 
         {/* Format Selection */}
         <div>
@@ -85,17 +99,17 @@ export default function ExportPanel({
             onChange={(e) => { setFormat(e.target.value); setPreview(null); setExported(false) }}
             buttonStyle="solid"
           >
-            <Radio.Button value="markdown">
+            <Radio.Button value="markdown" aria-label="Markdown">
               <Space size={4}>
                 <FileMarkdownOutlined /> Markdown
               </Space>
             </Radio.Button>
-            <Radio.Button value="docx">
+            <Radio.Button value="docx" aria-label="Word（HTML .doc）">
               <Space size={4}>
                 <FileWordOutlined /> Word（HTML .doc）
               </Space>
             </Radio.Button>
-            <Radio.Button value="json">
+            <Radio.Button value="json" aria-label="JSON">
               <Space size={4}>
                 <FileTextOutlined /> JSON
               </Space>
@@ -114,7 +128,6 @@ export default function ExportPanel({
           >
             <Radio value="screenplay">完整剧本</Radio>
             <Radio value="rolebook">角色本</Radio>
-            <Radio value="full">全部（剧本+元数据）</Radio>
           </Radio.Group>
         </div>
 
@@ -130,7 +143,7 @@ export default function ExportPanel({
               style={{ width: 200 }}
               options={rolebooks.map((r) => ({
                 value: r.character_id,
-                label: r.character_name,
+                label: characters.find((c) => c.id === r.character_id)?.name ?? r.character_name,
               }))}
               placeholder="选择角色"
             />
@@ -148,18 +161,20 @@ export default function ExportPanel({
             <Space size={4}>
               <Switch
                 size="small"
-                checked={includeEvidence}
+                disabled={format === 'json' || scope === 'rolebook'}
+                checked={scope !== 'rolebook' && (format === 'json' || includeEvidence)}
                 onChange={(c) => { setIncludeEvidence(c); setPreview(null) }}
               />
-              <Text style={{ fontSize: 13 }}>包含证据链</Text>
+              <Text style={{ fontSize: 13 }}>包含剧本证据引用</Text>
             </Space>
             <Space size={4}>
               <Switch
                 size="small"
-                checked={includeMetadata}
+                disabled={format === 'json'}
+                checked={format === 'json' || includeMetadata}
                 onChange={(c) => { setIncludeMetadata(c); setPreview(null) }}
               />
-              <Text style={{ fontSize: 13 }}>包含元数据</Text>
+              <Text style={{ fontSize: 13 }}>包含文档头元数据</Text>
             </Space>
           </Space>
         </div>
@@ -185,7 +200,7 @@ export default function ExportPanel({
           </Button>
           {exported && (
             <Tag icon={<CheckCircleOutlined />} color="success">
-              已导出
+              已发起下载
             </Tag>
           )}
         </Space>
@@ -227,6 +242,8 @@ export default function ExportPanel({
           message={
             <span style={{ fontSize: 12 }}>
               导出为浏览器本地文件；Word 为 HTML .doc（非原生 DOCX）；JSON 为页面展示模型（非 canonical artifact）。
+              运行标识与校验提示始终保留；下载不会修改服务器产物或运行状态。
+              JSON 保留全部展示字段；证据引用仅含 ID，不是完整原文归档。
             </span>
           }
           style={{ padding: '6px 12px' }}

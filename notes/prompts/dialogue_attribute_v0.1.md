@@ -1,4 +1,4 @@
-# dialogue_attribute@v0.1
+# dialogue_attribute@v0.1.2
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 > Runtime asset: `packages/prompts/dialogue_attribute_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
@@ -6,7 +6,7 @@
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `dialogue_attribute` |
-| `prompt_version` | `0.1` |
+| `prompt_version` | `v0.1.2` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
 | `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
 | `model_tier` | `fast` |
@@ -14,6 +14,14 @@
 | 调用粒度 | **一次一个场景**，逐场调用 |
 
 ## 1. 职责
+
+2026-11-02 A 集成修订：真实样本出现明确“心想”正文漏抽，增加全段扫描、未加引号
+内心话正例与仅描述思考动作的反例。未改变 raw/domain、归属门禁或置信度门槛；
+不使用基于关键词的生产自动补行。样本完整性比对只在验收脚本本地执行，不发给模型。
+
+同日 v0.1.2：发现招牌文字被改标 NARRATOR 后仍进入 lines，明确排除约束适用于
+所有 speaker_type，同时保留人物真正朗读文字的对白；使用通用正反例，不注入验收答案。
+针对性实测不再收录该招牌，但出现高置信度说话人 ID 错配，尚不能声称抽取质量已稳定。
 
 回答三个问题：**这句是谁说的？有多确定？要不要人看？**
 
@@ -120,8 +128,9 @@ speaker_type == NARRATOR 或 INNER_VOICE
 | 说话个体可分辨但文中无名 | `CHARACTER` | 填无名实体 | 0.60–0.70 | **PENDING** |
 | 多人同场、无法判定 | `UNKNOWN` | `null` | < 0.70 | **PENDING**，并填 `alternative_speakers` |
 | 心理活动 / 叙述声音 | `INNER_VOICE` / `NARRATOR` | `null` | — | `NOT_REQUIRED` |
+| 原文明确姓名话语线索与 ID 冲突（A 规范化检查） | `CHARACTER` | 保留模型原 ID | 不改置信度 | **PENDING**，优先于上方高置信度免复核规则 |
 
-三条硬性要求：
+硬性要求：
 
 1. **不猜人。** 无法判定就 `UNKNOWN` + `null` + 低置信度。宁可进 Review，不可为提高"完整率"指派一个错误 speaker。
 2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；无法给出合法
@@ -131,6 +140,18 @@ speaker_type == NARRATOR 或 INNER_VOICE
    A5.1b hard normalization error。
 4. CHARACTER attribution 的 `confidence < 0.70` 进入 Review；`reasoning` 必填，否则视为
    输出不完整。
+5. 2026-11-02 A 确定性守卫：在台词引用的 SourceSpan 中，仅匹配唯一一次、完整相等
+   （仅忽略空白）的顶层引文，以及紧邻的“姓名说/问/回答/答/喊（道）”句式。
+   姓名/别名必须全角色表唯一且属于场内 cast；发现与返回 ID 冲突时只标 PENDING，
+   不自动改 ID/type/confidence/text。程序集内部 review payload 记
+   `source_attribution_conflict` 和固定说明，组装结构时接受这种高置信度 PENDING。
+   该字段不是 raw、Domain 或 HTTP 字段，当前接口不持久化或展示此专用说明；
+   前端仍通过已有 PENDING 状态和原文证据完成复核。
+6. 该守卫不解析模型 reasoning，不猜代词，不做词义推理；嵌套/破损引号、重复引文、
+   共享别名、受话人复杂句式、跨段引文、未匹配句式均不据此判断正确或错误。
+   未触发不等于语义正确；NARRATOR/INNER_VOICE 抽取完整性仍需单独验收。
+   只作用于新分析，不迁移既有结构或重开人工 APPROVED 项；历史未复核产物需重新
+   分析或人工核对，不能因升级代码自动追认为已校验。
 
 ## 6. 证据行为
 
@@ -156,6 +177,17 @@ repair 提示固定追加：
 你是说话人归属器。任务：对场景内每句台词判定三件事——谁说的、有多确定、要不要人看。
 只输出 JSON，不输出任何解释或 Markdown 代码块。
 
+抽取完整性（先扫描全段，再判归属）：
+逐段检查人物对白、内心话语和叙述者评述；不能只扫描带引号的文字。
+“心想 / 暗想 / 在心里”等标记后具体的想法，即使没有引号，也必须单独列为
+INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=null。
+同一段可同时包含动作、对白和内心话，不因已抽出一句对白就跳过余下内容。
+正例：“她心想，还不能放弃。随后扶住栏杆。”应抽取“还不能放弃。”为 INNER_VOICE，
+不把“随后扶住栏杆。”并入台词，也不把内心话改成 CHARACTER。
+反例：“她想着明天的安排，走向窗口。”仅概述思考动作，没有具体心中话语，
+不要凭空扩写成一句内心台词。纯环境、动作、物件描写也不应整段转成 NARRATOR。
+输出前重扫每段，检查明确内心话是否遗漏；保持原文出现顺序，不重复抽取。
+
 判定顺序（先显式后推断，逐级降置信度）：
 1. 引文紧邻处出现姓名/身份 + 言说动词 → evidence_level=E1，confidence≥0.90；
 2. 主语承前、代词回指或线索后置 → E2（后置线索不因位置降级）；
@@ -168,6 +200,10 @@ repair 提示固定追加：
 硬性规则：
 1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
    一律不得输出为台词。
+   排除适用于整个 lines 列表，不能改标 NARRATOR / INNER_VOICE / UNKNOWN 后收录。
+   先判是否存在人物发言、具体内心话或叙述者评述，再做归属；物件上的字不是叙述声音。
+   例如“墙上写着‘请勿倚靠’。”不产生任何 line；但“她读出墙上的字：‘请勿倚靠。’”
+   中确实读出的完整话语应按人物对白抽取。不得删除原始 span，物件文字留供下游改编。
 2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
    CHARACTER 时必须非空且属于 cast；UNKNOWN 时必须为 null 并进入 PENDING；
    NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。

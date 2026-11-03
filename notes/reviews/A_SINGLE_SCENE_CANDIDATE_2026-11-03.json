@@ -1,0 +1,71 @@
+{
+  "status": "LOCAL_CANDIDATE_VERIFIED_REMOTE_CI_UNVERIFIED_DO_NOT_MERGE",
+  "execution_base": "daa610cf10ca16aae03ce50a9f67bbf9b08812f1 with recorded local test/harness changes",
+  "production_api_or_schema_changes": false,
+  "publication_gate": {
+    "test": "tests/integration/test_single_scene_runtime_chain.py::test_long_cue_order_gate_through_http_publication",
+    "scope": "Production HTTP/background execution/storage with test-only fake Provider",
+    "combinations_passed": 4,
+    "correct_order_publishes": true,
+    "inverted_order_fails_verify": true,
+    "inversion_leaves_no_result_rows_or_files": true,
+    "fresh_session_results_empty_on_failure": true,
+    "repeat_resume_rejected": true,
+    "logical_calls_without_quote_repair": 1,
+    "logical_calls_with_quote_repair": 2,
+    "order_error_triggers_extra_repair": false
+  },
+  "boundary_matrix": [
+    {"case": "repeated or overlapping input lines", "offline": "PASS: abstain from ambiguous alignment", "live_generalization": "NOT_ESTABLISHED"},
+    {"case": "four supported opening quote forms", "offline": "PASS: unique long cue inversion rejected", "live_generalization": "NOT_ESTABLISHED"},
+    {"case": "written cue quoted on paper, no canonical speech", "offline": "PASS: keep partial-coverage warning", "live_generalization": "NOT_ESTABLISHED"},
+    {"case": "negation and recipient/tone/action preservation", "offline": "PASS", "live": "print_room single-attempt content review passed"},
+    {"case": "ambiguous pronoun and post-review uncertainty", "offline": "PASS", "live": "sound_booth single-attempt content review passed"},
+    {"case": "pure attribution simplification", "live": "PARTIAL: print_room block 9 remains redundant", "blocking": false}
+  ],
+  "browser": {
+    "scope": "Linux Chromium, loopback production API, existing real-model sound_booth results; read-only, no fake responses",
+    "evidence": "data/real_acceptance/single-scene-073fc9xy/browser-readback-L9uKGU",
+    "passed": 1,
+    "duration_seconds": 8.1,
+    "provider_instances": 0,
+    "model_calls": 0,
+    "page_requests_get_only": true,
+    "page_errors": [],
+    "checks": [
+      "Cold screenplay link and refresh preserve run identity and content",
+      "Selected dialogue source evidence matches uploaded source spans",
+      "Original persisted warning and scope notice remain visible",
+      "Markdown, HTML .doc and VM JSON screenplay downloads",
+      "Two character rolebooks, selected-character JSON downloads and refresh",
+      "Downloads retain run identity and validation issues"
+    ],
+    "saved_results_semantically_equal_original": true,
+    "original_results_sha256_unchanged": "70e7c849e778f87b6593c7218773c670c38c2b8b2f8818e0432a7523d6e08e42",
+    "byte_difference_note": "Browser JSON serializes progress 1.0 as 1; JSON deep equality verified.",
+    "review_and_resume_executed_in_this_browser_run": false,
+    "windows_tested": false,
+    "owned_server_stopped": true
+  },
+  "regression": {
+    "python_passed": 817, "python_skipped": 16,
+    "web_passed": 224, "web_files": 16,
+    "mocked_chromium_passed": 10,
+    "ruff": "PASS", "web_lint": "PASS", "web_build": "PASS",
+    "real_browser_typescript": "PASS", "compileall": "PASS", "diff_check": "PASS"
+  },
+  "remote_ci": {
+    "verified": false,
+    "gh_query": "Unauthenticated; exited 4 asking for gh auth login or GH_TOKEN",
+    "connector_query": "Argument binding failed; no repository or CI state obtained",
+    "conclusion": "UNKNOWN, not PASS or FAIL"
+  },
+  "remaining": [
+    "Remote CI verification before merge consideration",
+    "More real repeated/quoted-input coverage, not inferred from offline tests",
+    "Pure speech cue style remains partial",
+    "Latest sample did not repeat browser review/resume; API review/resume evidence is separate",
+    "Windows Office and native DOCX remain unverified/unsupported respectively",
+    "Existing Starlette, Ant Design and bundle size warnings retained"
+  ]
+}

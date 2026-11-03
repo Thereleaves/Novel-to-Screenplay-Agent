@@ -9,6 +9,7 @@ import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
+import ExportPanel from '@/components/ExportPanel'
 import type { ScreenplayBlockVM, ScreenplayBlockTypeVM, SourceSpanVM } from '@/types/viewModels'
 
 const { Title, Text } = Typography
@@ -27,6 +28,8 @@ export default function ScreenplayPage() {
   const {
     currentRun,
     currentSourceId,
+    rolebooks,
+    validationReport,
     screenplay,
     screenplayLoading,
     screenplayNotAvailable,
@@ -44,6 +47,7 @@ export default function ScreenplayPage() {
   const [error, setError] = useState<string | null>(null)
   const [selectedSceneIdx, setSelectedSceneIdx] = useState(0)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
+  const [showExport, setShowExport] = useState(false)
 
   useEffect(() => {
     if (!projectId) return
@@ -163,10 +167,11 @@ export default function ScreenplayPage() {
 
   const sceneMenuItems = screenplay.scenes.map((s, idx) => ({
     key: String(idx),
+    style: { height: 'auto', lineHeight: 1.5, padding: '8px 12px' },
     label: (
-      <Space direction="vertical" size={0}>
+      <Space direction="vertical" size={0} style={{ width: '100%', whiteSpace: 'normal' }}>
         <Text>第 {idx + 1} 场</Text>
-        <Text type="secondary" style={{ fontSize: 11 }}>
+        <Text type="secondary" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>
           {s.blocks.find((b) => b.block_type === 'heading')?.text ?? ''}
         </Text>
       </Space>
@@ -184,9 +189,15 @@ export default function ScreenplayPage() {
         <h1 className="page-title" style={{ margin: 0 }}>完整剧本</h1>
         <Space>
           <Button icon={<ScissorOutlined />} disabled>局部重写 (P1)</Button>
-          <Button icon={<ExportOutlined />} type="primary">导出剧本</Button>
+          <Button icon={<ExportOutlined />} type="primary" onClick={() => setShowExport(!showExport)}>
+            {showExport ? '收起导出' : '导出剧本'}
+          </Button>
         </Space>
       </div>
+
+      {showExport && <ExportPanel key={currentRun?.runId} screenplay={screenplay}
+        characters={characters} rolebooks={rolebooks} projectId={projectId ?? ''}
+        run={currentRun} validation={validationReport} />}
 
       <div style={{ marginBottom: 16 }}>
         <VersionMeta version={screenplay.version} />
@@ -196,6 +207,7 @@ export default function ScreenplayPage() {
         <Col xs={24} lg={5}>
           <Card title={<Space><FileTextOutlined /> 场次目录</Space>} size="small">
             <Menu
+              className="screenplay-scene-menu"
               mode="inline"
               selectedKeys={[String(selectedSceneIdx)]}
               items={sceneMenuItems}

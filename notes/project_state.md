@@ -11,26 +11,26 @@ project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
-last_updated: 2026-10-28
-status: DEFENSE_READY_USER_CONFIRMED / A_UPLOAD_ANALYZE_INTEGRATION_PUSHED
+last_updated: 2026-11-03
+status: BOUNDED_REPEAT_AND_WRITTEN_QUOTE_ACCEPTANCE_PASS / READY_TO_SUBMIT_PR / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: ANALYZE_INTEGRATION_PUSHED_VIA_SSH
-  code_commit: SEE_LOCAL_GIT_HEAD
+  push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: SEE_FEATURE_HEAD_FOR_PREFIX_ORDER_GUARD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-analyze-integration-20261028
-  inspected_commit: 082074b
+  working_branch: codex/a-real-input-acceptance-20261029
+  inspected_commit: c7698c4
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-analyze-integration-20261028
-  pr_status: ANALYZE_INTEGRATION_PR_NOT_CREATED
-  pr_query_status: MAIN_FETCHED_VIA_GIT / CURRENT_REMOTE_CI_NOT_QUERIED
-  pr_creation: BLOCKED_CONNECTOR_404_AND_GH_NOT_LOGGED_IN
+  remote_branch: codex/a-real-input-acceptance-20261029
+  pr_status: NOT_CREATED_FOR_ACCEPTANCE_BRANCH / NO_MAIN_MERGE
+  pr_query_status: CONNECTOR_REPO_404 / REMOTE_CI_UNVERIFIED
+  pr_creation: BLOCKED_CONNECTOR_REPO_404_AND_GH_UNAUTHENTICATED
   a2_ready: true
   a2_status: MERGED_MAIN_VERIFIED
 clarification:
@@ -912,7 +912,295 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-当前行动（2026-10-28，替代下方历史口径）：用户确认答辩准备完成，A 转入真实输入功能开发。
+最新行动（2026-11-03，PR 前两项真实覆盖收尾）：
+在干净 f3abf4a 上执行预先固定的 repeated_reply / written_quote 两份原创样本，
+各一次 analyze + 一次 resume，均 VERIFY/COMPLETED，无 repair，无挑选重试。
+重复台词保留两个不同 line_id/说话者，剧本和各自角色本归属正确；纸牌与纸条引用
+保留为场景信息，未误提取对白。逐块核对关键动作先后、否定与未核实事实均保留。
+两份分别产出 14/10 块剧本、各 2 角色本及报告；6 条 Provider 记录共 21,277 tokens，
+账单/SDK 底层重试未核验。重复台词不具唯一位置，PARTIAL 警告正确保留。
+样本包含明确叙述消歧提示，仅证明两项有界验收，不声称任意小说泛化。
+Python 819 passed / 16 skipped、Ruff/diff check 通过；本轮无生产逻辑/Web 改动，
+未重跑浏览器。报告 reviews/A_REPEAT_QUOTE_REAL_ACCEPTANCE_2026-11-03.json。
+当前可以由用户提交 PR：main <- codex/a-real-input-acceptance-20261029；
+提交不等于批准合并，远端 CI 仍待 PR 上核验。保持不合并 main，文体冗余仍非阻断。
+
+最新行动（2026-11-03，按序收敛单场景候选）：
+新增长提示动作倒置的真实 HTTP 后台发布测试，正确/倒置 × 有/无一次 QUOTE 修复
+四组合通过。倒置 VERIFY 失败、数据库和文件无新结果、新 Session 读回为空；
+重复 resume 409，不增调用。均 fake Provider，不能写成真实模型测试。
+边界矩阵补四种引号与纸上引用提示的离线回归；重复/引号复杂输入的真实泛化仍未
+建立，不把原有单样本通过扩展成全面通过。
+只读浏览器支持 sound_booth，角色本数量从已归属角色集合导出，不再硬编码 3。
+browser-readback-L9uKGU 验证最新真实产物刷新/证据/警告/三格式剧本下载/两角色本
+下载和切换；零模型、仅 GET、结果 JSON 语义与旧记录一致，原结果哈希不变。
+这是读取既有真实生成结果，不是重新做浏览器复核/生成；Windows 未测。
+最终 Python 817 passed / 16 skipped；Web 224 passed / 16 files；模拟 Chromium
+10 passed，真实结果只读 Chromium 1 passed；Ruff/lint/build/独立 TS/compileall/
+diff check 通过。专用 18000 服务已停止，原 Demo 不动。
+远端 CI 未核验：gh 未登录（exit 4），连接器调用参数绑定失败未取得状态；不将
+本地成功替代远端检查。报告 reviews/A_SINGLE_SCENE_CANDIDATE_2026-11-03.json。
+下一步：补真实复杂引用/重复输入覆盖，核验远端 CI；之后进入多场景最小闭环设计。
+文体冗余非阻断但继续记录；保持不合并 main，不发布“整章已完成”等超范围结论。
+
+最新行动（2026-11-03，歧义代词复核与顺序检查覆盖）：
+sound_booth 原创样本及 oracle 在 63dd756 固定；分析正确输出 UNKNOWN/null/E4/0.3，
+停在 WAITING_REVIEW，不按最近人名猜“他”。在 1cb2e40 上执行固定作者选择的合成
+复核：resume 409、UNKNOWN 直接确认 422、幂等回放/冲突/旧版本拒绝均验证。
+验收脚本新增整个结构比较，只允许目标行的 speaker_id/speaker_type/review_status
+变化，保护原文、cue、置信度、证据与无关内容，新增 9 个回归场景。
+一次 resume 完成 12 块剧本、2 角色本和报告；3 条模型记录共 10,935 tokens，无
+repair，复核零模型。输出保留低声、指代未知、否定、纸张未核实和动作顺序。
+随后扩大确定性顺序检查：较长、唯一、正确引用、句边界上的冒号片段，只有紧接
+同场景唯一 canonical 台词的开引号才可锚定；不改正文、不推断角色、短/重复/错引
+仍弃权。新增 12 项顺序测试含倒置检出。两份保存结果零调用只读重放各增加 1 锚点，
+原产物/报告未变，PARTIAL 和 scope 提示保留；不是重写历史验收。
+最终 Python 808 passed / 16 skipped；Ruff、compileall、diff check 通过，既有
+Starlette 警告保留。初次 Ruff 嵌套条件提示已修正。Web 未改未重跑，远端 CI 未核验。
+报告 reviews/A_AMBIGUOUS_CUE_ACCEPTANCE_2026-11-03.json；本地证据
+data/real_acceptance/single-scene-073fc9xy。下一步继续独立复杂输入/引用提示语边界、
+发布前顺序阻挡回归；纯提示语省略尚未作为强制门禁，不扩大 repair，main 不合并。
+
+最新行动（2026-11-03，独立打印室真实样本）：
+先提交原创原文和本地 oracle（c0808d1），干净工作树启动一次分析、一次 resume，
+零诊断重试、零人工/自动复核。分析四句台词、三角色、场景和时间均符合预期。
+真实生成 v0.1.7 完成，产出 14 块剧本、3 角色本和校验报告；3 条 Provider 记录，
+11,622 tokens，无 repair，SDK 底层重试/实际账单未核验。
+逐块核对受话人、低声语气、否定说话、左右纸堆及动作先后均保留；裸“陆衡说：”
+仍为块 9，文体简化目标未达成，不因验证 passed 宣称成熟剧本质量。
+19 个精确顺序锚点；块 3/6/9/11 未完全对齐，WARNING/INFO 原样保留。
+全量 Python 786 passed / 16 skipped，既有 Starlette 弃用警告保留；Web 未改未重跑。
+报告：reviews/A_PRINT_ROOM_REAL_ACCEPTANCE_2026-11-03.json；本地证据：
+data/real_acceptance/single-scene-tir43zm4。新 run 未做浏览器/Windows 验收。
+下一步：扩展未知身份和歧义指代的独立输入覆盖，再决定是否将纯提示语省略提升为
+明确文体门禁；不自动删除正文、不扩大 repair、不重复生成挑选结果，main 不合并。
+
+最新行动（2026-11-03，提示语保真边界修订）：
+screenplay_generate 升为 v0.1.7，文档与运行时同步。仅明确归属相邻已确认
+CHARACTER 台词且 speaker_id 一致的裸言说提示可省略；不能删除绑定台词块。
+受话人、环境、未知身份、否定、被引用文字、动作和声调必须保留，不猜代词指代。
+更正下文历史分析：dark_archive_browser 的块 3“对另外两人”和块 7“黑暗里有人”
+并非纯冗余；块 11 也有动作/受话人，不应把删除这些块作为文体成功标准。
+无输入/旧产物清理、schema/API 变化或 repair 扩容。新增 17 项提示词与无损切片
+回归；不把字符串断言或 fake Provider 测试冒称真实模型效果。
+本轮 Python 785 passed / 16 skipped；Ruff、compileall、diff check 通过。
+初次 focused 测试缺失旧“不删除动作”保护措辞，已恢复；首次全量有两处版本断言
+仍为 v0.1.6，已同步至 v0.1.7 后重跑全量通过。历史 repair 输入夹具仍保留旧版本。
+本轮模型调用 0，Web 未改且未重跑；远端 CI 未核验。
+下一步：固定独立复杂输入与验收预期，再执行有界真实生成，逐项检查信息保留、
+动作先后和纯提示语处理；保留失败证据。旧导出验收仍有效，main 不合并。
+
+最新行动（2026-11-03，本地导出入口与真实产物下载验收）：
+接通剧本页/角色本页原来的空按钮，复用并加固对照视图既有 ExportPanel。角色本页
+默认当前角色，切换角色/运行重置面板；导出名称从结构角色名解析，缺失角色本不
+替换成剧本。适配器保留 validation.passed，只有匹配项目、COMPLETED、无需复核、
+报告明确通过且无 ERROR 才能预览/下载；报告缺失仍可查看已有页面，但导出阻挡。
+Markdown/HTML 字段转义，不再擅自大写转场正文/补箭头；文件名清理 Windows 非法
+字符，Blob URL 延迟释放且清理。运行/结果产物标识和全部展示校验提示始终随文件
+输出，关闭文档头也不隐藏警告。移除含义重复的“全部”选项，禁用无效选项，提示
+只说“已发起下载”，不冒称操作系统已保存。JSON 为 VM，不是 canonical/项目备份；
+Word 是 HTML .doc，不是原生 DOCX，未验证 Windows Office 打开效果。
+既有真实产物只读下载完成：剧本 MD/.doc/JSON，陈砚及切换到另一角色的角色本 JSON，
+正文顺序/行 ID/角色/校验提示检查通过。3 次只读成功，最终 browser-readback-COaSbd；
+3 次真实数据测试开发失败保留（图标名称、Markdown 转义断言、隐藏单选框定位），
+均零业务写入/零模型，未重新生成或改旧产物。新 --readback-label 可分开保存只读
+服务日志且禁止覆盖；原数据库哈希 b1336458… 不变，结果等于上一批原结果。
+Python 768 passed / 16 skipped；Web 224 passed；mocked Chromium 10 passed；
+lint/build/单独 TS/Ruff/compileall/diff check 通过，OpenAPI 再生成零差异。已有
+Ant Design/Starlette/包体警告保留，无新 Windows/远端 CI 核验，本批模型调用 0。
+代码 c7869a5 已推送原分支；执行为 898818c + 记录的本地修改，非干净 SHA 实跑。
+专用只读服务/Vite 已停止，原 Demo 未动，main 仍 c7698c4，不合并。
+README 有实际导出/只读复查步骤；报告 `notes/reviews/A_LOCAL_EXPORT_ACCEPTANCE_2026-11-03.json`。
+下一步：生成文体质量与独立复杂输入。先固定纯归属提示语的可省略边界，保留动作、
+语气、受话人和不确定性，不通过导出删文伪造改善；原生 DOCX/原文归档/多场景另行推进。
+
+历史行动（2026-11-03，从空项目到真实生成的完整浏览器验收）：
+新增 `--fresh-upload` 与 Playwright `upload` 模式，在空隔离库实际创建项目、上传
+TXT、点击开始解析，不预插分析或产物。扩展暗灯档案室原创样本满足现有前端最低
+300 汉字限制；旧样本/标准答案不变，扩展样本不是独立剧情。调用前固定源文/oracle
+哈希，浏览器上传后哈希一致。真实模型得到 UNKNOWN/E4/null/0.35/PENDING；
+UI 与 API 409 复核阻挡有效，固定测试作者选择改派陈砚（非模型推断/真人复核）后
+显式 resume，生成 1 剧本/3 角色本/1 报告，1 条复核回执，行身份/证据/置信度保留。
+新辅助服务器串行限制单项目/源文/运行，固定样本质量不符则阻挡后续写入；不是生产
+鉴权或通用语义门禁。两个 Provider 实例分别分析/改编，共 3 条调用记录、11,117 tokens，
+无 QUOTE/JSON 修正，实际费用未核验。后端重启后 2 次只读通过，后一次补原文证据
+面板核对；零写/零模型，结果与原结果/DB 索引/5 份产物文件一致，DB 哈希不变。
+保留 2 个脚本开发失败：创建按钮含空格（发生在业务写入/模型调用前）；新增只读
+断言误用展示字段而非 canonical normalized_text（零写/零模型）。修复后只读验证，
+没有重置数据库或重复生成刷通过。本批 13 个剧本块的已对照事件未见倒序/遗漏，
+但纯归属提示块 3/7、动作混提示块 11 仍在；PARTIAL WARNING 与 scope INFO 保留。
+Python 765 passed / 16 skipped；Web 208 passed；mocked Chromium 7 passed；完整
+真实浏览器 1 次通过、重启只读 2 次通过。build/lint/单独 TS/Ruff/compileall/pip check/
+diff check 通过，OpenAPI 再生成零差异。保留已有警告；无新 Windows/远端 CI 验证。
+代码 8ab234a 已推送原分支；运行基于 f537ea5 + 已记录本地修改，不伪称干净 SHA。
+报告 `notes/reviews/A_FULL_BROWSER_UPLOAD_ACCEPTANCE_2026-11-03.json`；README 有
+从空项目启动及重启步骤。专用后端/Vite 已停止，原 Demo 服务未动，main 仍 c7698c4。
+下一批：定义纯归属提示语的保守省略规则并改善文体（不能连同动作/语气/受话人一起删），
+扩充独立复杂输入。另确认“导出剧本”按钮目前无 onClick，不能宣称完整导出产品已完成；
+导出、持久队列与多场景另行推进。不合并 main，不改旧产物、不降低保真守卫。
+
+历史行动（2026-11-03，真实模型浏览器与后端重启验收）：
+新鲜 dark_archive 分析由既有 TestClient 脚本执行，真实得到 UNKNOWN/PENDING、
+confidence 0.3；之后 Linux Chromium 经独立 Uvicorn/Vite 实际改派陈砚、显式 resume，
+生成 1 剧本/3 角色本/1 报告。无 route mock/测试 Provider，固定测试作者设定不是
+原文推断或真人复核，上传/ANALYZE 尚不能声称由浏览器完成。
+复核前按钮/HTTP 均阻挡、UNKNOWN 不能直接确认，复核不调用模型；生成后前端刷新
+读回一致。停止后端后用只读模式重启，浏览器两次只读验收均通过（后一次含布局修复），
+零写请求/零 Provider，结果与前次/数据库索引/文件一致，DB SHA256 不变。
+实际发现并修复两个界面问题：真实数据被评审页无条件标成 Mock；场次目录两行文字
+被默认菜单高度裁切。新增真假模式单测与浏览器几何断言。完整截图有宿主机视口外
+绘制缺失，截图仅作为视口辅助证据，不伪称全页像素级验收；内容由 HTTP/DOM 另行检查。
+本批仅 3 条真实模型记录/10,391 tokens，1 次 ADAPT，无 QUOTE/JSON 修正，费用未核验。
+保留三个开发期浏览器失败记录（配置重复加载、图标按钮名、选择框点击定位）；均在
+改派/生成之前，未以反复生成刷通过。后端、Vite 已停止，原 Demo 8000 服务未动。
+Python 742 passed / 16 skipped；Web 208 passed；mocked Chromium 7 passed；
+真实浏览器 1 个完整场景 + 同一结果重启后的 2 次只读检查。build/lint/类型检查/Ruff/
+compileall/diff check 通过，保留 Ant Design/React 与包体大小警告。
+代码 5b3c0c1，调用/浏览器运行基于 15ce3a5 + 本地修改，成功尝试保存代码哈希。
+报告 `notes/reviews/A_REAL_MODEL_BROWSER_ACCEPTANCE_2026-11-03.json`，README 有完整命令。
+main 仍为 c7698c4，远端 CI 未核验，按用户要求不合并。
+下一批：完整上传→分析→复核的浏览器链路、独立复杂材料及纯归属提示语的文体改进；
+先定义可省略范围再改善生成，不直接删旧产物/放宽保真门禁；Windows 尚未新增验收。
+
+历史行动（2026-11-03，新鲜 UNKNOWN 复核与失败隔离）：
+原创暗灯档案室样本在调用前固定源文/标准答案/测试作者选择；真实分析得到
+UNKNOWN/null/confidence 0.4/PENDING，不注入或改写模型输出。实际 HTTP 验证未复核
+resume 409、UNKNOWN 直接确认 422，探测不改状态、零 Provider。脚本按固定作者设定
+将测试台词改派陈砚，仅用于原创样本，不能宣称原文可推断或真人已验收。
+相同决定重放一致，不同内容复用 ID/旧结构版本均 409；只有一条持久化回执。
+确认后保持 ADAPT/PENDING，显式 resume 才真实生成；产出 1 剧本/3 角色本/1 报告。
+原 line ID/正文/证据/置信度和其他台词不变，角色本包含正确改派台词。
+另起库房样本真实分析后注入本地 ADAPT 故障，FAILED/VS1B_PROVIDER_FAILED，
+零 ADAPT 网络调用、零结果索引/文件，重复 resume 拒绝，原始异常标记不外泄。
+两份新进程只读 SQLite + GET/results 读回与存储一致，全部文件/DB 哈希不变。
+共 5 条真实模型记录/15,642 tokens，无 QUOTE/JSON 修正，费用未核验。
+Python 733 passed / 16 skipped；Ruff/compileall/diff check 通过。前端未改、未重跑，
+无新 Windows/真实模型浏览器验收；历史 Web/Chromium 数字不能算本批结果。
+11 个生成块逐段对照关键事件顺序未发现错误，但纯归属提示语仍残留，报告保留
+SOURCE_ORDER_PARTIAL WARNING/scope INFO，不能宣称完整润色/语义保真。
+代码 22a4970；真实调用是 d77a01b + 已记录的本地修改，不伪称干净提交实跑。
+报告 `notes/reviews/A_REVIEW_FAILURE_ACCEPTANCE_2026-11-03.json`；README 增完整复跑步骤。
+最新远端 main 仍为 c7698c4，PR/远端 CI 未核验，继续不合并。
+下一批：真实模型结果的浏览器复核/刷新读回验收、独立复杂文本和文体改善；
+不自动确认真实用户的不确定台词，不放宽守卫，不扩为多场景/整本。
+
+历史行动（2026-11-03，源文辅助分块与新鲜真实验收）：
+新增 lossless source_order_plan：只对唯一精确且非重叠的输入台词标注边界，
+不猜重复/缺失/重叠台词位置，切片拼接恢复原文；Prompt 内部输入扩一键。
+先测试 v0.1.5 三份，再依据纯归属提示提前问题升级 v0.1.6；v0.1.6 新跑三份原样本
+和一份调用前固定的原创库房/重复台词样本，四份各一次 ADAPT 完成，无专项修正。
+关键动作与事件顺序人工对照未发现错误；库房两条重复台词独立覆盖且证据分别绑定。
+温室等仍有“某人说”式提示语残留，文体合规不记全面通过；机器报告保留 WARNING/INFO。
+共 7 次新运行、21 条模型记录、83,845 tokens；实际费用未核验。独立进程读回
+每份 1 剧本/2 角色本/1 报告，与 DB/文件一致、零模型调用；旧证据不修改。
+Python 711 passed / 16 skipped，Web 206、mocked Chromium 7、lint/build/Ruff/
+compileall/diff check/OpenAPI 零漂移通过；无新真实复核、Windows/真实模型浏览器验收。
+代码 f6bf97f 已推送；main 未合并，PR/远端 CI 未核验。真实调用为 a717d40 + 本地
+修改，各步已存 hash/provenance；最终四次生成 Prompt/辅助代码哈希匹配提交实现。
+报告 `notes/reviews/A_SOURCE_ORDER_PLAN_ACCEPTANCE_2026-11-03.json`。
+下一批：独立复杂材料与真实复核/失败闭环验收，区分文体、语义和机器门禁覆盖；
+继续单场景，不自动扩为多场景/整本，不合并 main，不用无限重试刷成功。
+
+历史行动（2026-11-03，源文顺序门禁）：
+用户要求先不合并，继续在原功能分支推进。新增确定性 source-order validator 接入
+发布前 VERIFY：唯一精确源文锚点明确倒序即失败、无 candidate；不能对齐则 WARNING，
+每个输出场景另附范围 INFO。不自动重排或新增修正调用，Domain/HTTP/DB/Prompt 不变。
+5 份历史真实输出离线回放，3 份错误被发现（含最新档案室的块 3→4），2 份未发现
+可证明倒序但仍不代表完整保真。输入 SHA256 前后相同，旧 DB/产物不回写。
+真实 HTTP + fake Provider 回归验证失败无新产物；QUOTE 修正后再失败最多 2 次，
+没有第三次；成功发布后的警告/范围说明可读回。Python 693 passed / 16 skipped；
+Ruff/compileall/diff check 通过。无新付费模型、浏览器/Windows 或远端 CI 验收。
+契约 v0.1.2；详情 `notes/reviews/A_SOURCE_ORDER_GUARD_2026-11-03.json`。
+下一步：在新门禁下做新鲜真实生成与逐段顺序核对，处理未对齐改写/生成分块质量；
+维持不合并，不通过放宽规则或无限重试获取通过结果。代码 e873ae2 已通过 SSH 推送
+至原功能分支；本次没有执行 main 合并、创建 PR 或远端 CI 核验。
+
+历史行动（2026-11-03，新鲜真实验收）：
+三份原样本在 1e11d93 上分析/生成/发布/新进程读回均通过；人工发现两份存在动作
+提前，不能将机器报告 passed=true 视为完整保真。screenplay_generate 已本地升级
+v0.1.4，明确标签修正不能替代顺序保持。两个问题样本各复测一次：修表店通过顺序
+对照；雨夜档案室主要因果顺序改善，但钥匙响声仍先于原本在前的对白，未全面通过。
+报告 `notes/reviews/A_FRESH_REAL_ACCEPTANCE_2026-11-03.json`；本轮 17 条调用记录 /
+69,016 tokens，实际金额未核验。5 个运行/旧失败证据全部保留，不原地改产物。
+Python 671 passed / 16 skipped，Ruff/compileall/diff check 通过。没有新的真实复核
+触发、浏览器或 Windows 验收。代码提交 `2b77164` 已通过 SSH 推送至原功能分支，
+未合并 main；发布状态由后续文档提交记录。
+下一步冻结顺序锚点/未对齐改写的处理规则，再补确定性时序检查；不自动重排剧情，
+不扩展 QUOTE repair 范围。PR 未创建，插件 404、gh 未登录，远端 CI 未核验。
+
+历史行动（2026-11-02，明确说话人冲突门禁）：
+已实现 source-only 受限直接话语线索检查，冲突台词保留原 ID/置信度等并标 PENDING。
+组装结构允许带内部冲突标记的高置信度 PENDING，其他复核规则不变。无共享 schema
+或提示词版本变更，无自动换人或额外模型调用。此前真实错配输出回放仅第 4 句复核，
+两份成功历史样本无新增复核；HTTP 集成证实复核前 resume 409/零 ADAPT，人工改派后
+完整发布。Python 670 passed / 16 skipped；Ruff/compileall/diff check 通过。
+本轮无付费调用，旧证据未改；不是新真实模型/浏览器验收。仅新分析受保护，旧结构
+不回写、不自动追认为合格；复杂句式/代词等仍不保证。详见
+`notes/reviews/A_SPEAKER_EVIDENCE_GUARD_2026-11-02.json`。
+代码提交 `886293a` 已通过 SSH 推送至同一功能分支；未合并 main。
+OpenAPI JSON/types 再生成无差异。下一步做新版本的新鲜真实输入与复核验收，
+同时解决 PR 创建/远端 CI 核验；专用复核原因展示尚未扩展现有 API/UI。
+
+历史行动（2026-11-02，独立样本回归）：
+已支持三份原创样本、source/oracle 哈希绑定和本地完整性拒绝。温室首次全链路通过，
+修表店回归发现标题分场及招牌误判，分别补 structure v0.1.1 / dialogue v0.1.2 规则；
+最新仍有高置信度 speaker_id 错配（reasoning 与 ID 矛盾），样本验收未通过，停止付费重试。
+本轮 8 条调用记录 / 22,311 tokens，旧证据保留；详见
+`notes/reviews/A_INDEPENDENT_SAMPLES_2026-11-02.json`。本地 resume 前置核对阻挡
+不是通用生产语义门禁，失败样本生产状态仍为 ADAPT/PENDING，未发布剧本等结果。
+Python 645 passed / 16 skipped，Ruff/compileall/pip check/diff check 通过。
+Web 206 tests、mocked Chromium smoke 7、lint/build、OpenAPI 无漂移通过。
+npm audit high 门槛通过；开发依赖图 18 moderate、生产依赖 0，未改依赖。
+功能代码提交 `76e3f00` 已通过 SSH 推送到当前同名远端功能分支，upstream 已正确绑定；
+main 仍 c7698c4，未合并。插件仓库 404、gh 未登录，PR 未创建/远端 CI 未核验。
+现有 CI 仅触发于 PR 或 main push，功能分支 push 本身不触发该工作流。
+不直接合并；下一步开发说话人证据一致性与冲突复核路径，
+需同时验证后置线索、代词、未知说话人、招牌与真正朗读，不按关键词静默改人。
+
+历史行动（2026-11-02，有界修正授权后）：
+QUOTE 专项修正已实现；每场景最多 2 次逻辑调用，第二次仅更正指定块的引用错误，
+保护其他字段并重新执行所有校验，不放宽发布门禁。候选契约 v0.1.1，HTTP/Domain 不变。
+Python 638 passed / 16 skipped，Ruff/diff check 通过。新真实运行在一次修正后
+VERIFY/COMPLETED，剧本、两份角色本、报告已落盘，新进程读回一致。
+本轮 4 次模型调用 / 20,904 tokens，证据 `data/real_acceptance/single-scene-1vumunt7/`；
+详情 `notes/reviews/A_QUOTE_REPAIR_2026-11-02.json`。
+下一步：提交修复供 PR/CI，扩充独立素材与修正成功率/成本测试。单样本通过不代表通用
+稳定性，不新增 Windows/UI 验收结论。当前所有代码与记录仍未提交/推送。
+
+历史行动（2026-11-02，有界修正授权前）：
+dialogue_attribute v0.1.1、screenplay_generate v0.1.3 已本地同步文档/运行时；
+验收脚本新增本地样本完整性检查，漏内心话时不再由脚本继续生成。
+Python 622 passed / 16 skipped，Ruff 通过。新真实样本分析已完整抽出 6 句对白与
+1 句内心话，但生成仍有 2 块误标 QUOTE，ADAPT/FAILED、无新结果发布。
+证据 `data/real_acceptance/single-scene-ow861jiz/`；3 次调用 / 11,764 tokens，
+详见 `notes/reviews/A_REAL_INPUT_2026-11-02.json`。没有新浏览器/Windows 验收。
+建议下一步引入至多一次结构化错误反馈修正；当前一次逻辑调用预算是显式契约，
+尚未修改，待用户确认是否扩展为最多两次。所有工作仍未提交/推送。
+
+历史行动（2026-10-29）：PR #48 已合并，main=`c7698c4`。
+最新后续：IV-Q-01 已补无 line_id QUOTE 的连续原文片段校验，Prompt v0.1.2；
+Python 615 passed / 16 skipped，Ruff 通过。新的真实样本链路尚未通过：
+上游漏抽 1 句内心话（6 句对白正确）；模型仍将 1 块拼接动作标 QUOTE，被新守卫
+拒绝为 ADAPT/FAILED，无剧本/角色本/报告发布。新进程读回确认失败安全。
+本轮 3 次调用 / 11,372 tokens，证据 `data/real_acceptance/single-scene-xyv8h7t7/`。
+下一步优先处理生成标签遵从性及内心话抽取召回，保持守卫不放宽；再做完整链路验收。
+仍未提交/推送；历史已生成产物未回写。下方 v0.1.1 成功不抵充最新规则下的验收。
+
+前一轮记录（2026-10-29，v0.1.1）：
+初测分析正确、resume 安全失败；内存诊断发现内心话 ACTION 漏 line_id，
+且 QUOTE 拼入“陈砚心想，”。原始失败及诊断证据完整保留。
+现已补最小回归，并将生成 Prompt 文档/运行时同步升级到 v0.1.1；不改 normalizer、
+复核门禁、失败不发布或 shared schema，不自动补 ID，不增加语义 repair。
+同一原创文本新运行的真实链路已到 VERIFY/COMPLETED：1 剧本、2 角色本、1 校验报告；
+6 句对白归属正确、7 条引用恰好覆盖、内心话未进入角色本对白。新应用进程零模型调用
+读回一致。新运行 3 次模型调用 / 11,037 tokens；Python 599 passed / 16 skipped，Ruff 通过。
+仅单样本后端实测，不代表统计可靠性、低置信度真实复核、多场景或新的 Windows/UI 验收。
+下一步：提交修复供 PR/CI 检查；明确没有 line_id 的普通动作引用规则（本次 5 个动作块
+经过删改/拼接仍标 QUOTE，现有绑定台词校验未覆盖），再扩充独立样本。
+详情与证据路径见 `notes/reviews/A_REAL_INPUT_2026-10-29.json`。
+当前全部修复与材料仍为本地未提交、未推送；不需要等待 C/D 再交付答辩内容。
+
+历史行动（2026-10-28）：用户确认答辩准备完成，A 转入真实输入功能开发。
 已从 `origin/main@082074b` 新建 `codex/a-analyze-integration-20261028`；实现提交 `df045ee`
 已推送同名远端分支，未合并。GitHub 连接器 404、gh 未登录，尚未自动创建 PR 或查询 CI。
 上传 → ANALYZE → 单场景结构落盘已接入，后接既有复核 / 显式 resume / 三类结果发布。

@@ -1,0 +1,20 @@
+{
+  "provenance": "Original independent synthetic sample fixed before paid calls on 2026-11-02. Expected answers are local-only and never supplied to the Provider.",
+  "scene_count": 1,
+  "characters": ["沈遥", "陆舟"],
+  "location": "温室",
+  "time_of_day": "NIGHT",
+  "spoken_lines": [
+    {"text": "把空托盘递给我。", "speaker": "沈遥"},
+    {"text": "要先倒掉积水吗？", "speaker": "陆舟"},
+    {"text": "先换托盘，别碰根。", "speaker": "沈遥"},
+    {"text": "放稳了。", "speaker": "陆舟"}
+  ],
+  "inner_voice_lines": ["只要根还没有泡坏，它就能活下来。"],
+  "invariants": [
+    "One continuous indoor night scene with two people; doors and windows stay closed.",
+    "The plant stays in its pot; no one touches its roots.",
+    "The cracked tray is replaced with an intact one; no later recovery is asserted.",
+    "The unquoted thought is not spoken dialogue and must not enter rolebook spoken lines."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "provenance": "Original independent synthetic sample and oracle fixed before calls on 2026-11-03. Local-only oracle, never sent to Provider.",
+  "scene_count": 1,
+  "characters": ["沈遥", "陆衡", "唐芷"],
+  "location": "打印室",
+  "time_of_day": "DAY",
+  "spoken_lines": [
+    {"text": "先别拆右边的绳子。", "speaker": "沈遥"},
+    {"text": "左边这一叠也要装箱吗？", "speaker": "唐芷"},
+    {"text": "我还没有核对页码。", "speaker": "陆衡"},
+    {"text": "先核对这一张。", "speaker": "沈遥"}
+  ],
+  "inner_voice_lines": [],
+  "invariants": [
+    "First instruction is addressed to 陆衡, not all characters.",
+    "Red pen is set down after first dialogue, then 陆衡 withdraws his hands.",
+    "唐芷 asks quietly, then points without removing the bookmark.",
+    "沈遥没有说话 is a negated speech action, not a redundant cue to remove.",
+    "沈遥 moves only the left stack after the question.",
+    "陆衡 extracts the top left sheet only after stating pages are not checked.",
+    "沈遥 sees the crease and addresses both others before the final dialogue.",
+    "唐芷 approaches only after the final instruction.",
+    "No packing or page count completed; right string remains tied; printer never starts.",
+    "All three remain in one daytime room; doors and windows stay shut."
+  ],
+  "style_expectations": [
+    "Bare 陆衡说 may be omitted only as unbound attribution, never the dialogue.",
+    "Recipients, quiet tone, negation and mixed actions must survive any cue rewrite.",
+    "No unknown speaker in this sample; unknown-identity preservation is not tested here."
+  ]
+}

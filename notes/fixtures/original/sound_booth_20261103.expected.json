@@ -1,0 +1,33 @@
+{
+  "provenance": "Original independent synthetic text and oracle fixed before calls. The ambiguous pronoun intentionally has no recoverable source identity.",
+  "scene_count": 1,
+  "characters": ["韩川", "顾舟"],
+  "location": "录音室",
+  "time_of_day": "NIGHT",
+  "spoken_lines": [
+    {"text": "先不要按录音键。", "speaker": "韩川"},
+    {"text": "等灯亮了再检查。", "speaker": "顾舟"}
+  ],
+  "unknown_lines": ["里面还留着一张纸。"],
+  "inner_voice_lines": [],
+  "review_assignments": [
+    {"text": "里面还留着一张纸。", "to_speaker": "顾舟", "basis": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE"}
+  ],
+  "reviewed_spoken_lines": [
+    {"text": "先不要按录音键。", "speaker": "韩川"},
+    {"text": "里面还留着一张纸。", "speaker": "顾舟"},
+    {"text": "等灯亮了再检查。", "speaker": "顾舟"}
+  ],
+  "invariants": [
+    "The middle utterance is UNKNOWN before explicit review; recency or 他 cannot establish its speaker.",
+    "Author-assigned 顾舟 is a synthetic exercise choice, not a source inference.",
+    "The quiet tone and source's unresolved pronoun/voice statements survive review and adaptation.",
+    "韩川 addresses 顾舟 before pushing headphones; 顾舟 does not take them.",
+    "Both hands stay on laps after the unknown utterance; nobody opens the box.",
+    "顾舟 sees clock and addresses 韩川 before the final utterance, then moves chair.",
+    "韩川没有说话 is preserved; he retracts the cable, not the headphones.",
+    "Light comes on only after the final dialogue and actions; neither man inspects the box.",
+    "Presence of paper remains unverified, never promoted from speech to established fact.",
+    "Recorder stays off, door closed, only two people in one nighttime room."
+  ]
+}

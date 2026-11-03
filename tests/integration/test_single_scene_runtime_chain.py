@@ -11,8 +11,11 @@
 from __future__ import annotations
 
 import asyncio
+import copy
+import json
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -24,7 +27,7 @@ from apps.api.main import app
 from packages.agent import AgentState, RunLifecycleStatus
 from packages.domain import Phase, StoryStructure
 from packages.infra import LLMProvider
-from packages.storage.models import AgentRun, Artifact
+from packages.storage.models import AgentRun, Artifact, SourceDocument
 from packages.storage.runs import load_run
 from tests.integration.test_runtime_single_scene_acceptance import (  # noqa: F401
     _raw_scene,
@@ -163,6 +166,134 @@ def test_resume_completes_full_production_chain_and_results_readable(joint_env):
     assert body["run_status"]["phase"] == "VERIFY"
 
 
+@pytest.mark.parametrize("quote_repair_first", [False, True])
+def test_source_order_inversion_fails_verify_without_publishing_or_retry(
+    joint_env, quote_repair_first,  # noqa: F811
+):
+    env = joint_env
+    raw = _raw_scene(env["structure"])
+    # Move the later inner voice ahead of the earlier spoken line. References,
+    # QUOTE text and exactly-once coverage stay valid; only source order changes.
+    raw["blocks"].insert(1, raw["blocks"].pop())
+    bad = copy.deepcopy(raw)
+    if quote_repair_first:
+        bad["blocks"][2]["text"] = "错误引用。"
+
+    class Provider(CountingFakeProvider):
+        async def generate_json(self, **kwargs):
+            if self.calls == 1 and quote_repair_first:
+                assert kwargs["prompt_version"] == "screenplay_quote_repair@v0.1"
+                self._payload = raw
+            return await super().generate_json(**kwargs)
+
+    provider = Provider(bad)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert final.lifecycle_status.value == "FAILED"
+    assert final.phase.value == "VERIFY"
+    assert final.errors[-1].code == "SINGLE_SCENE_VERIFY_FAILED"
+    assert provider.calls == (2 if quote_repair_first else 1)
+    # VERIFY runs after normalization: an earlier QUOTE repair may be consumed,
+    # but order errors never authorize another repair or a third call.
+    assert "SOURCE_ORDER_INVERSION" in [issue.issue_code for issue in final.validation_issues]
+    assert final.screenplay_artifact_id is None
+    assert final.rolebook_artifact_ids == []
+    with Session(env["engine"]) as session:
+        assert session.scalars(select(Artifact).where(
+            Artifact.project_id == "proj_demo",
+            Artifact.type.in_(["screenplay", "rolebook", "validation"]),
+        )).all() == []
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+    assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+
+
+def test_source_order_coverage_notice_survives_publication_and_readback(joint_env):  # noqa: F811
+    env = joint_env
+    raw = _raw_scene(env["structure"])
+    raw["blocks"].append({
+        "block_type": "ACTION", "text": "巷口逐渐安静下来。",
+        "source_span_ids": [env["spans"][-1].id], "transformation_type": "PARAPHRASE",
+    })
+    provider = CountingFakeProvider(raw)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert final.lifecycle_status.value == "COMPLETED"
+    assert provider.calls == 1
+    with TestClient(app) as client:
+        report = client.get(f"/api/runs/{RUN_ID}/results").json()["validation"]["content"]
+    assert report["passed"]
+    assert {issue["issue_code"] for issue in report["issues"]} >= {
+        "SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED",
+    }
+
+
+@pytest.mark.parametrize("inverted", [False, True])
+@pytest.mark.parametrize("quote_repair_first", [False, True])
+def test_long_cue_order_gate_through_http_publication(
+    joint_env, inverted, quote_repair_first,  # noqa: F811
+):
+    env = joint_env
+    cue = "苏晚抬眼看清门口的身影，对林澈说："
+    first_line = env["structure"].dialogues[0]
+    source = cue + "“" + first_line.text + "”"
+    spans = [
+        span.model_copy(update={"original_text": source, "normalized_text": source})
+        if span.id in first_line.source_span_ids else span
+        for span in env["spans"]
+    ]
+    with Session(env["engine"]) as session:
+        document = session.get(SourceDocument, "source:proj_demo:001")
+        Path(document.text_path).with_name("spans.json").write_text(
+            json.dumps([span.model_dump(mode="json") for span in spans], ensure_ascii=False),
+            encoding="utf-8",
+        )
+    raw = _raw_scene(env["structure"])
+    raw["blocks"].insert(2 if inverted else 1, {
+        "block_type": "ACTION", "text": cue, "source_span_ids": first_line.source_span_ids,
+        "transformation_type": "QUOTE",
+    })
+    bad = copy.deepcopy(raw)
+    if quote_repair_first:
+        next(block for block in bad["blocks"] if block.get("line_id"))["text"] = "错误引用。"
+
+    class Provider(CountingFakeProvider):
+        async def generate_json(self, **kwargs):
+            if self.calls == 1 and quote_repair_first:
+                assert kwargs["prompt_version"] == "screenplay_quote_repair@v0.1"
+                self._payload = raw
+            return await super().generate_json(**kwargs)
+
+    provider = Provider(bad)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert provider.calls == (2 if quote_repair_first else 1)
+    assert final.lifecycle_status.value == ("FAILED" if inverted else "COMPLETED")
+    assert ("SOURCE_ORDER_INVERSION" in [i.issue_code for i in final.validation_issues]) is inverted
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+        assert client.post(f"/api/runs/{RUN_ID}/resume").status_code == 409
+    assert provider.calls == (2 if quote_repair_first else 1)
+    if inverted:
+        assert final.errors[-1].code == "SINGLE_SCENE_VERIFY_FAILED"
+        assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+        with Session(env["engine"]) as session:
+            assert session.scalars(select(Artifact).where(
+                Artifact.project_id == "proj_demo",
+                Artifact.type.in_(["screenplay", "rolebook", "validation"]),
+            )).all() == []
+        for kind in ("screenplay", "rolebook", "validation"):
+            assert not list(Path(env["data_dir"]).glob(f"**/artifacts/{kind}/*"))
+    else:
+        assert body["screenplay"] and body["rolebooks"] and body["validation"]["content"]["passed"]
+
+
 def test_duplicate_resume_does_not_add_provider_calls(joint_env):  # noqa: F811
     """顺序重复 resume：任务在途时第二次 409 RESUME_ALREADY_RUNNING；Provider 仍只 1 次逻辑调用。"""
     env = joint_env
@@ -216,11 +347,16 @@ def test_provider_failure_lands_failed_without_publishing(joint_env):  # noqa: F
     assert body["validation"] is None
 
 
-def test_bad_quote_does_not_publish_through_production_chain(joint_env):  # noqa: F811
+@pytest.mark.parametrize("unbound", [False, True])
+def test_bad_quote_does_not_publish_through_production_chain(joint_env, unbound):  # noqa: F811
     """伪造台词（QUOTE 不保真）：normalizer 拒绝 → FAILED，无半套产物。"""
     env = joint_env
     raw = _raw_scene(env["structure"])
-    raw["blocks"][1]["text"] = "伪造的台词。"
+    if unbound:
+        raw["blocks"][0]["transformation_type"] = "QUOTE"
+        raw["blocks"][0]["text"] = "不在原文中的场景标题。"
+    else:
+        raw["blocks"][1]["text"] = "伪造的台词。"
     provider = CountingFakeProvider(raw)
     with TestClient(app) as client:
         _accept_review(env, client, "CONFIRM")
@@ -237,6 +373,63 @@ def test_bad_quote_does_not_publish_through_production_chain(joint_env):  # noqa
             )
         ).all()
     assert rows == []
+    assert provider.calls == 2  # One bounded correction, never a third attempt.
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+    assert body["screenplay"] is None
+    assert body["rolebooks"] == []
+    assert body["validation"] is None
+
+
+@pytest.mark.parametrize("during_repair", ["success", "provider_error", "stale_review"])
+def test_quote_correction_uses_atomic_publication_gate(joint_env, during_repair):  # noqa: F811
+    env = joint_env
+    good = _raw_scene(env["structure"])
+    bad = copy.deepcopy(good)
+    bad["blocks"][1]["text"] = "错误引用。"
+
+    class CorrectingProvider(CountingFakeProvider):
+        async def generate_json(self, **kwargs):
+            if self.calls == 1:
+                assert kwargs["prompt_version"] == "screenplay_quote_repair@v0.1"
+                self._payload = good
+                if during_repair == "provider_error":
+                    self._payload = RuntimeError("PRIVATE_TOKEN_OR_SOURCE")
+                elif during_repair == "stale_review":
+                    with Session(env["engine"]) as session:
+                        row = session.get(AgentRun, RUN_ID)
+                        state = load_run(session, RUN_ID)
+                        state.pending_review_ids = ["line:scene:proj_demo:0001:0009"]
+                        row.checkpoint = state.model_dump_json()
+                        session.commit()
+            return await super().generate_json(**kwargs)
+
+    provider = CorrectingProvider(bad)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert provider.calls == 2
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+    with Session(env["engine"]) as session:
+        rows = session.scalars(select(Artifact).where(
+            Artifact.project_id == "proj_demo",
+            Artifact.type.in_(["screenplay", "rolebook", "validation"]),
+        )).all()
+    if during_repair == "success":
+        assert final.lifecycle_status.value == "COMPLETED"
+        assert final.prompt_versions["screenplay_quote_repair"] == "v0.1"
+        assert {r.type for r in rows} == {"screenplay", "rolebook", "validation"}
+        assert body["validation"]["content"]["passed"]
+    else:
+        assert rows == []
+        assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+        assert "PRIVATE_TOKEN_OR_SOURCE" not in str(body)
+        if during_repair == "provider_error":
+            assert final.errors[-1].detail["logical_calls"] == 2
+        else:
+            assert final.pending_review_ids == ["line:scene:proj_demo:0001:0009"]
 
 
 def test_pending_review_blocks_resume_with_zero_provider_calls(runtime_env):  # noqa: F811

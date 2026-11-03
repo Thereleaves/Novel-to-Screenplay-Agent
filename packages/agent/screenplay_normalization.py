@@ -62,6 +62,10 @@ class RawScreenplayScene(_RawScreenplayModel):
     blocks: list[RawBlock]
 
 
+class QuoteFidelityError(ValueError):
+    """Typed trigger for bounded correction; never includes source or model text."""
+
+
 class AdaptScenePlan(BaseModel):
     """A pre-Provider decision; NOT_RUN contains no messages to send."""
 
@@ -203,6 +207,7 @@ def normalize_screenplay_scene(
         raise ValueError("The first screenplay block must be SCENE_HEADING")
 
     lines_by_id = {line.id: line for line in dialogues}
+    span_quotes = {span.id: _quote_fingerprint(span.normalized_text) for span in spans}
     seen_lines: set[str] = set()
     scene_span_ids = set(scene.source_span_ids)
     known_span_ids = {span.id for span in source_spans}
@@ -229,6 +234,16 @@ def normalize_screenplay_scene(
         if raw.line_id is None:
             if raw.block_type == ScreenplayBlockType.DIALOGUE.value:
                 raise ValueError(f"DIALOGUE block {ordinal} requires line_id")
+            if raw.transformation_type == TransformationType.QUOTE.value:
+                quote = _quote_fingerprint(raw.text)
+                # IV-Q-01: a source quote is one contiguous excerpt, not joined
+                # fragments or a rewrite. Only explicitly cited spans qualify.
+                if not quote or not any(
+                    quote in span_quotes[span_id] for span_id in raw.source_span_ids
+                ):
+                    raise QuoteFidelityError(
+                        f"Unbound QUOTE is not a contiguous cited source excerpt: block {ordinal}"
+                    )
         else:
             line = lines_by_id.get(raw.line_id)
             if line is None:
@@ -242,7 +257,7 @@ def normalize_screenplay_scene(
             ):
                 # QUOTE 的语义承诺是逐字引用；改写内容不得冒充 QUOTE。
                 # 适用范围为任何引用 line_id 的块（含承载旁白的 ACTION 块）。
-                raise ValueError(
+                raise QuoteFidelityError(
                     f"QUOTE block text does not match the input line: {raw.line_id}"
                 )
             if line.speaker_type is SpeakerType.CHARACTER:

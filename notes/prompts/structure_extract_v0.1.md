@@ -1,12 +1,16 @@
-# structure_extract@v0.1
+# structure_extract@v0.1.1
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 > Runtime asset: `packages/prompts/structure_extract_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
 
+2026-11-02 A 集成修订：真实原创样本中出现模型将章节标题单独分场的失败。
+v0.1.1 明确纯标题不构成剧情场景，保留全部 span 覆盖和真实转场；不删原文、不在
+应用层自动合并模型场景、不放宽生产单场景限制。输入/输出及 Domain schema 不变。
+
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `structure_extract` |
-| `prompt_version` | `0.1` |
+| `prompt_version` | `0.1.1` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawStoryStructure, model_tier="fast")` |
 | `stage` | `EXTRACT_STRUCTURE`（与 `packages.domain.Task.EXTRACT_STRUCTURE` 一致，Domain v0.1.3 已补入） |
 | `model_tier` | `fast` |
@@ -190,6 +194,10 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
 3. 每个角色、每个场景必须给 evidence_span_ids，且只能引用输入中出现过的 span id；
    编造 span id 视为本次输出失败。
 4. 场景区间必须连续、互不重叠，并覆盖全部输入 span。
+   章节标题、编号、分隔符不是剧情场景，不得仅因这些文字单独创建场景。
+   开头或场间的纯标题 span 随后续正文归入场景区间；末尾纯分隔符归入前一场景。
+   标题只用于保持原文覆盖，不得虚构人物、事件、地点或时段来填充标题场景。
+   真正的地点、时间或叙事转场仍须分场，不得为了凑成单场景而合并不同剧情场景。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
    写入 unresolved（kind="ALIAS_CONFLICT"），不得任选其一。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
@@ -223,7 +231,7 @@ canonical `Character.aliases`；不得把「老板娘」无条件绑定给任一
 ```text
 phase = ANALYZE
 task = EXTRACT_STRUCTURE
-prompt_version = structure_extract@v0.1
+prompt_version = structure_extract@v0.1.1
 ```
 
 该调用只记录一个 `EXTRACT_STRUCTURE` task，不得把**同一次调用**重复计为
