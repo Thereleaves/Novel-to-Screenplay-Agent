@@ -1,5 +1,5 @@
 {
-  "status": "OFFLINE_SEQUENTIAL_CANDIDATES_NOT_PRODUCTION_ENABLED",
+  "status": "STRICT_ATOMIC_STORAGE_BOUNDARY_TESTED_HTTP_NOT_ENABLED",
   "baseline": "main@280281bd979e475075db50bc1f8303f88580bdee",
   "implemented": {
     "entrypoint": "packages.agent.multi_scene_plan.build_multi_scene_plan",
@@ -24,7 +24,7 @@
   },
   "not_yet_implemented": [
     "Multi-scene runtime/checkpoint and per-scene progress persistence",
-    "Atomic aggregate publication and interruption/restart policy",
+    "Interruption/restart policy and production HTTP integration",
     "Frontend multi-scene progress and failed-scene display",
     "Real-model multi-scene acceptance"
   ],
@@ -36,8 +36,8 @@
   },
   "next_batch": [
     "Define persisted execution progress/claim adaptation; planner currently expects pre-claim PENDING or WAITING_REVIEW.",
-    "Add strict aggregate storage validation; offline candidate dataclasses are not trusted publication requests.",
-    "Extend atomic publication and HTTP integration with later-scene failure and stale-claim tests before enabling multi-scene resume."
+    "Connect strict aggregate storage boundary to multi-scene background execution only after defining safe checkpoint transitions.",
+    "Test real HTTP later-scene failure, stale claim and restart before enabling multi-scene resume."
   ],
   "offline_execution_verified": [
     "Actual single-scene ADAPT/DERIVE/VERIFY reused with fake Provider.",
@@ -47,5 +47,13 @@
     "Later-scene pending review prevents every model call.",
     "Each scene retains its own bounded QUOTE repair; cancellation propagates.",
     "No database/file writes, HTTP changes, COMPLETED transition, or real-model acceptance in this batch."
-  ]
+  ],
+  "storage_boundary": {
+    "entrypoint": "packages.storage.multi_scene_runtime.publish_multi_scene_candidate",
+    "trust": "Offline dataclass is untrusted; re-read persisted exact structure/source, verify project/format/claim, re-normalize every scene, re-derive rolebooks and recompute full validation.",
+    "atomic_writer": "Shared with existing single-scene publisher; stages exclusive files then commits artifact rows, report dependency and checkpoint in one transaction.",
+    "tests": "SQLite/files and fake-model candidates, not production HTTP",
+    "crash_limit": "No filesystem/database distributed transaction; abrupt process death can leave unreferenced files, as in the existing writer.",
+    "http_enabled": false
+  }
 }

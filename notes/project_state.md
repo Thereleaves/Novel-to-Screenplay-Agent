@@ -12,7 +12,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: MULTI_SCENE_OFFLINE_ORCHESTRATION / PRODUCTION_STILL_SINGLE_SCENE
+status: MULTI_SCENE_ATOMIC_STORAGE_TESTED / PRODUCTION_STILL_SINGLE_SCENE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
@@ -911,6 +911,21 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，多场景严格发布边界）：
+新增 publish_multi_scene_candidate，重新读取 claim 指定的结构/源文，验证项目、
+目标格式、精确计划和全场覆盖；每场重跑 canonical normalization（含 QUOTE/
+角色/台词约束），全局重派生角色本并重验完整报告，拒绝相信内存 passed 标记。
+单场景与多场景复用同一私有原子写入实现；单场景入口仍先重验原契约，不放宽限制。
+SQLite/真实文件测试覆盖成功后新 Session 读回、漏场/倒序/改正文/错角色/漏角色本/
+删警告/错计划等拒绝，文件失败/commit 失败/晚到 CAS 冲突回滚，旧版本文件保留。
+发布只在全套文件/索引/校验关联/checkpoint 同一事务成功后标 COMPLETED。
+这不是生产 HTTP 多场景交付，也不保证跨文件系统数据库的分布式事务；进程强杀
+可能留下未引用文件，沿用已有单场景限制。未新增 per-scene progress 或恢复调度。
+下一步明确 claim/progress/中断恢复策略，再接后台多场景入口与 HTTP 失败矩阵。
+本轮新增 15 项存储测试；全量 Python 862 passed / 16 skipped，Ruff/compileall/
+diff check 通过；既有 Starlette 警告保留。无真实模型调用，Web 未改未重跑，
+远端 CI 未核验。本分支继续开发，不合并 main。
 
 最新行动（2026-11-03，多场景离线顺序编排）：
 新增 execute_multi_scene，先全批预检/复核阻挡，首次 await 前复制并验证全部输入，

@@ -74,9 +74,25 @@ def conditional_write_checkpoint(
 
 
 def publish_candidate(
+    session: Session, *, candidate: SingleSceneCandidate, state: AgentState,
+    claimed_checkpoint: str, data_dir: str | Path,
+) -> list[str]:
+    """Revalidate the single-scene contract before using the shared atomic writer."""
+    try:
+        verified = _verify_candidate_binding(candidate, state)
+    except Exception:
+        session.rollback()
+        raise
+    return _publish_verified_bundle(
+        session, candidate=verified.candidate, state=verified.state,
+        claimed_checkpoint=claimed_checkpoint, data_dir=data_dir,
+    )
+
+
+def _publish_verified_bundle(
     session: Session,
     *,
-    candidate: SingleSceneCandidate,
+    candidate: Any,  # Private common writer: callers validate their own bundle models.
     state: AgentState,
     claimed_checkpoint: str,  # = claimed state JSON（HTTP claim 后的 checkpoint 串）
     data_dir: str | Path,
@@ -129,10 +145,7 @@ def publish_candidate(
     try:
         # 发布适配边界：候选与 state 的绑定复核——不因为传入的是已验证过的
         # Pydantic 对象就跳过（候选可能由任意调用方构造）。
-        verified = _verify_candidate_binding(candidate, state)
-        state = verified.state
-        candidate = verified.candidate
-        assert candidate is not None
+        # Callers must revalidate and snapshot their specific bundle contract.
 
         # 发布前最终核对：claim 串必须仍是当前 checkpoint（契约 §3 发布前 CAS）
         run_row = session.get(AgentRun, state.run_id)
