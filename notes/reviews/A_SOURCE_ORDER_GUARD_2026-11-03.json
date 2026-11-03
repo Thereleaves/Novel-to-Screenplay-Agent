@@ -1,0 +1,292 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "status": "SOURCE_ORDER_VERIFY_GATE / OFFLINE_REPLAY_VERIFIED / NOT_MERGED",
+  "base_commit": "7ef4a4c108ab9ecdbff8da7a0c50dcc256f640e2",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "implementation": {
+    "entry": "packages/agent/validation/source_order.py:validate_source_order",
+    "placement": "execute_single_scene VERIFY, after normalization/DERIVE and before returning candidate",
+    "error": "SOURCE_ORDER_INVERSION => SINGLE_SCENE_VERIFY_FAILED, candidate=null",
+    "partial": "SOURCE_ORDER_PARTIAL WARNING; permits existing publication path but not narrative certification",
+    "scope": "SOURCE_ORDER_SCOPE_LIMITED INFO on each output scene; exact-anchor count and limitations",
+    "repair": "No new order repair; existing prior QUOTE repair can consume second logical call; no third call",
+    "unchanged": [
+      "Domain/raw/HTTP/DB schemas",
+      "Prompt versions",
+      "source/oracle text",
+      "historical artifacts",
+      "main"
+    ]
+  },
+  "verification": {
+    "python": "693 passed / 16 skipped; one existing Starlette deprecation warning",
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "diff_check": "PASS",
+    "http_integration": "test-only Provider, real HTTP resume/background job/SQLite: reversal fails VERIFY with no new screenplay/rolebook/validation rows; results empty; one call or two after prior QUOTE correction",
+    "readback": "Unaligned rewrite warning and scope INFO survive successful atomic publication and new GET/results",
+    "historical_replay": "5 saved real runs, zero new model calls; 3 proven-inversion outputs rejected, 2 no proven inversion (not complete fidelity approval)",
+    "input_integrity": "The three audited JSON inputs for each historical run retain matching SHA256 before/after; no DB opened, no historical artifact rewritten",
+    "fresh_model": "NOT_RUN",
+    "browser_windows": "NOT_RUN",
+    "remote_ci": "NOT_VERIFIED"
+  },
+  "replay_command": "PYTHONPATH=. python scripts/check_saved_source_order.py data/real_acceptance/single-scene-7b4m0i_l data/real_acceptance/single-scene-zhlpn6eq data/real_acceptance/single-scene-ysvswfpc data/real_acceptance/single-scene-h9slc0ck data/real_acceptance/single-scene-f7v406v3",
+  "replay_exit_code": 3,
+  "limits": [
+    "Unique exact source-text positions only, whitespace tolerance but no punctuation/synonym matching.",
+    "Unbound ACTION anchors require sentence ending 。！？!? and >=8 alphanumeric characters including Han, and a paragraph/sentence/quote left boundary; short or incomplete phrases abstain.",
+    "Repeated matches across scene spans abstain even when one occurrence is cited.",
+    "Bound lines anchor canonical identity; rewritten wording still warns.",
+    "Different documents, headings, parentheticals, transitions, overlap, omissions, semantic/causal correctness not certified.",
+    "Saved runs keep their original COMPLETED state/artifacts; this report is a separate retrospective audit, not a migration.",
+    "WARNING/INFO work through existing frontend types, but no new browser acceptance in this turn."
+  ],
+  "next": "Keep unmerged. Next bounded work: fresh real generation under the new gate, with independent source/order review; then improve generation splitting where necessary without weakening the gate or broadening repair silently.",
+  "audits": [
+    {
+      "workdir": "single-scene-7b4m0i_l",
+      "input_sha256": {
+        "projects/proj_ddb7a2213549/source/v001_spans.json": "ffb9a51f51e7ea9da0ccec0088358879836d6cdbfd5d55bbcfed6c25bf9cea7e",
+        "resume-structure.json": "9b1ccb9379b6a19e2016fa8effa9273783403547daecc3fa2767448a5e562b66",
+        "resume-results.json": "7de756db989d838d92617baa4fe74217f97366dda5128aeac9fb33fca3e03d2e"
+      },
+      "inputs_unchanged": true,
+      "model_calls": 0,
+      "status": "PROVEN_INVERSION",
+      "report": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_INVERSION",
+            "severity": "ERROR",
+            "message": "Unique cited source excerpts appear in reverse narrative order.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_ddb7a2213549:0001:0003",
+              "block:screenplay-scene:proj_ddb7a2213549:0001:0004"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_ddb7a2213549:0001:0003",
+              "block:screenplay-scene:proj_ddb7a2213549:0001:0006",
+              "block:screenplay-scene:proj_ddb7a2213549:0001:0007"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 12 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:proj_ddb7a2213549:0001"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": false,
+        "schema_version": "0.1"
+      }
+    },
+    {
+      "workdir": "single-scene-zhlpn6eq",
+      "input_sha256": {
+        "projects/proj_01b85b85f238/source/v001_spans.json": "d8be43568827363990c48b4444104f77212f9e2177e8b2798bbf9115e4b8d976",
+        "resume-structure.json": "6c01cdb85664d6e63dbb95756a1eddc5c2593595a1d97ef596bb855c7a1d3f3e",
+        "resume-results.json": "c59e165426d4085b999d14bdd1cdf6549352eb636dea8d73b2ab7f053beaddf3"
+      },
+      "inputs_unchanged": true,
+      "model_calls": 0,
+      "status": "NO_PROVEN_INVERSION",
+      "report": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_01b85b85f238:0001:0003"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 16 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:proj_01b85b85f238:0001"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": true,
+        "schema_version": "0.1"
+      }
+    },
+    {
+      "workdir": "single-scene-ysvswfpc",
+      "input_sha256": {
+        "projects/proj_c355eba82dde/source/v001_spans.json": "914863a1164bc39cd2387293a9b92cc3986e9564484a67097877bb8b8ea8ce01",
+        "resume-structure.json": "d4ed15ed21fa3d3e5c39bd66c70be57193bef9bef39ebf21850ba228296bd42a",
+        "resume-results.json": "1eb4065a2f44f92470ede87bd52149d6ed54d5a466e6ef9654730c8bc14f3717"
+      },
+      "inputs_unchanged": true,
+      "model_calls": 0,
+      "status": "PROVEN_INVERSION",
+      "report": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_INVERSION",
+            "severity": "ERROR",
+            "message": "Unique cited source excerpts appear in reverse narrative order.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_c355eba82dde:0001:0004",
+              "block:screenplay-scene:proj_c355eba82dde:0001:0005"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_INVERSION",
+            "severity": "ERROR",
+            "message": "Unique cited source excerpts appear in reverse narrative order.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_c355eba82dde:0001:0006",
+              "block:screenplay-scene:proj_c355eba82dde:0001:0007"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_INVERSION",
+            "severity": "ERROR",
+            "message": "Unique cited source excerpts appear in reverse narrative order.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_c355eba82dde:0001:0008",
+              "block:screenplay-scene:proj_c355eba82dde:0001:0009"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_INVERSION",
+            "severity": "ERROR",
+            "message": "Unique cited source excerpts appear in reverse narrative order.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_c355eba82dde:0001:0010",
+              "block:screenplay-scene:proj_c355eba82dde:0001:0011"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_c355eba82dde:0001:0006",
+              "block:screenplay-scene:proj_c355eba82dde:0001:0008",
+              "block:screenplay-scene:proj_c355eba82dde:0001:0010"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 29 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:proj_c355eba82dde:0001"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": false,
+        "schema_version": "0.1"
+      }
+    },
+    {
+      "workdir": "single-scene-h9slc0ck",
+      "input_sha256": {
+        "projects/proj_0a79153e2f56/source/v001_spans.json": "ffb9a51f51e7ea9da0ccec0088358879836d6cdbfd5d55bbcfed6c25bf9cea7e",
+        "resume-structure.json": "c86224062ca22e72b37c8d71903c6b7d234586c61764e0803ca8ac1a9850469b",
+        "resume-results.json": "14d32d51207ecdc295679351cbfd44f58c9de967f0f5d097df8ecc070ccc67b6"
+      },
+      "inputs_unchanged": true,
+      "model_calls": 0,
+      "status": "NO_PROVEN_INVERSION",
+      "report": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_0a79153e2f56:0001:0004",
+              "block:screenplay-scene:proj_0a79153e2f56:0001:0009"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 14 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:proj_0a79153e2f56:0001"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": true,
+        "schema_version": "0.1"
+      }
+    },
+    {
+      "workdir": "single-scene-f7v406v3",
+      "input_sha256": {
+        "projects/proj_eb7608a160a7/source/v001_spans.json": "914863a1164bc39cd2387293a9b92cc3986e9564484a67097877bb8b8ea8ce01",
+        "resume-structure.json": "657a3f660a3995f1a42c1e79ee7a1f581bfd11dc56a41b227c48e58d3f537be7",
+        "resume-results.json": "72e98b51d77da8b951d01915d0b77fce6f67541fc885d1a07520f5430594e7cd"
+      },
+      "inputs_unchanged": true,
+      "model_calls": 0,
+      "status": "PROVEN_INVERSION",
+      "report": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_INVERSION",
+            "severity": "ERROR",
+            "message": "Unique cited source excerpts appear in reverse narrative order.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_eb7608a160a7:0001:0003",
+              "block:screenplay-scene:proj_eb7608a160a7:0001:0004"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:proj_eb7608a160a7:0001:0006",
+              "block:screenplay-scene:proj_eb7608a160a7:0001:0011",
+              "block:screenplay-scene:proj_eb7608a160a7:0001:0014",
+              "block:screenplay-scene:proj_eb7608a160a7:0001:0019"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 31 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:proj_eb7608a160a7:0001"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": false,
+        "schema_version": "0.1"
+      }
+    }
+  ]
+}

@@ -164,6 +164,72 @@ def test_resume_completes_full_production_chain_and_results_readable(joint_env):
     assert body["run_status"]["phase"] == "VERIFY"
 
 
+@pytest.mark.parametrize("quote_repair_first", [False, True])
+def test_source_order_inversion_fails_verify_without_publishing_or_retry(
+    joint_env, quote_repair_first,  # noqa: F811
+):
+    env = joint_env
+    raw = _raw_scene(env["structure"])
+    # Move the later inner voice ahead of the earlier spoken line. References,
+    # QUOTE text and exactly-once coverage stay valid; only source order changes.
+    raw["blocks"].insert(1, raw["blocks"].pop())
+    bad = copy.deepcopy(raw)
+    if quote_repair_first:
+        bad["blocks"][2]["text"] = "错误引用。"
+
+    class Provider(CountingFakeProvider):
+        async def generate_json(self, **kwargs):
+            if self.calls == 1 and quote_repair_first:
+                assert kwargs["prompt_version"] == "screenplay_quote_repair@v0.1"
+                self._payload = raw
+            return await super().generate_json(**kwargs)
+
+    provider = Provider(bad)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert final.lifecycle_status.value == "FAILED"
+    assert final.phase.value == "VERIFY"
+    assert final.errors[-1].code == "SINGLE_SCENE_VERIFY_FAILED"
+    assert provider.calls == (2 if quote_repair_first else 1)
+    # VERIFY runs after normalization: an earlier QUOTE repair may be consumed,
+    # but order errors never authorize another repair or a third call.
+    assert "SOURCE_ORDER_INVERSION" in [issue.issue_code for issue in final.validation_issues]
+    assert final.screenplay_artifact_id is None
+    assert final.rolebook_artifact_ids == []
+    with Session(env["engine"]) as session:
+        assert session.scalars(select(Artifact).where(
+            Artifact.project_id == "proj_demo",
+            Artifact.type.in_(["screenplay", "rolebook", "validation"]),
+        )).all() == []
+    with TestClient(app) as client:
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+    assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+
+
+def test_source_order_coverage_notice_survives_publication_and_readback(joint_env):  # noqa: F811
+    env = joint_env
+    raw = _raw_scene(env["structure"])
+    raw["blocks"].append({
+        "block_type": "ACTION", "text": "巷口逐渐安静下来。",
+        "source_span_ids": [env["spans"][-1].id], "transformation_type": "PARAPHRASE",
+    })
+    provider = CountingFakeProvider(raw)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+    assert final.lifecycle_status.value == "COMPLETED"
+    assert provider.calls == 1
+    with TestClient(app) as client:
+        report = client.get(f"/api/runs/{RUN_ID}/results").json()["validation"]["content"]
+    assert report["passed"]
+    assert {issue["issue_code"] for issue in report["issues"]} >= {
+        "SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED",
+    }
+
+
 def test_duplicate_resume_does_not_add_provider_calls(joint_env):  # noqa: F811
     """顺序重复 resume：任务在途时第二次 409 RESUME_ALREADY_RUNNING；Provider 仍只 1 次逻辑调用。"""
     env = joint_env

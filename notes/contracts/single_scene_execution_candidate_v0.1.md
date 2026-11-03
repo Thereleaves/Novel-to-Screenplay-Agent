@@ -1,4 +1,7 @@
-# A → C 单场景执行候选契约 v0.1.1
+# A → C 单场景执行候选契约 v0.1.2
+
+2026-11-03 修订：VERIFY 新增保守的源文叙述顺序检查；明确倒序阻挡发布，未能
+对齐的正文保留 WARNING。没有新增模型修正预算，也没有修改 Domain/raw/HTTP schema。
 
 2026-11-02 修订：用户确认“首次生成 + 至多一次反馈修正”。本次只开放 QUOTE 保真
 错误的受限修正，不增加通用重试。文件路径兼容保留，Domain/raw/HTTP schema 不变。
@@ -64,7 +67,7 @@ C 的任务边界应处理该异常，并根据已持有的可信 run/claim 标�
 candidate 含 run/source/structure/scene/target-format 绑定、CanonicalScreenplay、
 按 DIALOGUE speaker 首次出现顺序派生的完整角色本集合、汇总 ValidationReport。
 只为有 DIALOGUE 的角色派生角色本；无台词角色不创建空书。
-report 汇总引用、证据、角色本一致性校验；ERROR 阻止候选包返回，WARNING
+report 汇总引用、证据、角色本一致性和有限源文顺序校验；ERROR 阻止候选包返回，WARNING
 保留但不伪装为 ERROR。不执行通用自动 REPAIR；QUOTE 专项修正见下节。
 
 ### 3.1 QUOTE 专项修正预算
@@ -90,6 +93,33 @@ report 汇总引用、证据、角色本一致性校验；ERROR 阻止候选包�
 
 旧口径保持：QUOTE 仅忽略空白，标点不放宽；NARRATOR/INNER_VOICE → ACTION，
 speaker=null，不进入角色本；不实施 v0.2 新 VOICE_OVER/profile 方案。
+
+### 3.2 有限源文顺序门禁（SOURCE_ORDER）
+
+- 执行位置是 DERIVE 之后、返回可发布 candidate 之前的 VERIFY，不是 Prompt 或
+  QUOTE normalizer。直接调用低层 `run_vs1b_one_scene` 不等于经过此发布门禁。
+- 在同一 scene、同一文档内，以 SourceSpan 的数值 chapter_index/paragraph_index
+  和去空白后的字符偏移定位，不依赖 ID 字符串排序、引用数组顺序或模型 reasoning。
+- 绑定 line_id 的正文：使用 canonical 台词身份定位；必须在整个 scene 源文中唯一
+  出现，且所在 span 同时被该行和该块引用。正文发生改写时仍标记未完整检查。
+- 无 line_id 的 ACTION：按 `。！？!?` 拆句，剥离片段两端引号，要求末尾为上述
+  句末符号、至少 8 个字母/数字字符（含汉字），在整个 scene 源文唯一逐字出现，
+  且源文左边界为段首、上述句末符号或引号。只忽略空白，不放宽标点、不做同义匹配。
+  必须引用该片段所在 span；多个摘录可分别定位，因此改标 PARAPHRASE/COMPRESS
+  不会免除检查。未结束短语/短句/重复文本/无法定位部分一律不猜位置。
+- 按剧本块及块内句序比较锚点。若后出现的锚点在源文中完整位于此前锚点之前
+  （不重叠），报告 `SOURCE_ORDER_INVERSION / ERROR / repairable=false`，返回
+  `FAILED / SINGLE_SCENE_VERIFY_FAILED`、candidate=null，C 条件化收尾，不发布新产物。
+- 未对齐正文用 `SOURCE_ORDER_PARTIAL / WARNING` 列出 block IDs；每个输出场景
+  都有 `SOURCE_ORDER_SCOPE_LIMITED / INFO`，说明锚点数量和范围。WARNING 不阻止
+  现有发布路径，但不是“顺序正确”：passed 仅表示没有已实现规则的 ERROR。
+- 场景标题、括注、转场不属于该正文检查；不同文档不比较，重叠片段不判倒序。
+  不证明真实事件时间、因果、遗漏、一般语义、复杂改写或合法闪回的正确性。
+  只要求当前 P0 保持原文叙述顺序，不开放自动闪回/重排。
+- 不自动重排，不新增生成/repair 调用。若此前先触发 QUOTE 错误，已有一次专项
+  修正仍可消耗；修正后顺序错误仍失败，绝不增加第三次调用。
+- 成功报告经现有 validation 关联保存/读回；失败问题留在 checkpoint 的
+  validation_issues，不生成可被误认作成功结果的报告文件。旧产物不自动重审或回写。
 
 READY_TO_PUBLISH **不代表**已持久化、COMPLETED、EXPORT 或前端可读。
 C 必须在一次可见发布中绑定剧本、全部角色本、校验报告和同一 run 的结果状态；

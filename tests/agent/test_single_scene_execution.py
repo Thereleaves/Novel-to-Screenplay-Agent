@@ -338,7 +338,9 @@ def test_warning_is_preserved_but_not_a_failed_report(inputs, monkeypatch):
     result, _ = run(inputs)
     assert result.outcome == "READY_TO_PUBLISH"
     assert result.candidate.validation.passed
-    assert [i.issue_code for i in result.candidate.validation.issues] == ["TEST_WARNING"]
+    assert [i.issue_code for i in result.candidate.validation.issues] == [
+        "TEST_WARNING", "SOURCE_ORDER_SCOPE_LIMITED",
+    ]
     assert result.state.validation_issues == result.candidate.validation.issues
 
 

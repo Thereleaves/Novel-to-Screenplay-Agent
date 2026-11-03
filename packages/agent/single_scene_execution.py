@@ -13,6 +13,7 @@ from packages.agent.validation import (
     validate_evidence_integrity,
     validate_references,
     validate_rolebook_consistency,
+    validate_source_order,
 )
 from packages.agent.vs1b import VS1BExecutionError, run_vs1b_one_scene
 from packages.domain import (
@@ -190,6 +191,7 @@ def _validate(
         ),
         validate_evidence_integrity(source_spans=spans, structure=structure, screenplay=screenplay),
         validate_rolebook_consistency(screenplay=screenplay, rolebooks=rolebooks),
+        validate_source_order(source_spans=spans, structure=structure, screenplay=screenplay),
     )
     return ValidationReport(issues=[issue for report in reports for issue in report.issues])
 

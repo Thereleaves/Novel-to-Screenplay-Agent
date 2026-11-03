@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: REAL_TECHNICAL_CHAINS_PASS / NARRATIVE_ORDER_PARTIAL / PROMPT_V014_PUSHED
+status: SOURCE_ORDER_VERIFY_GATE_TESTED / OFFLINE_REPLAY_VERIFIED / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: FEATURE_BRANCH_PUSHED_VIA_SSH
-  code_commit: 2b77164ba424cc613ec9d2f9a177c82519201342
+  push_status: SOURCE_ORDER_GUARD_LOCAL_PENDING_PUSH
+  code_commit: PENDING_SOURCE_ORDER_GUARD_COMMIT
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -912,7 +912,20 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-03，新鲜真实验收）：
+最新行动（2026-11-03，源文顺序门禁）：
+用户要求先不合并，继续在原功能分支推进。新增确定性 source-order validator 接入
+发布前 VERIFY：唯一精确源文锚点明确倒序即失败、无 candidate；不能对齐则 WARNING，
+每个输出场景另附范围 INFO。不自动重排或新增修正调用，Domain/HTTP/DB/Prompt 不变。
+5 份历史真实输出离线回放，3 份错误被发现（含最新档案室的块 3→4），2 份未发现
+可证明倒序但仍不代表完整保真。输入 SHA256 前后相同，旧 DB/产物不回写。
+真实 HTTP + fake Provider 回归验证失败无新产物；QUOTE 修正后再失败最多 2 次，
+没有第三次；成功发布后的警告/范围说明可读回。Python 693 passed / 16 skipped；
+Ruff/compileall/diff check 通过。无新付费模型、浏览器/Windows 或远端 CI 验收。
+契约 v0.1.2；详情 `notes/reviews/A_SOURCE_ORDER_GUARD_2026-11-03.json`。
+下一步：在新门禁下做新鲜真实生成与逐段顺序核对，处理未对齐改写/生成分块质量；
+维持不合并，不通过放宽规则或无限重试获取通过结果。本轮提交/推送状态见 Metadata。
+
+历史行动（2026-11-03，新鲜真实验收）：
 三份原样本在 1e11d93 上分析/生成/发布/新进程读回均通过；人工发现两份存在动作
 提前，不能将机器报告 passed=true 视为完整保真。screenplay_generate 已本地升级
 v0.1.4，明确标签修正不能替代顺序保持。两个问题样本各复测一次：修表店通过顺序
