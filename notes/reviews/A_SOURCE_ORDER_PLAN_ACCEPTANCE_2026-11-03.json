@@ -1,0 +1,414 @@
+{
+  "date": "2026-11-03",
+  "owner": "A",
+  "status": "V016_FOUR_FRESH_EVENT_ORDER_CHECKS_PASS / PRESENTATION_PARTIAL / NO_MAIN_MERGE",
+  "code_commit": "f6bf97f3dbb630e0a2854b6c88fa39cdb0ed32b2",
+  "base_commit": "a717d40e77b4fb9ea3827748b48f1119449e2975",
+  "branch": "codex/a-real-input-acceptance-20261029",
+  "change": {
+    "prompt_versions_exercised": [
+      "screenplay_generate@v0.1.5",
+      "screenplay_generate@v0.1.6"
+    ],
+    "final_prompt": "screenplay_generate@v0.1.6",
+    "internal_payload_addition": "source_order_plan; signature and raw/Domain/HTTP/DB schemas unchanged",
+    "plan": "Unique exact cited non-overlapping canonical line positions; split original paragraph without modifying characters. Concatenation reconstructs original normalized_text. Repeated/missing/overlapping matches remain unanchored, not guessed.",
+    "v016": "Pure attribution must not be emitted as a standalone ACTION or moved across dialogue; observable actions, voice and reactions must remain. Observed improvement is not universal format compliance.",
+    "unchanged": [
+      "QUOTE strictness",
+      "exactly-once",
+      "source-order VERIFY gate",
+      "review gate",
+      "atomic publication/CAS",
+      "one QUOTE-only correction budget",
+      "historical output evidence",
+      "main"
+    ],
+    "added_sample": "packing_room_20261103: fixed original source/oracle before calls; repeated spoken text, no inner voice; expected JSON never sent to Provider"
+  },
+  "verification": {
+    "python": "711 passed / 16 skipped",
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "diff_check": "PASS",
+    "frontend_unit": "206 passed",
+    "frontend_lint": "PASS",
+    "frontend_build": "PASS; existing >500kB chunk warning",
+    "linux_chromium": "7 passed, mocked API routes; not real-model browser acceptance",
+    "openapi": "Current app.openapi structurally equals committed web schema",
+    "readback": "Independent process; TestClient GET/results with SQLite mode=ro and dependency override, no lifespan DB initialization. Zero Provider instantiations. Saved/API/file content and run-bound validation association match.",
+    "provenance": "Real calls ran from a717d40 plus recorded local changes, not a falsely claimed clean f6bf97f. Final four runtime system-message/source-plan/validator SHA256 values were checked against the committed implementation.",
+    "fresh_human_review": "NOT_EXERCISED; all analyses entered ADAPT/PENDING without manual decision",
+    "windows": "NOT_RUN_THIS_TURN",
+    "remote_ci": "NOT_VERIFIED",
+    "merge": "NOT_PERFORMED_USER_REQUEST"
+  },
+  "usage": {
+    "model_call_records": 21,
+    "total_tokens": 83845,
+    "summed_model_latency_ms": 97031,
+    "analyze_runs": 7,
+    "adapt_runs": 7,
+    "adapt_calls_per_run": 1,
+    "quote_correction_calls": 0,
+    "provider_schema_repair_records": 0,
+    "billing": "Not verified; SDK transport retries may not appear as separate records.",
+    "interpretation": "One v0.1.5 trial per existing sample, then one v0.1.6 trial per existing/new sample after a specific prompt change. No unchanged repeat-until-pass loop. This small selected sample is not a population success-rate estimate."
+  },
+  "remaining": [
+    "Residual standalone/attached speech cues still appear in rainy_archive/greenhouse. Do not call v0.1.6 fully polished or fully instruction-compliant.",
+    "SOURCE_ORDER_PARTIAL WARNING and scope INFO remain visible; short/rewritten/repeated text not fully certified.",
+    "All work remains single scene; no whole-novel, multi-scene orchestration or crash-resilient queue claim.",
+    "Need fresh ambiguous-attribution/review and controlled failure acceptance, plus further independent materials; no automatic acceptance of uncertain real-user lines."
+  ],
+  "runs": [
+    {
+      "workdir": "single-scene-ke3h6q7a",
+      "sample": "rainy_archive",
+      "prompt_version": "v0.1.5",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 22,
+      "exactly_once_lines": 7,
+      "unanchored_line_ids": [],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 14124,
+      "latency_ms": 18288,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_SAMPLE",
+        "key_checks": [
+          "Dialogue block 4 precedes key sound block 5.",
+          "Door stays closed; letter unsealed; water/movement and lift instruction/reaction retain source order.",
+          "One inner voice remains bound ACTION; no spoken rolebook inclusion."
+        ],
+        "presentation": "Some speaker cues remain as prose."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.5",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "019fb6e08c36e85c8cbd845a71ea09e5e5e9021148e7616030361295798f378e",
+        "source_sha256": "b8b71eeb6305ea6244d1d71dd93834932320b7dc7f2783197a4639d0286ad18f",
+        "expected_sha256": "696485ffcceaae9411c8cea5fc849e97f8c28c65a53b16c421ed81aa49fe5168",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "14a6a8d6c3dbbcecc3876934cd4a07c07bc69c364bbb6ce4eeeb52caf679f6b0",
+        "projects/proj_be242d8aeddf/artifacts/screenplay/v1.json": "175107b5ffeddb66066c1073bb3982a7f85df2abcfc7dc5d8d470adf94fcdc84",
+        "projects/proj_be242d8aeddf/source/v001_spans.json": "914863a1164bc39cd2387293a9b92cc3986e9564484a67097877bb8b8ea8ce01"
+      }
+    },
+    {
+      "workdir": "single-scene-2aieo26t",
+      "sample": "repair_shop",
+      "prompt_version": "v0.1.5",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 14,
+      "exactly_once_lines": 4,
+      "unanchored_line_ids": [],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 10972,
+      "latency_ms": 13984,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_ACTIONS",
+        "key_checks": [
+          "Question precedes empty-hands response.",
+          "Return instruction precedes pointing and returning screw; watch stays stopped."
+        ],
+        "presentation": "NOT_FULL_TEXT_ORDER_PASS: pure attribution Zhou says was placed before dialogue in blocks 6/7 and 12/13; motivated v0.1.6, not hidden."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.5",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "019fb6e08c36e85c8cbd845a71ea09e5e5e9021148e7616030361295798f378e",
+        "source_sha256": "c907cac1becf3ea4e9997e0be1d635b71e5ac2ec941867ee25900caad2b09f09",
+        "expected_sha256": "db0c3406fc4be6ac941c48a4afdc8e7dd4adb8a08dc729c8641c6b3eb3514b6f",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "0fbb2fd5a08277a90cb2486cf0da8a61634800165cd9f8d76afc2411577ad503",
+        "projects/proj_56ba0c8c7350/artifacts/screenplay/v1.json": "533f8042ce09e7e2718efc2ce5fe45474d56e0a4f164202c7f1d98f05f2d9bc4",
+        "projects/proj_56ba0c8c7350/source/v001_spans.json": "ffb9a51f51e7ea9da0ccec0088358879836d6cdbfd5d55bbcfed6c25bf9cea7e"
+      }
+    },
+    {
+      "workdir": "single-scene-n6gk9zpf",
+      "sample": "greenhouse",
+      "prompt_version": "v0.1.5",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 14,
+      "exactly_once_lines": 5,
+      "unanchored_line_ids": [],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 11189,
+      "latency_ms": 13560,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_SAMPLE",
+        "key_checks": [
+          "Request precedes tray retrieval; question precedes waiting and inner thought.",
+          "Swap instruction precedes lifting/replacement; release follows final spoken confirmation."
+        ],
+        "presentation": "Retains some speaker cues; not polished-stage-script certification."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.5",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "019fb6e08c36e85c8cbd845a71ea09e5e5e9021148e7616030361295798f378e",
+        "source_sha256": "49ea396da35de0787c23d608fa35b7b014861a678439393f895b3dacc17df79b",
+        "expected_sha256": "50408b10e2941845c3a4e9dc203d07e92e6cc4e8d539ffffd3fa5ec2c4a12f47",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "9059c268e41292a8a9b0b99859b6257efafcae85aa14a8cbbd54513c29d1be4a",
+        "projects/proj_c41e7f0560ef/artifacts/screenplay/v1.json": "d6758e3502e0c7a59b16d9fe5ebf010d8b675bbf8dcbe16715ba865c1430b742",
+        "projects/proj_c41e7f0560ef/source/v001_spans.json": "d8be43568827363990c48b4444104f77212f9e2177e8b2798bbf9115e4b8d976"
+      }
+    },
+    {
+      "workdir": "single-scene-r83zotpn",
+      "sample": "rainy_archive",
+      "prompt_version": "v0.1.6",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 22,
+      "exactly_once_lines": 7,
+      "unanchored_line_ids": [],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 14713,
+      "latency_ms": 17499,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_SAMPLE",
+        "key_checks": [
+          "Previously faulty key sound is after spoken line (4 -> 5).",
+          "Commands precede their responses; letter remains unopened and door closed; all source events retained in comparison."
+        ],
+        "presentation": "Residual pure attribution in block 9 and attached speech introductions; stylistic cleanup incomplete."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.6",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+        "source_sha256": "b8b71eeb6305ea6244d1d71dd93834932320b7dc7f2783197a4639d0286ad18f",
+        "expected_sha256": "696485ffcceaae9411c8cea5fc849e97f8c28c65a53b16c421ed81aa49fe5168",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "72af5b1dce230aaa969fa1f850a13ce7e39b8e62d8593e3b6676403dd3acf569",
+        "projects/proj_27bdcbbe8c5a/artifacts/screenplay/v1.json": "ce6b4efe6a11e49235bdd0ec518fcedb3d7aa2eefda8417a55639b45eacd22ec",
+        "projects/proj_27bdcbbe8c5a/source/v001_spans.json": "914863a1164bc39cd2387293a9b92cc3986e9564484a67097877bb8b8ea8ce01"
+      }
+    },
+    {
+      "workdir": "single-scene-j9__b10w",
+      "sample": "repair_shop",
+      "prompt_version": "v0.1.6",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 11,
+      "exactly_once_lines": 4,
+      "unanchored_line_ids": [],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 10704,
+      "latency_ms": 10997,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_SAMPLE",
+        "key_checks": [
+          "Two previously shifted standalone Zhou says blocks removed.",
+          "Action sequence retained; 4 distinct spoken IDs covered; sign stays written text, watch remains stopped."
+        ],
+        "presentation": "Observed targeted standalone-cue problem resolved in this run; scene introduction still source-like."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.6",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+        "source_sha256": "c907cac1becf3ea4e9997e0be1d635b71e5ac2ec941867ee25900caad2b09f09",
+        "expected_sha256": "db0c3406fc4be6ac941c48a4afdc8e7dd4adb8a08dc729c8641c6b3eb3514b6f",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "13001e57ab780e56ffe23ee9eb3daa1ddc2f1f19473c7dce7d5d3a7491639e9c",
+        "projects/proj_ac86a80d9ecd/artifacts/screenplay/v1.json": "a73e6f14a582a11232a8ec424473775019c7c49872cea7c39f58e6175d6d8e25",
+        "projects/proj_ac86a80d9ecd/source/v001_spans.json": "ffb9a51f51e7ea9da0ccec0088358879836d6cdbfd5d55bbcfed6c25bf9cea7e"
+      }
+    },
+    {
+      "workdir": "single-scene-rcrjbt72",
+      "sample": "greenhouse",
+      "prompt_version": "v0.1.6",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 14,
+      "exactly_once_lines": 5,
+      "unanchored_line_ids": [],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 11195,
+      "latency_ms": 11123,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_SAMPLE",
+        "key_checks": [
+          "All tray handling, waiting and inner thought preserve source order.",
+          "One inner-voice ACTION and four spoken lines; no new root handling invented."
+        ],
+        "presentation": "Residual standalone Shen says block 10 and attached attribution; prompt format compliance remains partial."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.6",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+        "source_sha256": "49ea396da35de0787c23d608fa35b7b014861a678439393f895b3dacc17df79b",
+        "expected_sha256": "50408b10e2941845c3a4e9dc203d07e92e6cc4e8d539ffffd3fa5ec2c4a12f47",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "e0c0ce9e094cb413bed2a627d3a3a2836d3136667bc657a67cedddb1bb49a3fd",
+        "projects/proj_5e87361ca003/artifacts/screenplay/v1.json": "d80241dc13717363500aa47f4672d68836a1c2a158d1a65ba767321d2b46951a",
+        "projects/proj_5e87361ca003/source/v001_spans.json": "d8be43568827363990c48b4444104f77212f9e2177e8b2798bbf9115e4b8d976"
+      }
+    },
+    {
+      "workdir": "single-scene-jwomhz55",
+      "sample": "packing_room",
+      "prompt_version": "v0.1.6",
+      "status": "COMPLETED",
+      "readback_matches_saved": true,
+      "readonly_db_and_files_match": true,
+      "files_unchanged": true,
+      "artifact_counts": {
+        "structure": 1,
+        "screenplay": 1,
+        "rolebook": 2,
+        "validation": 1
+      },
+      "block_count": 12,
+      "exactly_once_lines": 4,
+      "unanchored_line_ids": [
+        "line:scene:proj_aebc3f6bb810:0001:0002",
+        "line:scene:proj_aebc3f6bb810:0001:0004"
+      ],
+      "quote_repair_calls": 0,
+      "model_records": 3,
+      "tokens": 10948,
+      "latency_ms": 11580,
+      "provider_schema_repairs": 0,
+      "validation_issue_codes": [
+        "SOURCE_ORDER_PARTIAL",
+        "SOURCE_ORDER_SCOPE_LIMITED"
+      ],
+      "manual_review": {
+        "event_order": "PASS_FOR_COMPARED_SAMPLE",
+        "key_checks": [
+          "Both identical acknowledgments retained with separate line IDs 0002 and 0004 and respective paragraph 3/5 citations.",
+          "First acknowledgment precedes writing/drying/sticking label; next command precedes folding short then long flaps.",
+          "Second acknowledgment precedes taping; capping pen follows; box not moved and people stay in room."
+        ],
+        "presentation": "Unknown anchors for both repeated lines stay explicit; manual check, not automatic proof."
+      },
+      "provenance": {
+        "prompt_version": "v0.1.6",
+        "source_order_plan_sha256": "a954896af008094c6ee43f3fa7155a8323f4705ac62f6b9379300b25228af977",
+        "source_order_validator_sha256": "f5099e69a844a6764070c0603e771fba5bd19701da8a623539f79e69681efbdc",
+        "system_message_sha256": "df085a2646a28b62541e912bd2e51a938323056ca6c7818efefe807c0e6ed259",
+        "source_sha256": "62ee3de86b36c02fa4639f5abbabf457db6f2abc4efaaa633b7b72cd6f71ee5a",
+        "expected_sha256": "257fe59d40bf236a622563d8265fa916ba49099222947430ca83305ddab87d8e",
+        "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975"
+      },
+      "evidence_sha256": {
+        "app.db": "4f85d948dc86c520827aaf56e5c2ede79f84f7efe6bf424861c4c5674571773a",
+        "projects/proj_aebc3f6bb810/artifacts/screenplay/v1.json": "20100b100a244169843d9e6c4284f565824bd363096a34e96e5487cdd560a71f",
+        "projects/proj_aebc3f6bb810/source/v001_spans.json": "70a6b0231498158ee4a4f7e04970fdfcb5ffb9d0bc84119cac6ae57c77f64027"
+      }
+    }
+  ]
+}

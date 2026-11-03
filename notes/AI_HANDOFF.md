@@ -7,7 +7,34 @@
 PR #48 已合并到 `main@c7698c4`，Git 祖先关系和文件树已验证；用户提供的截图显示
 PR Python/Web 均通过，无冲突。以下 10 月 28 日 PR 未创建的状态已过时，保留作历史。
 
-### 最新：源文顺序 VERIFY 门禁已实现；按用户要求不合并（2026-11-03）
+### 最新：顺序辅助分块 + 四份新鲜真实验收完成，保持不合并（2026-11-03）
+
+新增 `packages/prompts/source_order_plan.py`，只围绕唯一精确且不重叠的 canonical
+台词位置切分原文；每段切片能逐字拼回原 normalized_text。重复/缺失/重叠的台词
+明确留在 unanchored_lines，不猜位置、不改 ID/说话人/源文。Prompt 内部输入增一键，
+签名、raw/Domain/HTTP/DB schema 与现有发布门禁、QUOTE 修正预算均不变。
+
+v0.1.5 三份各一次生成完成：原档案室动作提前消失，但修表店出现纯“某人说”块
+提前。v0.1.6 针对此问题明确纯归属提示不单独生成 ACTION、不能删掉混在其中的
+真实动作；新跑原三份 + 新原创库房样本，各一次生成完成、无 QUOTE/JSON 修正。
+库房两条“知道了”保持不同 line_id、各自段落证据和正确事件顺序，辅助定位主动弃权。
+逐段人工核对四份关键事件/顺序未发现错误，但温室 block 10 等纯提示语仍残留，
+不是完整润色通过，更不是任意小说稳定性证明。所有报告保留 PARTIAL WARNING / scope INFO。
+
+7 次新运行全部有 1 剧本/2 角色本/1 报告；独立进程 GET results 与文件/只读 SQLite
+匹配，零 Provider 实例化，读取前后文件/DB 哈希不变。本轮共 21 条模型记录、
+83,845 tokens，账单未核验；没有新鲜人工复核触发或真实模型浏览器/Windows 验收。
+Python **711 passed / 16 skipped**；Web **206 passed**、Linux Chromium 模拟路由
+**7 passed**、lint/build/Ruff/compileall/diff check/OpenAPI 零漂移通过。
+保留既有大包体/Ant Design 提示警告，未扩大到依赖升级或 UI 重构。
+
+代码 **f6bf97f** 已推送至原功能分支。真实调用时为 a717d40 + 已记录本地修改，
+最终四份的 Prompt/辅助切片/顺序守卫哈希已核对匹配当前实现，不能伪称干净 SHA 运行。
+完整逐样本结论与证据：[源文辅助分块真实验收](reviews/A_SOURCE_ORDER_PLAN_ACCEPTANCE_2026-11-03.json)。
+下一批优先扩展独立复杂样本、真实复核/失败闭环验收，继续保留人工语义核对；
+文体清理仍是后续质量项，不靠自动删文或放宽守卫解决。按用户要求不合并 main。
+
+### 历史：源文顺序 VERIFY 门禁已实现；按用户要求不合并（2026-11-03）
 
 在原功能分支新增 `validate_source_order`，只比较同一源文内可唯一定位的精确锚点。
 绑定行使用 canonical 台词身份；未绑定 ACTION 拆句，保守拒绝短片段、重复引用和

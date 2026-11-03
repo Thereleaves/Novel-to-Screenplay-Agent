@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: SOURCE_ORDER_VERIFY_GATE_TESTED / OFFLINE_REPLAY_VERIFIED / DO_NOT_MERGE
+status: SOURCE_ORDER_PLAN_V016 / FOUR_FRESH_EVENT_ORDER_CHECKS_PASS / PRESENTATION_PARTIAL / DO_NOT_MERGE
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
-  push_status: SOURCE_ORDER_GUARD_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: e873ae2918baba8205b48f40ed4cebc3015e3fcc
+  push_status: SOURCE_ORDER_PLAN_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
+  code_commit: f6bf97f3dbb630e0a2854b6c88fa39cdb0ed32b2
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -912,7 +912,24 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 
 # 13. Next Action
 
-最新行动（2026-11-03，源文顺序门禁）：
+最新行动（2026-11-03，源文辅助分块与新鲜真实验收）：
+新增 lossless source_order_plan：只对唯一精确且非重叠的输入台词标注边界，
+不猜重复/缺失/重叠台词位置，切片拼接恢复原文；Prompt 内部输入扩一键。
+先测试 v0.1.5 三份，再依据纯归属提示提前问题升级 v0.1.6；v0.1.6 新跑三份原样本
+和一份调用前固定的原创库房/重复台词样本，四份各一次 ADAPT 完成，无专项修正。
+关键动作与事件顺序人工对照未发现错误；库房两条重复台词独立覆盖且证据分别绑定。
+温室等仍有“某人说”式提示语残留，文体合规不记全面通过；机器报告保留 WARNING/INFO。
+共 7 次新运行、21 条模型记录、83,845 tokens；实际费用未核验。独立进程读回
+每份 1 剧本/2 角色本/1 报告，与 DB/文件一致、零模型调用；旧证据不修改。
+Python 711 passed / 16 skipped，Web 206、mocked Chromium 7、lint/build/Ruff/
+compileall/diff check/OpenAPI 零漂移通过；无新真实复核、Windows/真实模型浏览器验收。
+代码 f6bf97f 已推送；main 未合并，PR/远端 CI 未核验。真实调用为 a717d40 + 本地
+修改，各步已存 hash/provenance；最终四次生成 Prompt/辅助代码哈希匹配提交实现。
+报告 `notes/reviews/A_SOURCE_ORDER_PLAN_ACCEPTANCE_2026-11-03.json`。
+下一批：独立复杂材料与真实复核/失败闭环验收，区分文体、语义和机器门禁覆盖；
+继续单场景，不自动扩为多场景/整本，不合并 main，不用无限重试刷成功。
+
+历史行动（2026-11-03，源文顺序门禁）：
 用户要求先不合并，继续在原功能分支推进。新增确定性 source-order validator 接入
 发布前 VERIFY：唯一精确源文锚点明确倒序即失败、无 candidate；不能对齐则 WARNING，
 每个输出场景另附范围 INFO。不自动重排或新增修正调用，Domain/HTTP/DB/Prompt 不变。
