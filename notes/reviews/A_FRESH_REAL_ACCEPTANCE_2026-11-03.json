@@ -88,5 +88,11 @@
     "Create PR and verify actual remote CI; do not merge based only on these local results."
   ],
   "github_access": "2026-11-03: SSH fetch works; connector repository lookup still 404; gh api user reports not authenticated; no exposed PR head equals the feature branch head. No PR created or main merge performed.",
-  "publication": "Prompt v0.1.4, tests and this report are local pending commit/push at report preparation."
+  "publication": {
+    "code_commit": "2b77164ba424cc613ec9d2f9a177c82519201342",
+    "ssh_push": "SUCCESS to codex/a-real-input-acceptance-20261029",
+    "pr_ci": "PR not created; remote CI unverified",
+    "main": "Untouched",
+    "status_record": "Publication status recorded in a documentation-only follow-up commit after successful push."
+  }
 }

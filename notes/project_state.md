@@ -12,14 +12,14 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: REAL_TECHNICAL_CHAINS_PASS / NARRATIVE_ORDER_PARTIAL / PROMPT_V014_LOCAL
+status: REAL_TECHNICAL_CHAINS_PASS / NARRATIVE_ORDER_PARTIAL / PROMPT_V014_PUSHED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: FEATURE_BRANCH_PUSHED_VIA_SSH
-  code_commit: 886293af93f952db5d12d64fc67e8279313ca29f
+  code_commit: 2b77164ba424cc613ec9d2f9a177c82519201342
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
@@ -920,7 +920,8 @@ v0.1.4，明确标签修正不能替代顺序保持。两个问题样本各复�
 报告 `notes/reviews/A_FRESH_REAL_ACCEPTANCE_2026-11-03.json`；本轮 17 条调用记录 /
 69,016 tokens，实际金额未核验。5 个运行/旧失败证据全部保留，不原地改产物。
 Python 671 passed / 16 skipped，Ruff/compileall/diff check 通过。没有新的真实复核
-触发、浏览器或 Windows 验收。当前变化准备推送，不合并 main。
+触发、浏览器或 Windows 验收。代码提交 `2b77164` 已通过 SSH 推送至原功能分支，
+未合并 main；发布状态由后续文档提交记录。
 下一步冻结顺序锚点/未对齐改写的处理规则，再补确定性时序检查；不自动重排剧情，
 不扩展 QUOTE repair 范围。PR 未创建，插件 404、gh 未登录，远端 CI 未核验。
 
