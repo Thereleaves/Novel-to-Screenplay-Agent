@@ -12,6 +12,7 @@ import {
   Popconfirm,
   message,
   Spin,
+  Typography,
 } from 'antd'
 import {
   PlusOutlined,
@@ -105,6 +106,17 @@ export default function ProjectList() {
         </Button>
       </div>
 
+      <Card style={{ marginBottom: 24, background: 'linear-gradient(120deg, #202a46, #191e2d)' }}>
+        <Tag color="blue">课程项目 · 小说转剧本</Tag>
+        <Typography.Title level={3} style={{ marginTop: 12 }}>从原文到剧本，每一步都有依据</Typography.Title>
+        <Typography.Paragraph>
+          导入文本 → 场景与台词分析 → 人工复核 → 多场剧本与角色本 → 原文对照与导出
+        </Typography.Paragraph>
+        <Typography.Text type="secondary">
+          建议创建独立演示项目。首次使用可在导入页填入双场样例；操作顺序与能力边界见右上角“展示指南”。
+        </Typography.Text>
+      </Card>
+
       {projects.length === 0 ? (
         <Empty description="暂无项目" style={{ marginTop: 80 }}>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
@@ -130,11 +142,11 @@ export default function ProjectList() {
                         handleOpen(project)
                       }}
                     />,
-                    <Popconfirm
+                    ...(USE_MOCK_API ? [<Popconfirm
                       key="delete"
                       disabled={!USE_MOCK_API}
                       title="删除项目"
-                      description="将删除所有数据与文件，不可恢复。确认删除？"
+                      description="仅从当前 Mock 列表移除，不删除后端数据或文件。"
                       onConfirm={(e) => {
                         e?.stopPropagation()
                         handleDelete(project.id)
@@ -148,7 +160,7 @@ export default function ProjectList() {
                         style={{ color: USE_MOCK_API ? '#e05555' : '#6b7080', cursor: USE_MOCK_API ? 'pointer' : 'not-allowed' }}
                         onClick={(e) => e.stopPropagation()}
                       />
-                    </Popconfirm>,
+                    </Popconfirm>] : []),
                   ]}
                 >
                   <Space direction="vertical" size="small" style={{ width: '100%' }}>

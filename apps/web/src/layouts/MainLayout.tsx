@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import PresentationGuide from '@/components/PresentationGuide'
 import { Layout, Menu, Badge, Button, Space, Typography, Tag, message } from 'antd'
 import {
   ProjectOutlined,
@@ -140,6 +141,7 @@ export default function MainLayout() {
             )}
           </Space>
           <Space>
+            <PresentationGuide />
             {reviewRequired && (
               <Badge dot>
                 <Button

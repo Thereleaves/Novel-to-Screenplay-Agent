@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Card, Row, Col, Menu, Typography, Space, Tag, Button, Empty, Divider, Tooltip, Spin, message, Result } from 'antd'
 import {
   EditOutlined, TeamOutlined, LinkOutlined, ExportOutlined,
-  FileTextOutlined, ScissorOutlined,
+  FileTextOutlined,
 } from '@ant-design/icons'
 import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
@@ -188,7 +188,6 @@ export default function ScreenplayPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 className="page-title" style={{ margin: 0 }}>完整剧本</h1>
         <Space>
-          <Button icon={<ScissorOutlined />} disabled>局部重写 (P1)</Button>
           <Button icon={<ExportOutlined />} type="primary" onClick={() => setShowExport(!showExport)}>
             {showExport ? '收起导出' : '导出剧本'}
           </Button>

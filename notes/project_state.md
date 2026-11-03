@@ -6,6 +6,15 @@
 
 # 0. Metadata
 
+用户目标更新（2026-11-03）：期末课程展示，不以生产级产品为目标。暂停私有候选
+持久化/断点续跑等深化；优先功能闭环、页面包装、样例与预生成备份、讲解材料。
+本轮新增展示指南、首页流程、双场样例入口；移出未实现操作，明示能力边界；修复
+前端短样例被旧 300 字门槛阻挡。README 新增组员可执行的展示流程与 PPT 素材要点。
+下一优先级是首页恢复既有运行/结果、预生成素材包和 Windows 彩排，而不是 journal。
+项目列表仍可能显示旧草稿状态，现阶段使用完整 ?run= 链接读回成果；尚未修复。
+本轮回归：Python 905 passed / 16 skipped，Web 226 passed，lint/build/Ruff/diff check
+通过。Linux Chromium 只读展示预演通过，无新模型调用，临时服务已停止；远端 CI 未核验。
+
 最新增量（2026-11-03）：新增 10512 汉字/12 场/24 条重复台词的真实上传集成矩阵，
 fake Provider 验证 8 种成功/后场失败/复核/取消/聚合/最终文件回滚边界。无生产缺陷发现，
 没有真实模型长文本质量结论。已完成私有候选 journal + 显式新续跑任务的设计，尚未实现；
@@ -39,7 +48,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: TWELVE_SCENE_SYNTHETIC_BOUNDARIES_VERIFIED / PRIVATE_CANDIDATE_JOURNAL_DESIGNED_ONLY
+status: COURSE_FINAL_PRESENTATION_PACKAGING / PRODUCTION_HARDENING_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK

@@ -36,8 +36,8 @@
     "no_automatic_merge": true
   },
   "next_batch": [
-    "Exercise longer multi-scene jobs and operator recovery; design durable candidates separately before considering resume-from-next-scene.",
-    "Expand frozen long-chapter and multi-scene edge-case fixtures without claiming generalization from one synthetic sample."
+    "Course presentation priority: improve entry to saved runs/results, clear UI workflow and portable pre-generated evidence.",
+    "Prepare Windows rehearsal and presentation materials; durable candidate storage and further production hardening are deferred by user decision."
   ],
   "offline_execution_verified": [
     "Actual single-scene ADAPT/DERIVE/VERIFY reused with fake Provider.",

@@ -5,7 +5,7 @@ import {
 } from 'antd'
 import {
   ApartmentOutlined, TeamOutlined, MessageOutlined, WarningOutlined,
-  MergeOutlined, ForkOutlined, SaveOutlined, CheckCircleOutlined,
+  SaveOutlined, CheckCircleOutlined,
   ExclamationCircleOutlined, ReloadOutlined, CheckOutlined, SwapOutlined,
   FileTextOutlined,
 } from '@ant-design/icons'
@@ -346,8 +346,6 @@ export default function StructureConfirm() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 className="page-title" style={{ margin: 0 }}>结构确认</h1>
         <Space>
-          <Button disabled title="场景编辑尚未接入后端" icon={<MergeOutlined />}>合并场景</Button>
-          <Button disabled title="场景编辑尚未接入后端" icon={<ForkOutlined />}>拆分场景</Button>
           <Button
             type="primary"
             icon={<SaveOutlined />}

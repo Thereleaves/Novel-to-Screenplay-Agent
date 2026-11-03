@@ -1,0 +1,36 @@
+{
+  "scope": "First course-presentation packaging batch; production hardening deferred by user decision",
+  "changes": [
+    "Homepage introduces the complete input-review-generation-evidence-export workflow.",
+    "Global presentation guide explains available features, unimplemented features and live/pre-generated/test data distinctions.",
+    "Import page bundles the frozen original two-scene text; filling it does not upload or dispatch models. Explicit analyze still uses the production flow.",
+    "Removed the mismatched frontend 300-Hanzi minimum that blocked the short accepted sample. Backend configured limits unchanged.",
+    "Removed disabled local-rewrite and scene merge/split buttons from primary actions, and unavailable delete action from real-mode project cards. Capabilities are explicitly listed as unimplemented, not implied complete.",
+    "Mock deletion wording now accurately describes local list removal, not permanent backend deletion.",
+    "README now contains team-facing demonstration steps, backup distinctions, PPT priorities and remaining scope."
+  ],
+  "verification": {
+    "web_unit": "17 files / 226 tests passed",
+    "web_static": "ESLint and TypeScript/Vite production build passed",
+    "python": "905 passed, 16 skipped; bundled sample equality added; existing Starlette warning",
+    "browser": "Linux Chromium read-only against previously persisted real two-scene output; guide, sample fill, scene switching, refresh, full JSON export and both rolebooks passed",
+    "browser_final_evidence": "data/real_acceptance/single-scene-e8v_qd0m/browser-readback-HF73zM",
+    "earlier_browser_checks": ["browser-readback-OBmeeR", "browser-readback-RbvpdR"],
+    "screenshot_note": "Earlier full-page captures preceded modal animation completion; final dialog-local capture is stable and visually inspected. No model regeneration occurred.",
+    "browser_provider_calls": 0,
+    "browser_api_methods": ["GET"],
+    "temporary_servers_stopped": true,
+    "known_nonblocking_warnings": ["Ant Design Spin/message context", "jsdom pseudo-element computed style", "Vite bundle size"],
+    "remote_ci": "Not verified"
+  },
+  "remaining_presentation_work": [
+    "Project list may still show stale draft status, and saved-result reentry relies on full run links. Prioritize fixing this user-visible gap next.",
+    "Portable pre-generated result/material package is not yet delivered; ignored local acceptance data is not automatically available to teammates via Git.",
+    "Final Windows multi-scene rehearsal, presentation screenshots/recording and actual PPT preparation remain outstanding."
+  ],
+  "no_new_claims": [
+    "No new real-model quality acceptance or production recovery implementation",
+    "No schema/API changes, no data deletion, no main merge",
+    "No claim that mock-mode status alone proves actual Provider provenance"
+  ]
+}

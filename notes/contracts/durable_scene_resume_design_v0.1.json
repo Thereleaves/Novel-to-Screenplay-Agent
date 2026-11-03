@@ -1,5 +1,6 @@
 {
-  "status": "DESIGN_ONLY_NOT_IMPLEMENTED",
+  "status": "DESIGN_ONLY_NOT_IMPLEMENTED_DEFERRED_FOR_COURSE_PRESENTATION",
+  "priority_override": "User prioritizes a complete course demonstration over production hardening. Do not implement this design as the default next task.",
   "decision": "Future continuation uses private verified-scene checkpoints and an explicitly created new run. Never reset an old FAILED run or treat progress as reusable output.",
   "why": [
     "Twelve-scene tests confirm whole-run atomic publication and safe failure, but current scene candidates exist only in memory.",
