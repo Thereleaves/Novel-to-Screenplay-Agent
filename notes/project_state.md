@@ -6,6 +6,19 @@
 
 # 0. Metadata
 
+CI 故障修复（2026-11-04，覆盖此前“可提交”的验收范围）：用户提供日志确认 Python
+7 个失败均为直接运行 serve_real_acceptance.py 时找不到 scripts；本地 PYTHONPATH=.
+曾掩盖此问题。入口现基于 __file__ 加入仓库根目录，子进程测试显式移除 PYTHONPATH。
+Web 两个失败为过时测试：旧 Word HTML .doc 选项及旧结构空态文案。已同步原生 DOCX，
+检查真实 ZIP 中的正文、运行标识和警告，并补角色本 DOCX；空态保持无写入断言。
+最终本地回归：env -u PYTHONPATH python -m pytest 为 973 passed / 16 skipped；
+Web 单测 246 passed，CI=1 npm run e2e 为 10 passed（30.2s，无重试通过）；lint/build、
+OpenAPI 再生成无差异、Ruff、compileall、pip check、diff check 全通过。
+npm audit --audit-level=high 返回 0，但保留 18 moderate、0 high/critical，不等于无漏洞。
+使用现有依赖环境，未重建 GitHub runner；最新修复后的远端 CI 尚未确认。未合并。
+此前定向真实浏览器读回不覆盖普通 e2e；今后提交前需执行完整 CI 检查项，不设置
+PYTHONPATH 掩盖入口问题。历史失败报告不改写，已合并 PR 的旧红叉也不会被新提交抹掉。
+
 发布状态（2026-11-04，覆盖下文未提交描述）：功能与验收变更已提交为 693c0c9，
 已通过 SSH 推送至 origin/codex/a-mainline-real-acceptance-20261104。推送前 fetch
 确认 main 仍为 5874800。未合并。GitHub API 连接器账号为 authurlord，访问正式

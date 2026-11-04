@@ -14,9 +14,15 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
+
+# Direct file execution puts scripts/, not the repository root, on sys.path.
+# Keep this documented CLI usable without a caller-provided PYTHONPATH.
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.run_real_upload_acceptance import ROOT, check_analysis, sample_paths, save
 

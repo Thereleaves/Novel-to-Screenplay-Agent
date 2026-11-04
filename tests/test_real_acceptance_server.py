@@ -10,6 +10,12 @@ from scripts.acceptance_upload import upload_write_allowed
 from scripts.serve_real_acceptance import validate_workdir, write_allowed
 
 
+def clean_cli_env():
+    env = {**os.environ, "DEEPSEEK_API_KEY": "", "PYTHON_DOTENV_DISABLED": "1"}
+    env.pop("PYTHONPATH", None)
+    return env
+
+
 def test_multi_scene_browser_sample_cannot_enable_writes(monkeypatch, tmp_path):
     from scripts import serve_real_acceptance as server
 
@@ -23,7 +29,7 @@ def test_multi_scene_browser_sample_cannot_enable_writes(monkeypatch, tmp_path):
 def test_server_default_does_not_start_or_require_credentials():
     result = subprocess.run(
         [sys.executable, "scripts/serve_real_acceptance.py"],
-        env={**os.environ, "DEEPSEEK_API_KEY": "", "PYTHON_DOTENV_DISABLED": "1"},
+        env=clean_cli_env(),
         capture_output=True, text=True, timeout=10, check=False,
     )
     assert result.returncode == 0 and "DRY_RUN" in result.stdout
@@ -40,7 +46,7 @@ def test_server_default_does_not_start_or_require_credentials():
 def test_fresh_server_explicit_mode_without_network(flags, code):
     result = subprocess.run(
         [sys.executable, "scripts/serve_real_acceptance.py", *flags],
-        env={**os.environ, "DEEPSEEK_API_KEY": "", "PYTHON_DOTENV_DISABLED": "1"},
+        env=clean_cli_env(),
         capture_output=True, text=True, timeout=10, check=False,
     )
     assert result.returncode == code

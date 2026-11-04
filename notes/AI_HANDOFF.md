@@ -4,6 +4,13 @@
 
 ## 当前结论
 
+2026-11-04 CI 修复：用户日志的 Python 7 fail（CLI scripts 导入依赖 PYTHONPATH）
+及 Web 2 fail（旧 .doc 选项/旧空态文案）均已定位并修复。现在入口自行定位仓库根，
+子进程测试清除 PYTHONPATH；浏览器检查真实剧本/角色本 DOCX 正文及元数据。
+最终无 PYTHONPATH 的 Python 全量 973/16 skipped、Web 单测 246、CI 模式 e2e 10
+全部通过；OpenAPI 无差异、lint/build/Ruff/compileall/pip check/audit high 门槛通过。
+18 moderate 依赖告警仍在，不为此次失败根因。远端 CI 未确认，不据本地结果自动合并。
+
 最新发布状态（2026-11-04）：693c0c9 已提交并通过 SSH 推送至
 origin/codex/a-mainline-real-acceptance-20261104，未合并。下方未提交描述为历史。
 gh 未登录，GitHub 连接器返回 authurlord，正式仓库读取 404，自动创建 PR/检查 CI
