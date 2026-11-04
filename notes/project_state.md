@@ -6,6 +6,15 @@
 
 # 0. Metadata
 
+发布状态（2026-11-04，覆盖下文未提交描述）：功能与验收变更已提交为 693c0c9，
+已通过 SSH 推送至 origin/codex/a-mainline-real-acceptance-20261104。推送前 fetch
+确认 main 仍为 5874800。未合并。GitHub API 连接器账号为 authurlord，访问正式
+仓库返回 404；本机 gh 未登录。因此尚未创建 PR，也无法确认远端 CI。
+用户可打开 https://github.com/Thereleaves/Novel-to-Screenplay-Agent/pull/new/codex/a-mainline-real-acceptance-20261104
+选择 base=main，head=codex/a-mainline-real-acceptance-20261104；PR 标题和正文内容
+见 reviews/A_PRECOMMIT_REVIEW_2026-11-04.json 的 pr_draft 字段。创建后检查 Python/Web
+两项 CI；本地回归通过不等于远端检查通过。历史验收报告保留当时未提交状态，不改写。
+
 提交前复审（2026-11-04，优先于下文）：补齐离线评测的同运行状态/快照绑定，
 并拒绝结构复核后 continue 偷换角色或场景的证据，新增 5 个反例测试。
 最新全量 Python 973 passed / 16 skipped；定向 68 passed；Ruff、diff check、

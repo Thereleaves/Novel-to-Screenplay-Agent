@@ -4,6 +4,12 @@
 
 ## 当前结论
 
+最新发布状态（2026-11-04）：693c0c9 已提交并通过 SSH 推送至
+origin/codex/a-mainline-real-acceptance-20261104，未合并。下方未提交描述为历史。
+gh 未登录，GitHub 连接器返回 authurlord，正式仓库读取 404，自动创建 PR/检查 CI
+受阻。创建链接及下一步在 project_state.md 顶部；不要误报 PR 已创建或 CI 已通过。
+本轮只发布已验收修改，未增加模型调用。
+
 提交前复审完成（2026-11-04）：评测器已拒绝同运行旧状态快照和复核后场景/角色
 变更。新增 5 个反例，最新全量 973 passed / 16 skipped，定向 68 passed；
 Ruff、Web lint/build、历史 11/11、四场/别名真实保存结果均通过。
