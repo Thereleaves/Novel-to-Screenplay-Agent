@@ -1,0 +1,474 @@
+{
+  "date": "2026-11-04",
+  "branch": "codex/a-mainline-real-acceptance-20261104",
+  "base_commit": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+  "verdict": "REAL_ALIAS_FLOW_PASS_LOW_CONFIDENCE_NOT_TRIGGERED",
+  "fixtures_frozen_before_calls": true,
+  "production_prompt_version": "structure_extract@v0.1.4",
+  "production_changes_this_increment": "None; acceptance helpers, fixtures, evaluation, tests and documentation only. Prior uncommitted v0.1.4 prompt changes remain in this branch.",
+  "transport_failures": {
+    "directories": [
+      "single-scene-k1oqx1i6",
+      "single-scene-cgfotq55"
+    ],
+    "error": "APIConnectionError",
+    "candidate_outputs": 0,
+    "retry_reason": "DNS succeeded and unauthenticated models endpoint returned HTTP 401, establishing transport connectivity. One new isolated retry per fixture; failed evidence untouched.",
+    "reported_tokens": 0,
+    "billing_verified": false
+  },
+  "alias_acceptance": {
+    "real_trigger": "ALIAS_CONFLICT for 掌柜 with existing 林澈 / 苏晚",
+    "choice": "Predeclared synthetic-author decision selects 林澈; not a claim that the original phrase uniquely identifies him.",
+    "accept_provider_calls": 0,
+    "continue_tasks": [
+      "ATTRIBUTE_DIALOGUE"
+    ],
+    "resume_tasks": [
+      "ADAPT_SCENE"
+    ],
+    "generation": "PASS",
+    "checks": [
+      "Resume and continue blocked before review",
+      "Exact receipt replay, conflicting decision ID and stale version rejection",
+      "Original text, scene facts, evidence and confidence preserved",
+      "No result artifacts until successful generation",
+      "One screenplay, two rolebooks, bound passed report",
+      "Browser homepage reentry, reload, both rolebooks, native DOCX download and ZIP content check",
+      "Readback GET only, zero Provider instances"
+    ],
+    "content_review": "A coding agent read all generated blocks: both people, shared historical appellation, unopened ledger, drawer actions and two original lines retained."
+  },
+  "low_confidence_acceptance": {
+    "status": "NOT_TRIGGERED",
+    "sample": "uncertain_hour",
+    "observed_scene_confidence": 0.9,
+    "observed_character_confidence": [
+      0.95,
+      0.95
+    ],
+    "time_of_day": "UNKNOWN",
+    "analysis_oracle": "PASS",
+    "generation": "NOT_REQUESTED",
+    "limitations": "Unknown time does not imply uncertainty about the existence/boundary of the scene. No lowering of confidence, fabricated candidates or repeated draws. Confirmation route remains fake-provider/API/browser verified only."
+  },
+  "verification": {
+    "python": "968 passed / 16 skipped",
+    "targeted": "63 passed",
+    "ruff": "PASS",
+    "web_lint_build": "PASS",
+    "browser": "1 passed / 6.6 seconds",
+    "historical_baseline": "11/11 PASS, CLI exit 0",
+    "git_diff_check": "PASS",
+    "warnings": "Existing Starlette, AntD, buffer externalization and bundle-size warnings retained.",
+    "temporary_server": "Stopped",
+    "remote_ci": "NOT_QUERIED"
+  },
+  "usage": {
+    "logical_call_records": 7,
+    "successful_records": 5,
+    "failed_records": 2,
+    "reported_total_tokens": 12948,
+    "billing": "Not verified; SDK transport retries may not be separate records"
+  },
+  "publication": "LOCAL_UNCOMMITTED; no push or merge",
+  "attempts": [
+    {
+      "directory": "data/real_acceptance/single-scene-k1oqx1i6",
+      "evaluation": {
+        "directory": "/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-workspaces/active/data/real_acceptance/single-scene-k1oqx1i6",
+        "status": "ANALYSIS_FAILED",
+        "human_quality": "NOT_REVIEWED",
+        "generation": {
+          "status": "NOT_EVALUATED"
+        },
+        "sample": "shared_shopkeeper",
+        "run_id": "run:proj_c594ae64105a:a732f68c995b4d508415ea21a1fdb893",
+        "code_sha": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+        "analysis_status": "FAILED",
+        "analysis_result": "ANALYSIS_FAILED",
+        "input_sha256": {
+          "identity.json": "345a60320af9513e4aab270b6a83e736d23e8d1f9e246f1f7ee5e00d74378505",
+          "analyze-status.json": "675ee1fdd98d59f05e14c58a683404c62ad3919952eebb72395784d410244ded"
+        },
+        "inputs_unchanged": true
+      },
+      "steps": {
+        "analyze-calls.json": {
+          "elapsed_seconds": 7.62,
+          "provider_instances": null,
+          "records": [
+            {
+              "stage": "EXTRACT_STRUCTURE",
+              "model": "deepseek-chat",
+              "model_tier": "fast",
+              "prompt_version": "structure_extract@v0.1.4",
+              "prompt_tokens": 0,
+              "completion_tokens": 0,
+              "total_tokens": 0,
+              "latency_ms": 5551,
+              "ok": false,
+              "repaired": false,
+              "request_id": "",
+              "finish_reason": "",
+              "error": "APIConnectionError"
+            }
+          ],
+          "forbidden_review_provider_attempts": 0
+        }
+      },
+      "evidence_sha256": {
+        "analyze-calls.json": "f38e3f3d809f0803ba3dd2a94804804f95e56dbce7b61e8cb52afd4235d5d6bd",
+        "analyze-code.json": "f8dcf9fe3dfbbb4c0414d68821729bd3b65e2873e8295ce1dc26b904c0a6b919"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-cgfotq55",
+      "evaluation": {
+        "directory": "/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-workspaces/active/data/real_acceptance/single-scene-cgfotq55",
+        "status": "ANALYSIS_FAILED",
+        "human_quality": "NOT_REVIEWED",
+        "generation": {
+          "status": "NOT_EVALUATED"
+        },
+        "sample": "uncertain_hour",
+        "run_id": "run:proj_83827c1f809a:c6cf382bce8a45b29c1f0903b9c28a78",
+        "code_sha": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+        "analysis_status": "FAILED",
+        "analysis_result": "ANALYSIS_FAILED",
+        "input_sha256": {
+          "identity.json": "39ebd8e5355a766bf1a464229d44da9bca6112076968f7b7efffbef7a7505591",
+          "analyze-status.json": "679321d54666037bdb5109fae696850fb668171585f1d56747b9affeebe241fa"
+        },
+        "inputs_unchanged": true
+      },
+      "steps": {
+        "analyze-calls.json": {
+          "elapsed_seconds": 7.01,
+          "provider_instances": null,
+          "records": [
+            {
+              "stage": "EXTRACT_STRUCTURE",
+              "model": "deepseek-chat",
+              "model_tier": "fast",
+              "prompt_version": "structure_extract@v0.1.4",
+              "prompt_tokens": 0,
+              "completion_tokens": 0,
+              "total_tokens": 0,
+              "latency_ms": 5564,
+              "ok": false,
+              "repaired": false,
+              "request_id": "",
+              "finish_reason": "",
+              "error": "APIConnectionError"
+            }
+          ],
+          "forbidden_review_provider_attempts": 0
+        }
+      },
+      "evidence_sha256": {
+        "analyze-calls.json": "5186d7775319dd0549639589711eb446af7f051bf19552c5f71c079a0a56c69f",
+        "analyze-code.json": "c322c620f8891ae74ffa960235e2f2a745a1dc5a640055411c36ba4ef081df51"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-5u8uip4n",
+      "evaluation": {
+        "directory": "/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-workspaces/active/data/real_acceptance/single-scene-5u8uip4n",
+        "status": "PASS",
+        "human_quality": "NOT_REVIEWED",
+        "generation": {
+          "status": "PASS",
+          "checks": {
+            "ready": true,
+            "project": true,
+            "artifact_pointer": true,
+            "artifact_types": true,
+            "saved_validation": true,
+            "reviewed_analysis_oracle": true,
+            "scene_order": true,
+            "exact_dialogue_occurrences": true,
+            "all_rolebooks_present": true,
+            "all_bound_input_lines": true,
+            "references": true,
+            "evidence": true,
+            "rolebook_consistency": true,
+            "source_order": true
+          },
+          "saved_issues": [
+            {
+              "issue_code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING",
+              "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+              "affected_ids": [
+                "block:screenplay-scene:proj_447c123ad932:0001:0004",
+                "block:screenplay-scene:proj_447c123ad932:0001:0006"
+              ],
+              "repairable": false
+            },
+            {
+              "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO",
+              "message": "Compared 8 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+              "affected_ids": [
+                "screenplay-scene:proj_447c123ad932:0001"
+              ],
+              "repairable": false
+            }
+          ],
+          "current_validator_issues": {
+            "references": [],
+            "evidence": [],
+            "rolebook_consistency": [],
+            "source_order": [
+              {
+                "issue_code": "SOURCE_ORDER_PARTIAL",
+                "severity": "WARNING",
+                "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+                "affected_ids": [
+                  "block:screenplay-scene:proj_447c123ad932:0001:0004",
+                  "block:screenplay-scene:proj_447c123ad932:0001:0006"
+                ],
+                "repairable": false
+              },
+              {
+                "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+                "severity": "INFO",
+                "message": "Compared 8 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+                "affected_ids": [
+                  "screenplay-scene:proj_447c123ad932:0001"
+                ],
+                "repairable": false
+              }
+            ]
+          },
+          "scope": "Current deterministic checks on historical outputs; semantic quality needs review"
+        },
+        "sample": "shared_shopkeeper",
+        "run_id": "run:proj_447c123ad932:bf4495838eb24b9da3308ee73b3439a4",
+        "code_sha": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+        "analysis_status": "PENDING",
+        "initial_structure_review": "WAITING_REVIEW",
+        "analysis_stage": "structure-continue",
+        "analysis_oracle": {
+          "passed": true,
+          "checks": {
+            "scene_count": true,
+            "characters": true,
+            "location_time": true,
+            "spoken_text_and_speakers": true,
+            "unknown_recall": true,
+            "unknown_requires_review": true,
+            "review_resolved": true,
+            "inner_voice_recall": true,
+            "inner_voice_not_spoken": true,
+            "no_extra_lines": true
+          },
+          "scope": "Local original-sample oracle only; not generic production recall validation"
+        },
+        "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+        "analysis_result": "PASS",
+        "input_sha256": {
+          "identity.json": "6a7d4c6bafc4192148c329a08fc3a36c7c7890d405d3a4c39bf93e1e67781a19",
+          "analyze-status.json": "82b0f6026e049c6cd47517ec24e0abcfcbb1d500c4a48d4bb455c31d97337d64",
+          "analyze-structure.json": "3d216c6fad99186aa489bae7a4ce34a504bc3cf480ce7b9539431c29f1ff71fe",
+          "structure-review-before.json": "f20587dfa3a0c527a2288dbf5568deb5022dc8dda17b49fd429f48023a66b1b4",
+          "structure-review-after.json": "7d4f821a77438c2d3889663832f39e3144679aaeae97057cc3689489211e36f3",
+          "structure-review-status.json": "c6d0f395534cc2838afac2600de1b6581169dd1b3dc4f4ff25bbe033627d9b40",
+          "structure-continue-status.json": "b413b77a718122e9873a3c13e968df9205e53dd21642e4572db44b4cb8a752dd",
+          "structure-continue-structure.json": "6e5c3b7f17db374ff47f03844e6d29d16f9e34d80fa1d096c89d8269af02e378",
+          "resume-status.json": "f2f310284bab7ffa392128fcddeb3dd0dd68f2921eb619c7e213faa003e71a86",
+          "resume-results.json": "f097334328210cf7926c95019042310be7e520d2bd91c01e755460a090b246e1",
+          "resume-structure.json": "775031980706eaadd8769d267d30e3a1b289fb4f036abe9a43a4c83197a47f05",
+          "source.json": "ebe8765bce7707e3564e8657382399bf22fd92280634b6e1c8d5fee964002d47",
+          "projects/proj_447c123ad932/source/v001_spans.json": "bedc6ee88b76fa8f04b8592b8677fd611bae5a0368a2bd6e919692cfc24dd33a"
+        },
+        "inputs_unchanged": true
+      },
+      "steps": {
+        "structure-review-calls.json": {
+          "elapsed_seconds": 0.17,
+          "provider_instances": null,
+          "records": [],
+          "forbidden_review_provider_attempts": 0
+        },
+        "resume-calls.json": {
+          "elapsed_seconds": 5.68,
+          "provider_instances": null,
+          "records": [
+            {
+              "stage": "ADAPT_SCENE",
+              "model": "deepseek-chat",
+              "model_tier": "quality",
+              "prompt_version": "screenplay_generate@v0.1.7",
+              "prompt_tokens": 3310,
+              "completion_tokens": 824,
+              "total_tokens": 4134,
+              "latency_ms": 4235,
+              "ok": true,
+              "repaired": false,
+              "request_id": "c69707f5-3585-4f23-80c9-61ce745dfdd4",
+              "finish_reason": "stop",
+              "error": null
+            }
+          ],
+          "forbidden_review_provider_attempts": 0
+        },
+        "browser-readback-alias-20261104-server-calls.json": {
+          "elapsed_seconds": null,
+          "provider_instances": 0,
+          "records": [],
+          "forbidden_review_provider_attempts": null
+        },
+        "structure-continue-calls.json": {
+          "elapsed_seconds": 3.84,
+          "provider_instances": null,
+          "records": [
+            {
+              "stage": "ATTRIBUTE_DIALOGUE",
+              "model": "deepseek-chat",
+              "model_tier": "fast",
+              "prompt_version": "dialogue_attribute@v0.1.2",
+              "prompt_tokens": 1823,
+              "completion_tokens": 259,
+              "total_tokens": 2082,
+              "latency_ms": 2625,
+              "ok": true,
+              "repaired": false,
+              "request_id": "a650c6ed-633b-4fdd-bdce-bdb2d658eb9a",
+              "finish_reason": "stop",
+              "error": null
+            }
+          ],
+          "forbidden_review_provider_attempts": 0
+        },
+        "analyze-calls.json": {
+          "elapsed_seconds": 5.05,
+          "provider_instances": null,
+          "records": [
+            {
+              "stage": "EXTRACT_STRUCTURE",
+              "model": "deepseek-chat",
+              "model_tier": "fast",
+              "prompt_version": "structure_extract@v0.1.4",
+              "prompt_tokens": 1847,
+              "completion_tokens": 472,
+              "total_tokens": 2319,
+              "latency_ms": 3418,
+              "ok": true,
+              "repaired": false,
+              "request_id": "298144e4-a39f-4057-9621-4914fc2f2019",
+              "finish_reason": "stop",
+              "error": null
+            }
+          ],
+          "forbidden_review_provider_attempts": 0
+        }
+      },
+      "evidence_sha256": {
+        "structure-review-calls.json": "e7a26b66547654f389684bc85df877f0e49d5761a137eb923132889f46bf942a",
+        "resume-calls.json": "1f8cc1a97031d64e8db4d3a6f500eb24fbed8aed7aae35a9e2d49145afc1eb19",
+        "browser-readback-alias-20261104-server-calls.json": "83608f7d7b9df794c2a86d90b439ba05bfce2100ee21f005c5df62b9e7c712e1",
+        "structure-continue-calls.json": "eb28a8f541342d61353bbf6e1b920ef0f42f295bfcfd4960c3d073943893b38a",
+        "analyze-calls.json": "79baac934f3ba616384c92675e5e484132da9f14c0b129d0928f767d56c8320d",
+        "resume-code.json": "aef9c060bde3a3a85aa46089777e865163bf2c09e25d827cb0fb1018d093f58d",
+        "structure-review-code.json": "205d59f6ca7d246c36f3b65e58dd8a6c228db3c75f24514cc348755038a47165",
+        "structure-continue-code.json": "aef9c060bde3a3a85aa46089777e865163bf2c09e25d827cb0fb1018d093f58d",
+        "analyze-code.json": "0016259442e14816b0cc2b6dd53236e9c1b0be4d2e184cb1475dd1e4573f3b3a",
+        "browser-readback-alias-20261104-server-code.json": "0087e7873ff126500c397e4ea950221ddd32b1a3b98ccffc3d5086592c1c4f03",
+        "analyze-raw-outputs.json": "de9ab31d1337aed76bcd479a553242f65ec0e8bc20dab377e0b9b04b00514841",
+        "structure-continue-raw-outputs.json": "d9432a978146f7bd73d940210f34230257fe7a35a4f83c8c1ef71eb0f22f0be9",
+        "resume-raw-outputs.json": "4cd0a6b9b9a102c1d2817813f57b34836c8eefca44167ac5a64abcaadc1eb564",
+        "structure-review-before.json": "f20587dfa3a0c527a2288dbf5568deb5022dc8dda17b49fd429f48023a66b1b4",
+        "structure-review-status.json": "c6d0f395534cc2838afac2600de1b6581169dd1b3dc4f4ff25bbe033627d9b40",
+        "structure-review-after.json": "7d4f821a77438c2d3889663832f39e3144679aaeae97057cc3689489211e36f3"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-dtxvn2a3",
+      "evaluation": {
+        "directory": "/labmount/users/202400390026/projects/Novel-to-Screenplay-Agent-workspaces/active/data/real_acceptance/single-scene-dtxvn2a3",
+        "status": "NOT_RUN",
+        "human_quality": "NOT_REVIEWED",
+        "generation": {
+          "status": "NOT_RUN"
+        },
+        "sample": "uncertain_hour",
+        "run_id": "run:proj_2296d316988d:bb8c0bfcccd3479da1a0f7acd05374ca",
+        "code_sha": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+        "analysis_status": "PENDING",
+        "analysis_oracle": {
+          "passed": true,
+          "checks": {
+            "scene_count": true,
+            "characters": true,
+            "location_time": true,
+            "spoken_text_and_speakers": true,
+            "unknown_recall": true,
+            "unknown_requires_review": true,
+            "review_resolved": true,
+            "inner_voice_recall": true,
+            "inner_voice_not_spoken": true,
+            "no_extra_lines": true
+          },
+          "scope": "Local original-sample oracle only; not generic production recall validation"
+        },
+        "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+        "analysis_result": "PASS",
+        "input_sha256": {
+          "identity.json": "cf7f56f89bf76b4df1cc95ee21e30bb2f3966d18eb564c7adfcb5dc5392251eb",
+          "analyze-status.json": "a7fcead449b1cefff2dafa205839416cfcfbba00b8752f0e10e75cb64b6c3ad9",
+          "analyze-structure.json": "3ef59efbdc0c3751d0fd39caac0e0c4019023cf76a6495e787ae667b5874d2a8"
+        },
+        "inputs_unchanged": true
+      },
+      "steps": {
+        "analyze-calls.json": {
+          "elapsed_seconds": 7.15,
+          "provider_instances": null,
+          "records": [
+            {
+              "stage": "EXTRACT_STRUCTURE",
+              "model": "deepseek-chat",
+              "model_tier": "fast",
+              "prompt_version": "structure_extract@v0.1.4",
+              "prompt_tokens": 1858,
+              "completion_tokens": 436,
+              "total_tokens": 2294,
+              "latency_ms": 3525,
+              "ok": true,
+              "repaired": false,
+              "request_id": "e85e424f-5deb-4db3-808c-0c7073478827",
+              "finish_reason": "stop",
+              "error": null
+            },
+            {
+              "stage": "ATTRIBUTE_DIALOGUE",
+              "model": "deepseek-chat",
+              "model_tier": "fast",
+              "prompt_version": "dialogue_attribute@v0.1.2",
+              "prompt_tokens": 1870,
+              "completion_tokens": 249,
+              "total_tokens": 2119,
+              "latency_ms": 2075,
+              "ok": true,
+              "repaired": false,
+              "request_id": "b49c6414-7e7d-4f6c-a3f1-b6bfa3b062d5",
+              "finish_reason": "stop",
+              "error": null
+            }
+          ],
+          "forbidden_review_provider_attempts": 0
+        }
+      },
+      "evidence_sha256": {
+        "analyze-calls.json": "912f2147224c3ae1202d63d671cdb781aff53fd1be26fcb7c25f6dde57c68a30",
+        "analyze-code.json": "c6a0faf7c6895498911c348e26ff8b116f231fdc3ed8316048259fd105141de1",
+        "analyze-raw-outputs.json": "4d31db14a9e0beac767851ec718830ad35a68deb447cfde31010cb1519edc1ed"
+      }
+    }
+  ],
+  "browser_reports": [
+    "data/real_acceptance/single-scene-5u8uip4n/browser-readback-Olh0mj/report.json"
+  ]
+}

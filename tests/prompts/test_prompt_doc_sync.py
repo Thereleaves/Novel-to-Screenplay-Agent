@@ -31,7 +31,7 @@ DRIFT_MSG = (
         (
             REPO_ROOT / "notes" / "prompts" / "structure_extract_v0.1.md",
             structure_asset,
-            "structure_extract@v0.1.1",
+            "structure_extract@v0.1.4",
         ),
         (
             REPO_ROOT / "notes" / "prompts" / "dialogue_attribute_v0.1.md",

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { recordApiTraffic } from '../helpers/api-traffic'
 
 test.describe('前端 smoke 测试', () => {
   test.beforeEach(async ({ page }) => {
@@ -24,11 +25,14 @@ test.describe('前端 smoke 测试', () => {
   })
 
   test('可从导入页导航到结构确认页', async ({ page }) => {
+    const traffic = recordApiTraffic(page)
     await page.goto('/import')
     await page.goto('/projects/proj_smoke/import')
     await page.getByRole('menuitem', { name: '结构确认' }).click()
     await expect(page).toHaveURL(/\/structure/)
     // Navigation alone does not create a run or structure artifact.
-    await expect(page.getByText('该功能暂未接通后端')).toBeVisible()
+    await expect(page.getByText('当前暂无可确认的结构', { exact: true })).toBeVisible()
+    await expect(page.getByText('请从项目首页打开已有运行，或导入文本开始分析。')).toBeVisible()
+    expect(traffic().filter((request) => request.method !== 'GET')).toEqual([])
   })
 })

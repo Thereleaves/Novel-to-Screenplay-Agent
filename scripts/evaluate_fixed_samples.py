@@ -26,7 +26,12 @@ from packages.domain import (
     ValidationReport,
 )
 from packages.infra.parsing import parse_text
-from scripts.run_real_upload_acceptance import SAMPLES, check_analysis, sample_paths
+from scripts.run_real_upload_acceptance import (
+    ADDITIONAL_SAMPLES,
+    SAMPLES,
+    check_analysis,
+    sample_paths,
+)
 
 
 def digest(path: Path) -> str:
@@ -79,6 +84,8 @@ def evaluate_generation(reader: EvidenceReader, identity: dict, expected: dict) 
         return {"status": "INCOMPLETE", "run_status": status["status"]}
     snapshot = reader.read("resume-structure.json")
     check_identity(snapshot["run_status"], identity)
+    if snapshot["run_status"] != status:
+        raise ValueError("Generation structure/status snapshots disagree")
     structure = StoryStructure.model_validate(snapshot["structure"])
     screenplay = CanonicalScreenplay.model_validate(payload["screenplay"]["content"])
     rolebooks = [Rolebook.model_validate(item["content"]) for item in payload["rolebooks"]]
@@ -159,11 +166,50 @@ def evaluate_run(directory: Path) -> dict:
             return row
         snapshot = reader.read("analyze-structure.json")
         check_identity(snapshot["run_status"], identity)
+        if snapshot["run_status"] != status:
+            raise ValueError("Analysis structure/status snapshots disagree")
         StoryStructure.model_validate(snapshot["structure"])
+        if status.get("task") == "EXTRACT_STRUCTURE" and status["status"] == "WAITING_REVIEW":
+            row["initial_structure_review"] = "WAITING_REVIEW"
+            if not (directory / "structure-continue-status.json").exists():
+                if (directory / "resume-status.json").exists():
+                    raise ValueError("Generation exists without structure continuation evidence")
+                row["status"] = "INCOMPLETE"
+                row["scope"] = "Paused before attribution; not a completed missing-dialogue result"
+                return row
+            before = reader.read("structure-review-before.json")
+            after = reader.read("structure-review-after.json")
+            receipt = reader.read("structure-review-status.json")
+            for item in (before, after):
+                check_identity(item["run_status"], identity)
+            if (receipt.get("status") != "PENDING" or not receipt.get("receipts")
+                    or receipt["receipts"][-1]["response"] != after
+                    or before["snapshot"]["source_spans"] != after["snapshot"]["source_spans"]
+                    or before["structure"] != snapshot["structure"]
+                    or before["run_status"] != snapshot["run_status"]
+                    or after["pending_review_ids"] or after["unresolved"]
+                    or after["run_status"]["task"] != "EXTRACT_STRUCTURE"
+                    or after["run_status"]["status"] != "PENDING"):
+                raise ValueError("Incomplete or mismatched structure-review receipts")
+            status = reader.read("structure-continue-status.json")
+            check_identity(status, identity)
+            row["analysis_status"] = status["status"]
+            if status["status"] in {"FAILED", "CANCELLED"}:
+                row["status"] = "ANALYSIS_FAILED"
+                return row
+            snapshot = reader.read("structure-continue-structure.json")
+            check_identity(snapshot["run_status"], identity)
+            if snapshot["run_status"] != status:
+                raise ValueError("Continuation status and snapshot disagree")
+            StoryStructure.model_validate(snapshot["structure"])
+            if any(snapshot["structure"][key] != after["structure"][key]
+                   for key in ("characters", "scenes")):
+                raise ValueError("Continuation changed the accepted structure core")
+            row["analysis_stage"] = "structure-continue"
         expected = json.loads(oracle.read_text("utf-8"))
         result = check_analysis(snapshot["structure"], expected)
         row.update(status="PASS" if result["passed"] else "FAIL", analysis_oracle=result)
-        row["scope"] = "Pre-review structure/attribution oracle only; not screenplay quality"
+        row["scope"] = "Post-analysis, pre-dialogue-review oracle only; not screenplay quality"
         try:
             row["generation"] = evaluate_generation(reader, identity, expected)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -193,12 +239,15 @@ def build_report(directories: list[Path]) -> dict:
     run_ids = [row["run_id"] for row in runs if "run_id" in row]
     if len(set(run_ids)) != len(run_ids):
         raise ValueError("The same saved run cannot be counted from multiple directories")
+    selected_samples = {row.get("sample") for row in runs}
+    manifest_samples = {**SAMPLES, **{name: source for name, source in ADDITIONAL_SAMPLES.items()
+                                    if name in selected_samples}}
     manifest = [{"sample": name, "source_sha256": digest(source),
                  "oracle_sha256": digest(source.with_suffix('.expected.json')),
                  "selected_run_count": sum(row.get("sample") == name for row in runs),
                  "valid_analysis_count": sum(row.get("sample") == name and row["analysis_result"] == "PASS" for row in runs),
                  "valid_generation_count": sum(row.get("sample") == name and row["status"] == "PASS" for row in runs)}
-                for name, source in SAMPLES.items()]
+                for name, source in manifest_samples.items()]
     return {
         "schema_version": "2.0", "provider_calls": 0,
         "scope": "Fixed authored samples; selected saved runs, not population accuracy or latest-code acceptance",
@@ -210,7 +259,7 @@ def build_report(directories: list[Path]) -> dict:
                    for status in ("PASS", "FAIL", "ANALYSIS_FAILED", "INVALID_EVIDENCE",
                                   "GENERATION_FAILED", "INCOMPLETE", "NOT_RUN")},
         "analysis_counts": {status: sum(row["analysis_result"] == status for row in runs)
-                            for status in ("PASS", "FAIL", "ANALYSIS_FAILED", "INVALID_EVIDENCE")},
+                            for status in ("PASS", "FAIL", "ANALYSIS_FAILED", "INVALID_EVIDENCE", "INCOMPLETE")},
         "generation_counts": {status: sum(row["generation"]["status"] == status for row in runs)
                               for status in ("PASS", "FAIL", "GENERATION_FAILED", "INCOMPLETE",
                                              "NOT_RUN", "NOT_EVALUATED", "INVALID_EVIDENCE")},

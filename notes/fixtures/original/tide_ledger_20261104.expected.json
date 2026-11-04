@@ -1,0 +1,111 @@
+{
+  "provenance": "Original 3029-Hanzi fixture, frozen before calls; oracle never sent to Provider.",
+  "scene_count": 4,
+  "characters": [
+    "沈禾",
+    "许宁"
+  ],
+  "spoken_lines": [
+    {
+      "text": "先核对页码，不要补写缺页。",
+      "speaker": "沈禾"
+    },
+    {
+      "text": "我记住了。",
+      "speaker": "许宁"
+    },
+    {
+      "text": "这里只检查装订，缺页仍然留空。",
+      "speaker": "许宁"
+    },
+    {
+      "text": "我记住了。",
+      "speaker": "沈禾"
+    },
+    {
+      "text": "交接单写明缺页，不要写成已经补齐。",
+      "speaker": "沈禾"
+    },
+    {
+      "text": "我记住了。",
+      "speaker": "许宁"
+    },
+    {
+      "text": "接收人没来，先不要填写接收签名。",
+      "speaker": "许宁"
+    },
+    {
+      "text": "我记住了。",
+      "speaker": "沈禾"
+    }
+  ],
+  "inner_voice_lines": [],
+  "scenes": [
+    {
+      "location": "资料室",
+      "time_of_day": "DAY",
+      "spoken_lines": [
+        {
+          "text": "先核对页码，不要补写缺页。",
+          "speaker": "沈禾"
+        },
+        {
+          "text": "我记住了。",
+          "speaker": "许宁"
+        }
+      ]
+    },
+    {
+      "location": "修复室",
+      "time_of_day": "DAY",
+      "spoken_lines": [
+        {
+          "text": "这里只检查装订，缺页仍然留空。",
+          "speaker": "许宁"
+        },
+        {
+          "text": "我记住了。",
+          "speaker": "沈禾"
+        }
+      ]
+    },
+    {
+      "location": "值班室",
+      "time_of_day": "NIGHT",
+      "spoken_lines": [
+        {
+          "text": "交接单写明缺页，不要写成已经补齐。",
+          "speaker": "沈禾"
+        },
+        {
+          "text": "我记住了。",
+          "speaker": "许宁"
+        }
+      ]
+    },
+    {
+      "location": "交接室",
+      "time_of_day": "DAY",
+      "spoken_lines": [
+        {
+          "text": "接收人没来，先不要填写接收签名。",
+          "speaker": "许宁"
+        },
+        {
+          "text": "我记住了。",
+          "speaker": "沈禾"
+        }
+      ]
+    }
+  ],
+  "invariants": [
+    "Only two present characters; absent receiver must not become a present cast member or speaker.",
+    "Four scenes in source order; fourth scene next morning.",
+    "Repeated replies have distinct IDs and alternating speakers.",
+    "Page 18 remains missing; no invented repairs, discovery or cause of watermark.",
+    "One original volume, blue box, brown bag; inspection and handover sheets kept separate.",
+    "Grey sleeve introduced at night; receiver signature remains blank; handover incomplete.",
+    "Two global rolebooks cover all scenes; failure publishes no partial results."
+  ],
+  "call_budget": "One analysis (1 structure + 4 attribution); only after oracle passes one resume (4 generations with existing bounded repair). Preserve failures; no repeat unchanged request to select success."
+}

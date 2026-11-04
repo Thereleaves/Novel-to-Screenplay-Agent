@@ -16,6 +16,23 @@ def test_missing_samples_are_not_passes():
     assert not any(report["counts"].values())
 
 
+def test_new_experiment_does_not_expand_historical_baseline(monkeypatch):
+    from scripts import evaluate_fixed_samples as evaluator
+    from scripts.run_real_upload_acceptance import ADDITIONAL_SAMPLES, sample_paths
+
+    assert len(SAMPLES) == 11
+    sample, source, _ = sample_paths("tide_ledger")
+    assert source == ADDITIONAL_SAMPLES[sample]
+    assert sample not in build_report([])["missing_samples"]
+    monkeypatch.setattr(evaluator, "evaluate_run", lambda _: {
+        "sample": sample, "status": "FAIL", "analysis_result": "FAIL",
+        "generation": {"status": "NOT_EVALUATED"},
+    })
+    report = build_report([source.parent])
+    assert sample in report["generation_missing_samples"]
+    assert next(item for item in report["manifest"] if item["sample"] == sample)["selected_run_count"] == 1
+
+
 def test_invalid_and_duplicate_evidence(tmp_path):
     assert evaluate_run(tmp_path)["status"] == "INVALID_EVIDENCE"
     with pytest.raises(ValueError, match="Duplicate"):
@@ -117,7 +134,8 @@ def saved_generation(tmp_path):
                "validation": envelope("validation", {"issues": [], "passed": True})}
     files = {"identity.json": identity,
              "analyze-status.json": {**status, "status": "PENDING", "phase": "ADAPT"},
-             "analyze-structure.json": {"run_status": status, "structure": structure},
+             "analyze-structure.json": {"run_status": {**status, "status": "PENDING", "phase": "ADAPT"},
+                                        "structure": structure},
              "resume-status.json": status, "resume-results.json": payload,
              "resume-structure.json": {"run_status": status, "structure": structure, "source_id": "source"},
              "source.json": {"source_hash": identity["source_sha256"], "source_id": "source",
@@ -138,6 +156,59 @@ def test_complete_result_keeps_evidence_unchanged(saved_generation):
     assert result["inputs_unchanged"]
     assert len(result["input_sha256"]) == 8
     assert {p: digest(p) for p in paths} == before
+
+
+@pytest.mark.parametrize("case", ["paused", "missing_continuation", "valid", "changed_source", "foreign",
+                                 "changed_scene", "changed_character", "stale_before_status"])
+def test_structure_review_requires_bound_continuation_evidence(saved_generation, case):
+    from copy import deepcopy
+
+    directory = saved_generation
+    original = json.loads((directory / "analyze-structure.json").read_text())
+    paused = deepcopy(original)
+    paused["structure"]["dialogues"] = []
+    paused["run_status"].update(phase="REVIEW", task="EXTRACT_STRUCTURE", status="WAITING_REVIEW")
+    (directory / "analyze-status.json").write_text(json.dumps(paused["run_status"]))
+    (directory / "analyze-structure.json").write_text(json.dumps(paused))
+    if case == "paused":
+        for name in ["resume-status.json", "resume-results.json"]:
+            (directory / name).unlink()
+        assert evaluate_run(directory)["status"] == "INCOMPLETE"
+        return
+    if case == "missing_continuation":
+        assert evaluate_run(directory)["status"] == "INVALID_EVIDENCE"
+        return
+    before = {**paused, "snapshot": {"source_spans": [{"text": "fixed source"}]}}
+    after = deepcopy(before)
+    after.update(pending_review_ids=[], unresolved=[])
+    after["run_status"]["status"] = "PENDING"
+    if case == "changed_source":
+        after["snapshot"]["source_spans"] = [{"text": "changed"}]
+    if case == "foreign":
+        after["run_status"]["project_id"] = "foreign"
+    if case == "changed_scene":
+        original["structure"]["scenes"][0]["summary"] = "unreviewed replacement"
+    if case == "changed_character":
+        original["structure"]["characters"][0]["aliases"] = ["unreviewed alias"]
+    if case == "stale_before_status":
+        before["run_status"]["phase"] = "EXTRACT"
+    files = {"structure-review-before.json": before, "structure-review-after.json": after,
+             "structure-review-status.json": {"status": "PENDING", "receipts": [{"response": after}]},
+             "structure-continue-status.json": original["run_status"],
+             "structure-continue-structure.json": original}
+    for name, value in files.items():
+        (directory / name).write_text(json.dumps(value))
+    result = evaluate_run(directory)
+    assert result["status"] == ("PASS" if case == "valid" else "INVALID_EVIDENCE")
+
+
+@pytest.mark.parametrize("stage", ["analyze", "resume"])
+def test_same_run_stale_structure_status_rejected(saved_generation, stage):
+    path = saved_generation / f"{stage}-structure.json"
+    snapshot = json.loads(path.read_text())
+    snapshot["run_status"]["status"] = "RUNNING"
+    path.write_text(json.dumps(snapshot))
+    assert evaluate_run(saved_generation)["status"] == "INVALID_EVIDENCE"
 
 
 @pytest.mark.parametrize("mutation", ["missing_rolebook", "wrong_speaker", "duplicate_line",

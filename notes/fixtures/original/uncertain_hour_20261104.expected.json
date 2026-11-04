@@ -1,0 +1,27 @@
+{
+  "provenance": "Original synthetic fixture and review choices frozen before model calls; never sent as oracle.",
+  "scene_count": 1,
+  "characters": [
+    "林澈",
+    "苏晚"
+  ],
+  "location": "仓房",
+  "time_of_day": "UNKNOWN",
+  "spoken_lines": [
+    {
+      "text": "把灯留着。",
+      "speaker": "林澈"
+    },
+    {
+      "text": "我记住了。",
+      "speaker": "苏晚"
+    }
+  ],
+  "inner_voice_lines": [],
+  "structure_review": {
+    "kind": "low_confidence",
+    "basis": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE",
+    "note": "Acknowledge only existing low-confidence scene/character candidates matching the frozen core; preserve unknown time, confidence and source. Never clear ENTITY_UNSURE."
+  },
+  "call_budget": "One fresh analyze; if intended review triggers and matches frozen core, explicit review without Provider, one continue-attribution and then one resume. If not triggered, record NOT_TRIGGERED; no fabricated confidence or candidate edits."
+}

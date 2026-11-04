@@ -216,6 +216,45 @@ def test_structure_review_pauses_and_continues_after_confirmation(env, scenes):
     assert provider.calls == ["EXTRACT_STRUCTURE"] + ["ATTRIBUTE_DIALOGUE"] * scenes
 
 
+@pytest.mark.parametrize("alias", [False, True])
+def test_authored_structure_review_helper_uses_real_routes_without_model_calls(env, alias):
+    from copy import deepcopy
+
+    from scripts.acceptance_structure_review import exercise_structure_review, plan_structure_review
+
+    client, provider, _ = env
+    provider.alias_conflict = alias
+    provider.character_confidence = 0.99 if alias else 0.3
+    provider.review = False
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    assert settled(client, rid)["status"] == "WAITING_REVIEW"
+    path = f"/api/runs/{rid}/structure-review"
+    before = client.get(path).json()
+    expected = {"scene_count": 1, "characters": ["林澈", "苏晚"] if alias else ["林澈"],
+        "location": "巷口", "time_of_day": "NIGHT", "structure_review": {
+            "basis": "SYNTHETIC_AUTHOR_CHOICE_NOT_SOURCE_INFERENCE",
+            "kind": "alias" if alias else "low_confidence", "alias": "掌柜", "target": "林澈"}}
+    invalid = deepcopy(expected)
+    invalid["characters"] = ["非原文角色"]
+    with pytest.raises(ValueError, match="frozen fixture"):
+        exercise_structure_review(client, rid, invalid)
+    assert client.get(path).json() == before
+    unresolved = deepcopy(before)
+    unresolved["unresolved"].append({"kind": "ENTITY_UNSURE", "mention": "未识别人物"})
+    with pytest.raises(ValueError):
+        plan_structure_review(unresolved, expected)
+    report = exercise_structure_review(client, rid, expected)
+    assert report["status"] == "PENDING" and report["source_and_confidence_preserved"]
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+    after = client.get(path).json()
+    response = client.post(path + "/continue", json={"expected_artifact_id": after["artifact_id"],
+        "expected_fingerprint": after["fingerprint"]})
+    assert response.status_code == 202
+    assert settled(client, rid)["phase"] == "ADAPT"
+    assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE"]
+
+
 @pytest.mark.parametrize("fail_dialogue", [False, True])
 def test_alias_review_receipt_stale_and_continuation(env, fail_dialogue):
     client, provider, _ = env
