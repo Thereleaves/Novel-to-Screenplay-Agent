@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-03",
+  "reviewer": "A coding agent",
+  "method": "Read the frozen original prose and persisted canonical screenplay blocks, then cross-check the local oracles and deterministic rolebook reports",
+  "human_signoff": "PENDING",
+  "selection": "Representative content readings below complement the all-30-attempt evaluation; they do not replace failed or invalid attempts in that report",
+  "scope": "Historical authored short samples across multiple code/prompt versions; no population-accuracy or current-code model-quality claim",
+  "samples": [
+    {
+      "sample": "rainy_archive",
+      "run_directory": "single-scene-ke3h6q7a",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_PRESENTATION_LIMITS",
+      "observations": [
+        "The six spoken lines retain their exact texts and speakers.",
+        "The key is placed before the first line and sounds afterward; the letter is lifted before being placed on the inverted lid.",
+        "The door remains closed, water rather than footsteps is established, and the letter remains unopened.",
+        "The thought about the paper drying survives as ACTION and is excluded from spoken rolebook lines."
+      ],
+      "presentation_limits": [
+        "The thought remains literary text rather than an enacted visual beat.",
+        "Several bare or contextual speaking cues remain ACTION blocks."
+      ]
+    },
+    {
+      "sample": "repair_shop",
+      "run_directory": "single-scene-2aieo26t",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_STYLE_LIMITS",
+      "observations": [
+        "The written sign 暂停营业 is kept in description, not spoken dialogue.",
+        "The short screw returns to the dish rather than being installed in the watch.",
+        "The four utterances preserve their speakers; the closed glass door and stopped watch remain unchanged."
+      ],
+      "presentation_limits": ["Standalone 周岑说。 and 孟禾说： cues add redundancy."]
+    },
+    {
+      "sample": "greenhouse",
+      "run_directory": "single-scene-goxf4o0q",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_PRESENTATION_LIMITS",
+      "observations": [
+        "The four spoken lines retain attribution and order; the question precedes the answer about replacing the tray.",
+        "The intact tray replaces the cracked tray, the plant remains in its pot, and no one touches the roots.",
+        "The thought about the roots is retained as ACTION and is not assigned as speech."
+      ],
+      "presentation_limits": ["The thought is not directly filmable; some speaking cues remain separate ACTION blocks."]
+    },
+    {
+      "sample": "packing_room",
+      "run_directory": "single-scene-jwomhz55",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_STYLE_LIMITS",
+      "observations": [
+        "The two identical 知道了。 replies remain separate line occurrences in the correct positions.",
+        "The label is written and attached before the instruction to close the box.",
+        "The flaps and tape follow that instruction; the label is not moved again and neither person leaves."
+      ],
+      "presentation_limits": ["Contextual addressing/speaking text is preserved verbatim as ACTION."]
+    },
+    {
+      "sample": "dark_archive",
+      "run_directory": "single-scene-8o80ebfo",
+      "result": "SAMPLE_FACTS_PRESERVED_AFTER_EXPLICIT_SYNTHETIC_REVIEW",
+      "observations": [
+        "The middle utterance is UNKNOWN in the original analysis and is assigned to 陈砚 only by the frozen test-author choice.",
+        "The text about the quiet, unidentifiable voice survives after the middle line.",
+        "The light returns before the last statement; the box remains still and closed, with all three people in the room."
+      ],
+      "presentation_limits": ["The author choice establishes a playable speaker but does not make that identity inferable from the original prose."]
+    },
+    {
+      "sample": "dark_archive_browser",
+      "run_directory": "browser-upload-kw52b2ex",
+      "reading_file": "browser-readback-COaSbd/results.json",
+      "result": "READ_THROUGH_AND_COMMON_SNAPSHOT_EVALUATION_COMPLETE",
+      "observations": [
+        "The saved browser result retains the room, three occupants, intact box, cloth and paper-bag positions.",
+        "The outage precedes the anonymous utterance and the restored light precedes the lock statement.",
+        "The unidentifiable voice remains described; the middle speaker is a synthetic-author decision."
+      ],
+      "evidence_export": "Original browser layout remains INVALID_EVIDENCE in the all-attempt report. A separate new read-only export at data/fixed_sample_exports/browser-upload-kw52b2ex-20261103 matches the named browser results and supplies the common snapshot layout; original files and DB hashes remain unchanged."
+    },
+    {
+      "sample": "print_room",
+      "run_directory": "single-scene-tir43zm4",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_STYLE_LIMITS",
+      "observations": [
+        "The addressee 陆衡 and quiet question by 唐芷 are retained.",
+        "The bookmark is pointed to but not removed; 沈遥没有说话 survives before moving the left stack.",
+        "The top sheet is taken after 陆衡 speaks; the crease is inspected before the last instruction.",
+        "The right stack stays tied, the box empty, and the printer off."
+      ],
+      "presentation_limits": ["Bare 陆衡说： remains a standalone ACTION block."]
+    },
+    {
+      "sample": "sound_booth",
+      "run_directory": "single-scene-073fc9xy",
+      "result": "SAMPLE_FACTS_PRESERVED_AFTER_EXPLICIT_SYNTHETIC_REVIEW",
+      "observations": [
+        "The ambiguous 他/quiet voice is unresolved before the frozen author choice of 顾舟.",
+        "Headphones are pushed after the first instruction and not taken; the cable, not the headphones, is later pulled back.",
+        "The light comes on after the last dialogue and actions; the recorder stays off and the box closed.",
+        "The paper inside the box remains unverified rather than becoming an established fact."
+      ],
+      "presentation_limits": ["Some source explanation about the ambiguous pronoun is retained as literary ACTION."]
+    },
+    {
+      "sample": "repeated_reply",
+      "run_directory": "single-scene-wwhdz0gy",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_STYLE_LIMITS",
+      "observations": [
+        "The identical 我知道了。 replies belong first to 叶青 and then to 程墨, with distinct line IDs.",
+        "The red folder is moved but not opened, and the hand approaching the blue folder is withdrawn.",
+        "The knife and binding machine stay unused; no third speaker or recording is introduced."
+      ],
+      "presentation_limits": ["The source's explanatory prose about repeated replies remains in ACTION; repeated speech cues also remain."]
+    },
+    {
+      "sample": "written_quote",
+      "run_directory": "single-scene-pqz1041q",
+      "result": "SAMPLE_FACTS_PRESERVED_WITH_STYLE_LIMITS",
+      "observations": [
+        "The sign and quoted paper note remain written text, outside the two spoken lines.",
+        "The question belongs to 赵亭 and the answer to 宋岚; no one reads the note aloud.",
+        "The key's existence in the drawer remains unverified; the register and door stay closed."
+      ],
+      "presentation_limits": ["Long descriptive paragraphs and the source's explanation about written quotations remain literary."]
+    },
+    {
+      "sample": "archive_courtyard",
+      "run_directory": "single-scene-e8v_qd0m",
+      "result": "TWO_SCENE_SAMPLE_FACTS_PRESERVED_WITH_STYLE_LIMITS",
+      "observations": [
+        "The archive DAY scene precedes the courtyard NIGHT scene with global character IDs retained.",
+        "The identical 我记住了。 replies belong to 苏晚 then 林澈, with separate line identities and rolebook references.",
+        "The red envelope is carried in 苏晚's bag and remains sealed; no new contents or intervening scene are invented."
+      ],
+      "presentation_limits": ["Pure answering cues remain separate ACTION blocks."]
+    }
+  ],
+  "remaining": [
+    "Human content signoff is still pending.",
+    "Windows Office opening and pagination have not been tested.",
+    "The conservative inner-voice rule and redundant-cue style limits remain accepted constraints, not new automatic rewriting tasks."
+  ]
+}

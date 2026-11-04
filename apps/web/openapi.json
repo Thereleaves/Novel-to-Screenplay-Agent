@@ -296,6 +296,27 @@
         "title": "Character",
         "type": "object"
       },
+      "ContinueStructureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_artifact_id": {
+            "minLength": 1,
+            "title": "Expected Artifact Id",
+            "type": "string"
+          },
+          "expected_fingerprint": {
+            "minLength": 1,
+            "title": "Expected Fingerprint",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_artifact_id",
+          "expected_fingerprint"
+        ],
+        "title": "ContinueStructureRequest",
+        "type": "object"
+      },
       "CreateProjectRequest": {
         "properties": {
           "name": {
@@ -474,6 +495,17 @@
             "title": "Id",
             "type": "string"
           },
+          "latest_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Run Id"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -495,6 +527,237 @@
           "current_version"
         ],
         "title": "ProjectResponse",
+        "type": "object"
+      },
+      "RawCharacter": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "evidence_span_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Evidence Span Ids",
+            "type": "array"
+          },
+          "mention": {
+            "title": "Mention",
+            "type": "string"
+          },
+          "role_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Type"
+          },
+          "traits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Traits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mention",
+          "confidence",
+          "evidence_span_ids"
+        ],
+        "title": "RawCharacter",
+        "type": "object"
+      },
+      "RawScene": {
+        "additionalProperties": false,
+        "properties": {
+          "beats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beats",
+            "type": "array"
+          },
+          "boundary_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Reason"
+          },
+          "cast_mentions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cast Mentions",
+            "type": "array"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "end_span_id": {
+            "title": "End Span Id",
+            "type": "string"
+          },
+          "evidence_span_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Evidence Span Ids",
+            "type": "array"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "start_span_id": {
+            "title": "Start Span Id",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "time_of_day": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DAWN",
+                  "DAY",
+                  "DUSK",
+                  "NIGHT",
+                  "UNKNOWN"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Of Day"
+          }
+        },
+        "required": [
+          "start_span_id",
+          "end_span_id",
+          "summary",
+          "confidence",
+          "evidence_span_ids"
+        ],
+        "title": "RawScene",
+        "type": "object"
+      },
+      "RawStoryStructure": {
+        "additionalProperties": false,
+        "properties": {
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/RawCharacter"
+            },
+            "title": "Characters",
+            "type": "array"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/RawScene"
+            },
+            "title": "Scenes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "0.1",
+            "default": "0.1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/RawUnresolved"
+            },
+            "title": "Unresolved",
+            "type": "array"
+          }
+        },
+        "required": [
+          "characters",
+          "scenes"
+        ],
+        "title": "RawStoryStructure",
+        "type": "object"
+      },
+      "RawUnresolved": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "ALIAS_CONFLICT",
+              "ENTITY_UNSURE"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mention": {
+            "title": "Mention",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "span_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Span Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "mention",
+          "span_ids",
+          "reason"
+        ],
+        "title": "RawUnresolved",
         "type": "object"
       },
       "ResumeAcceptedResponse": {
@@ -1164,6 +1427,175 @@
         "title": "StoryStructure",
         "type": "object"
       },
+      "StructureDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "RESOLVE_ALIAS",
+              "CONFIRM"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
+          "decision_id": {
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "expected_artifact_id": {
+            "minLength": 1,
+            "title": "Expected Artifact Id",
+            "type": "string"
+          },
+          "expected_fingerprint": {
+            "minLength": 1,
+            "title": "Expected Fingerprint",
+            "type": "string"
+          },
+          "review_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Id"
+          },
+          "target_character_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Character Id"
+          }
+        },
+        "required": [
+          "decision_id",
+          "expected_artifact_id",
+          "expected_fingerprint",
+          "action"
+        ],
+        "title": "StructureDecision",
+        "type": "object"
+      },
+      "StructureReviewResponse": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "pending_review_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending Review Ids",
+            "type": "array"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "run_status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/StructureReviewSnapshot"
+          },
+          "structure": {
+            "$ref": "#/components/schemas/StoryStructure"
+          },
+          "unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/RawUnresolved"
+            },
+            "title": "Unresolved",
+            "type": "array"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "fingerprint",
+          "snapshot",
+          "run_status",
+          "structure",
+          "unresolved",
+          "pending_review_ids"
+        ],
+        "title": "StructureReviewResponse",
+        "type": "object"
+      },
+      "StructureReviewSnapshot": {
+        "additionalProperties": false,
+        "description": "Internal snapshot; deliberately separate from canonical StoryStructure.",
+        "properties": {
+          "chapter_id": {
+            "minLength": 1,
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "confirmed_review_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Confirmed Review Ids",
+            "type": "array"
+          },
+          "project_id": {
+            "minLength": 1,
+            "title": "Project Id",
+            "type": "string"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/RawStoryStructure"
+          },
+          "source_spans": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSpan"
+            },
+            "minItems": 1,
+            "title": "Source Spans",
+            "type": "array"
+          },
+          "version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "chapter_id",
+          "raw",
+          "source_spans"
+        ],
+        "title": "StructureReviewSnapshot",
+        "type": "object"
+      },
       "StructureSnapshotResponse": {
         "additionalProperties": false,
         "description": "``GET /api/runs/{run_id}/structure``：结构快照。",
@@ -1808,6 +2240,152 @@
         "summary": "Get Run Structure",
         "tags": [
           "runtime"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/structure-review": {
+      "get": {
+        "operationId": "get_structure_review_api_runs__run_id__structure_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StructureReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Structure Review",
+        "tags": [
+          "structure-review"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/structure-review/accept": {
+      "post": {
+        "operationId": "accept_structure_review_api_runs__run_id__structure_review_accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StructureDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StructureReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Structure Review",
+        "tags": [
+          "structure-review"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/structure-review/continue": {
+      "post": {
+        "operationId": "continue_analysis_api_runs__run_id__structure_review_continue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinueStructureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeAcceptedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Continue Analysis",
+        "tags": [
+          "structure-review"
         ]
       }
     },

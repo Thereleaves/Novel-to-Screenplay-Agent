@@ -120,6 +120,32 @@ def _state() -> AgentState:
     )
 
 
+@pytest.mark.asyncio
+async def test_opt_in_structure_pause_keeps_raw_and_stops_before_dialogue():
+    raw = _raw_structure(low_character_confidence=True)
+    provider = RecordingFakeProvider([raw])
+    result = await run_vs1a(provider, _spans(), chapter_id=CHAPTER_ID,
+                            state=_state(), pause_structure_review=True)
+    assert len(provider.calls) == 1
+    assert result.final_phase == Phase.REVIEW
+    assert result.state.lifecycle_status == RunLifecycleStatus.WAITING_REVIEW
+    assert result.pending_review_ids
+    assert result.dialogue_results == []
+    assert result.story_structure.dialogues == []
+    assert result.structure_review_snapshot.raw == raw
+    assert result.structure_review_snapshot.raw is not raw
+    assert result.state.screenplay_artifact_id is None
+
+
+@pytest.mark.asyncio
+async def test_conflicting_structure_policy_rejected_without_provider_call():
+    provider = RecordingFakeProvider([])
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        await run_vs1a(provider, _spans(), chapter_id=CHAPTER_ID, state=_state(),
+                       pause_structure_review=True, reject_structure_review=True)
+    assert provider.calls == []
+
+
 def _raw_structure(*, low_character_confidence: bool = False) -> RawStoryStructure:
     return RawStoryStructure(
         characters=[

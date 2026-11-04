@@ -199,7 +199,7 @@ describe('ComparePage: runtime consumption', () => {
     expect(screen.queryByText('剧本尚未就绪，请先完成复核并继续生成')).not.toBeInTheDocument()
   })
 
-  it('renders "暂未接通" when the backend has not scheduled a run', async () => {
+  it('explains no run is selected without claiming the feature is unimplemented', async () => {
     // Backend not scheduled ⇒ no runId ⇒ store sets NotAvailable flags.
     Object.assign(mocks.state, {
       currentRun: null,
@@ -218,7 +218,7 @@ describe('ComparePage: runtime consumption', () => {
     render(<ComparePage />)
 
     // Page must NOT claim completion — it renders the "not connected" state.
-    expect(await screen.findByText('该功能暂未接通后端')).toBeInTheDocument()
+    expect(await screen.findByText('当前暂无可对照的结果')).toBeInTheDocument()
     // No screenplay content is fabricated.
     expect(screen.queryByText(/你们追得还真紧/)).not.toBeInTheDocument()
   })

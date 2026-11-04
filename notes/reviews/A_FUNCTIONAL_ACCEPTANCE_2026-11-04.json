@@ -1,0 +1,175 @@
+{
+  "date": "2026-11-04",
+  "timezone": "Asia/Shanghai",
+  "reviewer": "A coding agent",
+  "verdict": "PASS_LOCAL_FUNCTIONAL_ACCEPTANCE_READY_FOR_PR_REVIEW",
+  "scope": "Current uncommitted functional increment on codex/a-multi-scene-plan-20261103",
+  "head_commit": "b41249a5275b6e4dd72d6625366dc9ca410baa73",
+  "source_changes_during_acceptance": [],
+  "blocking_findings": [],
+  "verification": {
+    "python": {
+      "passed": 960,
+      "skipped": 16,
+      "seconds": 43.43,
+      "skip_scope": "Existing parametrized semantic fixtures skip checks for non-applicable fixture classes",
+      "warning": "Existing Starlette deprecated BlockingPortal alias"
+    },
+    "web": {
+      "passed": 244,
+      "files": 21,
+      "seconds": 43.13,
+      "nonblocking_environment_warning": "jsdom getComputedStyle pseudo-element support; Node localstorage-file warning"
+    },
+    "static": {
+      "ruff": "PASS",
+      "eslint": "PASS",
+      "typescript_vite_build": "PASS",
+      "diff_check": "PASS"
+    },
+    "contracts": {
+      "openapi_matches_current_fastapi": true,
+      "generated_types_match_openapi": true
+    },
+    "built_chromium": {
+      "passed": 2,
+      "evidence": "data/structure-review-acceptance/run-KRv9wX",
+      "provider": "Controlled fake Provider with real API/SQLite/files",
+      "checks": [
+        "Alias conflict ownership decision, refresh recovery and explicit continuation",
+        "Low-confidence confirmation, refresh recovery and explicit continuation",
+        "Resume blocked before structure review/continuation",
+        "Generation publishes screenplay/rolebook/passing report",
+        "Project homepage reentry finds generated results",
+        "Native DOCX screenplay and rolebook downloads, ZIP content and run ID checked"
+      ]
+    },
+    "saved_real_result_chromium": {
+      "passed": 1,
+      "evidence": "data/real_acceptance/single-scene-e8v_qd0m/browser-readback-0eARFm",
+      "server_calls": "data/real_acceptance/single-scene-e8v_qd0m/browser-readback-acceptance-20261104-a-server-calls.json",
+      "scope": "Historical persisted real-model two-scene results; current UI readback, no new model execution",
+      "checks": [
+        "Project status and latest_run_id projection",
+        "Homepage reentry with discarded browser state",
+        "Both scenes and refresh",
+        "Complete JSON export and preserved validation issues",
+        "Both global rolebooks cover both scenes",
+        "GET-only browser API traffic and no pageerror"
+      ],
+      "provider_instances": 0,
+      "provider_call_records": 0,
+      "temporary_server_stopped": true
+    },
+    "fixed_sample_baseline": {
+      "passed": 11,
+      "fixtures": 11,
+      "missing_samples": [],
+      "cli_exit_code": 0,
+      "input_hashes_unchanged": true,
+      "selection": "notes/fixtures/fixed_sample_baseline_20261103.json"
+    },
+    "historical_all_attempts": {
+      "runs": 30,
+      "cli_exit_code": 1,
+      "expected_exit_reason": "Historical failures and invalid/missing evidence retained",
+      "counts": {
+        "PASS": 16,
+        "FAIL": 5,
+        "ANALYSIS_FAILED": 1,
+        "INVALID_EVIDENCE": 6,
+        "GENERATION_FAILED": 1,
+        "NOT_RUN": 1
+      },
+      "selection": "notes/fixtures/fixed_sample_runs_20261103.json"
+    },
+    "evidence_integrity": {
+      "both_frozen_report_inputs_match": true,
+      "original_dark_archive_browser_database_and_files_match_export_provenance": true
+    }
+  },
+  "code_inspection": [
+    "Version/fingerprint guards and exact decision replay",
+    "CAS claims, failure rollback and ownership-bound snapshot loading",
+    "Explicit continuation before dialogue analysis; no review bypass to ADAPT",
+    "Project reentry from latest owned checkpoint",
+    "Export guards and suppression of stale asynchronous downloads"
+  ],
+  "nonblocking_observations": [
+    "Vite retains large-chunk and docx buffer-externalization warnings; built browser DOCX downloads passed",
+    "Existing Ant Design message/Spin warnings in saved-real-result browser test",
+    "Redundant speaking cues and literary ACTION/inner-voice presentation remain accepted fidelity constraints"
+  ],
+  "outstanding_manual_acceptance": [
+    "Human content signoff",
+    "Open exported DOCX in Windows Word and check Chinese text, line breaks and pagination"
+  ],
+  "coverage_limits": [
+    "New structure-review flow used controlled Providers; not a new real-model semantic acceptance run",
+    "The 11 fixtures span historical code/prompt versions; one browser fixture expands an existing plot",
+    "Unknown entities, new character creation and canonical-name merges remain explicitly unsupported",
+    "No remote CI, main-merge or Windows Office verification"
+  ],
+  "publication": "No code fixes, commit, push, PR changes or merge during this acceptance",
+  "source_file_sha256": {
+    "apps/api/routers/structure_review.py": "022522633b0754c880f24310b03d7e2485347fa92d879e9077c516c3f08ea439",
+    "apps/web/playwright.structure-review.config.ts": "00ae54f324249bebc3e302c2f64cf68c541c86aa044ab3af5901c4a1c6068002",
+    "apps/web/src/components/StructureReviewPanel.tsx": "bc056ac11a5568d399c6a966dafee2b5939d799df24588dc8ba7871651c8dd9e",
+    "apps/web/src/components/__tests__/StructureReviewPanel.test.tsx": "2301b19c2c328921ec38a904298854c04f1b4eed68521cba48c50462758e50b7",
+    "apps/web/src/services/structureReviewService.ts": "3e46a87b30f6d84f3de38a4c497fa9d19374e7bcb430b78dfb7f8964bb8b12ba",
+    "apps/web/src/utils/__tests__/docxExporter.test.ts": "2e7a9534cc553cf131ce6bc8e3fd2fb0e9c6db029578d54dcbaf0bbe84555d73",
+    "apps/web/src/utils/__tests__/projectEntry.test.ts": "6548c35739288100f90d51ad00bc2fa7587c563ed988afe24b3f25d93074c9e3",
+    "apps/web/src/utils/__tests__/resultAvailability.test.ts": "50790f7ecce92bb9201e1ae6aa1d5b5be338798d6e21424fbace0af5d71ea8d3",
+    "apps/web/src/utils/docxExporter.ts": "0df5eb9825d5fe818b72b5b170fb347cbe8be8f6564d5c4df3795e09194a5eea",
+    "apps/web/src/utils/projectEntry.ts": "b8c125d462a1e71312ad280d88fa32af2ec1682248e1ce63b798ccac4e36964d",
+    "apps/web/src/utils/resultAvailability.ts": "2a61eb5143d619a5f60ebbcbe2614647441a2c80e16168199f93cde66288b696",
+    "apps/web/tests/e2e-structure-review/structure-review.spec.ts": "e351079576e3a71614dec516cebb38b51b4c80933fcd96e951c7e1184e6b4cd8",
+    "notes/fixtures/fixed_sample_baseline_20261103.json": "b0a79c2d6c434b6133d5c4083940feeb8263271e5bd82f376623e4e21c581970",
+    "notes/fixtures/fixed_sample_runs_20261103.json": "103418185e58ce265781a96f71d1e32ee76f3c6d885c8f3d6f8856ad0751912a",
+    "notes/reviews/A_FIXED_SAMPLE_BASELINE_2026-11-03.json": "626f4c2d5405864f23a5da447654b512357f5f29799496f161f20da80c4924f7",
+    "notes/reviews/A_FIXED_SAMPLE_CONTENT_REVIEW_2026-11-03.json": "a8777c80083ea29a9e0b280a3c26efe7e72e6601e3adb64e3d70d5e1a922b0b7",
+    "notes/reviews/A_FIXED_SAMPLE_EVALUATION_2026-11-03.json": "a5b356ee3f3e55dcbb48270d34c298e8a863d918cde5f76258330bd3417611c0",
+    "notes/reviews/A_NATIVE_DOCX_FIXED_EVALUATION_2026-11-03.json": "d6fbd0a51c849f424421155ce54784018bd37094076978b3f64bdb7b188f76bb",
+    "notes/reviews/A_PROJECT_REENTRY_STRUCTURE_REVIEW_FOUNDATION_2026-11-03.json": "db2de3ebc0d10256569a0d634a478caea7ad0f9523da243b529408d1c819bebf",
+    "notes/reviews/A_STRUCTURE_REVIEW_RUNTIME_2026-11-03.json": "ac2e402d8afe3294c95a1d54181397b6e882190f0420944d74de1ddd9a462160",
+    "packages/agent/structure_review.py": "ad2b8f6bce92df33ef60ce6bc1166ee699ff85d4f917bb2b070d2270b34d3766",
+    "packages/storage/structure_review.py": "8802bb42d9a2dc994d009c040b2b61202b540d61c02f3038914f5a4193dd7246",
+    "scripts/evaluate_fixed_samples.py": "6f1de086401d88690c163fbf7da54e1565116c97c8ac422fab98828cdf74441b",
+    "tests/acceptance/structure_review_server.py": "1bb88a08ac50b3f76291d01183820937cc941b68935e192ff8dde4ce46453745",
+    "tests/agent/test_structure_review.py": "9b5d515d996f2000a72aa927dc8d744e270fb1b907ee307685d385fc8450d0c7",
+    "tests/test_fixed_sample_evaluation.py": "713b8b3a05c6a25c80dc52f64f3aa90bb8ac1a1bb5e58ffee7156c98ab1fcca3",
+    "tests/test_project_projection.py": "e0175f1efbb1a6e5c1520688ce404552911e0436e64b24403ac92b4b7db17404",
+    "README.md": "7fe969e0928f9c81d4f024f477c1263e13b3ee9d5c6532b51d349436478638db",
+    "apps/api/analysis_runner.py": "2e6cd194890011394029ad8aa45e07567a13c20aba7c7751149cc2b003662318",
+    "apps/api/main.py": "c93c16cefef0cf995a0a9e66adba0edea7402b8c0095578256a7475ac02b1e7b",
+    "apps/api/routers/projects.py": "27e8e4a8180bc7c16e3fe094d55a6ed0b6bef299af9f97ea0f6740ba41b9ce8b",
+    "apps/web/openapi.json": "de339cd403164c482380e1f6afe1edbf39efd4d9e7e425f219a79779eb6c0a17",
+    "apps/web/package-lock.json": "85a442ffc8d4174bfb4153cbd8670bcc1e3b71af0d744223e7ddb832b90f2449",
+    "apps/web/package.json": "3b84e55c3235d5225a6d68715e95b7f62000c6e76992e34019d0022c45a8e3df",
+    "apps/web/src/adapters/index.ts": "16d5e0e17e58828f411736884a001a07b8854e250c79bfe63bf109af380e4f5b",
+    "apps/web/src/api/client.ts": "cd5e228c14cbf5a026b3c89f51734bb103f22c4073d1b2838afdbf8e931bfa7d",
+    "apps/web/src/api/generated-schema.d.ts": "6b7bcb49883c44bba05745ad45c498059aa19a3995e6e485a9e3bbfdcc3a06b5",
+    "apps/web/src/components/ExportPanel.tsx": "15df7d4069abefb96d2496a075b57a6bc530527d4b95ca7c1c23d6a57d21176d",
+    "apps/web/src/components/__tests__/ExportPanel.test.tsx": "11b30ab6ab6134d4181ed84ad6bee2719c4ad70e42dbbcf542bc964b0b8e3da4",
+    "apps/web/src/layouts/MainLayout.tsx": "3a7aaa318e3f4df01d23a7cfc04883f609847880e5adde2f22e08fd292a3d1ad",
+    "apps/web/src/pages/ComparePage.tsx": "c213af7a9eb8adf309bf9deded58c776da658257e92999e2f452232bba061907",
+    "apps/web/src/pages/ProjectList.tsx": "5fff388e7b1cddcb1c3394c5cf8729404c9bca65e6245d8f9289c04834501b2e",
+    "apps/web/src/pages/RolebookPage.tsx": "ff6031a3b7d600b989896cb97ec5c6d5820fb94479909617b4e0de388d999505",
+    "apps/web/src/pages/ScreenplayPage.tsx": "dfd5dfa218c6ea4169b49aa687220430eb10e36a13ebbad0065d512bb7e18a47",
+    "apps/web/src/pages/StructureConfirm.tsx": "95ea013d30bc6677023c6255a19dcfbee5199feec21d32fbef887c9c4781cf40",
+    "apps/web/src/pages/__tests__/ComparePage.test.tsx": "5ae74ff7ebf344129f956753adaf4130b074a250cb342ec6e0b23a158b19afd0",
+    "apps/web/src/types/viewModels.ts": "15645fd62a09165428d0867b720c47ed6f804e65e25fdf931f44cb2404a781cb",
+    "apps/web/src/utils/__tests__/exporter.test.ts": "8261812da25906412efc3bb4c1b8afde8435d33bbfdeca7e6079132ecea61438",
+    "apps/web/src/utils/exporter.ts": "252d62b2ceec7a943b38f99558b966c1759f8dec9d19d0e5365437d13179440d",
+    "apps/web/tests/e2e-real-model/multi-scene-readback.spec.ts": "8cf4134f6052ef550b14ad7e58b83056af628d5e4d242fc4bc57a3a7a434659f",
+    "apps/web/vitest.config.ts": "b1671e06b561e4bfec6b06d8b92d0f36fb18d44f4e83e7ba87d68e4bc1e74b32",
+    "notes/AI_HANDOFF.md": "ceee7202b29f9510b18672e5518bc83c8ba00c2d663978da983a83977f0e2e9d",
+    "notes/project_state.md": "7c593e150c333c645d9bd0fa5553ae8072939660ccbdc2e98375cc6e4a8b98de",
+    "notes/小说转剧本Agent_工程设计文档_v1.4.md": "05b10473c0c4342a224915c6bdba6470333d76ee0b5da4e2f7e129e622ccbe27",
+    "packages/agent/vs1a.py": "2ef72943117c53a3b6bc298de08c14d0081062a6982d42e12ea4eda1181ba94d",
+    "packages/storage/analysis.py": "0a43e6a4f5b6bc8f6b27cd7e685330a2b547b0f75cdd239bbff9c4835ad890ab",
+    "tests/agent/test_vs1a.py": "785dfa8d58dd83606351ee41252a1e2d8646fe3af04db65f45084e59208151d5",
+    "tests/integration/test_upload_analysis_chain.py": "4aae9c3ac79013e0699b6bc2605af221409bc0173e805267a870ff1beb59037e",
+    "tests/test_api.py": "e1c72e67ad99a84a30ca9711522af09fd68968edce57f42c147595ef7fd48491"
+  }
+}

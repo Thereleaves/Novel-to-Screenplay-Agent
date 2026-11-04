@@ -1,0 +1,26 @@
+{
+  "scope": "Functional completion before presentation; project reentry acceptance and private structure review foundation",
+  "verification": {
+    "python_full": "928 passed, 16 skipped; existing Starlette deprecation warning",
+    "ruff": "Passed repository-wide",
+    "diff_check": "Passed",
+    "web": "Prior implementation batch: 233 tests passed, lint/build passed; this batch changed only browser spec, browser passed",
+    "remote_ci": "Not checked"
+  },
+  "project_reentry": {
+    "browser": "Linux Chromium, existing real-model two-scene result, no mock API responses",
+    "passed": true,
+    "checks": ["Project list status and exact latest run", "Fresh page reentry without supplied run URL", "Return to project list and reopen", "Scene switching and refresh", "Both rolebooks and complete JSON export"],
+    "provider_calls": 0,
+    "business_methods": ["GET"],
+    "evidence": "data/real_acceptance/single-scene-e8v_qd0m/browser-readback-0DQHGT",
+    "server_stopped": true
+  },
+  "structure_review": {
+    "implemented": ["Private raw candidate/source/version snapshot with fingerprint", "Single alias ownership decision with stale snapshot and candidate checks", "Re-normalized cast from preserved raw mentions", "Unrelated reviews and confidence preserved", "Opt-in VS1A pause before any dialogue call"],
+    "not_implemented": ["Snapshot persistence and database CAS", "HTTP accept and continue-analysis endpoints", "Frontend structure review editor", "Low-confidence entity confirmation and canonical-name merge policy"],
+    "production_policy": "Unchanged: analysis_runner still rejects unsupported structure review; no UI capability claimed",
+    "next": "Persist the private snapshot atomically, then implement version-bound decisions and explicit continuation into dialogue attribution; never send an un-attributed core directly to ADAPT"
+  },
+  "boundaries": ["No new real model calls", "No main merge", "No Windows acceptance", "Presentation packaging deferred"]
+}

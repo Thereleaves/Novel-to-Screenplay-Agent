@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Card, Space, Radio, Select, Switch, Button, Divider, Typography, Alert,
   message, Tag,
@@ -33,13 +33,18 @@ export default function ExportPanel({
   const [includeMetadata, setIncludeMetadata] = useState(true)
   const [preview, setPreview] = useState<string | null>(null)
   const [exported, setExported] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const generation = useRef(0)
 
   const rolebooks: RolebookVM[] = providedRolebooks ?? (rolebook ? [rolebook] : [])
   const blockedReason = exportBlockedReason(projectId, screenplay, run, validation)
   const exportUnavailable = Boolean(blockedReason) || (scope === 'rolebook' && !rolebooks.some((item) => item.character_id === roleId))
 
-  useEffect(() => { setPreview(null); setExported(false) },
-    [screenplay, characters, providedRolebooks, rolebook, run, validation, includeEvidence, includeMetadata])
+  useEffect(() => {
+    setPreview(null); setExported(false); setDownloading(false)
+    generation.current += 1
+    return () => { generation.current += 1 }
+  }, [screenplay, characters, providedRolebooks, rolebook, run, validation, includeEvidence, includeMetadata, format, scope, roleId, projectId])
 
   const buildExport = () => {
     if (exportUnavailable || !run || !validation) throw new Error(blockedReason ?? '角色本尚未就绪')
@@ -49,7 +54,8 @@ export default function ExportPanel({
     const result = generateExport(format, scope, { screenplay, characters, rolebook: rb }, {
       includeEvidence, includeMetadata,
     })
-    return { content: withExportContext(result.content, format, { run, validation }),
+    return { data: { screenplay, characters, rolebook: rb }, context: { run, validation },
+      content: withExportContext(result.content, format, { run, validation }),
       filename: `${result.filename}_v${rb?.version ?? screenplay.version}_${run.runId}` }
   }
 
@@ -58,13 +64,22 @@ export default function ExportPanel({
     catch (error) { message.error(error instanceof Error ? error.message : '预览失败') }
   }
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
+    const current = generation.current
     try {
       const result = buildExport()
-      downloadFile(result.content, result.filename, format)
+      if (format === 'docx') {
+        setDownloading(true)
+        const { generateNativeDocx } = await import('@/utils/docxExporter')
+        const blob = await generateNativeDocx(scope, result.data, { includeEvidence, includeMetadata }, result.context)
+        if (generation.current !== current) return
+        downloadFile(blob, result.filename, format)
+      } else downloadFile(result.content, result.filename, format)
       setExported(true)
       message.success({ key: 'local-export', content: '已发起浏览器下载，请检查下载目录' })
-    } catch (error) { message.error(error instanceof Error ? error.message : '下载失败') }
+    } catch (error) {
+      if (generation.current === current) message.error(error instanceof Error ? error.message : '下载失败')
+    } finally { if (generation.current === current) setDownloading(false) }
   }
 
   const formatIcon = (fmt: ExportFormat) => {
@@ -104,9 +119,9 @@ export default function ExportPanel({
                 <FileMarkdownOutlined /> Markdown
               </Space>
             </Radio.Button>
-            <Radio.Button value="docx" aria-label="Word（HTML .doc）">
+            <Radio.Button value="docx" aria-label="Word（.docx）">
               <Space size={4}>
-                <FileWordOutlined /> Word（HTML .doc）
+                <FileWordOutlined /> Word（.docx）
               </Space>
             </Radio.Button>
             <Radio.Button value="json" aria-label="JSON">
@@ -192,6 +207,7 @@ export default function ExportPanel({
           </Button>
           <Button
             type="primary"
+            loading={downloading}
             disabled={exportUnavailable}
             icon={<DownloadOutlined />}
             onClick={handleDownload}
@@ -211,7 +227,7 @@ export default function ExportPanel({
             <Divider style={{ margin: '4px 0' }} />
             <div>
               <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>
-                预览
+                {format === 'docx' ? '内容预览（HTML 文本，不代表 Word 排版）' : '预览'}
               </Text>
               <pre
                 style={{
@@ -241,7 +257,7 @@ export default function ExportPanel({
           showIcon={false}
           message={
             <span style={{ fontSize: 12 }}>
-              导出为浏览器本地文件；Word 为 HTML .doc（非原生 DOCX）；JSON 为页面展示模型（非 canonical artifact）。
+              导出为浏览器本地文件；Word 为原生 .docx；JSON 为页面展示模型（非 canonical artifact）。
               运行标识与校验提示始终保留；下载不会修改服务器产物或运行状态。
               JSON 保留全部展示字段；证据引用仅含 ID，不是完整原文归档。
             </span>

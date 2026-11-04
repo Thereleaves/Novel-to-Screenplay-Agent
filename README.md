@@ -108,15 +108,27 @@ Domain Schema v0.1 is exported from `packages.domain`. It is the shared Python c
 | GET | `/api/runs/{id}/structure` | 当前结构快照与源文件绑定 |
 | GET | `/api/projects/{id}/sources/{source_id}/spans` | 读取原文证据 |
 | POST | `/api/runs/{id}/reviews/{review_id}/accept` | 接受或改派台词复核 |
+| GET | `/api/runs/{id}/structure-review` | 读取版本绑定的角色／别名复核快照 |
+| POST | `/api/runs/{id}/structure-review/accept` | 保存别名归属或确认低置信度结构项；不调用模型 |
+| POST | `/api/runs/{id}/structure-review/continue` | 全部结构待审项解决后，显式继续台词分析 |
 | POST | `/api/runs/{id}/resume` | 显式启动逐场改编、派生、校验与统一发布 |
 | GET | `/api/runs/{id}/results` | 读取当前有效剧本、角色本和校验报告 |
 
-分析入口目前限定单章，支持多场景；非台词类结构复核会明确失败，不截断输入。
+分析入口目前限定单章，支持多场景。角色／别名冲突和低置信度结构先暂停并保存快照；
+在结构确认页处理后，点击“继续台词分析”，不重新抽取结构，不直接跳到改编。
+支持冲突别名在已有候选角色间定归属，以及低置信度角色／场景确认；未知实体、新增角色、
+规范名冲突与实体合并暂不支持，页面明确阻挡，不能以“确认”绕过。
 有待复核台词时必须先复核；没有待复核项也需显式 `resume` 才生成剧本。
 生产启动需配置真实 Provider；缺少配置返回失败，不替换成演示输出。前端导出在客户端完成，
 没有通用服务端 `generate` / `exports` 接口。已有固定双场样例的真实模型验收，
 以及 12 场模拟 Provider 工程测试，不代表任意小说质量验收通过。保持单服务进程运行；
 已有运维工具可显式终止孤立运行，但自动恢复、持久候选断点续跑与持久队列未实现。
+
+项目首页根据最新运行显示状态并恢复对应结果，不需要手工保存 run 链接。
+本地结构复核浏览器回归：在 `apps/web` 执行
+`PYTHON=/path/to/venv/bin/python npx playwright test --config playwright.structure-review.config.ts`。
+它使用独立临时库、真实 API/存储及 **test-only fake Provider**，不会调用真实模型；
+使用回环端口 18000/15173，已被占用时会拒绝复用。证据保存在 `data/structure-review-acceptance/`。
 
 ## 隔离真实模型验收（开发分支）
 
@@ -243,6 +255,33 @@ HTTP 模型请求的硬上限。实际分析包含 EXTRACT/ATTRIBUTE，改编仍
 若脚本定位失败，先确认状态未被消费、没有新模型调用；已生成的运行只能用 readback，
 不能重复 review。文体提示语与顺序检查覆盖限制仍需另行评估，页面成功不等于完整保真。
 
+### 固定样本离线质量评测
+
+```bash
+# 每个样本一份明确选定的历史验收结果（本机保留对应证据时可运行）
+PYTHONPATH=. python scripts/evaluate_fixed_samples.py --selection notes/fixtures/fixed_sample_baseline_20261103.json
+
+# 完整保留 30 次历史尝试，包含失败、旧版本问题和不完整证据
+PYTHONPATH=. python scripts/evaluate_fixed_samples.py --selection notes/fixtures/fixed_sample_runs_20261103.json
+
+# 也可以明确指定一个或多个目录
+PYTHONPATH=. python scripts/evaluate_fixed_samples.py --run-dir <历史验收目录>
+```
+
+JSON 报告输出到标准输出；读取原文、结构、生成结果、角色本及来源证据，不调用模型。
+核验原文/oracle 哈希、运行归属、台词逐次身份、角色本齐全性与内容、报告状态和源顺序。
+`status=PASS` 要求分析与生成均通过；单独分析通过、生成失败不会计作完整通过。
+缺失或无效证据不计入覆盖。同一运行的拷贝不能重复计数。
+全部指定结果通过且 11 个样本齐全时退出码为 0；缺失、失败或证据无效时为 1。
+因此完整历史尝试清单返回 1 是预期的审计结果，不能据此把旧失败当作当前代码回归。
+
+本机历史结果基线为 11/11 通过；其中 `dark_archive_browser` 是 `dark_archive` 的扩展文本。
+原始运行目录保存在本机忽略的 `data/` 下，不随 Git 分发；其他电脑缺少文件时会明确
+报告缺失。可提交的审计记录见 `notes/reviews/A_FIXED_SAMPLE_BASELINE_2026-11-03.json`，
+全部尝试见 `A_FIXED_SAMPLE_EVALUATION_2026-11-03.json`，逐项内容阅读见
+`A_FIXED_SAMPLE_CONTENT_REVIEW_2026-11-03.json`。这些记录对应各自的历史代码与输出；
+剧情保真、可演性、内心话呈现和跨场连续性的人工签收仍待完成。
+
 ### 剧本与角色本的本地导出
 
 在完成生成的运行中，打开“完整剧本 → 导出剧本”或“角色本 → 导出角色本”；
@@ -250,8 +289,9 @@ HTTP 模型请求的硬上限。实际分析包含 EXTRACT/ATTRIBUTE，改编仍
 角色会重置面板，避免沿用上一个角色的预览。选择格式后可预览，再点击下载。
 
 - Markdown `.md`：带格式的阅读副本；原文符号经过转义，渲染后显示原文字面内容。
-- Word（HTML `.doc`）：HTML 阅读副本，**不是原生 DOCX**；Office 可能提示格式与
-  扩展名不一致，本批没有验证 Windows Office 的打开效果，不应要求关闭安全保护。
+- Word `.docx`：原生 OOXML 阅读副本，支持剧本和角色本；按需加载生成模块。
+  页面预览仍为 HTML 文本，不代表 Word 排版。已测试文件包结构，Windows Office
+  实际排版仍需另验；不要关闭 Office 安全保护。
 - JSON `.json`：完整页面展示模型与导出上下文，**不是 canonical artifact，也不是
   可恢复项目的备份**。不要将它直接送回运行接口或当作数据库/原文归档。
 

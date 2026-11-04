@@ -4,6 +4,45 @@
 
 ## 当前结论
 
+### 当前执行顺序调整（用户决定，2026-11-03，覆盖下文旧 next action）
+
+期末尚早，先补功能，演示与素材包装延期。顺序：项目状态与结果重入 → 最小角色/别名
+复核闭环 → 失败提示与导出范围 → 固定样本质量评测；演示彩排不作为近期任务。
+仍不扩展多章节记忆、生产级自动恢复。当前本地已实现项目列表从最新自有 checkpoint
+投影状态并返回 latest_run_id；前端恢复精确运行 URL，成功进入剧本、其他运行进入结构，
+失败打开状态抽屉，并增加返回项目首页入口。损坏或跨项目 checkpoint 不回退旧成功。
+不变更数据库，不调用模型；OpenAPI 类型同步生成。项目重入已通过 Linux Chromium
+真实已保存双场结果只读验收（首页无 run URL → 剧本 → 刷新 → 首页重新进入，角色本与
+导出回归）；0 Provider、仅 GET，服务已关闭。证据目录 browser-readback-0DQHGT。
+角色/别名复核已开始底层实现：structure_review.py 保留原始候选/证据、版本和内容指纹；
+显式别名归属决定重新规范化场景 cast，保持 ID/置信度，保留其他待审原因。VS1A 新增
+可选 pause_structure_review，在结构待审时停止于首个模型调用并返回独立快照。
+后续增量已接入生产 analysis_runner：暂停后将私有快照与规范结构、checkpoint 一起发布。
+新 structure-review GET/accept/continue 接口支持版本检查、幂等回执、CAS 和显式继续台词分析。
+前端已支持别名候选选择、低置信度确认、原文、刷新恢复与继续操作；两条真实 API/存储加
+fake Provider 的 Chromium 流程已通过到最终剧本/角色本/报告。未调用真实模型。
+未知实体、新增角色、规范名合并仍阻挡。阶段顺序不可绕过；继续台词分析不重新 EXTRACT。
+原生 DOCX 已接入剧本/角色本下载，按需加载；保留门禁及强制来源说明，异步期间
+切换运行不下载旧文件。固定样本离线入口 scripts/evaluate_fixed_samples.py 已实现，
+显式指定历史目录，验证原文/oracle 哈希，保留失败和缺失项，不自动选优。
+固定样本评测现为分析 + 生成复评：初始分析通过但生成失败不再计作完整 PASS，
+同一运行的复制目录拒绝重复计数；输入文件 SHA 和评测后未改动检查始终记录。
+30 次历史尝试已全部复评并保留失败；明确选定的 11 个样本基线全部通过，其中浏览器
+旧格式使用独立新只读快照，原始库和文件未改动；这不构成当前代码的新模型验收。
+A Agent 的逐项内容阅读已保存；人工语义质量签收、Windows Office 排版尚未验收。
+详见 reviews/A_FIXED_SAMPLE_{EVALUATION,BASELINE,CONTENT_REVIEW}_2026-11-03.json，
+以及 notes/fixtures/fixed_sample_{runs,baseline}_20261103.json 的明确选择清单。
+完整历史清单返回退出码 1 是保留历史失败的预期，不能改成只挑成功或回写旧记录。
+本批 Python 960 passed / 16 skipped，评测专项 23 项；Ruff/diff check 通过。
+所有复评输入及浏览器原始库/文件在测试后再次核对哈希一致；无 Web 改动，不重复前批浏览器测试。
+演示包装继续延期。
+本批 Web 244 项通过；完整 Python、Ruff、lint/build 通过。开发版与生产构建各 2 条
+Chromium 流程通过，均实际下载并解包剧本/角色本 DOCX。详情见
+reviews/A_NATIVE_DOCX_FIXED_EVALUATION_2026-11-03.json；0 真实模型调用。
+当前修改尚未合并 main；底层批次见 reviews/A_PROJECT_REENTRY_STRUCTURE_REVIEW_FOUNDATION_2026-11-03.json，
+当前完整闭环见 reviews/A_STRUCTURE_REVIEW_RUNTIME_2026-11-03.json（937 Python / 239 Web，
+2 Chromium 测试；真实 API/存储 + fake Provider，零真实模型调用）。
+
 ### 当前目标调整：期末课程展示优先（用户决定，2026-11-03）
 
 目标不是生产级产品。暂停私有候选 journal、断点续跑、自动恢复等深化工作；此前设计

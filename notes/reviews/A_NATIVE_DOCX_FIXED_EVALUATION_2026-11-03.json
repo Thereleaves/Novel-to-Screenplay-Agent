@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-03",
+  "branch": "codex/a-multi-scene-plan-20261103",
+  "publication": "local changes only; not committed, pushed or merged by this batch",
+  "implemented": [
+    "Native OOXML DOCX for screenplay and selected rolebook, dynamically loaded",
+    "Export guard and mandatory run/validation provenance retained",
+    "Suppress stale asynchronous downloads after run/options changes or unmount",
+    "Reject XML controls and orphan rolebook lines instead of silently losing content",
+    "Offline fixed-sample analysis oracle with explicit saved-run selection, hashes, missing/failed evidence and human-review boundaries"
+  ],
+  "verification": {
+    "python_full_suite": "passed; 16 existing skips",
+    "web": "244 tests / 21 files passed",
+    "ruff": "passed",
+    "eslint": "passed",
+    "typescript_vite_build": "passed",
+    "git_diff_check": "passed",
+    "chromium_dev": "2 passed; data/structure-review-acceptance/run-7rqvFJ",
+    "chromium_built": "2 passed; data/structure-review-acceptance/run-rMeNVG",
+    "browser_scope": "Real API/storage with fake Provider; alias and low-confidence review through generation, reentry and screenplay/rolebook DOCX download + ZIP inspection",
+    "offline_smoke": "archive_courtyard saved run single-scene-e8v_qd0m passed pre-review analysis oracle; historical code d9c4683, not latest-code model acceptance",
+    "real_provider_calls": 0
+  },
+  "retained_failed_evidence": {
+    "path": "data/structure-review-acceptance/run-2DV4m1",
+    "cause": "Playwright tried clicking hidden Ant Design radio input; changed locator to visible Word label"
+  },
+  "limitations": [
+    "Windows Office actual rendering not tested",
+    "DOCX/JSON are display-model reading copies, not canonical artifacts or recoverable project backups",
+    "Fixed-sample entrypoint does not establish broad model quality; full sample coverage and human screenplay review remain pending",
+    "Vite retains buffer externalization and chunk-size warnings; built Chromium download passed",
+    "Existing Starlette, AntD and jsdom warnings remain",
+    "No remote CI or main merge verification in this batch"
+  ]
+}

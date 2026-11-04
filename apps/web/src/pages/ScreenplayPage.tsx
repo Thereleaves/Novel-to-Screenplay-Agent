@@ -10,6 +10,7 @@ import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import TransformationBadge from '@/components/TransformationBadge'
 import ExportPanel from '@/components/ExportPanel'
+import { resultAvailability } from '@/utils/resultAvailability'
 import type { ScreenplayBlockVM, ScreenplayBlockTypeVM, SourceSpanVM } from '@/types/viewModels'
 
 const { Title, Text } = Typography
@@ -99,8 +100,8 @@ export default function ScreenplayPage() {
       <div className="page-container" style={{ paddingTop: 80 }}>
         <Result
           status="info"
-          title="该功能暂未接通后端"
-          subTitle="剧本生成功能正在开发中，敬请期待"
+          title="当前暂无可查看的剧本"
+          subTitle={resultAvailability(currentRun?.projectId === projectId ? currentRun : null)}
         />
       </div>
     )
@@ -109,7 +110,8 @@ export default function ScreenplayPage() {
   if (error || runtimeError || !screenplay || !characters || characters.length === 0) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Empty description={error || runtimeError || '剧本尚未就绪，请先完成复核并继续生成'} />
+        <Empty description={currentRun?.projectId === projectId && currentRun?.status === 'FAILED' ? resultAvailability(currentRun)
+          : error || runtimeError || resultAvailability(currentRun?.projectId === projectId ? currentRun : null)} />
       </div>
     )
   }

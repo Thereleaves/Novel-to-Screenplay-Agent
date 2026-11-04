@@ -182,6 +182,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/runs/{run_id}/structure-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Structure Review */
+        get: operations["get_structure_review_api_runs__run_id__structure_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/structure-review/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Structure Review */
+        post: operations["accept_structure_review_api_runs__run_id__structure_review_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/structure-review/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continue Analysis */
+        post: operations["continue_analysis_api_runs__run_id__structure_review_continue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -314,6 +365,13 @@ export interface components {
             /** Traits */
             traits?: string[];
         };
+        /** ContinueStructureRequest */
+        ContinueStructureRequest: {
+            /** Expected Artifact Id */
+            expected_artifact_id: string;
+            /** Expected Fingerprint */
+            expected_fingerprint: string;
+        };
         /** CreateProjectRequest */
         CreateProjectRequest: {
             /** Name */
@@ -375,12 +433,83 @@ export interface components {
             current_version: number;
             /** Id */
             id: string;
+            /** Latest Run Id */
+            latest_run_id?: string | null;
             /** Name */
             name: string;
             /** Status */
             status: string;
             /** Target Format */
             target_format: string;
+        };
+        /** RawCharacter */
+        RawCharacter: {
+            /** Aliases */
+            aliases?: string[];
+            /** Confidence */
+            confidence: number;
+            /** Evidence Span Ids */
+            evidence_span_ids: string[];
+            /** Mention */
+            mention: string;
+            /** Role Type */
+            role_type?: string | null;
+            /** Traits */
+            traits?: string[];
+        };
+        /** RawScene */
+        RawScene: {
+            /** Beats */
+            beats?: string[];
+            /** Boundary Reason */
+            boundary_reason?: string | null;
+            /** Cast Mentions */
+            cast_mentions?: string[];
+            /** Confidence */
+            confidence: number;
+            /** End Span Id */
+            end_span_id: string;
+            /** Evidence Span Ids */
+            evidence_span_ids: string[];
+            /** Location */
+            location?: string | null;
+            /** Start Span Id */
+            start_span_id: string;
+            /** Summary */
+            summary: string;
+            /** Time Of Day */
+            time_of_day?: ("DAWN" | "DAY" | "DUSK" | "NIGHT" | "UNKNOWN") | null;
+        };
+        /** RawStoryStructure */
+        RawStoryStructure: {
+            /** Characters */
+            characters: components["schemas"]["RawCharacter"][];
+            /** Scenes */
+            scenes: components["schemas"]["RawScene"][];
+            /**
+             * Schema Version
+             * @default 0.1
+             * @constant
+             */
+            schema_version: "0.1";
+            /** Unresolved */
+            unresolved?: components["schemas"]["RawUnresolved"][];
+        };
+        /** RawUnresolved */
+        RawUnresolved: {
+            /** Candidates */
+            candidates?: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ALIAS_CONFLICT" | "ENTITY_UNSURE";
+            /** Mention */
+            mention: string;
+            /** Reason */
+            reason: string;
+            /** Span Ids */
+            span_ids: string[];
         };
         /**
          * ResumeAcceptedResponse
@@ -602,6 +731,65 @@ export interface components {
              * @constant
              */
             schema_version: "0.1";
+        };
+        /** StructureDecision */
+        StructureDecision: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "RESOLVE_ALIAS" | "CONFIRM";
+            /** Alias */
+            alias?: string | null;
+            /** Decision Id */
+            decision_id: string;
+            /** Expected Artifact Id */
+            expected_artifact_id: string;
+            /** Expected Fingerprint */
+            expected_fingerprint: string;
+            /** Review Id */
+            review_id?: string | null;
+            /** Target Character Id */
+            target_character_id?: string | null;
+        };
+        /** StructureReviewResponse */
+        StructureReviewResponse: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Pending Review Ids */
+            pending_review_ids: string[];
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
+            run_status: components["schemas"]["RunStatus"];
+            snapshot: components["schemas"]["StructureReviewSnapshot"];
+            structure: components["schemas"]["StoryStructure"];
+            /** Unresolved */
+            unresolved: components["schemas"]["RawUnresolved"][];
+        };
+        /**
+         * StructureReviewSnapshot
+         * @description Internal snapshot; deliberately separate from canonical StoryStructure.
+         */
+        StructureReviewSnapshot: {
+            /** Chapter Id */
+            chapter_id: string;
+            /** Confirmed Review Ids */
+            confirmed_review_ids?: string[];
+            /** Project Id */
+            project_id: string;
+            raw: components["schemas"]["RawStoryStructure"];
+            /** Source Spans */
+            source_spans: components["schemas"]["SourceSpan"][];
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
         };
         /**
          * StructureSnapshotResponse
@@ -987,6 +1175,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StructureSnapshotResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_structure_review_api_runs__run_id__structure_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructureReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_structure_review_api_runs__run_id__structure_review_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StructureDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructureReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    continue_analysis_api_runs__run_id__structure_review_continue_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContinueStructureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeAcceptedResponse"];
                 };
             };
             /** @description Validation Error */

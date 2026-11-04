@@ -21,7 +21,8 @@ def test_create_and_list_project():
         body = resp.json()
         assert body["id"].startswith("proj_")
         assert body["name"] == "测试项目"
-        assert body["status"] == "created"
+        assert body["status"] == "DRAFT"
+        assert body["latest_run_id"] is None
 
         listing = client.get("/api/projects")
         assert listing.status_code == 200

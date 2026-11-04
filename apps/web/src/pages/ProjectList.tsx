@@ -25,6 +25,7 @@ import { useStore } from '@/store/useStore'
 import { USE_MOCK_API } from '@/api/client'
 import { useEffect, useState } from 'react'
 import type { ProjectVM, ProjectStatusVM } from '@/types/viewModels'
+import { projectEntry } from '@/utils/projectEntry'
 
 /**
  * Status display config for ProjectVM status values.
@@ -38,6 +39,9 @@ const statusConfig: Record<ProjectStatusVM, { color: string; label: string }> = 
   review_required: { color: 'orange', label: '待确认' },
   screenplay_ready: { color: 'green', label: '剧本就绪' },
   exported: { color: 'geekblue', label: '已导出' },
+  running: { color: 'processing', label: '运行中' },
+  pending: { color: 'blue', label: '待继续' },
+  failed: { color: 'red', label: '运行失败' },
 }
 
 export default function ProjectList() {
@@ -54,7 +58,8 @@ export default function ProjectList() {
 
   const handleOpen = (project: ProjectVM) => {
     setCurrentProject(project)
-    navigate(`/projects/${project.id}/import`)
+    navigate(projectEntry(project))
+    if (project.status === 'failed') useStore.getState().setDrawerOpen(true)
   }
 
   const handleCreate = async () => {

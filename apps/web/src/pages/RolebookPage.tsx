@@ -9,6 +9,7 @@ import { useStore } from '@/store/useStore'
 import { ApiError } from '@/api/client'
 import VersionMeta from '@/components/VersionMeta'
 import ExportPanel from '@/components/ExportPanel'
+import { resultAvailability } from '@/utils/resultAvailability'
 
 const { Title, Text } = Typography
 
@@ -91,8 +92,8 @@ export default function RolebookPage() {
       <div className="page-container" style={{ paddingTop: 80 }}>
         <Result
           status="info"
-          title="该功能暂未接通后端"
-          subTitle="角色本生成功能正在开发中，敬请期待"
+          title="当前暂无可查看的角色本"
+          subTitle={resultAvailability(currentRun?.projectId === projectId ? currentRun : null)}
         />
       </div>
     )
@@ -101,7 +102,7 @@ export default function RolebookPage() {
   if (error || runtimeError) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Empty description={error || runtimeError} />
+        <Empty description={currentRun?.projectId === projectId && currentRun?.status === 'FAILED' ? resultAvailability(currentRun) : error || runtimeError} />
       </div>
     )
   }
@@ -109,7 +110,7 @@ export default function RolebookPage() {
   if (!rolebook || !character || !characters) {
     return (
       <div className="page-container">
-        <Empty description="暂无角色本数据" />
+        <Empty description={resultAvailability(currentRun?.projectId === projectId ? currentRun : null)} />
       </div>
     )
   }

@@ -6,6 +6,30 @@
 
 # 0. Metadata
 
+当前增量（2026-11-03，覆盖下文旧 next action）：用户要求先补功能，演示包装延期。
+首页状态/精确运行重入已实现并通过真实已保存双场结果的只读浏览器验收。
+角色/别名复核最小闭环已接入：EXTRACT 后暂停 → 保存原始候选及规范结构 → 版本化
+别名归属/低置信度确认 → 显式继续 ATTRIBUTE_DIALOGUE → 既有台词复核/ADAPT 发布。
+接受接口不调用模型，复用决定编号内容不同时拒绝；原子保存、CAS、旧版本、损坏/跨运行
+绑定和失败无新产物已覆盖。浏览器两条链（别名/低置信度）已通过，使用 fake Provider，
+不是本功能的真实模型质量验收。未知实体、新增角色、规范名合并仍明确阻挡，不冒称支持。
+无结果提示已区分未选择运行、待复核、执行中及失败，不再以“功能未接通”解释缺产物。
+修改仍在当前开发分支本地，未合并 main。原生 DOCX 剧本/角色本下载及固定样本离线
+评测入口已扩展为分析及生成的完整离线复评，保留来源指纹、失败及缺失覆盖。
+已冻结 30 次历史尝试清单并保存完整审计：16 次完整通过、5 次 FAIL（2 次分析不符、
+3 次旧生成结果被当前源顺序规则拒绝）、1 次分析失败、1 次生成失败、1 次未生成、
+6 次证据无效。旧失败均保留，不代表最新代码发生相同回归。
+另明确选定每个样本的一份历史验收结果；浏览器用 SQLite mode=ro 导出独立新快照，
+原始 DB/文件哈希及与已有 browser readback 的精确一致性均通过，未覆写旧证据。
+该复评基线 11/11 完整通过，0 新模型调用；附 A Agent 的逐项内容阅读，尚无人工签收。
+内容呈现仍有冗余说话提示、文学式 ACTION/内心话的已知限制。下一步人工内容签收及
+Windows Office 排版验收；演示包装仍延期。证据与重放清单见 README 的固定样本评测节，
+及 reviews/A_FIXED_SAMPLE_{EVALUATION,BASELINE,CONTENT_REVIEW}_2026-11-03.json。
+本批回归：Python 960 passed / 16 skipped（评测专项 23 项），Ruff/diff check 通过；
+复核两份报告的输入哈希及原始浏览器库/文件均未变化。Web 无改动未重跑。
+上一批回归：Python 941 passed / 16 skipped，Web 244 passed，开发/构建版各 2 条 Chromium
+剧本/角色本 DOCX 下载通过；详见 reviews/A_NATIVE_DOCX_FIXED_EVALUATION_2026-11-03.json。
+
 用户目标更新（2026-11-03）：期末课程展示，不以生产级产品为目标。暂停私有候选
 持久化/断点续跑等深化；优先功能闭环、页面包装、样例与预生成备份、讲解材料。
 本轮新增展示指南、首页流程、双场样例入口；移出未实现操作，明示能力边界；修复
@@ -48,7 +72,7 @@ course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: COURSE_FINAL_PRESENTATION_PACKAGING / PRODUCTION_HARDENING_DEFERRED
+status: FUNCTIONAL_COMPLETION / FIXED_SAMPLE_BASELINE_REVIEWED / PRESENTATION_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
