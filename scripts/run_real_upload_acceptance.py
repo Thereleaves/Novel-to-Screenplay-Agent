@@ -35,6 +35,13 @@ SAMPLES = {
     "written_quote": SOURCE.parent / "written_quote_20261103.txt",
     "archive_courtyard": SOURCE.parent / "archive_courtyard_20261103.txt",
 }
+# Keep the historical eleven-sample baseline stable as new experiments are added.
+ADDITIONAL_SAMPLES = {
+    "tide_ledger": SOURCE.parent / "tide_ledger_20261104.txt",
+    "shared_shopkeeper": SOURCE.parent / "shared_shopkeeper_20261104.txt",
+    "uncertain_hour": SOURCE.parent / "uncertain_hour_20261104.txt",
+}
+REGISTERED_SAMPLES = {**SAMPLES, **ADDITIONAL_SAMPLES}
 
 
 def sample_paths(sample: str | None, identity: dict | None = None) -> tuple[str, Path, Path]:
@@ -42,13 +49,13 @@ def sample_paths(sample: str | None, identity: dict | None = None) -> tuple[str,
     if identity is not None:
         stored = identity.get("sample")
         if stored is None:  # Compatibility with the original single-sample harness.
-            stored = next((key for key, path in SAMPLES.items()
+            stored = next((key for key, path in REGISTERED_SAMPLES.items()
                            if str(path) == identity.get("source_path")), None)
-        if stored not in SAMPLES or (sample is not None and sample != stored):
+        if stored not in REGISTERED_SAMPLES or (sample is not None and sample != stored):
             raise ValueError("sample does not match saved acceptance identity")
         sample = stored
     sample = sample or "rainy_archive"
-    source = SAMPLES[sample]
+    source = REGISTERED_SAMPLES[sample]
     expected = source.with_suffix(".expected.json")
     if identity is not None:
         for key, path in (("source_sha256", source), ("expected_sha256", expected)):
@@ -130,16 +137,18 @@ def main() -> int:
     parser.add_argument("--execute", action="store_true", help="Explicitly permit paid model calls")
     parser.add_argument("--step", choices=[
         "analyze", "resume", "diagnose", "review-probe", "review",
+        "structure-review", "structure-continue",
     ], default="analyze")
     parser.add_argument("--workdir", type=Path, help="Existing evidence directory for resume/diagnose")
-    parser.add_argument("--sample", choices=sorted(SAMPLES), help="Original sample; resume uses saved identity")
+    parser.add_argument("--sample", choices=sorted(REGISTERED_SAMPLES), help="Original sample; resume uses saved identity")
     parser.add_argument("--apply-synthetic-review", action="store_true",
                         help="Explicitly apply the fixed test-author choices, not source inference")
     parser.add_argument("--inject-provider-failure", action="store_true",
                         help="Resume only: inject a local Provider failure; no ADAPT network call")
     args = parser.parse_args()
-    if args.apply_synthetic_review != (args.step == "review"):
-        parser.error("--step review requires --apply-synthetic-review; forbidden on other steps")
+    review_only = args.step.startswith("review") or args.step == "structure-review"
+    if args.apply_synthetic_review != (args.step in {"review", "structure-review"}):
+        parser.error("review and structure-review require --apply-synthetic-review; forbidden on other steps")
     if args.inject_provider_failure and args.step != "resume":
         parser.error("--inject-provider-failure is restricted to --step resume")
     if not args.execute:
@@ -156,7 +165,7 @@ def main() -> int:
         if not args.workdir:
             parser.error("resume requires --workdir from a completed analysis step")
         workdir = args.workdir.resolve()
-        if ((args.step.startswith("review") or args.inject_provider_failure)
+        if ((review_only or args.step == "structure-continue" or args.inject_provider_failure)
                 and workdir.parent != (ROOT / "data/real_acceptance").resolve()):
             parser.error("review/fault exercises require an isolated local acceptance directory")
         if not (workdir / "identity.json").is_file() or not (workdir / "app.db").is_file():
@@ -187,7 +196,7 @@ def main() -> int:
     from packages.prompts import screenplay_generate_v0_1 as screenplay_prompt
     from packages.prompts import structure_extract_v0_1 as structure_prompt
 
-    exercise_only = args.step.startswith("review") or args.inject_provider_failure
+    exercise_only = review_only or args.inject_provider_failure
     if not exercise_only and not api_main.settings.deepseek_api_key:
         print("CREDENTIALS_MISSING; no model request sent", flush=True)
         return 2
@@ -237,15 +246,18 @@ def main() -> int:
         "capture_scope": "Original synthetic acceptance source only; local structured outputs, "
                          "not credentials, prompts, HTTP payloads or production logging",
         "injected_provider_failure": args.inject_provider_failure,
-        "synthetic_review_automation": args.step.startswith("review"),
+        "synthetic_review_automation": review_only,
         "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "review_helper_sha256": hashlib.sha256(
             (ROOT / "scripts/acceptance_review.py").read_bytes(),
         ).hexdigest(),
+        "structure_review_helper_sha256": hashlib.sha256(
+            (ROOT / "scripts/acceptance_structure_review.py").read_bytes(),
+        ).hexdigest(),
     })
 
     def observed_factory():
-        if args.step.startswith("review"):
+        if review_only:
             forbidden_review_calls.append(True)
             raise AssertionError("Review exercise must never instantiate a Provider")
         if args.inject_provider_failure:
@@ -303,6 +315,25 @@ def main() -> int:
 
     try:
         with TestClient(api_main.app) as client:
+            if args.step == "structure-review":
+                from scripts.acceptance_structure_review import exercise_structure_review
+
+                identity = json.loads((workdir / "identity.json").read_text("utf-8"))
+                rid = identity["run_id"]
+                before = checked(client.get(f"/api/runs/{rid}/structure-review"))
+                if before["run_status"]["project_id"] != identity["project_id"]:
+                    raise ValueError("Structure review project mismatch")
+                save(workdir / "structure-review-before.json", before)
+                report = exercise_structure_review(
+                    client, rid, json.loads(expected_path.read_text("utf-8")),
+                )
+                assert not forbidden_review_calls and not logger.records
+                save(workdir / "structure-review-status.json", report)
+                save(workdir / "structure-review-after.json", checked(client.get(
+                    f"/api/runs/{rid}/structure-review",
+                )))
+                print("structure review accepted; zero Provider calls; continuation still required", flush=True)
+                return 0
             if args.step.startswith("review"):
                 from scripts.acceptance_review import exercise_review
 
@@ -404,6 +435,21 @@ def main() -> int:
                     ).strip(),
                     "harness": "local opt-in acceptance script",
                 })
+            elif args.step == "structure-continue":
+                identity = json.loads((workdir / "identity.json").read_text("utf-8"))
+                rid = identity["run_id"]
+                review = json.loads((workdir / "structure-review-status.json").read_text("utf-8"))
+                if review.get("status") != "PENDING" or not review.get("receipts"):
+                    raise ValueError("A saved explicit structure review is required")
+                current = checked(client.get(f"/api/runs/{rid}/structure-review"))
+                saved = json.loads((workdir / "structure-review-after.json").read_text("utf-8"))
+                if current != saved or current["pending_review_ids"] or current["unresolved"]:
+                    raise ValueError("Review changed or remains incomplete")
+                accepted = checked(client.post(f"/api/runs/{rid}/structure-review/continue", json={
+                    "expected_artifact_id": current["artifact_id"],
+                    "expected_fingerprint": current["fingerprint"],
+                }), 202)
+                status = accepted["run_status"]
             else:
                 identity = json.loads((workdir / "identity.json").read_text("utf-8"))
                 rid = identity["run_id"]
@@ -472,11 +518,20 @@ def main() -> int:
                     "network_adapt_calls": 0, "logical_injected_calls": len(injected_calls),
                 })
                 return 0  # Success of fault exercise, not success of generation.
-            if args.step == "analyze" and snapshot.status_code == 200:
+            if args.step in {"analyze", "structure-continue"} and snapshot.status_code == 200:
+                if status["task"] == "EXTRACT_STRUCTURE" and status["status"] == "WAITING_REVIEW":
+                    save(workdir / f"{args.step}-quality.json", {
+                        "passed": False, "status": "STRUCTURE_REVIEW_PENDING",
+                        "scope": "Attribution has not run; full analysis oracle not yet applicable",
+                    })
+                    print("STRUCTURE_REVIEW_PENDING; no attribution or generation acceptance", flush=True)
+                    return 3
                 quality = check_analysis(
                     snapshot.json()["structure"], json.loads(expected_path.read_text("utf-8")),
                 )
-                save(workdir / "analyze-quality.json", quality)
+                save(workdir / f"{args.step}-quality.json", quality)
+                if args.step == "structure-continue":
+                    assert all(record.stage == "ATTRIBUTE_DIALOGUE" for record in logger.records)
                 print(f"sample_analysis_passed={quality['passed']}", flush=True)
                 if not quality["passed"]:
                     return 3

@@ -28,9 +28,15 @@ def validate_workdir(workdir: Path) -> tuple[Path, dict]:
     if not (workdir / "app.db").is_file():
         raise ValueError("Existing acceptance database required")
     identity = json.loads((workdir / "identity.json").read_text("utf-8"))
-    if identity.get("sample") not in {"dark_archive", "dark_archive_browser", "sound_booth", "archive_courtyard"}:
+    if identity.get("sample") not in {"dark_archive", "dark_archive_browser", "sound_booth", "archive_courtyard", "tide_ledger", "shared_shopkeeper", "uncertain_hour"}:
         raise ValueError("Only the registered synthetic-author review sample is supported")
     _, _, oracle = sample_paths(None, identity)
+    if identity["sample"] in {"shared_shopkeeper", "uncertain_hour"}:
+        from scripts.evaluate_fixed_samples import evaluate_run
+
+        if evaluate_run(workdir)["status"] != "PASS":
+            raise ValueError("Structure-review readback requires complete bound accepted results")
+        return workdir, identity
     snapshot = json.loads((workdir / "analyze-structure.json").read_text("utf-8"))
     if snapshot["run_status"]["project_id"] != identity["project_id"]:
         raise ValueError("Project identity mismatch")
@@ -85,8 +91,8 @@ def main() -> int:
         save(workdir / "identity.json", identity)
     else:
         workdir, identity = validate_workdir(args.workdir)
-        if identity["sample"] == "archive_courtyard" and not args.read_only:
-            raise ValueError("Multi-scene sample is registered for read-only browser acceptance only")
+        if identity["sample"] in {"archive_courtyard", "tide_ledger", "shared_shopkeeper", "uncertain_hour"} and not args.read_only:
+            raise ValueError("This sample is registered for read-only browser acceptance only")
     prefix = "browser-readback-server" if args.read_only else "browser-server"
     if args.readback_label:
         prefix = f"browser-readback-{args.readback_label}-server"

@@ -89,7 +89,7 @@ def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "structure_extract"
-    assert asset.PROMPT_VERSION == "v0.1.1"
+    assert asset.PROMPT_VERSION == "v0.1.4"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "EXTRACT_STRUCTURE"
@@ -100,7 +100,7 @@ def test_model_tier_is_a_real_provider_tier() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.1"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.4"
 
 
 def test_title_rule_preserves_source_and_real_scene_boundaries():

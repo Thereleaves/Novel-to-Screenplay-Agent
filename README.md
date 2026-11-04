@@ -132,10 +132,29 @@ Domain Schema v0.1 is exported from `packages.domain`. It is the shared Python c
 
 ## 隔离真实模型验收（开发分支）
 
-`scripts/run_real_upload_acceptance.py` 默认只 dry-run。以下命令在仓库根目录执行，
-假设已激活本仓库虚拟环境；设置 `PYTHONPATH=.`，避免共享虚拟环境的 editable install
+`scripts/run_real_upload_acceptance.py` 默认只 dry-run。
+新增独立实验样本 `--sample tide_ledger`（3029 汉字、4 场、8 条对白），原文与预期
+在 `notes/fixtures/original/tide_ledger_20261104.*`。它不改变既有 11 样本历史基线。
+当前真实验收记录见 `notes/reviews/A_MAINLINE_REAL_ACCEPTANCE_2026-11-04.json`，
+包含改进前的失败与最终通过，不能将选定样例的通过率当成泛化准确率。
+以下命令在仓库根目录执行，假设已激活本仓库虚拟环境；设置 `PYTHONPATH=.`，避免共享虚拟环境的 editable install
 误导入另一个 worktree。`analyze` 和普通 `resume` 使用真实 Provider，会产生费用。
 证据写入独立的 `data/real_acceptance/single-scene-*`，不操作演示/用户项目。
+
+结构复核独立样例：`--sample shared_shopkeeper`（别名冲突）、`--sample uncertain_hour`
+（时段不确定，可能不触发低置信度复核）。仅在真实停于 `REVIEW/EXTRACT_STRUCTURE`
+且与冻结预期相符时，执行下面两个独立步骤；第一个只应用预先声明的样例作者决定，
+不调用模型，第二个会调用真实模型继续台词分析。分析通过后才允许普通 `resume`。
+未触发时记录覆盖缺口，不改 confidence 或候选来模拟真实触发。
+
+```bash
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step structure-review --apply-synthetic-review --workdir <workdir>
+PYTHONPATH=. python scripts/run_real_upload_acceptance.py --execute --step structure-continue --workdir <workdir>
+```
+
+原始 analyze 证据保留；后续证据另存为 `structure-review-*` / `structure-continue-*`。
+离线复评验证回执、原文及运行归属后使用继续分析结果，未完成继续的记录为 INCOMPLETE。
+实际覆盖与失败见 `notes/reviews/A_STRUCTURE_REVIEW_REAL_ACCEPTANCE_2026-11-04.json`。
 
 ```bash
 PYTHONPATH=. python scripts/run_real_upload_acceptance.py --sample dark_archive

@@ -1,7 +1,7 @@
-"""``structure_extract@v0.1.1`` runtime asset（A integration revision）。
+"""``structure_extract@v0.1.4`` runtime asset（A integration revision）。
 
 来源：``notes/prompts/structure_extract_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2；v0.1.1 明确标题不构成独立剧情场景。
+逐字对齐该文档 §8 / §2；v0.1.4 明确离场收尾及相邻场景自查。
 
 本模块只做 ``list[SourceSpan] → deterministic messages``：
 
@@ -17,7 +17,7 @@ import json
 from packages.domain import Phase, SourceSpan, Task
 
 PROMPT_ID = "structure_extract"
-PROMPT_VERSION = "v0.1.1"
+PROMPT_VERSION = "v0.1.4"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -41,10 +41,21 @@ SYSTEM_MESSAGE = """你是剧本改编流水线中的结构抽取器。任务：
    开头或场间的纯标题 span 随后续正文归入场景区间；末尾纯分隔符归入前一场景。
    标题只用于保持原文覆盖，不得虚构人物、事件、地点或时段来填充标题场景。
    真正的地点、时间或叙事转场仍须分场，不得为了凑成单场景而合并不同剧情场景。
+   同一地点、连续时段内的准备、检查、对话、收拾属于同场连续动作，不因段落换行、
+   工作步骤或任务变化而拆场。场景可以覆盖多个 span；不能把每个段落机械地当成一场。
+   离开房间前的对话、打包和关门是原场景的收尾，不单独创建一场；抵达新地点才开始下一场。
+   例如连续三段分别写同一厨房里备菜、交谈、收好餐具离开，应合为一个覆盖三段的场景。
+   输出前逐对核查相邻场景：boundary_reason 应说明这一场相对前一场真正发生的转场。
+   若理由只有“开始检查”“收尾离开”等连续动作，且无时空或叙事转场，应合并区间与 beats。
+   同地点出现明确时间跳跃或叙事切换时仍保留独立场景，不得仅凭地点名称相同机械合并。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
    写入 unresolved（kind="ALIAS_CONFLICT"），不得任选其一。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
-7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。"""
+7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。
+8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，
+   不要把“声音主人”或“说话的人”新增为角色，也不要仅因此输出 ENTITY_UNSURE。
+   保留场内已知角色与原文证据，将这种台词归属歧义交由后续 ATTRIBUTE_DIALOGUE 处理。
+   真正的人物身份不明、角色指代无法对应或别名冲突仍须如实报告，不得忽略。"""
 
 # §7 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = "只输出修正后的 JSON，不要任何解释。不得新增、删除或改写 source span id。"

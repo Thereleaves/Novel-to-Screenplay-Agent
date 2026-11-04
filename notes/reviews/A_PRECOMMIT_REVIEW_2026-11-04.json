@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-04",
+  "branch": "codex/a-mainline-real-acceptance-20261104",
+  "base_commit": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+  "verdict": "LOCAL_REVIEW_PASS_READY_FOR_PR_PREPARATION",
+  "publication": "UNCOMMITTED_NOT_PUSHED_NO_PR_CREATED",
+  "scope": "Review of prompt v0.1.4, frozen additional samples, real structure-review harness, offline evaluator and browser readback coverage",
+  "findings_fixed": [
+    "Reject analyze/resume structure snapshots whose run_status differs from the corresponding saved status, even when run/project IDs match.",
+    "Bind the pre-review status to the original analysis snapshot.",
+    "Reject continued analysis that changes accepted characters or scenes instead of adding attribution.",
+    "Clarify that the analysis oracle precedes dialogue review, but can follow structure review."
+  ],
+  "verification": {
+    "python_full": {"passed": 973, "skipped": 16, "seconds": 42.73},
+    "python_focused": {"passed": 68},
+    "new_negative_tests": 5,
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "web_lint": "PASS",
+    "web_build": "PASS",
+    "historical_baseline": {"passed": 11, "failed": 0},
+    "saved_runs_rechecked": {
+      "single-scene-5u8uip4n": "PASS",
+      "single-scene-f9u_muzt": "PASS"
+    },
+    "new_provider_calls": 0,
+    "browser_rerun_this_review": false,
+    "full_web_unit_suite_rerun_this_review": false,
+    "warnings": [
+      "Existing Starlette/AnyIO deprecation warning",
+      "Vite docx buffer externalization notice and large bundle warning"
+    ]
+  },
+  "pr_draft": {
+    "title": "feat: improve scene extraction and verify real structure-review flow",
+    "what_changed": [
+      "Structure prompt v0.1.4 separates speaker ambiguity from entity ambiguity and keeps continuous actions/exit cleanup in their original scene.",
+      "Add a frozen 3029-Hanzi four-scene sample and dedicated alias/uncertain-time fixtures without expanding the historical eleven-sample baseline.",
+      "Add explicit synthetic-author structure-review and separate paid structure-continue acceptance commands, preserving failed attempts and original evidence.",
+      "Extend offline evaluation and read-only browser tests for multi-scene output, alias resolution, project reentry, rolebooks and Word export."
+    ],
+    "shared_contract_changed": false,
+    "tests": "Python 973 passed / 16 skipped; focused 68 passed; Ruff, Web lint/build and diff check pass; historical baseline 11/11; saved real four-scene and alias-flow evidence pass stricter reevaluation. Prior browser evidence is recorded in the two acceptance reports, not rerun during this review.",
+    "known_issues": [
+      "Real low-confidence confirmation did not trigger; fake Provider/API/UI coverage does not count as real-model coverage.",
+      "Synthetic-author alias decisions are explicit editorial choices, not source-inferred identity or human content signoff.",
+      "Selected sample success is not generalization accuracy; earlier oversegmentation and transport failures remain recorded.",
+      "Native DOCX checks do not establish Windows Word print-layout acceptance.",
+      "Detailed raw runs under ignored data/real_acceptance remain local; committed reports contain evidence references, not a portable raw-evidence archive.",
+      "Remote CI and mergeability have not been checked for this unpublished batch."
+    ]
+  }
+}

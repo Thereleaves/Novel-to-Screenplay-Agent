@@ -14,6 +14,9 @@ const samples: Record<string, string> = {
   dark_archive: 'dark_archive_20261103', dark_archive_browser: 'dark_archive_browser_20261103',
   sound_booth: 'sound_booth_20261103',
   archive_courtyard: 'archive_courtyard_20261103',
+  tide_ledger: 'tide_ledger_20261104',
+  shared_shopkeeper: 'shared_shopkeeper_20261104',
+  uncertain_hour: 'uncertain_hour_20261104',
 }
 if (!samples[identity.sample]) throw new Error('Unregistered review fixture')
 const fixture = path.join(root, 'notes/fixtures/original', samples[identity.sample])
@@ -42,7 +45,7 @@ async function readResults(page: Page, action: () => Promise<unknown>): Promise<
 }
 
 test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable results', async ({ page, request }, info) => {
-  test.skip(identity.sample === 'archive_courtyard', 'Covered by multi-scene readback spec')
+  test.skip(['archive_courtyard', 'tide_ledger', 'shared_shopkeeper', 'uncertain_hour'].includes(identity.sample), 'Covered by dedicated readback specs')
   const traffic = recordApiTraffic(page)
   const pageErrors: string[] = []
   page.on('pageerror', (error) => pageErrors.push(error.message))

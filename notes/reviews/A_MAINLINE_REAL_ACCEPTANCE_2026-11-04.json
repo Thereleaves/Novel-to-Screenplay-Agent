@@ -1,0 +1,452 @@
+{
+  "date": "2026-11-04",
+  "native_docx_check": {
+    "directory": "data/real_acceptance/single-scene-f9u_muzt",
+    "files": ["四场剧本.docx", "沈禾角色本.docx", "许宁角色本.docx"],
+    "method": "Current Vite SSR production adapters and native exporter; independent python-docx and ZIP integrity checks",
+    "result": "PASS: four scene headings in all files, all screenplay blocks preserved in order, warnings retained",
+    "windows_word_layout": "NOT_TESTED"
+  },
+  "branch": "codex/a-mainline-real-acceptance-20261104",
+  "base_commit": "587480079fd4d20b0c88a572246cffb87c5e1f8e",
+  "verdict": "PASS_BOUNDED_REAL_ACCEPTANCE_WITH_RETAINED_FAILED_ATTEMPTS",
+  "scope": "Fresh mainline two-scene run; explicit prompt revisions through v0.1.4; four-scene authored chapter and synthetic-author review. Not generalization accuracy or human signoff.",
+  "fixes": [
+    "v0.1.2 separates uncertain dialogue attribution among known characters from unresolved entities; no runtime review item is silently removed.",
+    "v0.1.3 keeps continuous tasks together; still split closure in the observed run.",
+    "v0.1.4 adds exit/cleanup counterexample and adjacent-boundary self-check; true time/narrative transitions remain separate.",
+    "New sample is separately registered so the frozen 11-sample baseline retains its meaning.",
+    "Analysis paused at EXTRACT review is now reported as pending rather than testing absent dialogue as completed analysis."
+  ],
+  "semantic_review": {
+    "reviewer": "A coding agent",
+    "sample": "tide_ledger",
+    "source_hanzi": 3029,
+    "scene_count": 4,
+    "dialogue_count": 8,
+    "rolebook_count": 2,
+    "result": "Reviewed all generated blocks against source; missing page, unknown watermark cause, chronological object custody, absent receiver and incomplete handover retained.",
+    "limitations": [
+      "Literary ACTION and redundant speaking cues remain under existing fidelity policy.",
+      "4 WARNING + 4 INFO retained; deterministic source-order coverage is partial.",
+      "First analysis falsely oversegmented into 9 scenes and included extra narrator lines; second had 5 scenes; source/oracle unchanged across attempts."
+    ]
+  },
+  "checks": {
+    "python_full": "961 passed, 16 skipped",
+    "python_final_targeted": "161 passed",
+    "ruff": "PASS",
+    "web_lint_build": "PASS",
+    "historical_baseline": "11/11 PASS, CLI exit 0",
+    "browser": "Two-scene and four-scene real saved-output readback PASS; first four-scene collection failed due to missing harness registration, then fixed; all attempts retained.",
+    "remote_ci": "NOT_QUERIED"
+  },
+  "billing": {
+    "logical_call_records": 37,
+    "total_tokens": 122017,
+    "money": "Not verified; SDK transport retries may not be individual records",
+    "budget_note": "First long analysis produced nine scenes and ten calls rather than planned five; preserved as failed analysis. No generation was requested for either failing long analysis."
+  },
+  "limitations": [
+    "5milggyq stopped at EXTRACT_STRUCTURE/WAITING_REVIEW: its original oracle FAIL reflects incomplete attribution, not a completed missing-dialogue result. Original evidence retained unchanged.",
+    "Real UNKNOWN dialogue review was exercised with predeclared synthetic-author assignment, not inferred truth or human review.",
+    "Real alias-conflict resolution and low-confidence structure-confirmation remain covered by fake-provider UI tests, not claimed newly real-model accepted.",
+    "Fresh two-scene run used v0.1.1; v0.1.4 was tested with the four-scene chapter and the dark-archive review case.",
+    "No automatic scene merge, schema changes, publication-guard weakening, commit, push or merge."
+  ],
+  "attempts": [
+    {
+      "directory": "data/real_acceptance/single-scene-qrtqvgfe",
+      "sample": "archive_courtyard",
+      "run_id": "run:proj_f173b29c1c1c:2b39c4c08a52495fa2bf06a364173045",
+      "result": "PASS",
+      "generation": "PASS",
+      "analysis_oracle": {
+        "passed": true,
+        "checks": {
+          "scene_count": true,
+          "characters": true,
+          "location_time": true,
+          "spoken_text_and_speakers": true,
+          "unknown_recall": true,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": true,
+          "scene_line_assignment": true,
+          "unique_scene_and_line_ids": true
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": {
+        "ready": true,
+        "project": true,
+        "artifact_pointer": true,
+        "artifact_types": true,
+        "saved_validation": true,
+        "reviewed_analysis_oracle": true,
+        "scene_order": true,
+        "exact_dialogue_occurrences": true,
+        "all_rolebooks_present": true,
+        "all_bound_input_lines": true,
+        "references": true,
+        "evidence": true,
+        "rolebook_consistency": true,
+        "source_order": true
+      },
+      "logical_call_records": 5,
+      "total_tokens": 14990,
+      "elapsed_seconds": 22.53,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.1"
+      ],
+      "input_sha256": {
+        "identity.json": "6c59233719c3a15ffe5fad58d60177fdbab5a1949658ba08bf0bd4a54bf1fde7",
+        "analyze-status.json": "519a4a7ea4f5f5c026bff35c8c13576053e5d826156c70a8c36d11155028c9f5",
+        "analyze-structure.json": "e51b27eec59d8408d4561b8f22b2a6eda3eb8edcffe31d2194cc920cb273c39f",
+        "resume-status.json": "3527d7b82fb9c88554d3192231c9e8e8b6d66feaa5e5af035dca2bfc4090e5fc",
+        "resume-results.json": "91e717f4bf8a2274e9454f6e680ce9d4fcfa0e62298416187a2b809e1890e094",
+        "resume-structure.json": "fb08d288145f7e8a33c5c7d570096c9973783a7e80a4988154b1c84540711889",
+        "source.json": "930b4fda1690c1bc55d32e493adef629b4ab11a2510dd6c6bf2abb66862c704c",
+        "projects/proj_f173b29c1c1c/source/v001_spans.json": "242de3b8b1696f94915f4209a00ffcce0fafb4166fbf03375645f5c22e5845f9"
+      },
+      "diagnostic_sha256": {
+        "resume-calls.json": "c041e59820cc671f2324e74136ecfe6592ccfb03edefaaa4fc28c0d98afcb748",
+        "browser-readback-mainline-20261104-server-calls.json": "83608f7d7b9df794c2a86d90b439ba05bfce2100ee21f005c5df62b9e7c712e1",
+        "analyze-calls.json": "e625459a6355fc96af8282c5c43c51bb0ba6df687ecb1156f240ad52a6d9af4c",
+        "resume-code.json": "0901f5a15579feddee3beceb8f3a15b41285b6e44f838418d6e61344235e74f6",
+        "analyze-code.json": "d303580d490c4ddf4f7627a83ecbf14e1fcd29a81f1bf63eca9296cee8604792",
+        "browser-readback-mainline-20261104-server-code.json": "14ed72b94c68669f6d3d2b7dbb7ff3f3a77ad3b6adad082d77d3e10e709528bb",
+        "resume-raw-outputs.json": "4678b0fcb087cd9d32f885a768d28996a07d86e8e69528ccdf527d6d0260483d",
+        "analyze-raw-outputs.json": "812fd17100662d1b8d79f6a81a4d06b3015adf70efceba55c647b12f3d433deb"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-5milggyq",
+      "sample": "dark_archive",
+      "run_id": "run:proj_3bc49d1e46d7:e51d2e64e7e54a75b9d8acffeba2f680",
+      "result": "FAIL",
+      "generation": "NOT_RUN",
+      "analysis_oracle": {
+        "passed": false,
+        "checks": {
+          "scene_count": true,
+          "characters": true,
+          "location_time": true,
+          "spoken_text_and_speakers": false,
+          "unknown_recall": false,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": false
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": null,
+      "logical_call_records": 1,
+      "total_tokens": 2565,
+      "elapsed_seconds": 5.46,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.1"
+      ],
+      "input_sha256": {
+        "identity.json": "6359cef943390f992cbee1cf9aa00479f1034db91c0bbd091e9d61950f05a204",
+        "analyze-status.json": "681592252aea3bda39fc3a5d92b95af2c8ef0fa54774f6303508faedaa23b3aa",
+        "analyze-structure.json": "b8d383dd7eb07ff619a54e0fec7652a16730f8febf95da11152d2e98456fb906"
+      },
+      "diagnostic_sha256": {
+        "analyze-calls.json": "4277e7b9dd83389a71ce626afa3b705fdee77bbc51f85c2026036035b86f3df1",
+        "analyze-code.json": "80cd792c847b2263eda46bf3ce32d9520c55e4f287acad27ba215cc9e1dfd96e",
+        "analyze-raw-outputs.json": "fe09cb2fe2f7b0504def11440761e22953359e37a2562acbd887df61b4dccfb5"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-n2_nossa",
+      "sample": "dark_archive",
+      "run_id": "run:proj_f3c822013ff2:89c13fbd4bf24030a34f9738231c69e8",
+      "result": "PASS",
+      "generation": "PASS",
+      "analysis_oracle": {
+        "passed": true,
+        "checks": {
+          "scene_count": true,
+          "characters": true,
+          "location_time": true,
+          "spoken_text_and_speakers": true,
+          "unknown_recall": true,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": true
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": {
+        "ready": true,
+        "project": true,
+        "artifact_pointer": true,
+        "artifact_types": true,
+        "saved_validation": true,
+        "reviewed_analysis_oracle": true,
+        "scene_order": true,
+        "exact_dialogue_occurrences": true,
+        "all_rolebooks_present": true,
+        "all_bound_input_lines": true,
+        "references": true,
+        "evidence": true,
+        "rolebook_consistency": true,
+        "source_order": true
+      },
+      "logical_call_records": 3,
+      "total_tokens": 10302,
+      "elapsed_seconds": 14.27,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.2"
+      ],
+      "input_sha256": {
+        "identity.json": "a4ef60ebec736b86b102b0327502051088adabdf4fce844e9b6f9cb1d5f5d184",
+        "analyze-status.json": "5aa654a882c1eb79b3b51381dae70931103e7f45d0b8e50b1c8237b95d666e27",
+        "analyze-structure.json": "d89aeac3ea567fc4980299861da83a0a58fe6e99f51419f96d80ba05ca24c237",
+        "resume-status.json": "11e6a31b94fd80aec2038503b4d3d5f7e181ba13c4a8a38bfeace1675ed92c76",
+        "resume-results.json": "2918008cc6fd646c9674749fadb1b6720a338887b40315c353bbc22ffb2072f6",
+        "resume-structure.json": "e03c498d85863d806ed00a512cfb9223df2ee48e3326dcb79515ccf08d281c0a",
+        "source.json": "20daa82e5a8a38b2c4759be0eff4036a886d3c12c34d376a6ce4d387f17fe632",
+        "projects/proj_f3c822013ff2/source/v001_spans.json": "471d95b60a35d6d00bae520c93146e6f4b55323c93b3a7185133dec6de6e99be"
+      },
+      "diagnostic_sha256": {
+        "resume-calls.json": "7107f3f84cb4776f0bb3a5ca02ccce685b6bc5acb823963b662975415ef55cd5",
+        "analyze-calls.json": "d6f5752e52fdc23533ec56a152753f0d8a7c5c739f61d10c13d0d9e0e71ec14f",
+        "review-calls.json": "e7a26b66547654f389684bc85df877f0e49d5761a137eb923132889f46bf942a",
+        "analyze-code.json": "8cc479c88e925027d540f59f49577044404109cb6992e9d27accae4b91b89a80",
+        "review-code.json": "eb67461b71f2272c3ded23e48bf6b910f9946985b89b94c013471ae538b5b568",
+        "resume-code.json": "3ef0abb2a4d63de6447cae5e2f405263b2232fee366235b84c42fbef6a13bf98",
+        "resume-raw-outputs.json": "3ed97d40ff43077d40e33f09fa0568430d04309e450ae098f5d75b9be278d164",
+        "analyze-raw-outputs.json": "1a9b40886fbfac1718a0af503f645752a6f6f65842f190b6656f074134aa5bbc"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-viy71nqc",
+      "sample": "tide_ledger",
+      "run_id": "run:proj_fa21c3834336:a1e2c954c02a426fa139d4867bf48573",
+      "result": "FAIL",
+      "generation": "NOT_RUN",
+      "analysis_oracle": {
+        "passed": false,
+        "checks": {
+          "scene_count": false,
+          "characters": true,
+          "location_time": false,
+          "spoken_text_and_speakers": true,
+          "unknown_recall": true,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": false,
+          "scene_line_assignment": false,
+          "unique_scene_and_line_ids": true
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": null,
+      "logical_call_records": 10,
+      "total_tokens": 25586,
+      "elapsed_seconds": 26.07,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.2"
+      ],
+      "input_sha256": {
+        "identity.json": "f6351ede0b31d3cd4ccf0ae647ca3682488ebc122c74284bd2627868d448bb77",
+        "analyze-status.json": "73012373187393cc1780c76d7b2bdb21c347ae4b2cf1863a27a3ea2bcdef375e",
+        "analyze-structure.json": "fbc0f2d2f7bba2405742175e5e8b981caf602207aeaf45ff4f2c5bd77eaafe61"
+      },
+      "diagnostic_sha256": {
+        "analyze-calls.json": "4e528acce73920b22d3f189cfcb1ad0a1436c6d9602230485d538f7e0f07c8d5",
+        "analyze-code.json": "a3e9c36536673826ea76916dcb9696bf4c65dfee2be238a7d11eddfb5bd08f01",
+        "analyze-raw-outputs.json": "5ccc1245a1be38c1042057862640f7f3053d35860b059760f2fa6fd9c9c3aa9b"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-nkor8_54",
+      "sample": "tide_ledger",
+      "run_id": "run:proj_310d29621201:0edd65a44cd546fb99b5935ae1643bca",
+      "result": "FAIL",
+      "generation": "NOT_RUN",
+      "analysis_oracle": {
+        "passed": false,
+        "checks": {
+          "scene_count": false,
+          "characters": true,
+          "location_time": false,
+          "spoken_text_and_speakers": true,
+          "unknown_recall": true,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": true,
+          "scene_line_assignment": false,
+          "unique_scene_and_line_ids": true
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": null,
+      "logical_call_records": 6,
+      "total_tokens": 17772,
+      "elapsed_seconds": 17.57,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.3"
+      ],
+      "input_sha256": {
+        "identity.json": "7fa2401058fcb2698d020fc29a7e49c0a99c244a6d9a172ff9d55bd66529af22",
+        "analyze-status.json": "6c5103b393c240a9eef866e91aad13acab5d15c132bfdd88f336b5df85a47591",
+        "analyze-structure.json": "324d8a3fccd348eaa30b8eea2ce53d7cba8ea90f47e0e0cd88b92439eb897636"
+      },
+      "diagnostic_sha256": {
+        "analyze-calls.json": "4ff91bfd9993ffb77bb5ffe0b885a3bfac009bafaad36d8070b0a5dda75bf661",
+        "analyze-code.json": "747dc5be7b33d60be16232c2ebce0ac8508a33dba8225b5b41b8ff4cd1e8fb89",
+        "analyze-raw-outputs.json": "74df887fa899dae4c398820f31f7824b13265bcd3f34a3134f4d5e6f130844d8"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-f9u_muzt",
+      "sample": "tide_ledger",
+      "run_id": "run:proj_75f14ac529be:77735b5a00574147b93253585a6099cc",
+      "result": "PASS",
+      "generation": "PASS",
+      "analysis_oracle": {
+        "passed": true,
+        "checks": {
+          "scene_count": true,
+          "characters": true,
+          "location_time": true,
+          "spoken_text_and_speakers": true,
+          "unknown_recall": true,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": true,
+          "scene_line_assignment": true,
+          "unique_scene_and_line_ids": true
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": {
+        "ready": true,
+        "project": true,
+        "artifact_pointer": true,
+        "artifact_types": true,
+        "saved_validation": true,
+        "reviewed_analysis_oracle": true,
+        "scene_order": true,
+        "exact_dialogue_occurrences": true,
+        "all_rolebooks_present": true,
+        "all_bound_input_lines": true,
+        "references": true,
+        "evidence": true,
+        "rolebook_consistency": true,
+        "source_order": true
+      },
+      "logical_call_records": 9,
+      "total_tokens": 40154,
+      "elapsed_seconds": 42.42,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.4"
+      ],
+      "input_sha256": {
+        "identity.json": "90cf0905c39ba9ed059db4c89aed1f260a119376761b89827379e2d8b9f1d53c",
+        "analyze-status.json": "547c9c030380b8f8bdd65e27ba8ed08367d78c03b1cd9ee3d5c18c905a23802c",
+        "analyze-structure.json": "d5a5620853137cd6641ae01e974bbf156500ebef1705518ace8c1dbce86ee20a",
+        "resume-status.json": "ef0f325a5c70b86f858f6e4d7b7c7524eed861c07c14a27797e1825a054552c7",
+        "resume-results.json": "02795941fbfd6cc526ccbd90643b2d2024b08ccc8566dacbc5b593cff1b47341",
+        "resume-structure.json": "574d7af911db622c6d5a0bc163295fb94fff9c05a2217be6a84cd3dc26b2758c",
+        "source.json": "1d5c0f55965ab88e8310a5f711e0b40440f3af1f69abf9e83c9941b8a06b075b",
+        "projects/proj_75f14ac529be/source/v001_spans.json": "91d6c615a1816c0fd1c824789b5045fe4a53fda7ecbbcb44f7afd208ee5bd28c"
+      },
+      "diagnostic_sha256": {
+        "resume-calls.json": "40a76fa605c1c10d88ad3fbccfd58ac9160d0fcbc1d2aee15f608fd0ee72bbff",
+        "analyze-calls.json": "02b826e3a159f369a78cfacf58997535927b325f1067597e5a4d541b43e47608",
+        "browser-readback-four-scene-20261104-server-calls.json": "83608f7d7b9df794c2a86d90b439ba05bfce2100ee21f005c5df62b9e7c712e1",
+        "browser-readback-four-scene-20261104-server-code.json": "6a299fcc19f10c1f30497de3bd6c8de5dde3ed2e35b28143aa61150efe00e451",
+        "resume-code.json": "96fe8795cde1eb0e00ee8e77a03c033a3cf6a88234ff4474c4fec7317b228c64",
+        "analyze-code.json": "95e54b0388a1672db71d53015a3a205c0cd9bd107cdaf271c7a2518468258b43",
+        "analyze-raw-outputs.json": "fb4f0b766aa1a235ff0e66b1342c025fcada8a53d4ef1e6d7c1968e3cd20b3ea",
+        "resume-raw-outputs.json": "9241fcdb5cf2c752cd76dbcfe5abd1549a130fbfc857ecb94759527ff07084ce"
+      }
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-gjtz0t0n",
+      "sample": "dark_archive",
+      "run_id": "run:proj_c9055478acba:c34305b947664ca78686ae9416d1255d",
+      "result": "PASS",
+      "generation": "PASS",
+      "analysis_oracle": {
+        "passed": true,
+        "checks": {
+          "scene_count": true,
+          "characters": true,
+          "location_time": true,
+          "spoken_text_and_speakers": true,
+          "unknown_recall": true,
+          "unknown_requires_review": true,
+          "review_resolved": true,
+          "inner_voice_recall": true,
+          "inner_voice_not_spoken": true,
+          "no_extra_lines": true
+        },
+        "scope": "Local original-sample oracle only; not generic production recall validation"
+      },
+      "generation_checks": {
+        "ready": true,
+        "project": true,
+        "artifact_pointer": true,
+        "artifact_types": true,
+        "saved_validation": true,
+        "reviewed_analysis_oracle": true,
+        "scene_order": true,
+        "exact_dialogue_occurrences": true,
+        "all_rolebooks_present": true,
+        "all_bound_input_lines": true,
+        "references": true,
+        "evidence": true,
+        "rolebook_consistency": true,
+        "source_order": true
+      },
+      "logical_call_records": 3,
+      "total_tokens": 10648,
+      "elapsed_seconds": 15.16,
+      "structure_prompt_versions": [
+        "structure_extract@v0.1.4"
+      ],
+      "input_sha256": {
+        "identity.json": "4155fa739067057e8a1632c6a82f0a0a7c252c14189a9264f4c0f8e3e8e42c7c",
+        "analyze-status.json": "04cb1777b2878e0fc3a9bdb3b0ce956380f16822a0374882ed8fe872fbc4bee9",
+        "analyze-structure.json": "9cb7e23324d237276c1d2ac411fa65832da1c316c765be2e6dddae4f207b072e",
+        "resume-status.json": "b163a1988e207e5ab6a364b394ff7d968c8cfaa673be3f4ac8fae929ff8c9c26",
+        "resume-results.json": "b8df371a1f7232376d0d1429ef259f2b7e3cb2043a6a6ea2afa07e3f92d00c6f",
+        "resume-structure.json": "65343ef8c8f39b3ccb7a19e08276fa3a9416b15c4b8c037dadb938307c501736",
+        "source.json": "640d8ee96084661bb3aa58073fb4d34767b937041f95add0c992a990ec505d01",
+        "projects/proj_c9055478acba/source/v001_spans.json": "471d95b60a35d6d00bae520c93146e6f4b55323c93b3a7185133dec6de6e99be"
+      },
+      "diagnostic_sha256": {
+        "analyze-calls.json": "77e1efe29510900656c5c08e6f912b2f54fb2943112ca0e0355f3e309ced1a0e",
+        "resume-calls.json": "8358b75a98981357973a28584ce2a7574136b0e824368cd71a1f61fb0b9b94b3",
+        "review-calls.json": "ad8ddbf4ccbc5e8254de7eb4961ade0bd537862cf87a9cf3cd000a01ae3fb4b0",
+        "analyze-code.json": "ad4cfd882d59ad6e821adf46c8e3ae15692a95764037348f30a9fac2094675f9",
+        "review-code.json": "5e0f8a69b129f0e7f270a6ee13abf41b50ec9eee3d587809ed66395332f6793b",
+        "resume-code.json": "ad4cfd882d59ad6e821adf46c8e3ae15692a95764037348f30a9fac2094675f9",
+        "analyze-raw-outputs.json": "15bc5fd6462cdb5fff91e9df51426e2620c8139d0d438945ac785f44047cc597",
+        "resume-raw-outputs.json": "71ed1f527c57fec5476b46e0cea435d5620909b9a2c9c42a9860db48e9f14c5a"
+      }
+    }
+  ],
+  "browser_reports": [
+    "data/real_acceptance/single-scene-qrtqvgfe/browser-readback-A39vQk/report.json",
+    "data/real_acceptance/single-scene-f9u_muzt/browser-readback-rLejjD/report.json",
+    "data/real_acceptance/single-scene-f9u_muzt/browser-readback-2vaUyH/report.json"
+  ]
+}
