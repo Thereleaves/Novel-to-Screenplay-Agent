@@ -6,29 +6,89 @@
 
 # 0. Metadata
 
+当前增量（2026-11-03，覆盖下文旧 next action）：用户要求先补功能，演示包装延期。
+首页状态/精确运行重入已实现并通过真实已保存双场结果的只读浏览器验收。
+角色/别名复核最小闭环已接入：EXTRACT 后暂停 → 保存原始候选及规范结构 → 版本化
+别名归属/低置信度确认 → 显式继续 ATTRIBUTE_DIALOGUE → 既有台词复核/ADAPT 发布。
+接受接口不调用模型，复用决定编号内容不同时拒绝；原子保存、CAS、旧版本、损坏/跨运行
+绑定和失败无新产物已覆盖。浏览器两条链（别名/低置信度）已通过，使用 fake Provider，
+不是本功能的真实模型质量验收。未知实体、新增角色、规范名合并仍明确阻挡，不冒称支持。
+无结果提示已区分未选择运行、待复核、执行中及失败，不再以“功能未接通”解释缺产物。
+修改仍在当前开发分支本地，未合并 main。原生 DOCX 剧本/角色本下载及固定样本离线
+评测入口已扩展为分析及生成的完整离线复评，保留来源指纹、失败及缺失覆盖。
+已冻结 30 次历史尝试清单并保存完整审计：16 次完整通过、5 次 FAIL（2 次分析不符、
+3 次旧生成结果被当前源顺序规则拒绝）、1 次分析失败、1 次生成失败、1 次未生成、
+6 次证据无效。旧失败均保留，不代表最新代码发生相同回归。
+另明确选定每个样本的一份历史验收结果；浏览器用 SQLite mode=ro 导出独立新快照，
+原始 DB/文件哈希及与已有 browser readback 的精确一致性均通过，未覆写旧证据。
+该复评基线 11/11 完整通过，0 新模型调用；附 A Agent 的逐项内容阅读，尚无人工签收。
+内容呈现仍有冗余说话提示、文学式 ACTION/内心话的已知限制。下一步人工内容签收及
+Windows Office 排版验收；演示包装仍延期。证据与重放清单见 README 的固定样本评测节，
+及 reviews/A_FIXED_SAMPLE_{EVALUATION,BASELINE,CONTENT_REVIEW}_2026-11-03.json。
+本批回归：Python 960 passed / 16 skipped（评测专项 23 项），Ruff/diff check 通过；
+复核两份报告的输入哈希及原始浏览器库/文件均未变化。Web 无改动未重跑。
+上一批回归：Python 941 passed / 16 skipped，Web 244 passed，开发/构建版各 2 条 Chromium
+剧本/角色本 DOCX 下载通过；详见 reviews/A_NATIVE_DOCX_FIXED_EVALUATION_2026-11-03.json。
+
+用户目标更新（2026-11-03）：期末课程展示，不以生产级产品为目标。暂停私有候选
+持久化/断点续跑等深化；优先功能闭环、页面包装、样例与预生成备份、讲解材料。
+本轮新增展示指南、首页流程、双场样例入口；移出未实现操作，明示能力边界；修复
+前端短样例被旧 300 字门槛阻挡。README 新增组员可执行的展示流程与 PPT 素材要点。
+下一优先级是首页恢复既有运行/结果、预生成素材包和 Windows 彩排，而不是 journal。
+项目列表仍可能显示旧草稿状态，现阶段使用完整 ?run= 链接读回成果；尚未修复。
+本轮回归：Python 905 passed / 16 skipped，Web 226 passed，lint/build/Ruff/diff check
+通过。Linux Chromium 只读展示预演通过，无新模型调用，临时服务已停止；远端 CI 未核验。
+
+最新增量（2026-11-03）：新增 10512 汉字/12 场/24 条重复台词的真实上传集成矩阵，
+fake Provider 验证 8 种成功/后场失败/复核/取消/聚合/最终文件回滚边界。无生产缺陷发现，
+没有真实模型长文本质量结论。已完成私有候选 journal + 显式新续跑任务的设计，尚未实现；
+下一批先做私有候选持久化及崩溃边界，不开放自动续跑。详情见本轮 JSON 验收与设计契约。
+全量 Python 904 passed / 16 skipped，Ruff/diff check 通过；Web 未改未重跑，远端 CI 未核验。
+
+上一增量（2026-11-03）：每场 VERIFY 后持久化进度并 CAS 推进自有 claim，统一发布前
+最多 95%；失败/取消保留进度，不发布半套结果。新增默认只读的孤立 ADAPT/RUNNING
+收尾工具：确认全部 worker 停机 + 精确 checkpoint SHA 后显式 FAILED，拒绝旧任务
+覆盖，不自动重试或删除产物。操作契约见 contracts/interrupted_run_operations_v0.1.json。
+尚无持久候选断点续跑/自动存活检测；本轮只用测试库与 fake Provider，无真实模型调用。
+Python 896 passed / 16 skipped，Ruff/compileall/diff check 通过。Web 未改未重跑，远端 CI
+未核验；下一步扩充长输入/多场失败边界，并设计持久候选后再考虑断点续跑。
+
+上一增量（2026-11-03）：首个冻结双场原创样例已通过真实模型上传链路及 Linux Chromium
+只读验收（切场、刷新、完整 JSON 导出、跨场角色本）；5 次逻辑调用、零 repair，18 块、
+2 本角色本，报告保留 2 WARNING + 2 INFO。见 reviews/A_MULTI_SCENE_REAL_ACCEPTANCE_2026-11-03.json。
+尚不证明自然长章质量；逐场进度、强杀恢复、Windows 多场验收仍未完成。没有合并 main。
+最终回归 Python 883 passed / 16 skipped，Web 224 passed；lint/build/Ruff/compileall/diff check
+通过，远端 CI 未核验。临时只读服务已关闭。
+
+上一增量（2026-11-03）：单章节上传现支持逐场分析→整批复核→多场景 resume→统一发布。
+真实上传测试修复了发布器丢失源文件版本前缀的问题。双场成功、跨场重复台词独立 ID、
+共享角色、后场复核阻挡、后场归属/改编失败无半套发布，均由 HTTP/SQLite/文件加 fake
+Provider 验证。Python 876 passed / 16 skipped，Ruff/compileall/diff check 通过。
+真实模型、多场景浏览器及强杀恢复尚未完成；Web 未重跑、远端 CI 未核验，不合并 main。
+
 ```yaml
 project: novel-screenplay-agent
 course: 人工智能应用实践（2026 秋）
 owner_role: A - Tech Lead / Agent & Integration
 current_scope: P0
 last_updated: 2026-11-03
-status: BOUNDED_REPEAT_AND_WRITTEN_QUOTE_ACCEPTANCE_PASS / READY_TO_SUBMIT_PR / DO_NOT_MERGE
+status: FUNCTIONAL_COMPLETION / FIXED_SAMPLE_BASELINE_REVIEWED / PRESENTATION_DEFERRED
 repository:
   github: https://github.com/Thereleaves/Novel-to-Screenplay-Agent
   clone_status: OK
   read_access: VERIFIED
   write_access: VERIFIED_VIA_CONFIGURED_SSH_REMOTE
   push_status: LOCAL_EXPORT_IMPLEMENTATION_PUSHED_VIA_SSH / USER_REQUESTED_NO_MERGE
-  code_commit: SEE_FEATURE_HEAD_FOR_PREFIX_ORDER_GUARD
+  code_commit: SEE_MULTI_SCENE_FEATURE_HEAD
   joint_acceptance_baseline_commit: fc2821a34b70d2926cf42ea9c4cb4b19f82cad3b
   inspected: true
   default_branch: main
   inspected_branch: origin/main
-  working_branch: codex/a-real-input-acceptance-20261029
-  inspected_commit: c7698c4
+  working_branch: codex/a-multi-scene-plan-20261103
+  inspected_commit: 280281b
   published_commit: SEE_REMOTE_BRANCH_HEAD
-  remote_branch: codex/a-real-input-acceptance-20261029
-  pr_status: NOT_CREATED_FOR_ACCEPTANCE_BRANCH / NO_MAIN_MERGE
+  remote_branch: codex/a-multi-scene-plan-20261103
+  pr_status: PR49_MERGED / NEW_MULTI_SCENE_BRANCH_NO_PR
   pr_query_status: CONNECTOR_REPO_404 / REMOTE_CI_UNVERIFIED
   pr_creation: BLOCKED_CONNECTOR_REPO_404_AND_GH_UNAUTHENTICATED
   a2_ready: true
@@ -911,6 +971,69 @@ VS1A scope: Agent orchestration + tests + runner + state/design docs; Domain/Pro
 ```
 
 # 13. Next Action
+
+最新行动（2026-11-03，多场景后台 resume 接线）：
+后台遇到多场景结构时先全批预检/复核门禁，再顺序编排并调用严格原子发布入口。
+每场前新 Session 比对整批 claim，期间无网络持有事务；版本失效停止下一场，
+发布前再 CAS，不覆盖其他执行者的新状态。单场景分支保留。
+失败仅写安全 MULTI_SCENE_EXECUTION_FAILED 及失败场景/已验证场景 ID/调用数；
+无部分结果。取消条件化收尾 FAILED，协程继续传播；线程最外层消费 CancelledError，
+避免无接收者的线程 traceback（初次新取消测试发现，已修复）。
+7 项真实 HTTP/SQLite/文件 + fake Provider 集成覆盖：两场成功、首/后场失败、
+场间 claim 变化停调用、取消、孤立 RUNNING 不重试、后场 canonical PENDING 零调用。
+状态策略是整批 claim + 现有粗粒度进度；尚无持久逐场进度/断点恢复。强杀后
+RUNNING 不会自动重试，也尚不能自动恢复，不能宣称 crash-recovery 完成。
+重要范围：analysis_runner 仍 single_scene_only=True，本批只接已存在多场景结构
+的 resume，不代表上传整章→分析→生成已打通。下一步审计多场景分析归属并接通
+上传分析，再做浏览器和一次有界真实多场景验收；前端/共享 schema 未改。
+最终 Python 869 passed / 16 skipped，Ruff/compileall/diff check 通过；新增测试
+中的字符串枚举序列化警告已改为 ReviewStatus.PENDING，仅保留既有 Starlette 警告。
+本轮零真实模型调用，Web 未改未重跑、远端 CI 未核验，不合并 main。
+
+最新行动（2026-11-03，多场景严格发布边界）：
+新增 publish_multi_scene_candidate，重新读取 claim 指定的结构/源文，验证项目、
+目标格式、精确计划和全场覆盖；每场重跑 canonical normalization（含 QUOTE/
+角色/台词约束），全局重派生角色本并重验完整报告，拒绝相信内存 passed 标记。
+单场景与多场景复用同一私有原子写入实现；单场景入口仍先重验原契约，不放宽限制。
+SQLite/真实文件测试覆盖成功后新 Session 读回、漏场/倒序/改正文/错角色/漏角色本/
+删警告/错计划等拒绝，文件失败/commit 失败/晚到 CAS 冲突回滚，旧版本文件保留。
+发布只在全套文件/索引/校验关联/checkpoint 同一事务成功后标 COMPLETED。
+这不是生产 HTTP 多场景交付，也不保证跨文件系统数据库的分布式事务；进程强杀
+可能留下未引用文件，沿用已有单场景限制。未新增 per-scene progress 或恢复调度。
+下一步明确 claim/progress/中断恢复策略，再接后台多场景入口与 HTTP 失败矩阵。
+本轮新增 15 项存储测试；全量 Python 862 passed / 16 skipped，Ruff/compileall/
+diff check 通过；既有 Starlette 警告保留。无真实模型调用，Web 未改未重跑，
+远端 CI 未核验。本分支继续开发，不合并 main。
+
+最新行动（2026-11-03，多场景离线顺序编排）：
+新增 execute_multi_scene，先全批预检/复核阻挡，首次 await 前复制并验证全部输入，
+按计划顺序复用真实单场景 ADAPT→DERIVE→VERIFY；测试使用 fake Provider，零真实调用。
+全部成功后聚合剧本，并从聚合剧本重新派生每角色一本角色本，scene_order 不重置，
+再执行全局引用/证据/角色本/顺序校验。只有 READY_CANDIDATE 暴露完整内存候选；
+首场/后场/聚合失败均不返回半份候选，只有已验证场景 ID、失败 ID/代码和调用数。
+每场最多生成+一次 QUOTE repair，不增加场景重试，取消异常向上传递。未写数据库/
+文件，不修改调用方 state，不标记 COMPLETED。新增 10 项编排测试。
+生产 HTTP 尚未启用多场景；下步设计持久化 progress/claim 与严格聚合存储验证，再
+接原子发布，验证后场失败/claim 过期都不发布。离线 dataclass 不能直接当可信入库请求。
+初次 fake 测试误取 prompt scene.source_span_ids，改用实际 source_spans 字段后通过；
+生产 Prompt/单场景接口未改。Web/API/schema 均未改。
+本轮 Python 847 passed / 16 skipped；Ruff/compileall/diff check 通过，既有
+Starlette 警告保留。Web 未重跑、远端 CI 未核验；无真实模型调用。
+
+最新行动（2026-11-03，PR #49 后多场景第一批）：
+远端 main@280281b 已包含 56d331f，祖先关系与文件树核验通过。旧 PR 未提交/禁止
+该 PR 合并等历史状态不再代表当前；本轮不自动合并新分支，远端 CI 未重新核验。
+从该 main 新建 codex/a-multi-scene-plan-20261103，新增离线多场景预检，不接生产。
+固定结构版本，按源文坐标排序；拒绝重复 ID、跨文档/重叠范围、无效 cast/台词/
+证据引用；任一场景 PENDING、UNKNOWN 或 checkpoint 待复核都阻挡整批。
+返回不可变 ID 计划，不复制原文到诊断，不修改输入、不调用模型、不生成/发布产物。
+范围限制：同段跨场景暂拒绝，READY 不证明语义保真/源文全覆盖；存储项目归属仍
+须由后续调用方核验。生产单场景 resume 数量限制保持不变，不能声称多场景可运行。
+设计边界见 contracts/multi_scene_execution_v0.1.json：第一版顺序执行，任一失败
+不发布半份结果，全场验证后统一聚合和原子发布；调度/聚合/持久化尚待实现。
+下一批先做离线顺序编排和后场失败测试，再接 claim/发布/HTTP，最后前端与真实验收。
+本轮全量 Python 837 passed / 16 skipped，新增预检 18 项；Ruff/diff check 通过，
+无模型调用，Web 未改未重跑。初次 Ruff pairwise 提示已修正，既有 Starlette 警告保留。
 
 最新行动（2026-11-03，PR 前两项真实覆盖收尾）：
 在干净 f3abf4a 上执行预先固定的 repeated_reply / written_quote 两份原创样本，

@@ -1,4 +1,4 @@
-"""单场景 resume 的后台执行（成员 C）。
+"""Resume background execution: legacy single-scene and strict multi-scene branch.
 
 实现 `C_INTEGRATION_PROPOSAL_2026-10-09.md` 的执行链：
 
@@ -55,6 +55,7 @@ _FAILURE_MESSAGES = {
     "SINGLE_SCENE_EXECUTION_FAILED": _FAILURE_MESSAGE,
     "SINGLE_SCENE_STATE_INVALID": _FAILURE_MESSAGE,
     "EXECUTION_CANCELLED": _CANCELLED_MESSAGE,
+    "MULTI_SCENE_EXECUTION_FAILED": "Multi-scene execution failed; no aggregate was published.",
 }
 
 
@@ -93,6 +94,10 @@ def _sync_dispatch(coro_factory: Callable[[], Coroutine[Any, Any, None]], run_id
     def _runner() -> None:
         try:
             asyncio.run(coro_factory())
+        except asyncio.CancelledError:
+            # The coroutine has already attempted conditional cancellation cleanup.
+            # At the thread boundary there is no async caller to propagate to.
+            pass
         finally:
             # 用当前线程句柄身份回收，避免闭包引用尚未绑定的变量
             _release(run_id, threading.current_thread())
@@ -227,7 +232,7 @@ async def _run_single_scene_job(
     """生产执行链主体；每个阶段使用独立 Session，网络调用期间无事务。
 
     ``claimed_checkpoint`` 是 HTTP 层 claim 提交后的 checkpoint 串（DB 当前
-    值）：阶段 1 从它恢复状态，全部写回都以它为 CAS 基线；生成期间该串被
+    值）：阶段 1 从它恢复状态；多场景进度 CAS 成功后推进本任务基线。该串被
     任何写入（新复核/纠错）替换时，发布与失败写回都会被拒绝（ClaimStale）。
     """
     from packages.storage.db import get_session
@@ -272,8 +277,8 @@ async def _run_single_scene_job(
             from packages.domain import StoryStructure
 
             structure = StoryStructure.model_validate(payload)
-            if len(structure.scenes) != 1:
-                raise ValueError("claimed structure is not single-scene")
+            if not structure.scenes:
+                raise ValueError("claimed structure has no scenes")
             source = input_session.get(
                 SourceDocument, state.source_artifact_id
             )
@@ -299,6 +304,73 @@ async def _run_single_scene_job(
                 raise ValueError("project target format is empty")
 
         # ---- 阶段 3：Provider 调用（无数据库事务持有）----
+        if len(structure.scenes) > 1:
+            from packages.agent.multi_scene_execution import execute_multi_scene
+            from packages.agent.multi_scene_plan import build_multi_scene_plan
+            from packages.storage.models import AgentRun
+            from packages.storage.multi_scene_runtime import publish_multi_scene_candidate
+
+            preclaim = state.model_copy(update={"lifecycle_status": RunLifecycleStatus.PENDING})
+            plan = build_multi_scene_plan(
+                structure, spans, state=preclaim,
+                structure_artifact_id=state.structure_artifact_id,
+            )
+            if plan.status == "BLOCKED_REVIEW":
+                _write_back(state.model_copy(update={
+                    "phase": Phase.REVIEW, "lifecycle_status": RunLifecycleStatus.WAITING_REVIEW,
+                    "pending_review_ids": list(plan.pending_review_ids), "task": None,
+                }))
+                return
+
+            async def check_claim(_scene_id: str) -> None:
+                # Fresh session, closed before any Provider await. Do not spend
+                # another scene's tokens if the version changed during generation.
+                with get_session() as check_session:
+                    row = check_session.get(AgentRun, run_id)
+                    if row is None or row.checkpoint != claimed_checkpoint:
+                        raise ClaimStaleError("Multi-scene claim changed")
+
+            verified_count = 0
+
+            async def record_verified_scene(_scene_id: str) -> None:
+                nonlocal claimed_state, claimed_checkpoint, verified_count
+                assert claimed_state is not None
+                verified_count += 1
+                # Progress is informational, not a durable candidate checkpoint.
+                # Reserve the final 5% for aggregate verification/publication.
+                updated = claimed_state.model_copy(update={
+                    "progress": max(claimed_state.progress,
+                                    0.35 + 0.60 * verified_count / len(plan.scenes)),
+                })
+                _write_back(updated)
+                # Advance only after commit; never adopt another writer's state.
+                claimed_state = updated
+                claimed_checkpoint = updated.model_dump_json()
+
+            await check_claim(plan.scenes[0].scene_id)
+            multi = await execute_multi_scene(
+                provider_factory(), structure, spans, state=preclaim,
+                structure_artifact_id=state.structure_artifact_id,
+                target_format=project_target_format, before_scene=check_claim,
+                after_scene=record_verified_scene,
+            )
+            if multi.outcome == "READY_CANDIDATE":
+                with get_session() as publish_session:
+                    publish_multi_scene_candidate(
+                        publish_session, candidate=multi.candidate,
+                        claimed_checkpoint=claimed_checkpoint, data_dir=data_dir,
+                    )
+            else:
+                failed = _safe_error_state(claimed_state, "MULTI_SCENE_EXECUTION_FAILED")
+                failed.errors[-1] = failed.errors[-1].model_copy(update={"detail": {
+                    "failed_scene_id": multi.failed_scene_id,
+                    "verified_scene_ids": list(multi.verified_scene_ids),
+                    "logical_calls": multi.logical_calls,
+                    "cause_code": multi.error_code,
+                }})
+                _write_back(failed)
+            return
+
         provider = provider_factory()
         scene_id = structure.scenes[0].id
         result = await execute_single_scene(

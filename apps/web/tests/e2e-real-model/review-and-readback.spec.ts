@@ -13,6 +13,7 @@ const root = path.resolve(import.meta.dirname, '../../../..')
 const samples: Record<string, string> = {
   dark_archive: 'dark_archive_20261103', dark_archive_browser: 'dark_archive_browser_20261103',
   sound_booth: 'sound_booth_20261103',
+  archive_courtyard: 'archive_courtyard_20261103',
 }
 if (!samples[identity.sample]) throw new Error('Unregistered review fixture')
 const fixture = path.join(root, 'notes/fixtures/original', samples[identity.sample])
@@ -41,6 +42,7 @@ async function readResults(page: Page, action: () => Promise<unknown>): Promise<
 }
 
 test('fresh UNKNOWN review or read-only recovery uses real HTTP and durable results', async ({ page, request }, info) => {
+  test.skip(identity.sample === 'archive_courtyard', 'Covered by multi-scene readback spec')
   const traffic = recordApiTraffic(page)
   const pageErrors: string[] = []
   page.on('pageerror', (error) => pageErrors.push(error.message))

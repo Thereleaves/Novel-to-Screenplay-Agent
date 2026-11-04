@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from apps.api import analysis_runner, main, single_scene_runner
-from apps.api.routers import runs, runtime, sources
+from apps.api.routers import runs, runtime, sources, structure_review
 from packages.storage.db import get_session
 from packages.storage.models import AgentRun, Artifact, SourceDocument
 from packages.storage.runs import load_run
@@ -29,6 +29,7 @@ class UploadProvider:
         self.failure = None
         self.block = False
         self.adapt_payload = None
+        self.alias_conflict = False
 
     async def generate_json(self, **kwargs):
         stage = kwargs["stage"]
@@ -52,6 +53,12 @@ class UploadProvider:
                     {**scene, "start_span_id": sid, "end_span_id": sid, "evidence_span_ids": [sid]}
                     for sid in (ids[0], ids[-1])
                 ]
+            if self.alias_conflict:
+                result["characters"][0]["aliases"] = ["掌柜"]
+                result["characters"].append({"mention": "苏晚", "aliases": ["掌柜"],
+                    "confidence": 0.99, "evidence_span_ids": [ids[0]]})
+                for item in result["scenes"]:
+                    item["cast_mentions"] = ["掌柜"]
         elif stage == "ATTRIBUTE_DIALOGUE":
             span = payload["source_spans"][-1]
             result = {"lines": [{
@@ -70,7 +77,7 @@ class UploadProvider:
 def env(tmp_path, monkeypatch):
     cfg = replace(main.settings, database_url=f"sqlite:///{tmp_path / 'test.db'}",
                   project_data_dir=str(tmp_path / "data"))
-    for module in (main, sources, runs, runtime):
+    for module in (main, sources, runs, runtime, structure_review):
         monkeypatch.setattr(module, "settings", cfg)
     provider = UploadProvider()
     monkeypatch.setattr(single_scene_runner, "_default_provider_factory", lambda: provider)
@@ -167,28 +174,268 @@ def test_upload_to_persisted_results(env, review):
         assert restored.screenplay_artifact_id == results["screenplay"]["artifact_id"]
 
 
-@pytest.mark.parametrize("scene_count", [0, 2])
-def test_unsupported_scene_count_never_calls_dialogue_or_publishes(env, scene_count):
+def test_empty_scenes_never_calls_dialogue_or_publishes(env):
     client, provider, _ = env
-    provider.scenes = scene_count
+    provider.scenes = 0
     pid, _ = upload(client)
     rid = start(client, pid)
     status = settled(client, rid)
     assert status["status"] == "FAILED"
-    assert status["error"]["code"] == (
-        "ANALYZE_SINGLE_SCENE_REQUIRED" if scene_count else "VS1A_STRUCTURE_NORMALIZATION_FAILED"
-    )
+    assert status["error"]["code"] == "VS1A_STRUCTURE_NORMALIZATION_FAILED"
     assert provider.calls == ["EXTRACT_STRUCTURE"]
     no_artifacts(rid)
 
 
-def test_structure_review_fails_explicitly(env):
+@pytest.mark.parametrize("scenes", [1, 2])
+def test_structure_review_pauses_and_continues_after_confirmation(env, scenes):
     client, provider, _ = env
     provider.character_confidence = 0.3
+    provider.scenes = scenes
     pid, _ = upload(client)
     rid = start(client, pid)
     status = settled(client, rid)
-    assert status["error"]["code"] == "ANALYZE_STRUCTURE_REVIEW_UNSUPPORTED"
+    assert status["status"] == "WAITING_REVIEW"
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+    path = f"/api/runs/{rid}/structure-review"
+    snapshot = client.get(path).json()
+    target = snapshot["pending_review_ids"][0]
+    version = {"expected_artifact_id": snapshot["artifact_id"],
+               "expected_fingerprint": snapshot["fingerprint"]}
+    assert client.post(path + "/continue", json=version).status_code == 409
+    accepted = client.post(path + "/accept", json={**version, "decision_id": "confirm",
+        "action": "CONFIRM", "review_id": target})
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["snapshot"]["raw"]["characters"][0]["confidence"] == 0.3
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+    assert client.post(f"/api/runs/{rid}/resume").status_code == 409
+    snapshot = accepted.json()
+    response = client.post(path + "/continue", json={"expected_artifact_id": snapshot["artifact_id"],
+        "expected_fingerprint": snapshot["fingerprint"]})
+    assert response.status_code == 202, response.text
+    assert settled(client, rid)["phase"] == "REVIEW"  # dialogue review, not structure
+    assert provider.calls == ["EXTRACT_STRUCTURE"] + ["ATTRIBUTE_DIALOGUE"] * scenes
+
+
+@pytest.mark.parametrize("fail_dialogue", [False, True])
+def test_alias_review_receipt_stale_and_continuation(env, fail_dialogue):
+    client, provider, _ = env
+    provider.alias_conflict = True
+    provider.review = False
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    assert settled(client, rid)["status"] == "WAITING_REVIEW"
+    path = f"/api/runs/{rid}/structure-review"
+    snapshot = client.get(path).json()
+    target = snapshot["structure"]["characters"][0]["id"]
+    body = {"expected_artifact_id": snapshot["artifact_id"],
+            "expected_fingerprint": snapshot["fingerprint"], "decision_id": "alias:1",
+            "action": "RESOLVE_ALIAS", "alias": "掌柜", "target_character_id": target}
+    invalid = client.post(path + "/accept", json={**body, "target_character_id": "foreign"})
+    assert invalid.status_code == 422
+    accepted = client.post(path + "/accept", json=body)
+    assert accepted.status_code == 200, accepted.text
+    current = accepted.json()
+    assert current["structure"]["scenes"][0]["cast_ids"] == [target]
+    assert current["pending_review_ids"] == []
+    assert current["run_status"]["phase"] == "REVIEW"
+    assert client.post(path + "/accept", json=body).json()["replayed"] is True
+    assert client.post(path + "/accept", json={**body, "alias": "other"}).status_code == 409
+    assert client.post(path + "/accept", json={**body, "decision_id": "alias:2"}).status_code == 409
+    assert client.post(f"/api/runs/{rid}/resume").status_code == 409
+    if fail_dialogue:
+        provider.failure = RuntimeError("private failure")
+    response = client.post(path + "/continue", json={"expected_artifact_id": current["artifact_id"],
+        "expected_fingerprint": current["fingerprint"]})
+    assert response.status_code == 202, response.text
+    final = settled(client, rid)
+    assert final["status"] == ("FAILED" if fail_dialogue else "PENDING"), final
+    assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE"]
+    assert client.post(path + "/continue", json={"expected_artifact_id": current["artifact_id"],
+        "expected_fingerprint": current["fingerprint"]}).status_code in {404, 409}
+    results = client.get(f"/api/runs/{rid}/results").json()
+    assert results["screenplay"] is None
+    assert results["rolebooks"] == []
+
+
+@pytest.mark.parametrize("failure", ["commit", "existing_file", "stale"])
+def test_structure_decision_failure_rolls_back_only_owned_files(env, monkeypatch, failure):
+    from sqlalchemy.orm import Session
+
+    from packages.storage.single_scene_runtime import ClaimStaleError
+
+    client, provider, root = env
+    provider.alias_conflict = True
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    settled(client, rid)
+    path = f"/api/runs/{rid}/structure-review"
+    snapshot = client.get(path).json()
+    directory = root / "data" / pid / "artifacts" / "structure"
+    original_files = {p.name: p.read_bytes() for p in directory.iterdir()}
+    original_commit = Session.commit
+    if failure == "commit":
+        def broken_commit(self):
+            raise RuntimeError("private database failure")
+        monkeypatch.setattr(Session, "commit", broken_commit)
+    elif failure == "existing_file":
+        (directory / "v2.review.json").write_text("existing unrelated orphan", encoding="utf-8")
+        original_files["v2.review.json"] = b"existing unrelated orphan"
+    else:
+        def stale(*args, **kwargs):
+            raise ClaimStaleError("newer checkpoint")
+        monkeypatch.setattr("packages.storage.analysis.conditional_write_checkpoint", stale)
+    response = client.post(path + "/accept", json={
+        "expected_artifact_id": snapshot["artifact_id"], "expected_fingerprint": snapshot["fingerprint"],
+        "decision_id": "failure", "action": "RESOLVE_ALIAS", "alias": "掌柜",
+        "target_character_id": snapshot["structure"]["characters"][0]["id"],
+    })
+    monkeypatch.setattr(Session, "commit", original_commit)
+    assert response.status_code == (409 if failure == "stale" else 500), response.text
+    assert "private" not in response.text
+    assert client.get(path).json() == snapshot
+    assert {p.name: p.read_bytes() for p in directory.iterdir()} == original_files
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+
+
+def test_structure_continue_duplicate_and_dispatch_failure(env, monkeypatch):
+    client, provider, _ = env
+    provider.character_confidence = 0.2
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    settled(client, rid)
+    path = f"/api/runs/{rid}/structure-review"
+    snapshot = client.get(path).json()
+    accepted = client.post(path + "/accept", json={"expected_artifact_id": snapshot["artifact_id"],
+        "expected_fingerprint": snapshot["fingerprint"], "decision_id": "low", "action": "CONFIRM",
+        "review_id": snapshot["pending_review_ids"][0]}).json()
+    body = {"expected_artifact_id": accepted["artifact_id"], "expected_fingerprint": accepted["fingerprint"]}
+    def no_dispatch(**kwargs):
+        raise RuntimeError("private dispatch failure")
+    monkeypatch.setattr(analysis_runner, "spawn_analysis_job", no_dispatch)
+    assert client.post(path + "/continue", json=body).status_code == 500
+    assert client.get(f"/api/runs/{rid}").json()["status"] == "FAILED"
+    assert client.post(path + "/continue", json=body).status_code == 409
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+
+
+@pytest.mark.parametrize("field", ["run_id", "source_id", "project_id"])
+def test_corrupt_review_binding_never_dispatches(env, field):
+    client, provider, root = env
+    provider.character_confidence = 0.2
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    settled(client, rid)
+    path = f"/api/runs/{rid}/structure-review"
+    original = client.get(path).json()
+    file = root / "data" / pid / "artifacts" / "structure" / "v1.review.json"
+    payload = json.loads(file.read_text("utf-8"))
+    if field == "project_id":
+        payload["snapshot"][field] = "other"
+    else:
+        payload[field] = "other"
+    file.write_text(json.dumps(payload), encoding="utf-8")
+    assert client.get(path).status_code == 500
+    assert client.post(path + "/continue", json={"expected_artifact_id": original["artifact_id"],
+        "expected_fingerprint": original["fingerprint"]}).status_code == 500
+    assert provider.calls == ["EXTRACT_STRUCTURE"]
+
+
+@pytest.mark.parametrize("failure_stage", [None, "ATTRIBUTE_DIALOGUE", "ADAPT_SCENE"])
+@pytest.mark.parametrize("review", [False, True])
+def test_multi_scene_upload_review_resume(env, monkeypatch, failure_stage, review):
+    client, _, _ = env
+
+    class MultiProvider(UploadProvider):
+        async def generate_json(self, **kwargs):
+            stage = kwargs["stage"]
+            if stage == failure_stage and self.calls.count(stage) == 1:
+                self.calls.append(stage)
+                raise RuntimeError("private provider failure")
+            if stage == "ADAPT_SCENE":
+                self.adapt_payload = self.outputs[self.calls.count(stage)]
+            return await super().generate_json(**kwargs)
+
+    provider = MultiProvider()
+    provider.scenes = 2
+    provider.review = review
+    monkeypatch.setattr(single_scene_runner, "_default_provider_factory", lambda: provider)
+    # Deliberate repeated text: separate scene/line IDs must survive end to end.
+    pid, _ = upload(client, '林澈在巷口说：“你来了。”\n\n林澈走到门口，又说：“你来了。”')
+    rid = start(client, pid)
+    status = settled(client, rid)
+    assert provider.calls == ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE", "ATTRIBUTE_DIALOGUE"]
+    if failure_stage == "ATTRIBUTE_DIALOGUE":
+        assert status["status"] == "FAILED"
+        no_artifacts(rid)
+        return
+    assert status["status"] == ("WAITING_REVIEW" if review else "PENDING"), status
+    snapshot = client.get(f"/api/runs/{rid}/structure").json()
+    story = snapshot["structure"]
+    assert len(story["scenes"]) == len(story["dialogues"]) == 2
+    assert len({line["id"] for line in story["dialogues"]}) == 2
+    assert len({line["speaker_id"] for line in story["dialogues"]}) == 1
+    if review:
+        for index, line in enumerate(story["dialogues"]):
+            # Even after approving the first scene, the second blocks all ADAPT.
+            assert client.post(f"/api/runs/{rid}/resume").status_code == 409
+            snapshot = client.get(f"/api/runs/{rid}/structure").json()
+            accepted = client.post(f"/api/runs/{rid}/reviews/{line['id']}/accept", json={
+                "decision_id": f"decision:multi:{index}", "action": "CONFIRM",
+                "expected_structure_artifact_id": snapshot["artifact_id"],
+                "expected_speaker_id": line["speaker_id"],
+            })
+            assert accepted.status_code == 200, accepted.text
+        story = client.get(f"/api/runs/{rid}/structure").json()["structure"]
+    provider.outputs = [{
+        "source_scene_id": scene["id"], "blocks": [{
+            "block_type": "SCENE_HEADING", "text": "EXT. 巷口 - NIGHT",
+            "source_span_ids": scene["source_span_ids"], "transformation_type": "PARAPHRASE",
+        }, *[{
+            "block_type": "DIALOGUE", "line_id": line["id"], "speaker_id": line["speaker_id"],
+            "text": line["text"], "confidence": line["confidence"],
+            "source_span_ids": line["source_span_ids"], "transformation_type": "QUOTE",
+        } for line in story["dialogues"] if line["scene_id"] == scene["id"]]],
+    } for scene in story["scenes"]]
+    assert client.post(f"/api/runs/{rid}/resume").status_code == 202
+    final = settled(client, rid)
+    assert provider.calls[-2:] == ["ADAPT_SCENE", "ADAPT_SCENE"]
+    results = client.get(f"/api/runs/{rid}/results").json()
+    if failure_stage == "ADAPT_SCENE":
+        assert final["status"] == "FAILED", final
+        assert results["screenplay"] is None and results["rolebooks"] == []
+        assert results["validation"] is None
+        with get_session() as session:
+            assert all(a.type == "structure" for a in session.scalars(
+                select(Artifact).where(Artifact.project_id == pid)))
+        return
+    assert final["status"] == "COMPLETED", final
+    scenes = results["screenplay"]["content"]["scenes"]
+    assert [scene["source_scene_id"] for scene in scenes] == [s["id"] for s in story["scenes"]]
+    assert [b["line_id"] for s in scenes for b in s["blocks"] if b["block_type"] == "DIALOGUE"] == [
+        line["id"] for line in story["dialogues"]]
+    assert len(results["rolebooks"]) == 1
+    assert results["validation"]["content"]["passed"]
+    with get_session() as session:
+        assert load_run(session, rid).screenplay_artifact_id == results["screenplay"]["artifact_id"]
+
+
+def test_overlapping_analysis_stops_before_dialogue(env, monkeypatch):
+    client, _, _ = env
+
+    class OverlappingProvider(UploadProvider):
+        async def generate_json(self, **kwargs):
+            result = await super().generate_json(**kwargs)
+            if kwargs["stage"] == "EXTRACT_STRUCTURE":
+                result.scenes.append(result.scenes[0].model_copy(deep=True))
+            return result
+
+    provider = OverlappingProvider()
+    provider.review = False
+    monkeypatch.setattr(single_scene_runner, "_default_provider_factory", lambda: provider)
+    pid, _ = upload(client)
+    rid = start(client, pid)
+    status = settled(client, rid)
+    assert status["error"]["code"] == "VS1A_STRUCTURE_NORMALIZATION_FAILED"
     assert provider.calls == ["EXTRACT_STRUCTURE"]
     no_artifacts(rid)
 

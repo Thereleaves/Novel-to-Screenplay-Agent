@@ -1,0 +1,68 @@
+{
+  "status": "SCENE_PROGRESS_AND_EXPLICIT_INTERRUPTED_RUN_CLOSURE_IMPLEMENTED",
+  "baseline": "main@280281bd979e475075db50bc1f8303f88580bdee",
+  "implemented": {
+    "entrypoint": "packages.agent.multi_scene_plan.build_multi_scene_plan",
+    "orchestrator": "packages.agent.multi_scene_execution.execute_multi_scene",
+    "io": false,
+    "model_calls": "Planner zero; explicit orchestrator uses supplied Provider with one generation and at most one QUOTE repair per scene",
+    "publication": false,
+    "returns": "Plan plus READY_CANDIDATE only after all scenes and aggregate validation; failure has IDs/codes but no partial candidate",
+    "ready_meaning": "Structurally valid plan only; not semantic approval or permission to publish"
+  },
+  "first_iteration_policy": {
+    "input": "One exact persisted structure version and one source document; caller must verify project ownership in storage.",
+    "scene_order": "Source chapter/paragraph coordinates, not lexical scene IDs or supplied scene array order.",
+    "scene_boundaries": "Nonempty, disjoint paragraph ranges. Shared paragraphs or overlapping ranges are rejected, not silently split.",
+    "dialogue_order": "Retain canonical dialogue order within each scene; no text-based deduplication or automatic speaker inference.",
+    "characters": "Reuse global canonical IDs; require each character speaker in the scene cast.",
+    "review": "Any checkpoint pending ID, PENDING line or UNKNOWN speaker blocks the whole run before model calls.",
+    "execution_proposed": "Sequential scene execution; bounded per-scene QUOTE repair only, no automatic scene retries.",
+    "failure_proposed": "Stop on first failure; retain diagnostics but publish no partial new screenplay/rolebooks/report set.",
+    "publication_proposed": "Aggregate all verified scene candidates; recheck claim and structure version; publish one complete atomic result set.",
+    "completion_proposed": "COMPLETED only for the explicit input plan, never proof an entire novel has been processed."
+  },
+  "not_yet_implemented": [
+    "Durable per-scene candidate checkpoint and resume-from-next-scene",
+    "Automatic worker liveness detection or distributed leases",
+    "Natural long-chapter multi-scene quality and stress acceptance",
+    "Frontend multi-scene progress and failed-scene display",
+    "Windows multi-scene acceptance"
+  ],
+  "compatibility": {
+    "production_resume": "Upload analysis attributes every scene in one chapter; structure-level review still rejects before dialogue calls. Resume branches to strict multi-scene execution for valid non-overlapping structures; existing single-scene path retained.",
+    "shared_schema_and_openapi": "Unchanged",
+    "existing_artifacts": "Unchanged",
+    "no_automatic_merge": true
+  },
+  "next_batch": [
+    "Course presentation priority: improve entry to saved runs/results, clear UI workflow and portable pre-generated evidence.",
+    "Prepare Windows rehearsal and presentation materials; durable candidate storage and further production hardening are deferred by user decision."
+  ],
+  "offline_execution_verified": [
+    "Actual single-scene ADAPT/DERIVE/VERIFY reused with fake Provider.",
+    "Scene input snapshots captured before first await; global canonical IDs preserved.",
+    "Whole-run rolebooks re-derived instead of concatenating scene books, preserving scene_order.",
+    "First/later scene failure and aggregate error expose no partial candidate.",
+    "Later-scene pending review prevents every model call.",
+    "Each scene retains its own bounded QUOTE repair; cancellation propagates.",
+    "No database/file writes, HTTP changes, COMPLETED transition, or real-model acceptance in this batch."
+  ],
+  "storage_boundary": {
+    "entrypoint": "packages.storage.multi_scene_runtime.publish_multi_scene_candidate",
+    "trust": "Offline dataclass is untrusted; re-read persisted exact structure/source, verify project/format/claim, re-normalize every scene, re-derive rolebooks and recompute full validation.",
+    "atomic_writer": "Shared with existing single-scene publisher; stages exclusive files then commits artifact rows, report dependency and checkpoint in one transaction.",
+    "tests": "SQLite/files and fake-model candidates, not production HTTP",
+    "crash_limit": "No filesystem/database distributed transaction; abrupt process death can leave unreferenced files, as in the existing writer.",
+    "http_enabled": true
+  },
+  "runtime_policy": {
+    "claim": "Whole-run claim with owned checkpoint CAS advancement after each verified scene; fresh session checks before each scene, final CAS at publication. Never adopt an unrelated writer's checkpoint.",
+    "progress": "After verified scene n/N, max(previous, 0.35 + 0.60*n/N). All scenes verified means 95%, not completion; only aggregate publication yields 100%. Percentage survives cancellation/failure but is not a durable candidate or restart checkpoint.",
+    "failure": "FAILED without published artifacts; controlled detail stores failed scene, verified scene IDs and logical call count.",
+    "cancellation": "Conditional FAILED cleanup then propagation to async caller; terminal thread boundary consumes CancelledError after cleanup.",
+    "process_death": "RUNNING remains blocked from duplicate resume. Explicit offline operator tool can fence eligible ADAPT/RUNNING into FAILED after worker-stop acknowledgement and exact checkpoint SHA256. No auto-retry, partial publication, artifact deletion or in-place continuation.",
+    "model_usage": "Only fake Provider integration tests in this batch.",
+    "http_tests": ["success", "first-scene failure", "later-scene failure", "claim change stops next call", "cancellation", "orphan RUNNING no retry", "canonical later-scene review blocks all calls", "inter-scene progress has no partial results", "operator fence blocks late first/last scene"]
+  }
+}

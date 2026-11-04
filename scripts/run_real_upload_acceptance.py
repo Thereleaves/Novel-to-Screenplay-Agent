@@ -33,6 +33,7 @@ SAMPLES = {
     "sound_booth": SOURCE.parent / "sound_booth_20261103.txt",
     "repeated_reply": SOURCE.parent / "repeated_reply_20261103.txt",
     "written_quote": SOURCE.parent / "written_quote_20261103.txt",
+    "archive_courtyard": SOURCE.parent / "archive_courtyard_20261103.txt",
 }
 
 
@@ -70,14 +71,22 @@ def check_analysis(story: dict, expected: dict, *, after_review: bool = False) -
         if after_review else expected["spoken_lines"]
     wanted_unknown = [] if after_review else expected.get("unknown_lines", [])
     scenes = story["scenes"]
+    expected_scenes = expected.get("scenes")
+    location_time = (
+        len(scenes) == len(expected_scenes) and all(
+            scene["location"] == wanted["location"]
+            and scene["time_of_day"] == wanted["time_of_day"]
+            for scene, wanted in zip(scenes, expected_scenes, strict=True)
+        ) if expected_scenes is not None else all(
+            s["location"] == expected["location"] and s["time_of_day"] == expected["time_of_day"]
+            for s in scenes
+        )
+    )
     checks = {
         "scene_count": len(scenes) == expected["scene_count"],
         "characters": sorted(names.values()) == sorted(expected["characters"])
             and len(names) == len(story["characters"]),
-        "location_time": all(
-            s["location"] == expected["location"] and s["time_of_day"] == expected["time_of_day"]
-            for s in scenes
-        ),
+        "location_time": location_time,
         "spoken_text_and_speakers": spoken == wanted_spoken,
         "unknown_recall": [line["text"] for line in unknown] == wanted_unknown,
         "unknown_requires_review": all(
@@ -92,6 +101,22 @@ def check_analysis(story: dict, expected: dict, *, after_review: bool = False) -
         "no_extra_lines": len(lines) == len(wanted_spoken)
             + len(expected["inner_voice_lines"]) + len(wanted_unknown),
     }
+    if expected_scenes is not None:
+        # Flat recall is insufficient: the same lines can be assigned to wrong
+        # scenes and still pass. Bind each expected ordered line list to its scene.
+        checks["scene_line_assignment"] = len(scenes) == len(expected_scenes) and all(
+            [{"text": line["text"], "speaker": names.get(line["speaker_id"])}
+             for line in lines if line["scene_id"] == scene["id"]
+             and line["speaker_type"] == "CHARACTER"]
+            == (wanted.get("reviewed_spoken_lines", wanted["spoken_lines"])
+                if after_review else wanted["spoken_lines"])
+            for scene, wanted in zip(scenes, expected_scenes, strict=True)
+        )
+        checks["unique_scene_and_line_ids"] = (
+            len({s["id"] for s in scenes}) == len(scenes)
+            and len({line["id"] for line in lines}) == len(lines)
+            and all(line["scene_id"] in {s["id"] for s in scenes} for line in lines)
+        )
     return {"passed": all(checks.values()), "checks": checks,
             "scope": "Local original-sample oracle only; not generic production recall validation"}
 

@@ -1,0 +1,49 @@
+{
+  "status": "DESIGN_ONLY_NOT_IMPLEMENTED_DEFERRED_FOR_COURSE_PRESENTATION",
+  "priority_override": "User prioritizes a complete course demonstration over production hardening. Do not implement this design as the default next task.",
+  "decision": "Future continuation uses private verified-scene checkpoints and an explicitly created new run. Never reset an old FAILED run or treat progress as reusable output.",
+  "why": [
+    "Twelve-scene tests confirm whole-run atomic publication and safe failure, but current scene candidates exist only in memory.",
+    "Persisting just progress or verified scene IDs does not preserve content, input binding or validation evidence.",
+    "Keeping the failed/interrupted run terminal preserves provenance and distinguishes newly authorized paid work from historical attempts."
+  ],
+  "first_increment": {
+    "scope": "Persist verified scenes privately during ordinary execution and test crash windows. Do not enable continuation API or automatic startup recovery in that increment.",
+    "storage": "Separate internal journal table plus exclusive private checkpoint files under the project's data directory; no public Artifact rows, result pointers, exports or partial screenplay API responses.",
+    "record_fields_to_finalize_in_implementation": [
+      "origin_run_id and project_id", "scene_id and source order index", "structure_artifact_id and content SHA256",
+      "source artifact identity and normalized span content SHA256", "target format",
+      "exact scene input fingerprint including cast/dialogues/review decisions",
+      "prompt asset hashes and execution/normalization/validation compatibility version",
+      "private candidate path and content SHA256", "per-scene validation evidence",
+      "logical call accounting and repair usage", "journal schema version"
+    ],
+    "write_boundary": "Only after scene-level validation passes; stage an exclusive file, then commit its journal index and owned progress/claim advancement in one DB transaction. CAS loss must roll back indexes and clean only files created by that attempt.",
+    "read_boundary": "Untrusted persisted data: verify path/project/run ownership, hashes, current source/structure binding, schema and exact input coverage; re-normalize the canonical scene and revalidate it. A stored passed flag is insufficient.",
+    "compatibility": "Introduce additive internal storage only; old runs with no journal remain valid but have no reusable scenes. No changes to public results semantics."
+  },
+  "later_explicit_continuation": {
+    "authorization": "Separate explicit operator/user action after the origin job is stopped/fenced; no startup retry and no silent model calls.",
+    "new_run": "Allocate a new run ID and retain origin lineage without mutating the origin run. Rebuild the complete current plan and whole-run review gate before reusing any scene.",
+    "reuse_policy": "First version reuses only the verified contiguous prefix with exact source/structure/format/compatibility fingerprints. Any ambiguity rejects reuse; do not silently fall back to regeneration.",
+    "remaining_calls": "Disclose reusable and remaining scene counts before starting. Generate remaining scenes sequentially with existing per-scene repair bounds and claim checks.",
+    "publication": "Combine reused and freshly verified scenes, rederive global rolebooks, rerun aggregate validation and use the existing strict atomic publisher under the new run claim. No partial outputs.",
+    "schema_work_required": "Define the new-run continuation request, receipt, lineage and frontend cost/coverage explanation separately; none exists yet."
+  },
+  "required_failure_matrix": [
+    "Model response arrives but process dies before journal commit: result may be lost; never claim exactly-once billing.",
+    "Private file staged but journal transaction fails: no visible candidate; protect preexisting files.",
+    "Journal committed but process dies before next scene: fresh process can inspect valid prefix without model calls.",
+    "Missing/corrupt candidate, changed source/structure/review/format/prompt compatibility: reject reuse before Provider creation.",
+    "Two continuation requests race: unique ownership and CAS must prevent duplicate scene generation/publication.",
+    "Last scene or final publication fails: old and new runs remain isolated; no half result set.",
+    "Recovered aggregate has duplicate/missing/wrong-scene lines: strict publication rejects it.",
+    "Public result/export APIs never expose private journal content."
+  ],
+  "limits": [
+    "No automatic worker liveness detection or distributed lease is introduced by this design.",
+    "DB/filesystem crash atomicity is not guaranteed; unindexed private files may remain for a separate safe audit.",
+    "Raw scene checkpoints contain source-derived content and need the same access controls/retention as project artifacts.",
+    "This design does not enable actual resume-from-next-scene; current behavior remains explicit terminal closure only."
+  ]
+}

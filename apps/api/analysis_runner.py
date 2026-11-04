@@ -12,7 +12,9 @@ from pathlib import Path
 
 from apps.api import single_scene_runner
 from packages.agent import AgentError, AgentState, RunLifecycleStatus, VS1AExecutionError, run_vs1a
+from packages.agent.structure_review import StructureReviewSnapshot
 from packages.agent.validation import validate_evidence_integrity, validate_references
+from packages.agent.vs1a import continue_structure_analysis
 from packages.domain import CanonicalScreenplay, Phase, SourceSpan, Task
 from packages.storage.analysis import publish_analysis
 from packages.storage.db import get_session
@@ -31,10 +33,11 @@ _MESSAGES = {
 }
 
 
-def spawn_analysis_job(*, state: AgentState, data_dir: str) -> None:
+def spawn_analysis_job(*, state: AgentState, data_dir: str,
+                       review_snapshot: StructureReviewSnapshot | None = None) -> None:
     if state.run_id in _JOBS:
         raise RuntimeError("analysis already scheduled")
-    task = asyncio.create_task(_run_analysis(state, data_dir), name=f"analyze:{state.run_id}")
+    task = asyncio.create_task(_run_analysis(state, data_dir, review_snapshot), name=f"analyze:{state.run_id}")
     _JOBS[state.run_id] = (task, state)
 
     def release(done: asyncio.Task) -> None:
@@ -56,7 +59,7 @@ async def cancel_analysis_jobs() -> None:
     for _task, state in jobs:
         # Also covers cancellation before the coroutine's first instruction.
         # Completed or otherwise superseded checkpoints are protected by CAS.
-        mark_failed(state, "ANALYZE_CANCELLED", Task.EXTRACT_STRUCTURE)
+        mark_failed(state, "ANALYZE_CANCELLED", state.task or Task.EXTRACT_STRUCTURE)
 
 
 def mark_failed(state: AgentState, code: str, task: Task | None = None) -> None:
@@ -92,9 +95,10 @@ def _load_spans(state: AgentState) -> list[SourceSpan]:
     return spans
 
 
-async def _run_analysis(state: AgentState, data_dir: str) -> None:
+async def _run_analysis(state: AgentState, data_dir: str,
+                        review_snapshot: StructureReviewSnapshot | None = None) -> None:
     code = "ANALYZE_SOURCE_INVALID"
-    task = Task.EXTRACT_STRUCTURE
+    task = Task.ATTRIBUTE_DIALOGUE if review_snapshot is not None else Task.EXTRACT_STRUCTURE
     try:
         spans = _load_spans(state)
         if len({span.chapter_index for span in spans}) != 1:
@@ -103,14 +107,22 @@ async def _run_analysis(state: AgentState, data_dir: str) -> None:
         code = "ANALYZE_PROVIDER_UNAVAILABLE"
         provider = single_scene_runner._default_provider_factory()
         code = "ANALYZE_EXECUTION_FAILED"
-        result = await run_vs1a(
-            provider, spans, chapter_id=f"chapter:{state.project_id}:0001",
-            state=state, single_scene_only=True,
-        )
+        if review_snapshot is not None:
+            task = Task.ATTRIBUTE_DIALOGUE
+            if review_snapshot.source_spans != spans:
+                raise ValueError("review snapshot source mismatch")
+            result = await continue_structure_analysis(provider, review_snapshot, state=state)
+        else:
+            result = await run_vs1a(
+                provider, spans, chapter_id=f"chapter:{state.project_id}:0001",
+                state=state, pause_structure_review=True,
+            )
         structure = result.story_structure
         if structure is None:
             raise ValueError("analysis did not assemble a structure")
-        if set(result.pending_review_ids) - {line.id for line in structure.dialogues}:
+        if result.structure_review_snapshot is None and (
+            set(result.pending_review_ids) - {line.id for line in structure.dialogues}
+        ):
             mark_failed(state, "ANALYZE_STRUCTURE_REVIEW_UNSUPPORTED", task)
             return
         empty_script = CanonicalScreenplay(
@@ -136,6 +148,7 @@ async def _run_analysis(state: AgentState, data_dir: str) -> None:
         with get_session() as session:
             publish_analysis(
                 session, original=state, result=ready, structure=structure, data_dir=data_dir,
+                review_snapshot=result.structure_review_snapshot,
             )
     except asyncio.CancelledError:
         mark_failed(state, "ANALYZE_CANCELLED", task)

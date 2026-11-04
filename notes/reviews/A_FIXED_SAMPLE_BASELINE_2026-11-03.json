@@ -1,0 +1,876 @@
+{
+  "schema_version": "2.0",
+  "provider_calls": 0,
+  "scope": "Fixed authored samples; selected saved runs, not population accuracy or latest-code acceptance",
+  "selection": "Explicit directories; all attempts retained, no best-of selection",
+  "manifest": [
+    {
+      "sample": "rainy_archive",
+      "source_sha256": "b8b71eeb6305ea6244d1d71dd93834932320b7dc7f2783197a4639d0286ad18f",
+      "oracle_sha256": "696485ffcceaae9411c8cea5fc849e97f8c28c65a53b16c421ed81aa49fe5168",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "repair_shop",
+      "source_sha256": "c907cac1becf3ea4e9997e0be1d635b71e5ac2ec941867ee25900caad2b09f09",
+      "oracle_sha256": "db0c3406fc4be6ac941c48a4afdc8e7dd4adb8a08dc729c8641c6b3eb3514b6f",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "greenhouse",
+      "source_sha256": "49ea396da35de0787c23d608fa35b7b014861a678439393f895b3dacc17df79b",
+      "oracle_sha256": "50408b10e2941845c3a4e9dc203d07e92e6cc4e8d539ffffd3fa5ec2c4a12f47",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "packing_room",
+      "source_sha256": "62ee3de86b36c02fa4639f5abbabf457db6f2abc4efaaa633b7b72cd6f71ee5a",
+      "oracle_sha256": "257fe59d40bf236a622563d8265fa916ba49099222947430ca83305ddab87d8e",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "dark_archive",
+      "source_sha256": "790360b1da0fe75519c050f1e322f77c42a8f9e5ccffeac89481d9b8166ecb57",
+      "oracle_sha256": "b6f302d5e38f6d4d1f1709a4513987f25efdf0750070e8583d860ba8cf5444ee",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "dark_archive_browser",
+      "source_sha256": "f8e4593278462e9d7b1a7e55f4be25e9a8426a848d6ea4e105341ba5b945eea5",
+      "oracle_sha256": "dcef715063c4fcd4e5192c878e01ef2c43117d1b1d549a88b0df3391ac8c4d20",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "print_room",
+      "source_sha256": "e3eae15dd66485748f98e8231fd3119476c3cf4c5ff11cd92a5f465373e53c0d",
+      "oracle_sha256": "d198f686803601550b61281d5e3aa99e538f109aea33eab8d63b01c73b1f14f6",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "sound_booth",
+      "source_sha256": "32f76868ca2863ecdbd7807a9c4845f348d0a4fe26ea35d726fd5c39f9b4c697",
+      "oracle_sha256": "f0575300faa4fe893a74b18f43643fed6a53385d7bc42937d9a9f45b7420599e",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "repeated_reply",
+      "source_sha256": "a34aaf4190b5051505dcf5e64e121565f96ad88b23fbe3d5a07791c3bcd28338",
+      "oracle_sha256": "5ef86185f9e15926b6c992f0587248a05bec2e344f620ef10e09a8d86520b768",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "written_quote",
+      "source_sha256": "5af05469a43f9f7665ccb723e1c8504c34161197109811964bec096f3e7b64a9",
+      "oracle_sha256": "c85846617aee2ecd3372f2a5b25c40beb977c6d75abbd104ee717a60204b9160",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    },
+    {
+      "sample": "archive_courtyard",
+      "source_sha256": "d1e19282e32ef45e7cb86156ab4fd0969f77a346c765a57b70dadda5a831a1b2",
+      "oracle_sha256": "6b33da6adc03fbb070c7610b498a885a96d78e3cd987872c0de1e91b04516444",
+      "selected_run_count": 1,
+      "valid_analysis_count": 1,
+      "valid_generation_count": 1
+    }
+  ],
+  "runs": [
+    {
+      "directory": "data/real_acceptance/single-scene-ke3h6q7a",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "rainy_archive",
+      "run_id": "run:proj_be242d8aeddf:04dc4e4d861d4915b4e2ffff1edf8453",
+      "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "c6548dd846b2fbd97b826867883c80c0ec5fec9bcb3948642e9b00c63bfe92d0",
+        "analyze-status.json": "4396731fed05952f44e75c4e03f48ffa87ac4cfd8ea838a3f440db2414c083fb",
+        "analyze-structure.json": "696624127b89974cbb78211ef277b524208db444fa71bffc54fc9a0eb2f69f00",
+        "resume-status.json": "75d83ccd09d3b359bdfdc43299a40f0e5bf5e1c6e85813ce04fa98689c06a097",
+        "resume-results.json": "2ac3d1fdce73a74e6f91677a10299bfaaf6f04e2d7edd61f422a24cf837eb470",
+        "resume-structure.json": "0c7818a282ac9a9e34a8116d74bbce8ad1dd3a30410c84f5265e7197852f5b3f",
+        "source.json": "a5604dc9539b5ecdcfc27645336b74c62e597e7791b0233f8e1175dcb0bb98ad",
+        "projects/proj_be242d8aeddf/source/v001_spans.json": "914863a1164bc39cd2387293a9b92cc3986e9564484a67097877bb8b8ea8ce01"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-2aieo26t",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "repair_shop",
+      "run_id": "run:proj_56ba0c8c7350:45770149a97f4578b09f0eae1bb2bc6f",
+      "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "8d698c90713c2d2cf813090903e1bc205f47c4d09ac990c0989d5be680b570b5",
+        "analyze-status.json": "f08e31778ca060aec7beccb38cba782cf66a48b1c080e63f437f0d744856b6b0",
+        "analyze-structure.json": "6630460255388c37e5e24545e1c0c3eb82d5c033a4d5ce2b0bea54bbe70d9c3a",
+        "resume-status.json": "85cab67b89af88166537057257f827b2688528d25952844e1cf3ac0ec8af57a6",
+        "resume-results.json": "312484bcc00fa3305fe6aeb4c10ab8bbfb9e891f685312a0ca237e23348001fb",
+        "resume-structure.json": "9b3d273bbe9b972c6f03f08d61b4f565493bc4f814b4f478a64740b2f2ceaeb6",
+        "source.json": "21c7bcc64779fab8e817357db6d148ab181ce0d441c1f00db3b3ec14bcc5eb34",
+        "projects/proj_56ba0c8c7350/source/v001_spans.json": "ffb9a51f51e7ea9da0ccec0088358879836d6cdbfd5d55bbcfed6c25bf9cea7e"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-goxf4o0q",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "greenhouse",
+      "run_id": "run:proj_844e6898fbd2:9f27d476c5a34ad09221c2caf69b6a3f",
+      "code_sha": "c7698c4f647b95102aee70c12a344c2fb8d6df68",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "0bdf2190d7a1a9b000beac3abef6f4927da8a640e1e986cbed86c2c0b68706e5",
+        "analyze-status.json": "8458b1860c91335cf02306e51d113fe62c0f52168940dadce8c5bec796d7796e",
+        "analyze-structure.json": "3100ed04b5f2fe7c7ff0a987a9934ca6216ef8851f421801543353ee1b60ea83",
+        "resume-status.json": "6575dd0660d2f39b52b9da9852b396b7264ae43a8caf6397aebeed1c16d75fa3",
+        "resume-results.json": "c1fbfbcceff93ffcb6b6aa20c76052fc3bcd5e1bea7f01db02a39ad6be765186",
+        "resume-structure.json": "a417ad5e9fa4cb53d925d0df55bc5622c7ffe28a484c8bd2d611504dd8a130cf",
+        "source.json": "c59171bab1b020d979a64a92835ccc7ce1fa9da5e21009d5ceb0906e10567f79",
+        "projects/proj_844e6898fbd2/source/v001_spans.json": "d8be43568827363990c48b4444104f77212f9e2177e8b2798bbf9115e4b8d976"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-jwomhz55",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "packing_room",
+      "run_id": "run:proj_aebc3f6bb810:648998b683484558b0a22f49d2e1e00c",
+      "code_sha": "a717d40e77b4fb9ea3827748b48f1119449e2975",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "a463775d646f94761e36fb45f8e3df0de08cbd6f4406f2357e9a907ebe46033b",
+        "analyze-status.json": "c1fd84d1917237ccee79f01b6a10179d5c1223f24bf73ccd36fefb2021059d21",
+        "analyze-structure.json": "bf5823e6b9573feabf551f374f48173e9f84a1a444662d5472f84489fb8e08b7",
+        "resume-status.json": "167e8696fc8eb69288dacda000eabc414b0d0cd352b5d41695fbd2577a69b978",
+        "resume-results.json": "cd9f1ff3629a6c115bd8c1fff7b49c589786d3c25d5c27178f80504fa8783aa1",
+        "resume-structure.json": "cd3160a1f7b094efba8fbbefbac77ab7f9f2b092ad4957c354d37edc04b0d4e6",
+        "source.json": "c83111e174728055452fe564b1cd89244491c684d241db4cbc27ee3fa4470d6a",
+        "projects/proj_aebc3f6bb810/source/v001_spans.json": "70a6b0231498158ee4a4f7e04970fdfcb5ffb9d0bc84119cac6ae57c77f64027"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-8o80ebfo",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "dark_archive",
+      "run_id": "run:proj_3f9f43bd9b9d:962e8bc8df70453a87d3a113dae3b048",
+      "code_sha": "d77a01b38e9dfef357ac41f8da2ad31c67959501",
+      "analysis_status": "WAITING_REVIEW",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "3d46b17a1148a1ba9479a62596cedd1fef1698f2382860dfa7b42af0aa6cdb52",
+        "analyze-status.json": "82b649d007111c9f7bc5cd9943ae0bd89c204e39a7e451279af9f73153de701e",
+        "analyze-structure.json": "90d7a4e1a9e77687d2bd75a71ad12f29b8370f1016ed1cc2a3634b3261c53afb",
+        "resume-status.json": "7a0b2d3eee7e81be3f89f183cd7cc4dc6ee0caa3ed5d6b14e148ae58cc7b1a99",
+        "resume-results.json": "07dbfae0ba1b4025c1bc3ae74b0bd979e483630b8f8528c2c0cd5b50c606c1e7",
+        "resume-structure.json": "c42c77b9efb32cb099bde00287ec866ef0f6a45de17d15f0dcf28ee7eecb127c",
+        "source.json": "a7c83498bdd46ac10446228e096d28537e0a9bf0664d5c402257a06338586d80",
+        "projects/proj_3f9f43bd9b9d/source/v001_spans.json": "471d95b60a35d6d00bae520c93146e6f4b55323c93b3a7185133dec6de6e99be"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/fixed_sample_exports/browser-upload-kw52b2ex-20261103",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "dark_archive_browser",
+      "run_id": "run:proj_06bba2a9d5b3:98ebec9c94b044cbae165c7a20dfd3a0",
+      "code_sha": null,
+      "analysis_status": "WAITING_REVIEW",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "404d09157ef46503c58c1ba2d30b5e2c0ee5310e109e59a47a4224d44a37171a",
+        "analyze-status.json": "a1cc23c959e41346079bf314f33fa8dd9f55c6a8e157db58b40d565ade73d02f",
+        "analyze-structure.json": "16fb96d2f971dad8fcce44eb015b93e5b6810b4d23b05adf43a5f1610e098fe4",
+        "resume-status.json": "2c1c8dc177180243183ff8725c61433dcfaf3332eb75bdfd90b9ef0f7e028f93",
+        "resume-results.json": "70b7a873ddecaf00fcd23da4cac0b12107ba15ef9ca6a28c62fa91ee6ba46b94",
+        "resume-structure.json": "f7ad7c76e32fee758fb4adeed0f1fa146869f72c7a8eec49eff928f010e1dfa3",
+        "source.json": "61c6e75789f05b094fd69db2afb4a4f8a9a951c8ed92577af12f9dc93571e279",
+        "projects/proj_06bba2a9d5b3/source/v001_spans.json": "17c8ece64f02e80c3e18dd46d7940590be6b1b9f5758d3f56e16fa7cf65b8e79"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-tir43zm4",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "print_room",
+      "run_id": "run:proj_c754e74a4f02:f21016e1736f47e69765764269f3f5b8",
+      "code_sha": "c0808d14126beed56aca670193503345eeb31859",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "02fdca5926b234d9af0c8233276c3b121c1461dd932b34b79dbc0a7358ac2376",
+        "analyze-status.json": "5859ffbf444f9fdc962c78f2ebe93de259bced12489dcffee8a370c774a5409d",
+        "analyze-structure.json": "b35b813840dc686b185471b09619841999f7490cafdf01505ba817f25bcf0c92",
+        "resume-status.json": "a592ccf2626253bd1775221d3fe83ce61178d55ee138e7f2645c4edea6cb140f",
+        "resume-results.json": "3924fc52240622cdc55e4ab337796a6b41e0915f36392672f35e3de69da37cfc",
+        "resume-structure.json": "5ac010507b3222dc1b2156059e54e2bcc71aaee30b185a4e17b03cc1634f284c",
+        "source.json": "18abb5534f62ffdfc3c9ffee751088c81659479034775486b34a08e8cc28ef1f",
+        "projects/proj_c754e74a4f02/source/v001_spans.json": "3c9beedb14d1f5e922ff7ba3170c8ecbd584d324c920876b0acf7a4beac6119f"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-073fc9xy",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "sound_booth",
+      "run_id": "run:proj_e639fddc0c37:0d59941950ab438fbdef2e2b12b61ae9",
+      "code_sha": "63dd75630c2d9e213bedb063986f3af6001a20d0",
+      "analysis_status": "WAITING_REVIEW",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "1b6ac0cd91b8d508d70af993dc0d2616834e7770c7376dc6ace1be50ae340a92",
+        "analyze-status.json": "d4c0425b1bbdc09ef89577bc5a4ec3a1314e35873479aa9e30ea2620a385acf5",
+        "analyze-structure.json": "5b2d80068191a335852b029222f4cfb2b5ce2a09a8a4c4fcf4c2fb16639c02d2",
+        "resume-status.json": "01bcb45033b5494a47cfc7b27e3f6452ebef8cb160e6b03723e3b08a188f6640",
+        "resume-results.json": "70e7c849e778f87b6593c7218773c670c38c2b8b2f8818e0432a7523d6e08e42",
+        "resume-structure.json": "c1a6774530e825786bc9a603f317cf920dde8c40611d7f0c6007a919a9a658d8",
+        "source.json": "245ac148ed150c4b7c7ddf94de848396299d8e256497b5617865e756950b90e9",
+        "projects/proj_e639fddc0c37/source/v001_spans.json": "9299217deba7d13b43308194907456a51eee9fbcd9bb08a79172ed1ce3be2b0f"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-wwhdz0gy",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "repeated_reply",
+      "run_id": "run:proj_28b975ffc6b9:52cfda1208ce49bb84b47b6273a2bafe",
+      "code_sha": "f3abf4afb7523f778d6b941faa08381c96ab1a36",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "ca5643ce0b7ad19965b2546dc92974b899b562402199bb4881706da5a63e3bec",
+        "analyze-status.json": "6cb6bddead82c0d1fa56c79a0c8f8071b44e43cd84d33a31345988708f82f2be",
+        "analyze-structure.json": "4cfe2e37efdf698440af8d0e2aa3613ba7cc216c3a8163fe303d7d8a0737182c",
+        "resume-status.json": "5f645dccedd8f41499013db77b1407b8d5c0e6334017df32e587f6f9db90e288",
+        "resume-results.json": "063cba1f1f8742af750b81be4d8217d6986f967e3df9e3a3f0875ca1aaabaff0",
+        "resume-structure.json": "306d3370732f8cee175d49435a32f30c15800f0f3974db377ff0e86aa64b24b7",
+        "source.json": "84751bfb6376318e19b1c64304b9cd5e0261f2ec6c77f83b3d621198a3dec4f8",
+        "projects/proj_28b975ffc6b9/source/v001_spans.json": "bbbddeed09d14aa26cab069ac139484fff954af2afa8d5ac925d7d4cc74bc86b"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-pqz1041q",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "written_quote",
+      "run_id": "run:proj_b7b4ad2d5599:0d2651355f8a488194dceff669295d74",
+      "code_sha": "f3abf4afb7523f778d6b941faa08381c96ab1a36",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "1908a0269ff2d52bbc1f6519183223ef3558a867200bf6325919e2a2416d805f",
+        "analyze-status.json": "c36549ad4164b82834963d317e206591c5d27270876f5539ab17a84190b942fb",
+        "analyze-structure.json": "6300ed6bef0e133d328c196a579b34bd813512c01e081902a0ccfd195b42d55f",
+        "resume-status.json": "53b3b2306e0a12f459ce24cb707613e73d05e4f1a6522c63c6959650f2ee9f06",
+        "resume-results.json": "d7996299cac43c136fcad653658772c7df3606ba6631410f4e018c50486aabfa",
+        "resume-structure.json": "63649c5303f18299564a0d16272c21e31e5eb88987fa33608c257798df5a4436",
+        "source.json": "3d4a854a7348cf9bf081eb99a2ec8dfc696c72081fbc17e8e474c60e0b4a9e8d",
+        "projects/proj_b7b4ad2d5599/source/v001_spans.json": "581453fd272a75c8151f428cfef07c44a39d1a57793f028f2454aba7ad610fcd"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    },
+    {
+      "directory": "data/real_acceptance/single-scene-e8v_qd0m",
+      "status": "PASS",
+      "human_quality": "NOT_REVIEWED",
+      "generation": {
+        "status": "PASS",
+        "checks": {
+          "ready": true,
+          "project": true,
+          "artifact_pointer": true,
+          "artifact_types": true,
+          "saved_validation": true,
+          "reviewed_analysis_oracle": true,
+          "scene_order": true,
+          "exact_dialogue_occurrences": true,
+          "all_rolebooks_present": true,
+          "all_bound_input_lines": true,
+          "references": true,
+          "evidence": true,
+          "rolebook_consistency": true,
+          "source_order": true
+        },
+        "scope": "Current deterministic checks on historical outputs; semantic quality needs review",
+        "saved_issue_codes": [
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          },
+          {
+            "code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING"
+          },
+          {
+            "code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO"
+          }
+        ],
+        "current_issue_codes": {
+          "source_order": [
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            },
+            {
+              "code": "SOURCE_ORDER_PARTIAL",
+              "severity": "WARNING"
+            },
+            {
+              "code": "SOURCE_ORDER_SCOPE_LIMITED",
+              "severity": "INFO"
+            }
+          ]
+        }
+      },
+      "sample": "archive_courtyard",
+      "run_id": "run:proj_d45b26dfba34:d63be689f5a8477f86089d25aa65fda5",
+      "code_sha": "d9c4683ff64cd2174838dc5b6fcfc1cbdb1013bb",
+      "analysis_status": "PENDING",
+      "scope": "Pre-review structure/attribution oracle only; not screenplay quality",
+      "analysis_result": "PASS",
+      "input_sha256": {
+        "identity.json": "66a6a79787a9465feff65f6ca5f18b514d9ecc59da54a2a6d5f869b0b19a1688",
+        "analyze-status.json": "172ee533f57e7c3967b8e000f6d50c1b0f2f7052e5f531e0f50e1ecd3c4c4c39",
+        "analyze-structure.json": "f65db87c5b09cb379f8eba74ee8813650c5bda98002715eb7e6bf191fc2111b7",
+        "resume-status.json": "69cccfd24eeffbdc4765595c4448424668467099f0498e8a359c8f05ec978624",
+        "resume-results.json": "c387b2d41c973b9087eda94949d1dceb48207b5fdc5e2def8e83c906ca596c54",
+        "resume-structure.json": "4ffc531155785448bc051eff0eab0a8db73d1efbd27779ea9880801dc412a37e",
+        "source.json": "de09495d667a7a7941923a98222a908a4004a0c64662d60e8a2335ea66115049",
+        "projects/proj_d45b26dfba34/source/v001_spans.json": "242de3b8b1696f94915f4209a00ffcce0fafb4166fbf03375645f5c22e5845f9"
+      },
+      "inputs_unchanged": true,
+      "failed_analysis_checks": []
+    }
+  ],
+  "missing_samples": [],
+  "generation_missing_samples": [],
+  "counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "ANALYSIS_FAILED": 0,
+    "INVALID_EVIDENCE": 0,
+    "GENERATION_FAILED": 0,
+    "INCOMPLETE": 0,
+    "NOT_RUN": 0
+  },
+  "analysis_counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "ANALYSIS_FAILED": 0,
+    "INVALID_EVIDENCE": 0
+  },
+  "generation_counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "GENERATION_FAILED": 0,
+    "INCOMPLETE": 0,
+    "NOT_RUN": 0,
+    "NOT_EVALUATED": 0,
+    "INVALID_EVIDENCE": 0
+  },
+  "human_review_required": [
+    "plot fidelity",
+    "actable dialogue",
+    "inner voice presentation",
+    "speaker cues and redundant actions",
+    "cross-scene continuity"
+  ],
+  "date": "2026-11-03",
+  "verdict": "PASS_CURRENT_DETERMINISTIC_REPLAY_ON_11_HISTORICAL_FIXTURES",
+  "selection_file": "notes/fixtures/fixed_sample_baseline_20261103.json",
+  "all_attempts_report": "A_FIXED_SAMPLE_EVALUATION_2026-11-03.json",
+  "content_read_through": "A_FIXED_SAMPLE_CONTENT_REVIEW_2026-11-03.json",
+  "human_signoff": "PENDING",
+  "sample_independence": "11 authored fixtures; dark_archive_browser expands dark_archive and is not an independent plot",
+  "all_read_inputs_unchanged": true,
+  "evaluator_sha256": "6f1de086401d88690c163fbf7da54e1565116c97c8ac422fab98828cdf74441b",
+  "validator_sha256": {
+    "packages/agent/validation/__init__.py": "ca3d06f4104a990f335b4ebe6123c3b4aa67cfa68092dfcdb6a7dfa164a7dadb",
+    "packages/agent/validation/rolebooks.py": "01bc10b762d9b249711b70156859fef6c5ddc3dd27b4654a7f329aa50a4ca567",
+    "packages/agent/validation/source_order.py": "558bea33b2b2b43946ca7f7f036cd1122e3f37c362ad5d3458fd1553fec7d3f4",
+    "packages/agent/validation/validators.py": "ff53a9a8b1068c6058dc4291007d6c04c25b1b3d7479f8716df25a37bce80cdf"
+  },
+  "new_model_calls": 0,
+  "browser_export": "data/fixed_sample_exports/browser-upload-kw52b2ex-20261103/export-provenance.json",
+  "verification": {
+    "python_full_suite": "960 passed, 16 skipped; one existing Starlette deprecation warning",
+    "focused_evaluation_suite": "23 passed",
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "baseline_cli_exit": 0,
+    "post_test_original_evidence_hash_check": "passed for both frozen reports and browser original DB/files",
+    "web": "Not rerun in this batch; no Web changes. Previous batch: 244 passed and dev/built Chromium DOCX downloads passed.",
+    "publication": "Local changes only; no commit, push, merge or remote CI verification in this batch"
+  }
+}

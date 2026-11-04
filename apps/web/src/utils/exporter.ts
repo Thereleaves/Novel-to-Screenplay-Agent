@@ -289,7 +289,7 @@ export function exportJSON(
 function getMimeAndExt(format: ExportFormat): { mime: string; ext: string } {
   switch (format) {
     case 'docx':
-      return { mime: 'application/msword', ext: 'doc' }
+      return { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: 'docx' }
     case 'markdown':
       return { mime: 'text/markdown', ext: 'md' }
     case 'json':
@@ -297,14 +297,15 @@ function getMimeAndExt(format: ExportFormat): { mime: string; ext: string } {
   }
 }
 
-export function downloadFile(content: string, filename: string, format: ExportFormat): void {
+export function downloadFile(content: string | Blob, filename: string, format: ExportFormat): void {
+  if (format === 'docx' && typeof content === 'string') throw new Error('Word 下载必须使用原生 DOCX 文件')
   const { mime, ext } = getMimeAndExt(format)
   // Windows-safe basename; never let source names create paths or hidden extensions.
   // eslint-disable-next-line no-control-regex -- strip forbidden filename control characters
   const safe = filename.replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, '_').slice(0, 180).replace(/[ .]+$/g, '') || 'export'
   const base = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(safe) ? `export_${safe}` : safe
   const fullFilename = base.endsWith(`.${ext}`) ? base : `${base}.${ext}`
-  const blob = new Blob([content], { type: `${mime};charset=utf-8` })
+  const blob = new Blob([content], { type: format === 'docx' ? mime : `${mime};charset=utf-8` })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

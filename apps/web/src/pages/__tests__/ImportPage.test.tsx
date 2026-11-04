@@ -125,6 +125,22 @@ describe('ImportPage: file import behaviour', () => {
     cleanup()
   })
 
+  it('fills the frozen two-scene sample without upload or model dispatch', async () => {
+    render(<ImportPage />)
+    fireEvent.click(screen.getByRole('button', { name: '填入双场样例' }))
+    const value = (screen.getByPlaceholderText('在此粘贴小说文本…') as HTMLTextAreaElement).value
+    expect(value).toContain('白天，档案室里只有林澈和苏晚')
+    expect(value).toContain('当晚，林澈和苏晚在庭院见面')
+    expect(mocks.uploadSource).not.toHaveBeenCalled()
+    expect(mocks.startRun).not.toHaveBeenCalled()
+    expect(screen.queryByText('不足 3,000 汉字')).not.toBeInTheDocument()
+    clickAnalyze()
+    await waitFor(() => expect(mocks.uploadSource).toHaveBeenCalledTimes(1))
+    expect(mocks.uploadSource.mock.calls[0][0]).toMatchObject({
+      text: value, filename: 'archive_courtyard_20261103.txt',
+    })
+  })
+
   it('uploads a valid TXT as raw File after client-side preview', async () => {
     const novelText = '第一章\n' + '小说的正文内容。'.repeat(400)
     render(<ImportPage />)

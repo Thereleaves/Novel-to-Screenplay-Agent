@@ -1,0 +1,34 @@
+{
+  "scope": "Complete the minimal structure-review workflow before further presentation work",
+  "implemented": [
+    "Production analysis pauses after EXTRACT when structure review is needed; no dialogue or ADAPT call occurs yet",
+    "Private raw/source snapshot is bound to the exact canonical structure via ArtifactDependency",
+    "Alias ownership decisions and low-confidence character/scene confirmations preserve source, IDs and original confidence",
+    "Decision receipt, versioned snapshot, canonical structure and checkpoint commit together with CAS",
+    "Full request fingerprint prevents conflicting decision-ID reuse; exact retries replay the original receipt",
+    "Explicit continue claims once and attributes dialogue from the reviewed structure without rerunning EXTRACT",
+    "Frontend supports original evidence, candidate selection, confirmation, refresh recovery and explicit continue",
+    "Missing-result messages distinguish no selected run, review, running, failed and missing completed artifacts"
+  ],
+  "verification": {
+    "python": "937 passed, 16 skipped",
+    "web_unit": "239 passed across 20 files",
+    "web_static": "ESLint and TypeScript/Vite build passed",
+    "python_static": "Repository-wide Ruff and git diff --check passed",
+    "browser": "2 Chromium tests passed: alias conflict and low-confidence review through reload, attribution, ADAPT, persisted screenplay/rolebook/validation and project reentry",
+    "browser_backend": "Real FastAPI/SQLite/files/background runtime; TEST_ONLY fake Provider, no real model calls",
+    "browser_evidence": "data/structure-review-acceptance/run-SN9NNV",
+    "earlier_attempt": "run-OZ50g4 failed because an exact accessible-name selector omitted the Save icon label; corrected the selector, retained evidence, no product bypass",
+    "safety_tests": ["Stale version", "Same ID different payload", "Exact receipt replay", "Commit failure rollback", "Existing orphan file preserved", "CAS conflict", "Cross-run/source/project snapshot rejection", "Dispatch failure", "Dialogue failure with no screenplay or rolebooks", "Late frontend response after run switch", "Lost-response retry retains decision ID"],
+    "remote_ci": "Not checked",
+    "known_warnings": ["Starlette deprecation", "Ant Design/jsdom test warnings", "Vite bundle size"]
+  },
+  "remaining_limits": [
+    "Unknown entity creation, canonical-name collisions and entity merging are explicitly blocked, not silently confirmed",
+    "No real-model quality claim for the new alias-review scenario",
+    "No Windows verification in this batch",
+    "No native DOCX yet; fixed-sample quality evaluation remains a next task",
+    "No production crash recovery or durable task queue"
+  ],
+  "delivery": "Local feature-branch changes; not pushed or merged in this batch; no business database or secret modified"
+}

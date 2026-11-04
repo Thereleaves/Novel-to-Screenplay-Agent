@@ -5,7 +5,7 @@ import {
 } from 'antd'
 import {
   ApartmentOutlined, TeamOutlined, MessageOutlined, WarningOutlined,
-  MergeOutlined, ForkOutlined, SaveOutlined, CheckCircleOutlined,
+  SaveOutlined, CheckCircleOutlined,
   ExclamationCircleOutlined, ReloadOutlined, CheckOutlined, SwapOutlined,
   FileTextOutlined,
 } from '@ant-design/icons'
@@ -13,6 +13,7 @@ import { useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import ConfidenceBadge from '@/components/ConfidenceBadge'
 import EvidenceLevelTag from '@/components/EvidenceLevelTag'
+import StructureReviewPanel from '@/components/StructureReviewPanel'
 import type { CharacterVM, DialogueLineVM, StructureVM } from '@/types/viewModels'
 import type { ReviewItemVM } from '@/types/viewModels'
 import { ApiError, USE_MOCK_API } from '@/api/client'
@@ -326,8 +327,8 @@ export default function StructureConfirm() {
       <div className="page-container" style={{ paddingTop: 80 }}>
         <Result
           status="info"
-          title="该功能暂未接通后端"
-          subTitle="结构分析功能正在开发中，敬请期待"
+          title="当前暂无可确认的结构"
+          subTitle="请从项目首页打开已有运行，或导入文本开始分析。"
         />
       </div>
     )
@@ -346,8 +347,6 @@ export default function StructureConfirm() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 className="page-title" style={{ margin: 0 }}>结构确认</h1>
         <Space>
-          <Button disabled title="场景编辑尚未接入后端" icon={<MergeOutlined />}>合并场景</Button>
-          <Button disabled title="场景编辑尚未接入后端" icon={<ForkOutlined />}>拆分场景</Button>
           <Button
             type="primary"
             icon={<SaveOutlined />}
@@ -359,6 +358,10 @@ export default function StructureConfirm() {
           </Button>
         </Space>
       </div>
+
+      {currentRun && currentRun.projectId === projectId && currentRun.phase === 'REVIEW' &&
+        currentRun.task === 'EXTRACT_STRUCTURE' && currentRun.status !== 'FAILED' &&
+        <StructureReviewPanel key={currentRun.runId} runId={currentRun.runId} />}
 
       <Row gutter={16}>
         <Col xs={24} md={8}>

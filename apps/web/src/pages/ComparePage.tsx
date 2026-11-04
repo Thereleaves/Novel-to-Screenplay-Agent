@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { resultAvailability } from '@/utils/resultAvailability'
 import { Card, Row, Col, Typography, Space, Tag, Empty, Tooltip, Alert, Button, Spin, message, Result } from 'antd'
 import {
   LinkOutlined, FileTextOutlined, EditOutlined,
@@ -108,8 +109,8 @@ export default function ComparePage() {
       <div className="page-container" style={{ paddingTop: 80 }}>
         <Result
           status="info"
-          title="该功能暂未接通后端"
-          subTitle="原文对照与验证功能正在开发中，敬请期待"
+          title="当前暂无可对照的结果"
+          subTitle={resultAvailability(currentRun?.projectId === projectId ? currentRun : null)}
         />
       </div>
     )
@@ -118,7 +119,8 @@ export default function ComparePage() {
   if (error || runtimeError || !screenplay || !characters || characters.length === 0) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Empty description={error || runtimeError || '剧本尚未就绪，请先完成复核并继续生成'} />
+        <Empty description={currentRun?.projectId === projectId && currentRun?.status === 'FAILED' ? resultAvailability(currentRun)
+          : error || runtimeError || resultAvailability(currentRun?.projectId === projectId ? currentRun : null)} />
       </div>
     )
   }

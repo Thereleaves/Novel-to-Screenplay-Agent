@@ -21,6 +21,7 @@ export interface ProjectVM {
   targetFormat: string
   status: ProjectStatusVM
   currentVersion: number
+  latestRunId?: string
   createdAt?: string
   updatedAt?: string
 }
@@ -32,6 +33,9 @@ export type ProjectStatusVM =
   | 'review_required'
   | 'screenplay_ready'
   | 'exported'
+  | 'running'
+  | 'pending'
+  | 'failed'
 
 /* ─── Source upload ─────────────────────────────────────────────────────── */
 

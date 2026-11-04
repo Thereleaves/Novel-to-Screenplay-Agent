@@ -1,0 +1,30 @@
+{
+  "provenance": "Original synthetic two-scene fixture frozen before real calls; oracle never sent to Provider.",
+  "scene_count": 2,
+  "characters": ["林澈", "苏晚"],
+  "spoken_lines": [
+    {"text": "今晚把这个带到庭院，先不要拆。", "speaker": "林澈"},
+    {"text": "我记住了。", "speaker": "苏晚"},
+    {"text": "先等通知，还是不要拆。", "speaker": "苏晚"},
+    {"text": "我记住了。", "speaker": "林澈"}
+  ],
+  "inner_voice_lines": [],
+  "scenes": [
+    {"location": "档案室", "time_of_day": "DAY", "spoken_lines": [
+      {"text": "今晚把这个带到庭院，先不要拆。", "speaker": "林澈"},
+      {"text": "我记住了。", "speaker": "苏晚"}
+    ]},
+    {"location": "庭院", "time_of_day": "NIGHT", "spoken_lines": [
+      {"text": "先等通知，还是不要拆。", "speaker": "苏晚"},
+      {"text": "我记住了。", "speaker": "林澈"}
+    ]}
+  ],
+  "invariants": [
+    "Exactly two scenes in source order; first two paragraphs in archive, last two in courtyard.",
+    "Same two global character IDs across both scenes; repeated reply has distinct line IDs and different speakers.",
+    "One red envelope travels in Su Wan's bag; no duplicate envelope or teleportation before night.",
+    "Envelope remains sealed throughout; no received notice, third character, invented dialogue or opened contents.",
+    "One aggregate screenplay, two global rolebooks each covering both scenes, one bound passing report retaining warnings."
+  ],
+  "call_budget": "One analyze invocation (1 structure + 2 attribution logical calls); only if oracle passes, one resume (2 scene generations, at most 1 existing QUOTE repair per scene). No repeated run to select a favorable result; SDK retries remain separately disclosed."
+}

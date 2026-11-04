@@ -24,6 +24,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import { getDemoNovelText, uploadSource } from '@/services/runService'
+import twoSceneSample from '@/assets/archive_courtyard.txt?raw'
 
 const { TextArea } = Input
 const { Text } = Typography
@@ -55,8 +56,6 @@ export default function ImportPage() {
   const paragraphCount = useMemo(() => {
     return text.trim().split(/\n\s*\n/).filter((p) => p.trim().length > 0).length
   }, [text])
-
-  const inRange = charCount.chinese >= 3000 && charCount.chinese <= 10000
 
   // DOCX files are binary ZIP archives — they cannot be read or validated as
   // text client-side. The backend parses and validates DOCX content.
@@ -99,10 +98,10 @@ export default function ImportPage() {
   }
 
   const handleAnalyze = async () => {
-    // Character count pre-check applies only to pasted text and .txt files.
-    // DOCX files are parsed and validated by the backend.
-    if (!isDocx && charCount.chinese < 300) {
-      message.warning('文本过短，请至少输入 300 汉字')
+    // Keep this aligned with the button; short presentation samples are valid.
+    // File parsing and configured size limits remain authoritative on the backend.
+    if (!isDocx && charCount.chinese < 1) {
+      message.warning('请先输入小说文本')
       return
     }
     if (!projectId) {
@@ -207,7 +206,7 @@ export default function ImportPage() {
                   <InboxOutlined style={{ color: '#6c8aff' }} />
                 </p>
                 <p className="ant-upload-text">拖拽 .txt / .docx 文件到此处</p>
-                <p className="ant-upload-hint">UTF-8 编码，单章 3,000–10,000 汉字</p>
+                <p className="ant-upload-hint">TXT 请使用 UTF-8 编码；单章节，可含多个场景</p>
               </Dragger>
 
               <Divider>或直接粘贴文本</Divider>
@@ -226,10 +225,16 @@ export default function ImportPage() {
                 style={{ background: '#151821', borderColor: '#2d3142' }}
               />
 
-              <Space>
+              <Space wrap>
                 <Button icon={<CopyOutlined />} onClick={handlePasteDemo} loading={demoLoading}>
                   粘贴演示文本
                 </Button>
+                <Button onClick={() => {
+                  setText(twoSceneSample)
+                  setFileName('archive_courtyard_20261103.txt')
+                  setUploadedFile(null)
+                  message.success('已填入双场样例，尚未上传或调用模型')
+                }}>填入双场样例</Button>
                 <Button
                   type="primary"
                   icon={<PlayCircleOutlined />}
@@ -241,6 +246,7 @@ export default function ImportPage() {
                   {uploading ? '上传源文档…' : '开始解析'}
                 </Button>
               </Space>
+              <Text type="secondary">样例只填入原文，不预置生成结果。点击“开始解析”后才提交后端；真实模型输出可能变化。</Text>
             </Space>
           </Card>
         </Col>
@@ -252,20 +258,17 @@ export default function ImportPage() {
               <Statistic title="汉字数" value={charCount.chinese} />
               <Statistic title="段落数" value={paragraphCount} />
               <div>
-                <Text type="secondary">P0 约束</Text>
+                <Text type="secondary">输入说明</Text>
                 <div style={{ marginTop: 8 }}>
                   {isDocx ? (
                     <Tag color="processing">DOCX 由后端解析</Tag>
-                  ) : inRange ? (
-                    <Tag color="success">在 3,000–10,000 汉字范围内</Tag>
                   ) : charCount.chinese === 0 ? (
                     <Tag>等待输入…</Tag>
-                  ) : charCount.chinese < 3000 ? (
-                    <Tag color="warning">不足 3,000 汉字</Tag>
                   ) : (
-                    <Tag color="error">超过 10,000 汉字</Tag>
+                    <Tag color="blue">文本已填入，尚未提交</Tag>
                   )}
                 </div>
+                <Text type="secondary">短样例也可解析。建议先用短文本演示，可接受长度以后端配置为准。</Text>
               </div>
               {uploadedFile && (
                 <div>
@@ -289,7 +292,7 @@ export default function ImportPage() {
               <div>
                 <Text type="secondary">风格参数</Text>
                 <div style={{ marginTop: 4, color: '#6b7080', fontSize: 12 }}>
-                  P0 使用默认改编风格
+                  当前使用默认改编风格
                 </div>
               </div>
             </Space>

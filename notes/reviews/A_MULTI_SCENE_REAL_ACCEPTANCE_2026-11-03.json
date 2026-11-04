@@ -1,0 +1,79 @@
+{
+  "status": "PASS_FOR_ONE_FROZEN_SYNTHETIC_TWO_SCENE_SAMPLE",
+  "fixture_commit": "d9c4683",
+  "runtime_commit": "f4b8aa3",
+  "sample": "archive_courtyard",
+  "source_sha256": "d1e19282e32ef45e7cb86156ab4fd0969f77a346c765a57b70dadda5a831a1b2",
+  "oracle_sha256": "6b33da6adc03fbb070c7610b498a885a96d78e3cd987872c0de1e91b04516444",
+  "local_evidence_directory": "data/real_acceptance/single-scene-e8v_qd0m",
+  "evidence_note": "Directory prefix is historical harness naming; this run contains two scenes. Raw outputs and DB remain local ignored evidence, not Git payloads.",
+  "analysis": {
+    "invocations": 1,
+    "logical_calls": ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE", "ATTRIBUTE_DIALOGUE"],
+    "logged_tokens": 6622,
+    "elapsed_seconds": 11.66,
+    "oracle_passed": true,
+    "scene_source_ranges": [[0, 1], [2, 3]],
+    "scene_locations_times": [["档案室", "DAY"], ["庭院", "NIGHT"]],
+    "global_characters": ["林澈", "苏晚"],
+    "dialogues": 4,
+    "review_required": false,
+    "structure_sha256": "f65db87c5b09cb379f8eba74ee8813650c5bda98002715eb7e6bf191fc2111b7"
+  },
+  "generation": {
+    "invocations": 1,
+    "logical_calls": ["ADAPT_SCENE", "ADAPT_SCENE"],
+    "logged_tokens": 8456,
+    "elapsed_seconds": 9.3,
+    "repairs": 0,
+    "final_status": "VERIFY/COMPLETED",
+    "screenplay_scenes": 2,
+    "blocks_per_scene": [9, 9],
+    "global_rolebooks": 2,
+    "each_rolebook_scene_order": [0, 1],
+    "validation_passed": true,
+    "validation_issues_retained": [
+      "SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED",
+      "SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED"
+    ],
+    "results_sha256": "c387b2d41c973b9087eda94949d1dceb48207b5fdc5e2def8e83c906ca596c54"
+  },
+  "content_review": {
+    "method": "A inspected all persisted screenplay blocks and rolebooks against the precommitted original source; not a semantic proof from the validator.",
+    "passed": [
+      "Two scenes retain source order, with no invented intermediate scene.",
+      "The two identical replies retain distinct line IDs and their respective speakers Su Wan then Lin Che.",
+      "Both global character rolebooks include the correct line from each scene.",
+      "Red envelope moves via Su Wan's bag; remains sealed; no invented notice or opened contents.",
+      "No added character or dialogue; scene headings are explicitly PARAPHRASE."
+    ],
+    "nonblocking_style_limit": "Pure speech cues such as 苏晚回答： and 林澈回答： remain separate ACTION blocks; fidelity is preserved but screenplay prose can still be tightened."
+  },
+  "browser": {
+    "mode": "Linux Chromium; real loopback HTTP, fresh server process, existing persisted real outputs; not Windows and not browser-triggered model generation",
+    "evidence_directory": "data/real_acceptance/single-scene-e8v_qd0m/browser-readback-hd63sE",
+    "test": "two-scene real output survives selection, refresh and complete exports",
+    "passed": 1,
+    "retries": 0,
+    "checks": ["Both scene selections render their blocks", "Refresh readback", "Complete two-scene JSON export with report warnings", "Both global rolebooks contain both scenes", "Durable results unchanged", "No pageerror", "Browser API traffic GET only"],
+    "provider_instances": 0,
+    "provider_calls": 0,
+    "temporary_server_stopped": true,
+    "nonblocking_console_warnings": ["Ant Design Spin tip usage", "Ant Design static message context"]
+  },
+  "regression": {
+    "python": "883 passed, 16 skipped; existing Starlette deprecation warning",
+    "web": "16 files / 224 passed; lint and TypeScript/Vite build passed",
+    "static": "Ruff, compileall, git diff --check passed",
+    "build_warning": "Existing minified bundle larger than 500 kB",
+    "remote_ci": "Not verified"
+  },
+  "limits": [
+    "One explicitly disambiguated synthetic sample is not natural-novel quality generalization.",
+    "Review blocking, failure atomicity and cancellation are separate fake-Provider integration evidence, not real failures induced in this run.",
+    "Source-order warnings remain; full semantic and causal fidelity are not machine-certified.",
+    "No per-scene durable checkpoint, process-death recovery, long-chapter stress acceptance or Windows multi-scene acceptance.",
+    "15078 logged tokens across five logical calls; SDK transport retries may not be separately recorded; no billing claim.",
+    "No main merge and no remote CI claim."
+  ]
+}

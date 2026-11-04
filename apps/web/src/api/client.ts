@@ -33,6 +33,7 @@ import type {
   Scene,
   ScreenplayBlock,
 } from './types'
+import type { components } from './generated-schema'
 import {
   mockProjects,
   mockAgentRun,
@@ -216,6 +217,23 @@ async function apiRequest<T>(
 
 function delay<T>(data: T, ms = 200): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
+}
+
+export function getStructureReview(runId: string) {
+  return apiRequest<components['schemas']['StructureReviewResponse']>(
+    `/runs/${encodeURIComponent(runId)}/structure-review`)
+}
+
+export function acceptStructureReview(runId: string, body: components['schemas']['StructureDecision']) {
+  return apiRequest<components['schemas']['StructureReviewResponse']>(
+    `/runs/${encodeURIComponent(runId)}/structure-review/accept`,
+    { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function continueStructureReview(runId: string, body: components['schemas']['ContinueStructureRequest']) {
+  return apiRequest<components['schemas']['ResumeAcceptedResponse']>(
+    `/runs/${encodeURIComponent(runId)}/structure-review/continue`,
+    { method: 'POST', body: JSON.stringify(body) })
 }
 
 /* =========================================================================

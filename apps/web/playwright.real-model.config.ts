@@ -28,6 +28,7 @@ if (process.env.TEST_WORKER_INDEX === undefined) {
   const files = [
     'apps/web/playwright.real-model.config.ts', 'apps/web/vite.real-acceptance.config.ts',
     'apps/web/tests/e2e-real-model/review-and-readback.spec.ts',
+    'apps/web/tests/e2e-real-model/multi-scene-readback.spec.ts',
     'apps/web/src/pages/StructureConfirm.tsx',
     'apps/web/src/pages/ScreenplayPage.tsx',
     'apps/web/src/pages/ImportPage.tsx', 'apps/web/src/pages/ProjectList.tsx',

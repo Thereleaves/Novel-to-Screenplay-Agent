@@ -79,6 +79,9 @@ function mapProjectStatus(status: string): ProjectStatusVM {
     REVIEW_REQUIRED: 'review_required',
     SCREENPLAY_READY: 'screenplay_ready',
     EXPORTED: 'exported',
+    RUNNING: 'running',
+    PENDING: 'pending',
+    FAILED: 'failed',
   }
   return map[status] ?? 'draft'
 }
@@ -108,6 +111,7 @@ export function toProjectVM(dto: ProjectResponse): ProjectVM {
     targetFormat: dto.target_format,
     status: mapProjectStatus(dto.status),
     currentVersion: dto.current_version,
+    latestRunId: dto.latest_run_id ?? undefined,
   }
 }
 

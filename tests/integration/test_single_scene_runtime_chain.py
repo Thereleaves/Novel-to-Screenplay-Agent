@@ -515,8 +515,8 @@ def test_stale_claim_rejects_publish_when_review_arrives_during_generation(joint
     assert provider.calls == 1  # 调用发生了一次，但产物未发布
 
 
-def test_multi_scene_structure_rejected_before_provider(runtime_env):  # noqa: F811
-    """多场景输入：claim 后 A 入口明确拒绝（零调用），不取第一场。"""
+def test_overlapping_multi_scene_structure_rejected_before_provider(runtime_env):  # noqa: F811
+    """两个场景引用同一源段：预检拒绝（零调用），不取第一场。"""
     env = runtime_env
     # 用 runtime 结构但添加第二个场景
     multi = env["structure"].model_dump(mode="python")
@@ -555,7 +555,7 @@ def test_multi_scene_structure_rejected_before_provider(runtime_env):  # noqa: F
         assert resp.status_code == 202
         final = _wait_for_job_settled(env)
     assert final.lifecycle_status.value == "FAILED"
-    # 多场景在 C 的输入装载阶段即拒绝（SINGLE_SCENE_EXECUTION_FAILED 收尾）
+    # 场景证据范围重叠，在预检阶段拒绝；沿用固定安全错误收尾。
     assert final.errors[-1].code == "SINGLE_SCENE_EXECUTION_FAILED"
     assert provider.calls == 0  # 输入校验失败，零调用
 

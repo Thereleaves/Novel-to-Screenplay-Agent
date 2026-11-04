@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import PresentationGuide from '@/components/PresentationGuide'
 import { Layout, Menu, Badge, Button, Space, Typography, Tag, message } from 'antd'
 import {
   ProjectOutlined,
@@ -81,6 +82,7 @@ export default function MainLayout() {
 
   const projectMenu = projectId
     ? [
+        { key: '/projects', icon: <ProjectOutlined />, label: '项目首页' },
         { key: `/projects/${projectId}/import`, icon: <ImportOutlined />, label: '导入文本' },
         { key: `/projects/${projectId}/structure`, icon: <ApartmentOutlined />, label: '结构确认' },
         { key: `/projects/${projectId}/screenplay`, icon: <EditOutlined />, label: '完整剧本' },
@@ -140,6 +142,7 @@ export default function MainLayout() {
             )}
           </Space>
           <Space>
+            <PresentationGuide />
             {reviewRequired && (
               <Badge dot>
                 <Button

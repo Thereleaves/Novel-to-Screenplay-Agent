@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "selection": "One named historical acceptance milestone per frozen sample, matching the agent content read-through; explicit selection, not an automatic latest/best attempt search",
+  "all_attempts_selection": "fixed_sample_runs_20261103.json",
+  "scope": "Retrospective baseline across historical code versions. The separate 30-attempt report retains failures, missing hashes and the original browser layout gap.",
+  "browser_export": "The browser directory is a new SQLite read-only snapshot export. Original input hashes and exact equality with browser-readback-COaSbd/results.json are recorded in export-provenance.json; no original metadata was overwritten.",
+  "directories": [
+    "../../data/real_acceptance/single-scene-ke3h6q7a",
+    "../../data/real_acceptance/single-scene-2aieo26t",
+    "../../data/real_acceptance/single-scene-goxf4o0q",
+    "../../data/real_acceptance/single-scene-jwomhz55",
+    "../../data/real_acceptance/single-scene-8o80ebfo",
+    "../../data/fixed_sample_exports/browser-upload-kw52b2ex-20261103",
+    "../../data/real_acceptance/single-scene-tir43zm4",
+    "../../data/real_acceptance/single-scene-073fc9xy",
+    "../../data/real_acceptance/single-scene-wwhdz0gy",
+    "../../data/real_acceptance/single-scene-pqz1041q",
+    "../../data/real_acceptance/single-scene-e8v_qd0m"
+  ]
+}
