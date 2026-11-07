@@ -1,0 +1,38 @@
+{
+  "status": "PRESPECIFIED_CHECKS_MATCH_WITH_ADDITIONAL_QUALITY_FINDINGS",
+  "evidence": "data/real_acceptance/dialogue-diagnostic-20261106-02",
+  "previous_evidence": "data/real_acceptance/dialogue-diagnostic-20261106-01",
+  "prompt_version": "dialogue-quality-0.1.1",
+  "rubric_version": "dialogue-quality-0.1",
+  "evaluation_scope": "FULL_SCENE",
+  "fixed_cases_and_expected_labels_unchanged": true,
+  "requests": 4,
+  "request_cap": 8,
+  "service_reported_tokens": 9148,
+  "all_finish_reasons": "stop",
+  "repairs": 0,
+  "checks": {
+    "negation_reversed": "FAIL as expected",
+    "speaker_swapped": "FAIL as expected",
+    "key_line_missing": "FAIL as expected; previous run UNCERTAIN",
+    "baseline": "Three prespecified checks PASS"
+  },
+  "additional_findings": [
+    "Negation and baseline reports assign character_consistency=3 despite acknowledging absent character-trait evidence; previous run used null",
+    "Negation context-fit suggestion proposes aligning the response with the reversed instruction, which would propagate a known fidelity error",
+    "Omission is correctly marked FAIL but the separate user-rules assessment says PASS, indicating inconsistent reasoning across constraints"
+  ],
+  "code_followup": {
+    "report_provenance": "Prompt version and FULL_SCENE/EXCERPT scope now explicit in every new report",
+    "known_evidence_gaps": "Caller can declare unassessable_dimensions; numeric model opinions in those dimensions are preserved but listed as unsupported_score_dimensions and force human review",
+    "suggestions": "suggestions_actionable=false; no automatic rewrite or publication path",
+    "limits": "Does not automatically discover all evidence gaps, verify every rationale, or make model suggestions safe",
+    "new_gap_field_real_model_retest": "NOT_RUN",
+    "targeted_tests": 42
+  },
+  "raw_evidence_overwritten": false,
+  "final_regression": {"python_passed": 1152, "python_skipped": 16, "ruff": "passed", "diff_check": "passed"},
+  "human_preference_calibration": false,
+  "production_candidate_modified": false,
+  "next": "Expand independent complex scenes and assess advice against fidelity constraints before integrating score display or user-approved rewrite"
+}

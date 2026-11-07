@@ -1,0 +1,33 @@
+{
+  "status": "PARTIAL_CAPACITY_ACCEPTANCE",
+  "date": "2026-11-06",
+  "fixture_type": "Deterministic numbered inventory scenes; template repetition with distinct anchors; not representative literary complexity",
+  "fixture_generator": "scripts/check_capacity_ladder.py",
+  "evidence_directory": "data/real_acceptance/capacity-ladder-20261106-01",
+  "tiers": [
+    {"tier": "small", "characters": 3278, "hanzi": 2564, "chapters": 2, "source_spans": 48, "max_chapter_characters": 1638, "offline_import_readback": "PASS", "whole_book_generation": "NOT_TESTED"},
+    {"tier": "medium", "characters": 13006, "hanzi": 10140, "chapters": 6, "source_spans": 180, "max_chapter_characters": 2166, "offline_import_readback": "PASS", "model_execution": "NOT_TESTED"},
+    {"tier": "large", "characters": 32353, "hanzi": 24972, "chapters": 12, "source_spans": 429, "max_chapter_characters": 2695, "offline_import_readback": "PASS", "model_execution": "NOT_TESTED"}
+  ],
+  "real_model_probe": {
+    "tier": "small", "scope": "first chapter analysis only", "input_chapter_characters": 1638,
+    "model": "deepseek-chat", "requests": 2, "request_limit": 4,
+    "provider_reported_tokens": 9172, "sum_provider_latency_ms": 6660,
+    "completion_tokens_by_request": [1022, 498],
+    "stage_results": ["EXTRACT_STRUCTURE", "ATTRIBUTE_DIALOGUE"],
+    "four_dialogue_texts_order_and_speakers": "PASS", "pending_review_ids": [],
+    "checkpoint_readback": "PASS", "chapter_accepted": false,
+    "narrative_completeness_verified": false, "literary_quality_verified": false,
+    "whole_book_generation_verified": false, "billing_verified": false
+  },
+  "remaining_limits": {
+    "production_upload_hanzi": 12000,
+    "production_analyze": "single chapter only",
+    "experimental_import_characters": 200000,
+    "experimental_default_per_chapter_characters": 6000,
+    "experimental_max_configurable_per_chapter_characters": 12000,
+    "automatic_oversized_chapter_splitting": false
+  },
+  "conclusion": "Experimental multi-chapter storage and first-chapter analysis scale beyond the 157-character smoke fixture. The teacher's capacity concern is not yet fully resolved; no 30k-character full generation claim.",
+  "next": "Review and complete the small two-chapter fixture including generation/output-budget checks before escalating to medium/large. Do not bypass reviews or increase production limits based on import-only evidence."
+}

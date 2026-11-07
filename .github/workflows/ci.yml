@@ -65,9 +65,9 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - name: Install backend contract dependencies
+      - name: Install backend contract and test dependencies
         working-directory: .
-        run: python -m pip install -e .
+        run: python -m pip install -e ".[dev]"
 
       - name: Install locked web dependencies
         run: npm ci
@@ -94,3 +94,6 @@ jobs:
 
       - name: Run browser smoke tests
         run: npm run e2e
+
+      - name: Run isolated chapter and proposal browser tests (fake provider only)
+        run: npm run e2e:chapter

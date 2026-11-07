@@ -1,0 +1,30 @@
+{
+  "status": "PASS_BROWSER_READBACK_EXPORT",
+  "checkpoint_revision": 15,
+  "scene_count": 6,
+  "rolebook_count": 2,
+  "new_model_calls": 0,
+  "checks": [
+    "Read actual SQLite candidate through read-only API without a Provider",
+    "Reload clears access token; explicit reconnect reads same saved candidate",
+    "Download screenplay and both rolebooks as DOCX; inspect OOXML for all text in scope, source hash, warnings and unpublished disclaimer",
+    "Download JSON and deep-compare full candidate against real generation evidence",
+    "Write command returns HTTP 403; checkpoint revision unchanged"
+  ],
+  "downloads": "data/real_acceptance/capacity-ladder-20261106-01/medium-browser-readback",
+  "files": ["screenplay.docx", "rolebook-1.docx", "rolebook-2.docx", "candidate.json"],
+  "quality_input_preparation": {
+    "status": "INPUTS_BOUND_NOT_SCORED",
+    "scenes": 6,
+    "lines": 24,
+    "candidate_sha256": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55",
+    "source_and_character_context_bound": true,
+    "model_calls": 0,
+    "calibrated": false
+  },
+  "regression": {"web_tests": 277, "web_test_files": 24, "web_lint": "passed", "python_targeted": 39},
+  "windows_word_layout": "NOT_TESTED",
+  "human_content_signoff": false,
+  "temporary_servers": "STOPPED",
+  "published": false
+}

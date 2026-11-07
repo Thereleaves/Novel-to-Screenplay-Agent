@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-06",
+  "status": "ONE_REAL_SCENE_SCORED_AND_READ_BACK",
+  "evidence_directory": "data/real_acceptance/saved-quality-20261106-01",
+  "binding": {
+    "project_id": "capacity-medium",
+    "run_id": "run:capacity-medium",
+    "revision": 15,
+    "scene_id": "scene:capacity-medium:0001",
+    "candidate_sha256": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55"
+  },
+  "budget": { "max_requests": 2, "used_requests": 1, "max_output_tokens_per_request": 4096 },
+  "provider": {
+    "model": "deepseek-chat", "prompt_version": "dialogue-quality-0.1.2",
+    "prompt_tokens": 7769, "completion_tokens": 1717, "total_tokens": 9486,
+    "finish_reason": "stop", "repaired": false
+  },
+  "coverage": { "scored_scenes": 1, "unassessed_scenes": 5, "scored_dialogue_lines": 4 },
+  "model_opinions_not_certification": {
+    "hard_constraints": "ALL_PASS",
+    "naturalness": 4, "character_consistency": 5, "context_fit": 5,
+    "performability": 4, "economy_and_rhythm": 4
+  },
+  "review_notes": [
+    "The model suggests shortening 核对完再登记 as repetition. This may lose explicit action ordering; do not automatically apply.",
+    "Character consistency 5 is a model opinion about local behavior, not certification of a developed character voice.",
+    "No aggregate score, no aesthetic calibration claim, no automatic rewrite or publication."
+  ],
+  "browser_acceptance": {
+    "status": "PASS", "real_saved_report": true, "partial_coverage_displayed": true,
+    "reasons_and_suggestions_match": true, "constraints_displayed_first": true,
+    "saved_state_unchanged": true, "write_request_status": 403, "token_not_persisted": true,
+    "evidence": "data/real_acceptance/saved-quality-20261106-01/browser-readback/result.json",
+    "screenshot": "data/real_acceptance/saved-quality-20261106-01/browser-readback/quality-panel.png"
+  },
+  "verification": {
+    "python_full_before_last_dry_run_test": { "passed": 1177, "skipped": 16 },
+    "ruff": "PASS", "web_lint": "PASS",
+    "web_unit_and_build": "NOT_RERUN_THIS_TURN_NO_UI_CODE_CHANGES",
+    "human_content_signoff": false
+  },
+  "next": "Review suggestions against original meaning before any rewrite experiment; remaining five scenes stay unassessed.",
+  "committed_or_pushed": false
+}

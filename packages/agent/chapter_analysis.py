@@ -1,0 +1,581 @@
+"""Experimental, in-memory chapter analysis with explicit identity decisions.
+
+No API wiring, screenplay publication or automatic identity merging.
+Each chapter uses existing VS1A. Optional boundary checkpoints can be explicitly
+saved using ChapterCheckpointStore; completed generation candidates also persist.
+In-flight or per-scene generation recovery is not supported.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+from collections import Counter
+from copy import deepcopy
+
+from pydantic import TypeAdapter
+
+from packages.agent.chapter_context import ContextualAnalysisProvider, build_chapter_context
+from packages.agent.dialogue_normalization import assemble_story_structure
+from packages.agent.multi_scene_execution import MultiSceneResult, execute_multi_scene
+from packages.agent.multi_scene_plan import build_multi_scene_plan
+from packages.agent.review import accept_dialogue_review
+from packages.agent.single_scene_execution import _validate
+from packages.agent.state import AgentState, RunLifecycleStatus
+from packages.agent.structure_review import confirm_structure_item, resolve_alias_conflict
+from packages.agent.validation import derive_rolebook
+from packages.agent.vs1a import VS1AResult, continue_structure_analysis, run_vs1a
+from packages.domain import (
+    Phase,
+    ReassignSpeakerCorrectionRule,
+    ReviewStatus,
+    ScreenplayBlockType,
+    SourceSpan,
+    SpeakerType,
+    StoryStructure,
+    make_character_id,
+    make_dialogue_line_id,
+    make_scene_id,
+)
+from packages.infra.llm import LLMProvider
+
+
+def fingerprint(value: dict) -> str:
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def reconcile_chapter(previous: StoryStructure, chapter: StoryStructure, *, project_id: str,
+                      chapter_id: str, source_spans: list[SourceSpan],
+                      decisions: dict[str, str | None]) -> tuple[StoryStructure, dict]:
+    """Pure atomic reconciliation: None explicitly means NEW, strings mean REUSE.
+
+    REUSE retains the established character profile. New candidate traits/aliases
+    are not silently promoted to project-wide facts. Decisions must cover all local
+    characters, including names with no apparent match. Many-to-one is rejected.
+    """
+    old = StoryStructure.model_validate(previous.model_dump())
+    local = StoryStructure.model_validate(chapter.model_dump())
+    if not project_id.strip() or not local.scenes or not source_spans:
+        raise ValueError("EMPTY_CHAPTER")
+    for collection in (old.characters, old.scenes, old.dialogues, local.characters,
+                       local.scenes, local.dialogues, source_spans):
+        if len({item.id for item in collection}) != len(collection):
+            raise ValueError("DUPLICATE_ID")
+    if [c.id for c in old.characters] != [make_character_id(project_id, i + 1)
+                                         for i in range(len(old.characters))]:
+        raise ValueError("FOREIGN_REGISTRY")
+    if [s.id for s in old.scenes] != [make_scene_id(project_id, i + 1)
+                                     for i in range(len(old.scenes))]:
+        raise ValueError("FOREIGN_SCENES")
+    if set(decisions) != {c.id for c in local.characters}:
+        raise ValueError("IDENTITY_DECISIONS_INCOMPLETE")
+    known = {c.id for c in old.characters}
+    reuse = [target for target in decisions.values() if target is not None]
+    if any(not isinstance(target, str) or target not in known for target in reuse):
+        raise ValueError("UNKNOWN_IDENTITY_TARGET")
+    if len(reuse) != len(set(reuse)):
+        raise ValueError("MANY_TO_ONE_REQUIRES_REVIEW")
+    if any(s.chapter_id == chapter_id for s in old.scenes):
+        raise ValueError("CHAPTER_ALREADY_ACCEPTED")
+    span_ids = [s.id for s in source_spans]
+    if (len({s.document_id for s in source_spans}) != 1
+            or len({s.chapter_index for s in source_spans}) != 1):
+        raise ValueError("INVALID_CHAPTER_SOURCE")
+    if [s.paragraph_index for s in source_spans] != sorted({s.paragraph_index for s in source_spans}):
+        raise ValueError("UNORDERED_SOURCE")
+    # Reject missing, overlapping, reordered or foreign source coverage.
+    if [sid for scene in local.scenes for sid in scene.source_span_ids] != span_ids:
+        raise ValueError("CHAPTER_SOURCE_COVERAGE")
+    local_chars = {c.id for c in local.characters}
+    scenes = {s.id: s for s in local.scenes}
+    for scene in local.scenes:
+        if (scene.chapter_id != chapter_id or not scene.source_span_ids
+                or not set(scene.cast_ids) <= local_chars
+                or len(scene.cast_ids) != len(set(scene.cast_ids))):
+            raise ValueError("INVALID_LOCAL_SCENE")
+    for line in local.dialogues:
+        if line.review_status is ReviewStatus.PENDING or line.speaker_type is SpeakerType.UNKNOWN:
+            raise ValueError("DIALOGUE_REVIEW_REQUIRED")
+        scene = scenes.get(line.scene_id)
+        if (scene is None or not line.source_span_ids
+                or not set(line.source_span_ids) <= set(scene.source_span_ids)):
+            raise ValueError("INVALID_LINE_EVIDENCE")
+        if line.speaker_type is SpeakerType.CHARACTER:
+            if line.speaker_id not in scene.cast_ids:
+                raise ValueError("INVALID_SPEAKER")
+        elif line.speaker_id is not None:
+            raise ValueError("INVALID_SPEAKER")
+    char_map = {}
+    for character in local.characters:
+        target = decisions[character.id]
+        if target is None:
+            target = make_character_id(project_id, len(old.characters) + 1)
+            old.characters.append(character.model_copy(deep=True, update={"id": target}))
+        char_map[character.id] = target
+    scene_map = {}
+    for scene in local.scenes:
+        target = make_scene_id(project_id, len(old.scenes) + 1)
+        scene_map[scene.id] = target
+        old.scenes.append(scene.model_copy(deep=True, update={
+            "id": target, "cast_ids": [char_map[c] for c in scene.cast_ids],
+        }))
+    line_map = {}
+    counts: Counter = Counter()
+    for line in local.dialogues:
+        scene_id = scene_map[line.scene_id]
+        counts[scene_id] += 1
+        target = make_dialogue_line_id(scene_id, counts[scene_id])
+        line_map[line.id] = target
+        old.dialogues.append(line.model_copy(deep=True, update={
+            "id": target, "scene_id": scene_id,
+            "speaker_id": char_map[line.speaker_id] if line.speaker_id is not None else None,
+        }))
+    return old, {"characters": char_map, "scenes": scene_map, "dialogues": line_map}
+
+
+class ChapterAnalysisSession:
+    """Single-process coordinator. Explicit retry and explicit accept, never auto-run."""
+
+    def __init__(self, spans: list[SourceSpan], *, state: AgentState, max_chapter_chars: int = 6000):
+        self._state = AgentState.model_validate(state.model_dump())
+        self._spans = [SourceSpan.model_validate(s.model_dump()) for s in spans]
+        coordinates = [(s.chapter_index, s.paragraph_index) for s in self._spans]
+        if (not spans or len({s.document_id for s in spans}) != 1
+                or len({s.id for s in spans}) != len(spans)
+                or coordinates != sorted(set(coordinates))):
+            raise ValueError("INVALID_ORDERED_SOURCE")
+        if (state.structure_artifact_id or state.screenplay_artifact_id
+                or state.rolebook_artifact_ids or state.pending_review_ids
+                or state.phase is not Phase.INGEST or state.task is not None
+                or state.lifecycle_status is not RunLifecycleStatus.PENDING):
+            raise ValueError("FRESH_EXPERIMENTAL_STATE_REQUIRED")
+        self._chapters = sorted({s.chapter_index for s in self._spans})
+        if type(max_chapter_chars) is not int or max_chapter_chars <= 0:
+            raise ValueError("INVALID_CHAPTER_BUDGET")
+        if any(len("\n\n".join(s.normalized_text for s in self._spans if s.chapter_index == index))
+               > max_chapter_chars for index in self._chapters):
+            raise ValueError("CHAPTER_TOO_LARGE_FOR_EXPERIMENT")
+        self._accepted = StoryStructure()
+        self._max_chapter_chars = max_chapter_chars
+        self._accepted_candidates: list[dict] = []
+        self._receipts: list[dict] = []
+        self._attempts: list[dict] = []
+        self._review_receipts: list[dict] = []
+        self._candidate: VS1AResult | None = None
+        self._candidate_base: dict | None = None
+        self._candidate_review_offset = 0
+        self._error: str | None = None
+        self._busy = False
+        self._generation_result: MultiSceneResult | None = None
+        self._generation_attempted = False
+        self._generation_binding: dict | None = None
+        self._context_receipts: list[dict] = []
+
+    def snapshot(self) -> dict:
+        index = len(self._receipts)
+        status = ("RUNNING" if self._busy else "FAILED" if self._error else
+                  "COMPLETE_ANALYSIS" if index == len(self._chapters) else
+                  "WAITING_REVIEW" if self._candidate else "PENDING")
+        candidate = self._candidate.model_dump(mode="json") if self._candidate else None
+        value = {
+            "run_id": self._state.run_id, "project_id": self._state.project_id,
+            "source_sha256": fingerprint({"spans": [s.model_dump() for s in self._spans]}),
+            "status": status, "accepted_chapters": index, "chapter_count": len(self._chapters),
+            "current_chapter_index": self._chapters[index] if index < len(self._chapters) else None,
+            "accepted_structure": self._accepted.model_dump(mode="json"),
+            "candidate": candidate, "receipts": deepcopy(self._receipts), "error": self._error,
+            "attempts": deepcopy(self._attempts),
+            "review_receipts": deepcopy(self._review_receipts),
+            "context_receipts": deepcopy(self._context_receipts),
+            "publication_allowed": False, "durable_recovery_supported": False,
+            "generation_outcome": self._generation_result.outcome if self._generation_result else None,
+        }
+        value["fingerprint"] = fingerprint(value)
+        return value
+
+    async def analyze_next(self, provider: LLMProvider, *, retry: bool = False) -> dict:
+        if self._busy or self._candidate or len(self._receipts) == len(self._chapters):
+            raise ValueError("NOT_READY_FOR_ANALYSIS")
+        if self._error and not retry:
+            raise ValueError("EXPLICIT_RETRY_REQUIRED")
+        index = self._chapters[len(self._receipts)]
+        chapter_spans = [s.model_copy(deep=True) for s in self._spans if s.chapter_index == index]
+        chapter_id = f"chapter:{self._state.project_id}:{index + 1:04d}"
+        contextual = ContextualAnalysisProvider(provider, build_chapter_context(
+            self._accepted, self._spans, chapter_index=index,
+        )) if self._receipts else None
+        self._busy = True
+        self._error = None
+        try:
+            result = await run_vs1a(contextual or provider, chapter_spans, chapter_id=chapter_id,
+                                    state=self._state.model_copy(deep=True), pause_structure_review=True)
+            self._candidate = result.model_copy(deep=True)
+            self._candidate_base = result.model_dump(mode="json")
+            self._candidate_review_offset = len(self._review_receipts)
+            self._attempts.append({"chapter_index": index, "status": "CANDIDATE_READY"})
+        except asyncio.CancelledError:
+            self._error = "ANALYSIS_CANCELLED"
+            self._attempts.append({"chapter_index": index, "status": self._error})
+            raise
+        except Exception:
+            self._error = "CHAPTER_ANALYSIS_FAILED"
+            self._attempts.append({"chapter_index": index, "status": self._error})
+            raise
+        finally:
+            if contextual:
+                self._context_receipts.extend(deepcopy(contextual.receipts))
+            self._busy = False
+        return self.snapshot()
+
+    async def generate_candidate(self, provider: LLMProvider, *, expected_fingerprint: str,
+                                 target_format: str, retry: bool = False) -> MultiSceneResult:
+        """Reuse ADAPT → DERIVE → VERIFY on the fully mapped multi-chapter structure.
+
+        Returns a candidate that the command runtime persists atomically. A failed scene exposes no partial
+        screenplay, and the next retry regenerates all scenes (not durable resume).
+        """
+        if self._busy or len(self._receipts) != len(self._chapters) or self._candidate is not None:
+            raise ValueError("ALL_CHAPTERS_MUST_BE_ACCEPTED")
+        if expected_fingerprint != self.snapshot()["fingerprint"]:
+            raise ValueError("STALE_CHAPTER_DECISION")
+        if self._generation_result and self._generation_result.outcome == "READY_CANDIDATE":
+            raise ValueError("CANDIDATE_ALREADY_GENERATED")
+        if self._generation_attempted and not retry:
+            raise ValueError("EXPLICIT_RETRY_REQUIRED")
+        if not isinstance(target_format, str) or not target_format.strip():
+            raise ValueError("INVALID_TARGET_FORMAT")
+        artifact_id = f"experimental-structure:{self._state.project_id}:{expected_fingerprint}"
+        state = self._state.model_copy(deep=True, update={
+            "phase": Phase.ADAPT, "task": None, "lifecycle_status": RunLifecycleStatus.PENDING,
+            "structure_artifact_id": artifact_id,
+        })
+        self._busy = True
+        self._generation_attempted = True
+        self._generation_binding = {"structure_artifact_id": artifact_id, "target_format": target_format}
+        self._generation_result = None
+        self._error = None
+        try:
+            result = await execute_multi_scene(
+                provider, self._accepted, self._spans, state=state,
+                structure_artifact_id=artifact_id, target_format=target_format,
+            )
+            self._generation_result = deepcopy(result)
+            if result.outcome != "READY_CANDIDATE":
+                self._error = "CHAPTER_GENERATION_FAILED"
+            self._attempts.append({"stage": "GENERATION", "status": result.outcome,
+                                   "error_code": result.error_code})
+            return result
+        except asyncio.CancelledError:
+            self._error = "GENERATION_CANCELLED"
+            self._attempts.append({"stage": "GENERATION", "status": "CANCELLED"})
+            raise
+        except Exception:
+            self._error = "CHAPTER_GENERATION_FAILED"
+            self._attempts.append({"stage": "GENERATION", "status": "FAILED"})
+            raise
+        finally:
+            self._busy = False
+
+    def _reviewable(self, expected_fingerprint: str) -> VS1AResult:
+        if self._busy or self._candidate is None:
+            raise ValueError("NO_REVIEWABLE_CANDIDATE")
+        if self.snapshot()["fingerprint"] != expected_fingerprint:
+            raise ValueError("STALE_CHAPTER_DECISION")
+        return self._candidate
+
+    def review_structure(self, *, expected_fingerprint: str, review_id: str | None = None,
+                         alias: str | None = None, target_character_id: str | None = None) -> dict:
+        candidate = self._reviewable(expected_fingerprint)
+        snapshot = candidate.structure_review_snapshot
+        if snapshot is None:
+            raise ValueError("NO_STRUCTURE_REVIEW")
+        if review_id is not None and alias is None and target_character_id is None:
+            updated = confirm_structure_item(snapshot, expected_fingerprint=snapshot.fingerprint(),
+                                             review_id=review_id)
+        elif review_id is None and alias is not None and target_character_id is not None:
+            updated = resolve_alias_conflict(snapshot, expected_fingerprint=snapshot.fingerprint(),
+                                             alias=alias, target_character_id=target_character_id)
+        else:
+            raise ValueError("ONE_STRUCTURE_DECISION_REQUIRED")
+        core = updated.normalized()
+        # Keep this as a structure-review candidate until explicit attribution.
+        self._candidate = candidate.model_copy(deep=True, update={
+            "structure_review_snapshot": updated, "structure_core": core,
+            "story_structure": core.structure, "pending_review_ids": core.pending_review_ids,
+            "state": candidate.state.model_copy(deep=True, update={
+                "pending_review_ids": core.pending_review_ids,
+                "lifecycle_status": RunLifecycleStatus.WAITING_REVIEW if core.pending_review_ids
+                else RunLifecycleStatus.PENDING,
+            }),
+        })
+        self._review_receipts.append({"chapter_index": self._chapters[len(self._receipts)],
+                                      "before": expected_fingerprint, "kind": "STRUCTURE",
+                                      "review_id": review_id, "alias": alias,
+                                      "target_character_id": target_character_id})
+        return self.snapshot()
+
+    async def continue_current(self, provider: LLMProvider, *, expected_fingerprint: str,
+                               retry: bool = False) -> dict:
+        candidate = self._reviewable(expected_fingerprint)
+        snapshot = candidate.structure_review_snapshot
+        if snapshot is None or snapshot.normalized().pending_review_ids or snapshot.normalized().unresolved:
+            raise ValueError("STRUCTURE_NOT_READY")
+        if self._error and not retry:
+            raise ValueError("EXPLICIT_RETRY_REQUIRED")
+        index = self._chapters[len(self._receipts)]
+        contextual = ContextualAnalysisProvider(provider, build_chapter_context(
+            self._accepted, self._spans, chapter_index=index,
+        )) if self._receipts else None
+        self._busy = True
+        self._error = None
+        try:
+            result = await continue_structure_analysis(contextual or provider, snapshot,
+                                                        state=self._state.model_copy(deep=True))
+            result.call_traces = [*candidate.call_traces, *result.call_traces]
+            self._candidate = result.model_copy(deep=True)
+            self._candidate_base = result.model_dump(mode="json")
+            self._candidate_review_offset = len(self._review_receipts)
+            self._attempts.append({"chapter_index": index, "status": "ATTRIBUTION_READY"})
+        except asyncio.CancelledError:
+            self._error = "ATTRIBUTION_CANCELLED"
+            self._attempts.append({"chapter_index": index, "status": self._error})
+            raise
+        except Exception:
+            self._error = "CHAPTER_ATTRIBUTION_FAILED"
+            self._attempts.append({"chapter_index": index, "status": self._error})
+            raise
+        finally:
+            if contextual:
+                self._context_receipts.extend(deepcopy(contextual.receipts))
+            self._busy = False
+        return self.snapshot()
+
+    def review_dialogue(self, *, expected_fingerprint: str, review_id: str, decision_id: str,
+                        expected_speaker_id: str | None,
+                        correction: ReassignSpeakerCorrectionRule | None = None) -> dict:
+        candidate = self._reviewable(expected_fingerprint)
+        if candidate.structure_review_snapshot or candidate.story_structure is None:
+            raise ValueError("ATTRIBUTION_REQUIRED")
+        accepted = accept_dialogue_review(
+            candidate.state, candidate.story_structure, review_id=review_id,
+            decision_id=decision_id, expected_speaker_id=expected_speaker_id, correction=correction,
+        )
+        self._candidate = candidate.model_copy(deep=True, update={
+            "story_structure": accepted.structure, "state": accepted.state,
+            "pending_review_ids": accepted.state.pending_review_ids,
+            "final_phase": accepted.state.phase,
+        })
+        self._review_receipts.append({"chapter_index": self._chapters[len(self._receipts)],
+                                      "before": expected_fingerprint, "kind": "DIALOGUE",
+                                      "review_id": review_id, "decision_id": decision_id,
+                                      "expected_speaker_id": expected_speaker_id,
+                                      "correction": correction.model_dump(mode="json") if correction else None})
+        return self.snapshot()
+
+    def accept_current(self, decisions: dict[str, str | None], *, expected_fingerprint: str) -> dict:
+        candidate = self._reviewable(expected_fingerprint)
+        if (candidate.pending_review_ids or candidate.structure_core.pending_review_ids
+                or candidate.structure_core.unresolved or candidate.structure_review_snapshot
+                or candidate.story_structure is None):
+            raise ValueError("LOCAL_REVIEW_REQUIRED")
+        index = self._chapters[len(self._receipts)]
+        chapter_id = f"chapter:{self._state.project_id}:{index + 1:04d}"
+        merged, maps = reconcile_chapter(
+            self._accepted, candidate.story_structure, project_id=self._state.project_id,
+            chapter_id=chapter_id, source_spans=[s for s in self._spans if s.chapter_index == index],
+            decisions=decisions,
+        )
+        receipt = {"chapter_id": chapter_id, "candidate_fingerprint": expected_fingerprint,
+                   "decisions": dict(decisions), "id_maps": maps}
+        self._accepted = merged
+        self._accepted_candidates.append(candidate.model_dump(mode="json"))
+        self._receipts.append(receipt)
+        self._candidate = None
+        self._candidate_base = None
+        self._candidate_review_offset = len(self._review_receipts)
+        return self.snapshot()
+
+    def checkpoint(self) -> dict:
+        """Export an idle analysis/review checkpoint, never in-flight generation.
+
+        Review decisions are replayed on restore. The checksum detects corruption;
+        it is not authentication.
+        """
+        if self._busy or (self._generation_attempted and self._generation_binding is None):
+            raise ValueError("CHAPTER_BOUNDARY_REQUIRED")
+        payload = {
+            "version": 2, "state": self._state.model_dump(mode="json"),
+            "spans": [s.model_dump(mode="json") for s in self._spans],
+            "max_chapter_chars": self._max_chapter_chars,
+            "accepted_candidates": deepcopy(self._accepted_candidates),
+            "candidate_base": deepcopy(self._candidate_base),
+            "candidate_review_offset": self._candidate_review_offset,
+            "snapshot": self.snapshot(),
+        }
+        if self._generation_attempted:
+            payload.update(version=3, generation={"binding": deepcopy(self._generation_binding),
+                "result": self.generation_result()})
+        return {"payload": payload, "sha256": fingerprint(payload)}
+
+    def generation_result(self) -> dict | None:
+        """Return a detached experimental result, never a published artifact."""
+        if self._generation_result is None:
+            return None
+        return TypeAdapter(MultiSceneResult).dump_python(self._generation_result, mode="json")
+
+    def _restore_generation(self, generation: dict) -> None:
+        if (len(self._receipts) != len(self._chapters) or self._candidate is not None
+                or set(generation) != {"binding", "result"}):
+            raise ValueError("INVALID_GENERATION_CHECKPOINT")
+        binding = generation["binding"]
+        if (not isinstance(binding, dict) or set(binding) != {"structure_artifact_id", "target_format"}
+                or not isinstance(binding["target_format"], str) or not binding["target_format"].strip()
+                or not isinstance(binding["structure_artifact_id"], str)
+                or not binding["structure_artifact_id"].startswith(f"experimental-structure:{self._state.project_id}:")):
+            raise ValueError("INVALID_GENERATION_BINDING")
+        self._generation_binding = deepcopy(binding)
+        self._generation_attempted = True
+        raw = generation["result"]
+        if raw is None:
+            if self._error not in {"GENERATION_CANCELLED", "CHAPTER_GENERATION_FAILED"}:
+                raise ValueError("MISSING_GENERATION_RESULT")
+            return
+        result = TypeAdapter(MultiSceneResult).validate_python(raw)
+        state = self._state.model_copy(deep=True, update={"phase": Phase.ADAPT, "task": None,
+            "lifecycle_status": RunLifecycleStatus.PENDING,
+            "structure_artifact_id": binding["structure_artifact_id"]})
+        plan = build_multi_scene_plan(self._accepted, self._spans, state=state,
+                                      structure_artifact_id=binding["structure_artifact_id"])
+        if result.plan != plan or result.logical_calls < 0:
+            raise ValueError("GENERATION_PLAN_MISMATCH")
+        if result.outcome == "READY_CANDIDATE":
+            candidate = result.candidate
+            if (candidate is None or candidate.plan != plan
+                    or candidate.source_artifact_id != self._state.source_artifact_id
+                    or candidate.target_format != binding["target_format"]
+                    or candidate.screenplay.project_id != self._state.project_id
+                    or candidate.screenplay.id != f"screenplay:{self._state.project_id}:{self._state.run_id}"
+                    or result.verified_scene_ids != tuple(item.scene_id for item in plan.scenes)
+                    or result.failed_scene_id is not None or result.error_code is not None or self._error):
+                raise ValueError("GENERATION_OWNER_MISMATCH")
+            if tuple(scene.source_scene_id for scene in candidate.screenplay.scenes) != result.verified_scene_ids:
+                raise ValueError("GENERATION_SCENES_MISMATCH")
+            speakers = dict.fromkeys(block.speaker_id for scene in candidate.screenplay.scenes
+                                     for block in scene.blocks if block.block_type is ScreenplayBlockType.DIALOGUE)
+            books = tuple(derive_rolebook(candidate.screenplay, speaker) for speaker in speakers)
+            report = _validate(self._accepted, self._spans, candidate.screenplay, list(candidate.rolebooks))
+            if books != candidate.rolebooks or not report.passed or report != candidate.validation:
+                raise ValueError("GENERATION_VALIDATION_MISMATCH")
+        elif result.candidate is not None or self._error != "CHAPTER_GENERATION_FAILED":
+            raise ValueError("FAILED_GENERATION_HAS_CANDIDATE")
+        self._generation_result = result
+
+    @classmethod
+    def from_checkpoint(cls, checkpoint: dict) -> ChapterAnalysisSession:
+        """Revalidate and rebuild identity mappings without any model calls."""
+        checkpoint = deepcopy(checkpoint)
+        if set(checkpoint) != {"payload", "sha256"}:
+            raise ValueError("INVALID_CHECKPOINT")
+        payload = checkpoint["payload"]
+        if fingerprint(payload) != checkpoint["sha256"]:
+            raise ValueError("CHECKPOINT_CHECKSUM_MISMATCH")
+        version = payload.get("version")
+        keys = {"version", "state", "spans", "max_chapter_chars", "accepted_candidates", "snapshot"}
+        if version in (2, 3):
+            keys |= {"candidate_base", "candidate_review_offset"}
+        if version == 3:
+            keys.add("generation")
+        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3):
+            raise ValueError("UNSUPPORTED_CHECKPOINT")
+        restored = cls([SourceSpan.model_validate(s) for s in payload["spans"]],
+                       state=AgentState.model_validate(payload["state"]),
+                       max_chapter_chars=payload["max_chapter_chars"])
+        snapshot = payload["snapshot"]
+        candidates = payload["accepted_candidates"]
+        if len(candidates) != len(snapshot["receipts"]) or len(candidates) > len(restored._chapters):
+            raise ValueError("INVALID_CHECKPOINT_RECEIPTS")
+        for raw, receipt in zip(candidates, snapshot["receipts"], strict=True):
+            restored._candidate = VS1AResult.model_validate(raw)
+            if (restored._candidate.state.run_id != restored._state.run_id
+                    or restored._candidate.state.project_id != restored._state.project_id
+                    or restored._candidate.state.source_artifact_id != restored._state.source_artifact_id):
+                raise ValueError("CHECKPOINT_OWNER_MISMATCH")
+            restored.accept_current(receipt["decisions"],
+                                    expected_fingerprint=restored.snapshot()["fingerprint"])
+            actual = restored._receipts[-1]
+            if (actual["chapter_id"] != receipt["chapter_id"]
+                    or actual["id_maps"] != receipt["id_maps"]):
+                raise ValueError("CHECKPOINT_MAPPING_MISMATCH")
+            restored._receipts[-1] = deepcopy(receipt)
+        restored._attempts = deepcopy(snapshot["attempts"])
+        restored._review_receipts = deepcopy(snapshot["review_receipts"])
+        restored._context_receipts = deepcopy(snapshot["context_receipts"])
+        restored._error = snapshot["error"]
+        if version in (2, 3) and payload["candidate_base"] is not None:
+            base = VS1AResult.model_validate(payload["candidate_base"])
+            restored._validate_review_base(base)
+            offset = payload["candidate_review_offset"]
+            if type(offset) is not int or not 0 <= offset <= len(restored._review_receipts):
+                raise ValueError("INVALID_REVIEW_OFFSET")
+            decisions = deepcopy(restored._review_receipts[offset:])
+            restored._review_receipts = restored._review_receipts[:offset]
+            restored._candidate = base
+            restored._candidate_base = deepcopy(payload["candidate_base"])
+            restored._candidate_review_offset = offset
+            for decision in decisions:
+                if decision["chapter_index"] != restored._chapters[len(restored._receipts)]:
+                    raise ValueError("REVIEW_CHAPTER_MISMATCH")
+                expected = restored.snapshot()["fingerprint"]
+                if decision["kind"] == "STRUCTURE":
+                    restored.review_structure(expected_fingerprint=expected,
+                                              review_id=decision["review_id"], alias=decision["alias"],
+                                              target_character_id=decision["target_character_id"])
+                elif decision["kind"] == "DIALOGUE":
+                    correction = decision["correction"]
+                    restored.review_dialogue(expected_fingerprint=expected,
+                        review_id=decision["review_id"], decision_id=decision["decision_id"],
+                        expected_speaker_id=decision["expected_speaker_id"],
+                        correction=ReassignSpeakerCorrectionRule.model_validate(correction) if correction else None)
+                else:
+                    raise ValueError("INVALID_REVIEW_KIND")
+                replayed = restored._review_receipts[-1]
+                replayed["before"] = decision["before"]
+                if replayed != decision:
+                    raise ValueError("INVALID_REVIEW_RECEIPT")
+        if version == 3:
+            restored._restore_generation(payload["generation"])
+        if restored.snapshot() != snapshot:
+            raise ValueError("CHECKPOINT_STATE_MISMATCH")
+        return restored
+
+    def _validate_review_base(self, candidate: VS1AResult) -> None:
+        """Bind the pre-decision candidate to this run and local source chapter."""
+        if len(self._receipts) >= len(self._chapters):
+            raise ValueError("NO_CURRENT_CHAPTER")
+        if (candidate.state.run_id != self._state.run_id
+                or candidate.state.project_id != self._state.project_id
+                or candidate.state.source_artifact_id != self._state.source_artifact_id):
+            raise ValueError("CHECKPOINT_OWNER_MISMATCH")
+        index = self._chapters[len(self._receipts)]
+        spans = [s for s in self._spans if s.chapter_index == index]
+        chapter_id = f"chapter:{self._state.project_id}:{index + 1:04d}"
+        core = candidate.structure_core
+        review = candidate.structure_review_snapshot
+        if review:
+            if (review.source_spans != spans or review.chapter_id != chapter_id
+                    or review.project_id != self._state.project_id
+                    or review.normalized() != core or candidate.dialogue_results):
+                raise ValueError("INVALID_STRUCTURE_REVIEW_BASE")
+            story = core.structure
+            pending = core.pending_review_ids
+        else:
+            story = assemble_story_structure(core, candidate.dialogue_results)
+            pending = list(dict.fromkeys([*core.pending_review_ids,
+                *(item for result in candidate.dialogue_results for item in result.pending_review_ids)]))
+        if (story != candidate.story_structure or candidate.pending_review_ids != pending
+                or candidate.state.pending_review_ids != pending):
+            raise ValueError("INVALID_REVIEW_BASE")
+        if (any(scene.chapter_id != chapter_id for scene in story.scenes)
+                or [sid for scene in story.scenes for sid in scene.source_span_ids] != [s.id for s in spans]):
+            raise ValueError("CHECKPOINT_CHAPTER_SOURCE_MISMATCH")

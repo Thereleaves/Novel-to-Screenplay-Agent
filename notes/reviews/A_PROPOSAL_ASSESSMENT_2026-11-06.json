@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-06",
+  "owner": "A",
+  "scope": "Saved unapplied proposal: separate original/proposed assessments and read-only display",
+  "implementation": {
+    "backend": "packages/agent/proposal_assessment.py",
+    "cli": "scripts/score_saved_proposal.py",
+    "api": "GET /experimental/chapters/{project_id}/{run_id}/proposal",
+    "server_option": "--proposal-assessment-bundle",
+    "web": "ChapterProposalView with shared QualityReportDetails",
+    "binding": ["project_id", "run_id", "source_sha256", "revision", "candidate_sha256", "proposal_sha256", "input_sha256", "rubric_sha256"],
+    "protocol": "SEPARATE_CALLS_ORIGINAL_THEN_PROPOSED_V1",
+    "evaluator_independence": "NOT_ESTABLISHED",
+    "blinded_experiment": false,
+    "canonical_write": false,
+    "automatic_application": false,
+    "automatic_publication": false
+  },
+  "execution_policy": {
+    "default": "DRY_RUN",
+    "no_change": "skip without provider construction, including explicit execute",
+    "logical_assessments": 2,
+    "max_http_requests_including_json_repair": 4,
+    "max_input_chars_per_request": 40000,
+    "max_output_tokens_per_request": 4096,
+    "fresh_output_directory_required": true,
+    "reuse_previous_scores": false,
+    "failure_or_changed_binding": "preserve diagnostic responses but do not save complete assessment bundle"
+  },
+  "verification": {
+    "python_full": {"passed": 1253, "skipped": 16},
+    "new_python_targeted": {"passed": 28},
+    "web_unit": {"passed": 319, "files": 26},
+    "browser_default": {"passed": 11},
+    "browser_chapter": {"passed": 3, "provider": "explicit fake outputs, real HTTP/SQLite"},
+    "ruff": "PASS",
+    "web_lint": "PASS",
+    "web_build": "PASS",
+    "diff_check": "PASS",
+    "cases": [
+      "original/proposed input contexts identical except verified lines",
+      "swapped/reused/misquoted/old-version reports rejected",
+      "caller mutations cannot change an in-flight assessment binding or rubric",
+      "failed first or second call does not save an incomplete pair",
+      "candidate revision or proposal file changes invalidate completed scoring",
+      "NO_CHANGE and default dry run create no provider or output directory",
+      "high numeric scores do not hide FAIL constraints",
+      "failed reread clears old displayed reports",
+      "browser reads do not change candidate state or call the generation provider",
+      "token remains empty after browser refresh"
+    ]
+  },
+  "real_evidence": {
+    "new_paid_model_calls": 0,
+    "existing_medium_proposal": "dialogue-pause-proposal-20261106-01/proposal.json",
+    "offline_cli_result": "NO_CHANGE, model_calls=0, applied=false",
+    "real_changed_proposal_pair_accepted": false,
+    "quality_improvement_certified": false,
+    "human_content_signoff": false
+  },
+  "ci": {"local_configuration_updated": true, "command": "npm run e2e:chapter", "remote_run_verified": false},
+  "git": {"committed_this_turn": false, "pushed_this_turn": false},
+  "next": "Connect current wording0.2 proposals to a saved-candidate bounded CLI, then assess a justified actual changed line without forcing edits."
+}

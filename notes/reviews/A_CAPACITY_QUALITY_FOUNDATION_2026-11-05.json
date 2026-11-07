@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-05",
+  "status": "EXPERIMENTAL_IN_MEMORY_FOUNDATION_VERIFIED",
+  "publication": "LOCAL_UNCOMMITTED",
+  "workbench_acceptance": {
+    "date": "2026-11-05",
+    "scope": "Experimental import, explicit per-call model consent, structure/alias/dialogue review, speaker correction, explicit identity mapping; no generated artifact publication",
+    "python": {"passed": 1094, "skipped": 16, "seconds": 44.35},
+    "web_unit": {"passed": 266, "seconds": 36.62},
+    "real_http_sqlite_browser": {"passed": 2, "seconds": 9.6, "model": "fixed test-only Provider; no paid calls", "coverage": ["two chapters with reviews and reused identity", "page reload restores saved work", "second client revision change blocks stale browser review without model retry"]},
+    "default_browser_regression": {"passed": 11, "seconds": 31.9},
+    "checks": ["Ruff", "Web lint", "default and experiment-enabled build", "compileall", "git diff --check"],
+    "remaining": ["Uncommitted; no PR created", "Generation result persistence and UI readback not connected", "No real-model capacity or dialogue-quality benchmark", "No OS process-restart browser test; page reload and fresh store/app tests only"]
+  },
+  "latest_consolidation": {
+    "date": "2026-11-05",
+    "scope": "Experimental chapter persistence/runtime/API, text import and diagnostic UI; no real-model quality claim",
+    "python": {"passed": 1094, "skipped": 16, "seconds": 48.96, "pythonpath_unset": true},
+    "web_unit": {"passed": 257, "seconds": 46.37},
+    "web_browser": {"passed": 11, "seconds": 34.2, "experiment_enabled": true, "transport": "mocked responses, no real model"},
+    "checks": ["Ruff", "compileall", "pip check", "Web lint", "default and experiment-enabled Web builds", "git diff --check"],
+    "fixes": ["Strict integer chapter budget", "Accepted checkpoint candidate source-artifact binding", "Defensive unique span IDs; existing domain validation already rejects forged IDs"],
+    "new_work": "Plain-text import reuses canonical parser; preserves chapters, rejects oversize without truncation, idempotent save and source binding returned to UI",
+    "remaining": ["Uncommitted; no PR created", "UI analysis/review/identity mapping not connected", "Generated candidate persistence/readback not connected", "No actual experimental backend browser integration", "No real-model capacity benchmark or human scoring calibration"],
+    "history_note": "All sections below describe earlier foundation snapshots; old hashes and limitations are not current implementation fingerprints."
+  },
+  "acceptance_recheck": {
+    "date": "2026-11-05",
+    "verdict": "PASS_FOR_EXPERIMENTAL_FOUNDATION_NOT_PRODUCTION_COMPLETION",
+    "new_blocking_findings": [],
+    "implementation_modified_during_recheck": false,
+    "python": {"passed": 1020, "skipped": 16, "seconds": 43.70, "pythonpath_unset": true},
+    "web_unit": {"passed": 246},
+    "web_smoke": {"passed": 10, "seconds": 35.1, "CI": "1"},
+    "other_checks": ["Ruff", "compileall", "pip check", "Web lint", "Web build", "OpenAPI regeneration unchanged", "git diff --check", "direct-file capacity CLI without PYTHONPATH"],
+    "npm_audit": {"exit_code": 0, "threshold": "high", "moderate": 8, "high": 0, "critical": 0},
+    "implementation_sha256": {
+      "packages/agent/chapter_analysis.py": "521144953a6279c4dd93125030e9ff97c2ebd6d2246d3e79a4f1c93331e5027a",
+      "packages/agent/dialogue_quality.py": "1178a213c6c1c7d1b3711668dc24a3104515d633cd8c2fa77484332aadf3d594",
+      "scripts/inspect_source_capacity.py": "7768c909cab03c5f06f804b2361ce1d0f01d8cd5eb67100a6deb36cb275c8415",
+      "notes/fixtures/dialogue_quality_rubric_v0.1.json": "a83893930559877a26bad33bb2513259370736b8f2595a7e63672178bc4d3c4d"
+    },
+    "remote_ci_verified": false,
+    "real_model_calls": 0,
+    "release_boundary": "Eligible for an experimental-foundation PR, not for enabling multi-chapter production upload or claiming measured dialogue improvement."
+  },
+  "scope": [
+    "Offline paragraph-preserving capacity inspection with explicit oversized paragraph detection",
+    "Per-chapter production VS1A orchestration with injected fake Providers in tests",
+    "Explicit NEW/REUSE project character mapping, global scene/line IDs, immutable source references",
+    "Version-bound structure and dialogue reviews using existing pure review functions",
+    "Fully accepted chapters feed existing multi-scene ADAPT/DERIVE/VERIFY; no partial candidate on failure",
+    "Read-only quality input adapter from generated screenplay and source structure",
+    "Strict five-dimension and hard-constraint assessment, exact evidence binding, no automatic publication"
+  ],
+  "verification": {
+    "python": {"passed": 1020, "skipped": 16, "pythonpath_unset": true},
+    "chapter_tests": 25,
+    "quality_core_tests": 17,
+    "capacity_tests": 5,
+    "web_unit": {"passed": 246},
+    "web_smoke": {"passed": 10, "CI": "1", "seconds": 31.5},
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "web_lint": "PASS",
+    "web_build": "PASS",
+    "openapi_regeneration_diff": "NONE",
+    "npm_audit_high_threshold": "PASS",
+    "npm_audit_counts": {"moderate": 8, "high": 0, "critical": 0},
+    "real_model_calls": 0,
+    "remote_ci_verified": false
+  },
+  "limitations": [
+    "No production API, database persistence or UI integration; production remains single chapter",
+    "In-memory session is not process-restart recovery; accepted chapters cannot be edited in place",
+    "No cross-chapter plot memory injection or automatic identity resolution",
+    "Default experimental chapter budget is 6000 characters, not tokens; oversize chapters are rejected, not split semantically",
+    "Generation retries all scenes; successful candidate is never published by this module",
+    "Unknown entity review remains unsupported and blocking",
+    "Quality output is uncalibrated model opinion; exact quotation validation cannot certify the reasoning",
+    "Quality adapter does not verify run/artifact storage ownership; future API must enforce it",
+    "No real-model capacity gain, human preference gain, or Windows rendering claim"
+  ],
+  "next": [
+    "Define evidence-grounded cross-chapter context and bounded context budgets",
+    "Persist review/session state and enforce ownership, CAS and request replay through API",
+    "Add user-facing chapter progress, explicit identity review and advisory quality reports",
+    "Run bounded real-model capacity trials and human calibration only after budget/scope is established"
+  ]
+}

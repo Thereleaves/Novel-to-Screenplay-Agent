@@ -6,14 +6,16 @@ import json
 import pytest
 
 from packages.agent.multi_scene_execution import execute_multi_scene
+from packages.infra.llm import LLMOutputTruncatedError
 from tests.agent.test_multi_scene_plan import inputs
 
 
 class Provider:
-    def __init__(self, fail_at=None, mutate=None):
+    def __init__(self, fail_at=None, mutate=None, failure=None):
         self.calls = []
         self.fail_at = fail_at
         self.mutate = mutate
+        self.failure = failure
 
     async def generate_json(self, **kwargs):
         payload = json.loads(kwargs["messages"][1]["content"])
@@ -22,6 +24,8 @@ class Provider:
             self.mutate()
             self.mutate = None
         if len(self.calls) == self.fail_at:
+            if self.failure is not None:
+                raise self.failure
             raise RuntimeError("PRIVATE_PROVIDER_CONTENT")
         return kwargs["response_model"].model_validate({
             "source_scene_id": payload["scene"]["scene_id"],
@@ -78,6 +82,17 @@ def test_failure_stops_and_never_exposes_partial_candidate(fail_at):
     assert len(result.verified_scene_ids) == fail_at - 1
     assert result.failed_scene_id == f"scene:demo:{fail_at:04d}"
     assert "PRIVATE_PROVIDER_CONTENT" not in repr(result)
+
+
+def test_truncation_after_verified_scene_discards_partial_output_without_retry():
+    provider = Provider(fail_at=2, failure=LLMOutputTruncatedError())
+    result = run(setup(), provider)
+    assert result.outcome == "FAILED"
+    assert result.error_code == "VS1B_OUTPUT_TRUNCATED"
+    assert result.candidate is None
+    assert result.verified_scene_ids == ("scene:demo:0001",)
+    assert result.failed_scene_id == "scene:demo:0002"
+    assert result.logical_calls == len(provider.calls) == 2
 
 
 def test_second_scene_pending_blocks_before_first_call():

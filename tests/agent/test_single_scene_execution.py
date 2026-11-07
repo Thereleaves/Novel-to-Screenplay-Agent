@@ -29,6 +29,7 @@ from packages.domain import (
     ValidationIssue,
     ValidationReport,
 )
+from packages.infra.llm import LLMOutputTruncatedError
 from tests.agent.test_vs1b import RecordingFakeProvider
 
 FIXTURE = Path(__file__).parents[1] / "fixtures/single_scene_execution/context.json"
@@ -238,6 +239,7 @@ def test_invalid_canonical_input_fails_preflight_without_provider(inputs, case):
     "outcome,code",
     [
         (RuntimeError("PRIVATE_TOKEN_OR_SOURCE"), "VS1B_PROVIDER_FAILED"),
+        (LLMOutputTruncatedError(), "VS1B_OUTPUT_TRUNCATED"),
         (ValueError("PRIVATE_TOKEN_OR_SOURCE"), "VS1B_RAW_VALIDATION_FAILED"),
         ({"private": "PRIVATE_TOKEN_OR_SOURCE"}, "VS1B_RAW_VALIDATION_FAILED"),
     ],

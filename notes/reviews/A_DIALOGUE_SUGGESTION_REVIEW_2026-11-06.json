@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-06",
+  "reviewer": "Codex acting for A; not human content signoff",
+  "source_report": "data/real_acceptance/saved-quality-20261106-01/quality-bundle.json",
+  "scene_id": "scene:capacity-medium:0001",
+  "revision": 15,
+  "decisions": [
+    {
+      "dimension": "character_consistency",
+      "decision": "KEEP_ORIGINAL_DEFER_EXPANSION",
+      "reason": "现有上下文确有谨慎/核对分工等traits，但未建立稳定口癖；额外加入个人语气并非当前必要修复。",
+      "original_anchor": "我记住了，核对完再登记。"
+    },
+    {
+      "dimension": "context_fit",
+      "decision": "KEEP_ORIGINAL_NO_ADDITIONAL_DIALOGUE",
+      "reason": "1至23项有原文依据，但从叙述搬入台词会增加信息表达范围；当前台词完整，不为提高情境分强加细节。",
+      "original_anchor": "第1号档案室登记核对完了。"
+    },
+    {
+      "dimension": "economy_and_rhythm",
+      "decision": "REJECT_SUGGESTED_DELETION",
+      "reason": "核对完再登记明确先后顺序，并非纯重复；删成简短回应可能损失信息。该行必须逐字冻结。",
+      "original_anchor": "我记住了，核对完再登记。"
+    },
+    {
+      "dimension": "naturalness",
+      "decision": "KEEP_ORIGINAL",
+      "reason": "建议没有提出明确更优的替换句；不能把模糊的调整语序建议直接当作修改指令。",
+      "original_anchor": "我记住了，核对完再登记。"
+    },
+    {
+      "dimension": "performability",
+      "decision": "ALLOW_ISOLATED_PAUSE_PROPOSAL_ONLY",
+      "reason": "只试验目标句的逗号/顿号/分号停顿，所有词语、数字、问号、归属和顺序不变；仍待人工朗读复核。",
+      "target_line_id": "line:scene:capacity-medium:0001:0003",
+      "original_anchor": "第1号档案室登记核对完了。"
+    }
+  ],
+  "prespecified_engineering_design": {
+    "unit": "one fixed scene and one target line; not independent multi-sample research",
+    "control": "unchanged saved original, revision 15",
+    "treatment": "at most one pause-only proposal; all other lines frozen",
+    "model_request_allowance": 2,
+    "max_output_tokens_per_request": 4096,
+    "stop": "one proposal or no-change or failure, never retry until better",
+    "judge": "not run; no score-gain or preference claim",
+    "randomization": "not applicable without comparative rating; a later A/B assessment needs a frozen blinded schedule",
+    "automatic_checks": "input binding, exact before text, one target, punctuation-only character preservation",
+    "not_certified": "punctuation can alter emphasis/meaning; automatic checks do not certify semantics",
+    "canonical_write": false,
+    "human_signoff": false
+  },
+  "actual_trial": {
+    "directory": "data/real_acceptance/dialogue-pause-proposal-20261106-01",
+    "result": "NO_CHANGE",
+    "structured_response": { "edits": [] },
+    "model": "deepseek-chat",
+    "prompt_version": "dialogue-pause-proposal-0.1",
+    "max_requests": 2,
+    "used_requests": 1,
+    "prompt_tokens": 7035,
+    "completion_tokens": 6,
+    "total_tokens": 7041,
+    "repaired": false,
+    "applied": false,
+    "source_revision_after": 15,
+    "candidate_sha256_after": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55",
+    "conclusion": "Proposal path handles abstention correctly; no quality improvement demonstrated. Do not retry to force an edit.",
+    "tests": { "full_before_last_two_tests": { "passed": 1192, "skipped": 16 }, "final_proposal_tests_passed": 16, "ruff": "PASS" }
+  },
+  "method_source": {
+    "skill": "experimental-design",
+    "contribution": "fixed control/unit/stop rules and explicit limits on inference before collecting a proposal",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "metadata_checked": "2026-11-06; arXiv record v2 revised 2026-09-02"
+  }
+}

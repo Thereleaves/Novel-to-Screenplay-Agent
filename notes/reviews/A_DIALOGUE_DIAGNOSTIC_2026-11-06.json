@@ -1,0 +1,40 @@
+{
+  "status": "DIAGNOSTIC_COMPLETE_WITH_DISAGREEMENT",
+  "evidence": "data/real_acceptance/dialogue-diagnostic-20261106-01",
+  "design": {
+    "seed": 20261106,
+    "unit": "One synthetic scene with four correlated variants, not four independent stories",
+    "order": ["negation_reversed", "speaker_swapped", "key_line_missing", "baseline"],
+    "expectations_frozen_before_requests": true,
+    "case_labels_hidden_from_judge": true,
+    "human_preference_calibration": false,
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065"
+  },
+  "model": "deepseek-chat",
+  "tested_prompt_version": "dialogue-quality-0.1",
+  "requests": 4,
+  "request_cap": 8,
+  "service_reported_tokens": 8908,
+  "all_finish_reasons": "stop",
+  "repairs": 0,
+  "findings": {
+    "negation_reversed": {"expected": "FAIL", "observed": "FAIL"},
+    "speaker_swapped": {"expected": "FAIL", "observed": "FAIL"},
+    "key_line_missing": {"expected": "FAIL", "observed": "UNCERTAIN"},
+    "baseline": "Three prespecified identity/fact/completeness checks PASS",
+    "character_consistency": "All four reports score null because character traits/history are absent"
+  },
+  "interpretation": "The omission report noticed the missing line but treated the candidate as a possible excerpt. It did not falsely certify completeness; human review remained required. This is an exact-classification disagreement, not general accuracy evidence.",
+  "code_followup": {
+    "input_scope": "FULL_SCENE default or explicit EXCERPT",
+    "prompt_version": "dialogue-quality-0.1.1",
+    "change": "Explain that FULL_SCENE contains all candidate dialogue, so an explicitly missing key line cannot be excused as a possible excerpt",
+    "offline_tests": "passed",
+    "real_model_retest": "NOT_RUN",
+    "rubric_version": "dialogue-quality-0.1 unchanged"
+  },
+  "published": false,
+  "rewritten": false,
+  "regression": {"before_scope_followup_full_python": 1148, "skipped": 16, "after_scope_followup_targeted": 39},
+  "next": "Retest the versioned scope clarification under a fixed budget, then expand independent scenes and human-preference anchors; do not tune expected labels to fit outputs"
+}

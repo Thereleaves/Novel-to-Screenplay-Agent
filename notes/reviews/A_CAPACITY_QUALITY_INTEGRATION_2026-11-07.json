@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-07",
+  "owner": "A",
+  "status": "LOCAL_INTEGRATION_PASS_WITH_EXPLICIT_LIMITS",
+  "purpose": "Consolidate the bounded chapter and dialogue quality changes for a future PR; not remote merge approval",
+  "branch": "codex/a-mainline-real-acceptance-20261104",
+  "head_before_uncommitted_changes": "c3b800f",
+  "implementation_file_fingerprint": {
+    "algorithm": "SHA256 of sorted unique git-visible paths under apps/, packages/, scripts/, tests/, .github/, notes/fixtures/ plus pyproject.toml; concatenate path UTF-8, NUL, raw file contents, NUL",
+    "files": 368,
+    "sha256": "8c53e6cccebea8dd47ce77900f5fbb45d7d2f796d01226a544296ef85c5a4bf5",
+    "note": "Excludes README and handoff/review prose; this turn changes documentation only"
+  },
+  "pre_documentation_inventory": {
+    "modified_tracked_files": 12,
+    "new_files": 108,
+    "new_files_by_root": {"apps": 27, "notes": 25, "packages": 11, "scripts": 19, "tests": 26}
+  },
+  "this_turn_model_calls": 0,
+  "publication_or_application": false,
+  "human_content_signoff": false,
+  "verification": {
+    "environment": {"os": "Linux", "python": "3.13.5", "node": "25.9.0", "ci_node": "24"},
+    "python": {"passed": 1289, "skipped": 16, "command": "python -m pytest", "elapsed_seconds": 56.25},
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "web_tests": {"passed": 361, "files": 28},
+    "web_lint": "PASS",
+    "web_build": "PASS",
+    "production_route_browser_tests": {"passed": 11, "ci_mode": true},
+    "experimental_browser_tests": {"passed": 3, "transport": "real HTTP and SQLite", "provider": "explicit fake"},
+    "openapi_regeneration_diff": "NONE",
+    "npm_audit_all_dependencies": {"threshold": "high", "exit_code": 0, "reported_moderate": 8, "reported_high_or_critical": 0},
+    "npm_audit_omit_dev": {"threshold": "high", "exit_code": 0, "reported_vulnerabilities": 0},
+    "dependency_changes_this_turn": false,
+    "pattern_secret_scan": "No matching common private-key/token patterns in scoped source, tests and notes; not a complete secret audit",
+    "tracked_env_or_data_files": [],
+    "git_diff_check": "PASS"
+  },
+  "isolated_source_snapshot": {
+    "contents": "Tracked working-tree files plus untracked non-ignored files, excluding .git, .env, ignored runtime data and node_modules",
+    "python_import_path_verified_inside_snapshot": true,
+    "python_dependencies": "Shared installed Python environment, not a fresh dependency install",
+    "python": {"passed": 1289, "skipped": 16, "elapsed_seconds": 56.56},
+    "web_dependencies": "Fresh npm ci using unchanged package-lock.json; 375 packages installed",
+    "web_tests": {"passed": 361, "files": 28},
+    "web_lint": "PASS",
+    "web_build": "PASS",
+    "experimental_browser_tests": {"passed": 3, "provider": "explicit fake"},
+    "production_browser_tests_rerun_in_snapshot": false,
+    "scope": "Checks independence from local ignored evidence and old node_modules; not a fresh Windows or CI Node 24 acceptance"
+  },
+  "saved_data_checks": {
+    "new_offline_capacity_directory": "data/real_acceptance/capacity-quality-integration-20261107-01",
+    "tiers": [
+      {"tier": "small", "characters": 3278, "hanzi": 2564, "chapters": 2, "exact_sqlite_readback": true},
+      {"tier": "medium", "characters": 13006, "hanzi": 10140, "chapters": 6, "exact_sqlite_readback": true},
+      {"tier": "large", "characters": 32353, "hanzi": 24972, "chapters": 12, "exact_sqlite_readback": true}
+    ],
+    "medium_candidate_input_binding": {"status": "INPUTS_BOUND_NOT_SCORED", "revision": 15, "scenes": 6, "lines": 24, "candidate_sha256": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55"},
+    "saved_wording_plan_dry_run": "PASS",
+    "saved_pair_assessment_dry_run": "PASS",
+    "frozen_evidence_files": 8,
+    "frozen_evidence_hash_source": "notes/reviews/A_LITERAL_DIALOGUE_COMPARISON_2026-11-07.json",
+    "all_frozen_hashes_unchanged": true,
+    "real_saved_browser_evidence": "data/real_acceptance/literal-dialogue-readback-20261107-01",
+    "real_saved_browser_rerun_this_turn": false
+  },
+  "known_limits": [
+    "Formal upload/analyze remains limited to 12000 Hanzi and a single chapter; cross-chapter flow is opt-in experiment only",
+    "Large 32353-character fixture has import/readback acceptance only, no real-model generation",
+    "Medium real output is a repetitive synthetic six-scene fixture, not general long-fiction quality certification",
+    "Oversized chapters are rejected, not automatically split",
+    "Generation retries currently regenerate all scenes rather than resuming from durable scene results",
+    "Five-dimensional rubric is defined but not human-preference calibrated",
+    "Only medium scene 1 has real saved quality assessment; five other scenes are unassessed",
+    "Model free-text explanations remain unreliable; exact text equality does not certify semantics",
+    "Saved proposal stays KEEP_ORIGINAL; no demonstrated quality improvement or human signoff",
+    "This turn did not rerun Windows Word layout acceptance",
+    "Eight moderate findings in development dependencies remain; no forced dependency upgrades were performed"
+  ],
+  "deliverable": "notes/handoffs/A_CAPACITY_QUALITY_PR_READY_2026-11-07.md",
+  "git_actions": {"staged": false, "committed": false, "pushed": false, "pr_created": false, "remote_ci_verified": false, "remote_mergeability_verified": false},
+  "next": "Submit the reviewed complete increment when authorized, verify actual remote CI, then integrate the existing cross-chapter capability into the normal user workflow before further scale or quality claims"
+}

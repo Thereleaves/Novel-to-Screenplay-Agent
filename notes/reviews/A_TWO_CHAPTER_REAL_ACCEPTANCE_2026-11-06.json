@@ -1,0 +1,51 @@
+{
+  "status": "PASS_BOUNDED_SYNTHETIC_ENGINEERING_ACCEPTANCE",
+  "date": "2026-11-06",
+  "source": "scripts/check_chapter_real_model.py:SOURCE",
+  "source_characters": 157,
+  "source_sha256": "d8ebf7635e6645f21baf8bd823b84bc0ae7d12d6601cfbd26587ecfcbf61142f",
+  "project_id": "real-smoke",
+  "run_id": "run:real-smoke",
+  "checkpoint_revision": 6,
+  "model": "deepseek-chat",
+  "total_transport_requests_including_previous_first_chapter": 6,
+  "new_transport_requests_this_turn": 4,
+  "provider_reported_total_tokens": 18250,
+  "repair_requests": 0,
+  "billing_verified": false,
+  "continuation_request_limit": 8,
+  "per_request_input_char_limit": 40000,
+  "per_request_output_token_limit": 4096,
+  "outcome": "READY_CANDIDATE",
+  "chapters": 2,
+  "scenes": 2,
+  "characters": 2,
+  "rolebooks": 2,
+  "review": {
+    "reviewer": "agent engineering acceptance, not human signoff",
+    "chapter_one": "林澈要求当晚带文件袋到庭院且不要拆；苏晚回应并装入布包，与原文一致。明确新建两个人物。",
+    "chapter_two": "苏晚要求等通知且不要拆；林澈回应好，与原文一致。明确复用第一章两个人物。",
+    "generation": "两场顺序和四句台词归属正确；红色文件袋由档案室带到庭院，未出现提前拆封。短样例内容已核对，不等于普遍语义保真保证。"
+  },
+  "validation": {
+    "passed": true,
+    "warnings": 2,
+    "information_items": 2,
+    "retained_codes": ["SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED"],
+    "limitation": "部分叙述顺序未被自动覆盖；完整语义与因果保真不由此报告认证。"
+  },
+  "browser_readback": {
+    "passed": true,
+    "server_read_only": true,
+    "writes_rejected_http_status": 403,
+    "refresh_requires_token_reentry": true,
+    "docx_downloads": ["screenplay.docx", "rolebook-1.docx", "rolebook-2.docx"],
+    "json_candidate_exact_match": true,
+    "docx_ooxml_text_and_provenance_verified": true,
+    "windows_word_layout": "NOT_TESTED"
+  },
+  "evidence_directory": "data/real_acceptance/chapter-real-model-20261106-01",
+  "evidence_note": "Local ignored directory, not automatically uploaded to GitHub. Original first-chapter evidence preserved; continuation evidence saved separately.",
+  "not_claimed": ["human content signoff", "production publication", "long-text capacity acceptance", "dialogue quality rubric calibration", "Windows Word visual layout acceptance"],
+  "next": "阶梯式长文本容量验收；随后台词评分校准。"
+}

@@ -19,7 +19,7 @@ from packages.agent.screenplay_normalization import (
 )
 from packages.agent.state import AgentState
 from packages.domain import Scene, ScreenplayScene, SourceSpan, StoryStructure, Task
-from packages.infra.llm import LLMProvider
+from packages.infra.llm import LLMOutputTruncatedError, LLMProvider
 from packages.prompts import screenplay_generate_v0_1
 
 
@@ -109,6 +109,12 @@ async def run_vs1b_one_scene(
                 prompt_version=prompt_version if calls == 1 else quote_repair.CALL_VERSION,
                 trace=[],
             )
+        except LLMOutputTruncatedError as exc:
+            # Incomplete JSON is not a transport failure or a repair candidate.
+            # Preserve the fail-closed boundary; never retry with a larger budget here.
+            raise VS1BExecutionError(
+                "VS1B_OUTPUT_TRUNCATED", scene_id=scene_id, logical_calls=calls, cause=exc
+            ) from exc
         except (ValidationError, ValueError) as exc:
             raise VS1BExecutionError(
                 "VS1B_RAW_VALIDATION_FAILED", scene_id=scene_id, logical_calls=calls, cause=exc

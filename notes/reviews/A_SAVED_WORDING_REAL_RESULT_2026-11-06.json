@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-06",
+  "owner": "A",
+  "design": "notes/reviews/A_SAVED_WORDING_REAL_DESIGN_2026-11-06.json",
+  "functional_acceptance": "PASS",
+  "quality_improvement_established": false,
+  "disposition": "KEEP_ORIGINAL; isolated proposal retained for audit, not applied",
+  "binding": {
+    "project_id": "capacity-medium",
+    "run_id": "run:capacity-medium",
+    "revision": 15,
+    "candidate_sha256": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55",
+    "proposal_sha256": "f257d5b65281233c4d1521689cfd68322d30415e05df2ed61191a6bfc0523f81",
+    "database_sha256_before_and_after": "3a8c34ef96e0177252fda7fed7359a88cd6b6eb9e2af3183e680d145d6a4743d",
+    "plan_file_sha256_before_and_after": "5ca26968d63077fda028d8e424be674472c2bd7a6b9ddc836b0305b3ac486724"
+  },
+  "edit": {
+    "line_id": "line:scene:capacity-medium:0001:0003",
+    "before": "第1号档案室登记核对完了。",
+    "after": "第1号档案室的登记，核对完了。",
+    "mechanical_changes": "one 的 and one comma; three protected anchors retain order/counts; other three lines unchanged",
+    "semantic_fidelity": "NOT_CERTIFIED",
+    "applied": false,
+    "published": false
+  },
+  "real_calls": {
+    "model": "deepseek-chat",
+    "proposal_prompt_version": "dialogue-wording-proposal-0.2",
+    "quality_prompt_version": "dialogue-quality-0.1.2",
+    "proposal_requests": 1,
+    "assessment_requests": 2,
+    "total_requests": 3,
+    "total_request_cap": 6,
+    "repairs": 0,
+    "reported_prompt_tokens": 22609,
+    "reported_completion_tokens": 3754,
+    "reported_total_tokens": 26363,
+    "per_call_total_tokens": [7166, 9421, 9776],
+    "unused_budget_reused": false
+  },
+  "fresh_scores_model_opinion_only": {
+    "original": {"naturalness": 4, "character_consistency": 4, "context_fit": 5, "performability": 4, "economy_and_rhythm": 4},
+    "proposed": {"naturalness": 3, "character_consistency": 4, "context_fit": 4, "performability": 3, "economy_and_rhythm": 3},
+    "hard_constraints": "Both model reports label all five PASS; not independently certified",
+    "input_sha256_original": "4a3e0ae5bb920084fdc979c4fcd7d35a057fb6e9a8432bd152d2e20907c00d31",
+    "input_sha256_proposed": "ab472757fa6cf0b16194c6b3aa4c6774c52df101b858bc2c3aca2a584d0403d8",
+    "historical_original_report_used_as_comparator": false,
+    "interpretation": "No evidence here supporting adoption. Single selected line, fixed order, same model, no replication; differences are not causal or general quality estimates."
+  },
+  "agent_review_not_human_signoff": {
+    "preserve_raw_reports": true,
+    "issues": [
+      {
+        "field": "proposed_report.assessment.constraints.遵守用户确认的改编规则.reason",
+        "observed": "The reason calls the proposed dialogue original and says 未发生改写, despite the saved edit and other reasons explicitly recognizing the added 的 and comma.",
+        "assessment": "Demonstrably inaccurate explanation. A structurally valid quoted report is not a trustworthy semantic certification."
+      },
+      {
+        "field": "proposed_report.assessment.dimensions",
+        "observed": "Character consistency reason calls line3 more colloquial, while naturalness reason calls it more written/less natural.",
+        "assessment": "Qualitative inconsistency retained, not repaired by changing the report or repeating model calls."
+      },
+      {
+        "field": "proposed_report.assessment.dimensions.economy_and_rhythm.suggestion",
+        "observed": "Suggests reducing functional overlap between 核对完再登记 and 核对完了.",
+        "assessment": "Do not apply automatically: instruction order and completion report are distinct functions; target plan forbids changing other lines."
+      }
+    ],
+    "next_fix": "Clarify assessor-operation restrictions versus permitted candidate adaptation, and add a regression case for describing an actually changed candidate as unchanged. Preserve versioned historical reports; no immediate paid rerun."
+  },
+  "browser": {
+    "result": "data/real_acceptance/saved-wording-assessment-20261106-01/browser-readback/result.json",
+    "status": "PASS",
+    "real_saved_proposal_checked": true,
+    "real_saved_pair_checked": true,
+    "saved_state_unchanged": true,
+    "writes_denied": true,
+    "token_not_persisted": true,
+    "screenshots": ["quality-panel.png", "proposal-panel.png", "original-assessment.png", "proposed-assessment.png"],
+    "temporary_servers_closed": true
+  },
+  "artifacts": {
+    "proposal": "data/real_acceptance/saved-wording-20261106-01/proposal.json",
+    "pair": "data/real_acceptance/saved-wording-assessment-20261106-01/proposal-assessment.json",
+    "raw_responses_and_usage": ["data/real_acceptance/saved-wording-20261106-01/result.json", "data/real_acceptance/saved-wording-assessment-20261106-01/result.json"]
+  },
+  "verification": {
+    "python_targeted_passed": 65,
+    "python_full_suite_rerun_this_round": false,
+    "real_browser_readback": "PASS",
+    "js_syntax": "PASS",
+    "ruff": "PASS",
+    "web_regression": {"status": "PASS", "tests_passed": 320, "test_files_passed": 26, "lint": "PASS", "build": "PASS"},
+    "git_diff_check": "PASS"
+  },
+  "human_signoff": false,
+  "git": {"committed": false, "pushed": false},
+  "method": {
+    "skill": "experimental-design",
+    "influence": "Frozen target, concurrent original comparator, stopping rules, and limits on claims for fixed-order single-case testing.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "current_record_checked": "arXiv v2, 2026-09-02; accessed 2026-11-06"
+  }
+}
