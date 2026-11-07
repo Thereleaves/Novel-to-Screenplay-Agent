@@ -4,6 +4,13 @@
 
 ## 当前结论
 
+最新发布补记：用户授权先提交并自行创建PR。实现提交a655cb4已正常推送到
+origin/codex/a-mainline-real-acceptance-20261104，包含完整122文件增量；没有强推或合并main。
+368份代码/配置/fixture指纹与已验收版本相同，8份冻结证据不变；本轮不重新调用模型或
+重跑全套测试，不上传本地运行数据/密钥。PR尚未由本任务创建，远端CI未验证。
+验收JSON的git_actions:false描述提交前状态，不要据此误判实现仍未提交；发布以本条
+及git远端为准。用户下一步创建PR，之后必须针对最新提交检查Python/Web状态。
+
 最新：容量/质量集成回归通过并形成PR材料，本轮没有运行时代码变化或真实模型调用。
 本地Python1289/16skip、Web361/28文件、浏览器11+3、Ruff/compileall/pip check/lint/build/
 OpenAPI无漂移/diffcheck通过。源码隔离快照排除.git/.env/data/旧node_modules，fresh npm ci后

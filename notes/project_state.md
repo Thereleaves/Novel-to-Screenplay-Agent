@@ -6,6 +6,15 @@
 
 # 0. Metadata
 
+2026-11-07 提交阶段补记：用户要求先提交、PR由用户创建。容量/质量实验整套122文件
+已提交为a655cb4（feat: add bounded chapter workflow and dialogue quality review），并通过
+SSH正常快进推送至origin/codex/a-mainline-real-acceptance-20261104；未强推、未合并main。
+提交前368份实现/配置/fixture代码指纹与上一轮集成验收一致，8份冻结数据及评分文件未变；
+本轮未重跑全套测试，沿用已验证快照，不将提交成功称作新的测试通过或远端CI通过。
+未上传data、密钥或node_modules，未创建PR。集成报告中的git_actions:false是提交前的
+历史验收快照，以本条更新发布状态。PR说明见A_CAPACITY_QUALITY_PR_READY_2026-11-07.md；
+用户创建PR后仍需检查最新head的Python/Web CI，不能直接把本地通过当成可合并结论。
+
 2026-11-07 容量/台词质量集成验收与PR材料已整理：本地完整Python1289通过/16跳过，
 Web361通过/28文件，常规浏览器11通过、实验浏览器3通过；Ruff/compileall/pip check/
 lint/build/OpenAPI重新生成无漂移/diffcheck均通过。本轮0真实模型调用，仅文档变更。
