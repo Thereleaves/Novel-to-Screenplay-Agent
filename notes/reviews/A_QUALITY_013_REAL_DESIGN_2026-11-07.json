@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-07",
+  "timezone": "Asia/Shanghai",
+  "stage": "FROZEN_BEFORE_MODEL_CALLS",
+  "purpose": "Bounded real-model regression check of explanation accuracy under dialogue-quality-0.1.3 for one unchanged saved original/proposal pair.",
+  "not_a_claim": "Not a randomized prompt A/B test, a general quality benchmark, semantic certification, or a test of improved rewritten dialogue.",
+  "unit": "One already selected scene with four dialogue lines; one target line differs between the two inputs; no independent replication.",
+  "selection": "Previously observed 0.1.2 explanation error on this exact saved proposal, not chosen for an expected score increase.",
+  "binding": {
+    "project_id": "capacity-medium",
+    "run_id": "run:capacity-medium",
+    "revision": 15,
+    "candidate_sha256": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55",
+    "proposal_sha256": "f257d5b65281233c4d1521689cfd68322d30415e05df2ed61191a6bfc0523f81",
+    "original_input_sha256": "4a3e0ae5bb920084fdc979c4fcd7d35a057fb6e9a8432bd152d2e20907c00d31",
+    "proposed_input_sha256": "ab472757fa6cf0b16194c6b3aa4c6774c52df101b858bc2c3aca2a584d0403d8"
+  },
+  "fixed_edit": {
+    "line_id": "line:scene:capacity-medium:0001:0003",
+    "before": "第1号档案室登记核对完了。",
+    "after": "第1号档案室的登记，核对完了。",
+    "regeneration_allowed": false,
+    "application_allowed": false
+  },
+  "held_fixed": ["source context", "character context", "adaptation rule input", "rubric", "identities", "other three lines", "saved proposal and database"],
+  "protocol": "SEPARATE_CALLS_ORIGINAL_THEN_PROPOSED_V1",
+  "order": ["original", "proposed"],
+  "randomized": false,
+  "seed": null,
+  "order_reason": "Retain the implemented functional protocol. No causal comparison of prompt versions or score differences will be claimed.",
+  "judge_context": "Two separate calls; no version labels, prior scores or proposal rationale in the input. Same configured model family; evaluator independence is not established.",
+  "prompt_version": "dialogue-quality-0.1.3",
+  "primary_review_checks": [
+    "The proposed report must not call the changed candidate unchanged or treat assessor score-only mode as a candidate prohibition on any wording change.",
+    "Reasons must respect the actual text and the distinct roles of instruction order versus a completion report, with uncertainties retained.",
+    "Check all reasons for contradiction, not only the previously faulty constraint reason; preserve any incorrect claims verbatim.",
+    "Do not infer correctness from high scores, all-PASS constraints, valid JSON or matching quotations. Agent review is not human signoff."
+  ],
+  "functional_checks": ["both reports bind to exact frozen inputs under 0.1.3", "read-only browser shows raw values/version/limitations", "writes denied and credentials not persisted", "original database and previous evidence hashes unchanged"],
+  "secondary": "Record all five model scores and constraints descriptively; neither score increases nor decreases establish general quality effects.",
+  "historical_reports": "Keep unchanged as historical evidence only. Do not pair a 0.1.2 original score with a 0.1.3 proposal score or use the historical difference as causal prompt-effect evidence.",
+  "stop": "One CLI execution, two logical assessments. Stop on any failure or after the pair. No regeneration, semantic retries, extra samples or retry-until-better; unused budget is not reused.",
+  "budget": {"max_http_requests_including_json_repairs": 4, "max_output_tokens_per_request": 4096, "max_input_chars_per_request": 40000},
+  "output_directory": "data/real_acceptance/saved-wording-assessment-013-20261107-01",
+  "frozen_files_sha256": {
+    "packages/agent/dialogue_quality.py": "2dd8ea42fa2f3b65884c06d6cfd61aaa7a7933e3301fa8fdbbe06db5e66b14e9",
+    "notes/fixtures/dialogue_quality_rubric_v0.1.json": "a83893930559877a26bad33bb2513259370736b8f2595a7e63672178bc4d3c4d",
+    "data/real_acceptance/capacity-ladder-20261106-01/medium.sqlite": "3a8c34ef96e0177252fda7fed7359a88cd6b6eb9e2af3183e680d145d6a4743d",
+    "data/real_acceptance/saved-quality-20261106-01/quality-bundle.json": "1ba92dd12eb5cf4d95995a07ecf9df92ea22eaabaf97f5310508bd4dc2c3db2b",
+    "data/real_acceptance/saved-wording-20261106-01/proposal.json": "f6c6d22751594ecf9ecb686b6aeed7e0129c9768d7223503f90f6f8ff714c077",
+    "data/real_acceptance/saved-wording-assessment-20261106-01/proposal-assessment.json": "90e6f20adbe3295dccd1c7d9c88638a0149632f0a444e1a6eb834fa910ecb8a1"
+  },
+  "method": {
+    "skill": "experimental-design",
+    "influence": "Freeze inputs, question, checks, concurrent original comparator and stopping rules; disclose fixed-order single-case limitations rather than claiming causal effects.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "current_record_checked": "https://arxiv.org/abs/2609.00065, v2 dated 2026-09-02, accessed 2026-11-07"
+  }
+}

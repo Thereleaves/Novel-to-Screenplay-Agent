@@ -15,6 +15,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      ...(process.env.VITE_CHAPTER_EXPERIMENT === 'true' ? {
+        '/experimental/chapters': { target: 'http://127.0.0.1:8001', changeOrigin: true },
+      } : {}),
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,

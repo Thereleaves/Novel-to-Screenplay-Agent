@@ -1,0 +1,178 @@
+import { useEffect, useRef, useState } from 'react'
+import ChapterCandidateView from './ChapterCandidateView'
+import ChapterQualityView from './ChapterQualityView'
+import ChapterProposalView from './ChapterProposalView'
+import { readChapterDiagnostic, readChapterState, sendChapterCommand,
+  type ChapterAction, type ChapterConnection, type ChapterState } from '@/services/chapterExperimentService'
+
+export default function ChapterWorkbench({ connection, disabled, onBusyChange }: {
+  connection: ChapterConnection; disabled: boolean; onBusyChange: (busy: boolean) => void
+}) {
+  const [view, setView] = useState<ChapterState | null>(null)
+  const [message, setMessage] = useState('')
+  const [consent, setConsent] = useState(false)
+  const [retry, setRetry] = useState(false)
+  const [decisions, setDecisions] = useState<Record<string, string>>({})
+  const [alias, setAlias] = useState('')
+  const [aliasTarget, setAliasTarget] = useState('')
+  const [speakerTargets, setSpeakerTargets] = useState<Record<string, string>>({})
+  const request = useRef<AbortController | null>(null)
+  const { project, run, source, token } = connection
+  useEffect(() => {
+    setView(null); setMessage(''); setConsent(false); setRetry(false); setDecisions({})
+    setAlias(''); setAliasTarget(''); setSpeakerTargets({})
+    return () => request.current?.abort()
+  }, [project, run, source, token])
+
+  async function perform(action?: ChapterAction, args: Record<string, unknown> = {}) {
+    if (request.current || disabled) return
+    const modelCall = action === 'analyze' || action === 'continue' || action === 'generate'
+    if (action && (!view || (modelCall && (!consent || (view.snapshot.error && !retry))))) return
+    const controller = new AbortController()
+    request.current = controller
+    onBusyChange(true); setMessage(''); setConsent(false)
+    try {
+      if (!action) {
+        const [state, diagnostic] = await Promise.all([
+          readChapterState(connection, controller.signal), readChapterDiagnostic(connection, controller.signal),
+        ])
+        if (diagnostic.revision !== state.revision || diagnostic.execution_state !== 'IDLE') {
+          throw new Error('运行被占用或读取时版本发生变化，请核对后重新读取；不会自动抢占。')
+        }
+        if (!controller.signal.aborted) setView(state)
+      } else if (view) {
+        const reply = await sendChapterCommand(connection, {
+          request_id: crypto.randomUUID(), source_sha256: source, expected_revision: view.revision,
+          action, arguments: modelCall ? { ...args, retry } : args,
+        }, controller.signal)
+        const generated = action === 'generate' ? await readChapterState(connection, controller.signal) : null
+        if (generated && generated.revision !== reply.revision) throw new Error('结果版本变化，请重新读取。')
+        if (!controller.signal.aborted) {
+          setView(generated ?? { ...reply, source_spans: view.source_spans })
+          setMessage(reply.status === 'SUCCEEDED' ? '本次操作已保存；未自动推进下一步。'
+            : `本次操作状态：${reply.status}。请核对下方状态；未自动重试。`)
+        }
+      }
+      if (!controller.signal.aborted) {
+        setDecisions({}); setRetry(false); setAlias(''); setAliasTarget(''); setSpeakerTargets({})
+      }
+    } catch (cause) {
+      if (!controller.signal.aborted) {
+        setView(null)
+        setMessage(cause instanceof Error ? cause.message : '结果不确定，请重新读取核对。')
+      }
+    } finally {
+      request.current = null
+      onBusyChange(false)
+    }
+  }
+
+  const snapshot = view?.snapshot
+  const candidate = snapshot?.candidate
+  const story = candidate?.story_structure
+  const core = candidate?.structure_core
+  const structurePaused = !!candidate?.structure_review_snapshot
+  const blocked = !!candidate && (candidate.pending_review_ids.length > 0
+    || !!core?.pending_review_ids.length || !!core?.unresolved.length || structurePaused)
+  const characters = story?.characters ?? []
+  const reuse = Object.values(decisions).filter(id => id && id !== '__NEW__')
+  const mappingReady = !!story && characters.every(c => !!decisions[c.id]) && new Set(reuse).size === reuse.length
+  const modelEnabled = !disabled && consent && (!snapshot?.error || retry)
+
+  return <section aria-label="章节操作工作台">
+    <h2>分析与复核（实验）</h2>
+    <p>读取操作状态后才可推进。模型分析可能计费；每次仅执行一章或当前归属阶段，不自动连续生成。</p>
+    <button disabled={disabled} onClick={() => { void perform() }}>读取操作状态</button>
+    {message && <p role="status">{message}</p>}
+    {snapshot && <>
+      <p>操作版本：{view?.revision}；已接受 {snapshot.accepted_chapters} / {snapshot.chapter_count} 章</p>
+      {snapshot.error && <p role="alert">失败记录：{snapshot.error}。模型重试须重新确认。</p>}
+      <label><input type="checkbox" checked={consent} disabled={disabled}
+        onChange={event => setConsent(event.target.checked)} />我同意本次模型分析可能产生费用</label>
+      {snapshot.error && <label><input type="checkbox" checked={retry} disabled={disabled}
+        onChange={event => setRetry(event.target.checked)} />明确重试失败阶段</label>}
+      {!candidate && snapshot.accepted_chapters < snapshot.chapter_count &&
+        <button disabled={!modelEnabled} onClick={() => { void perform('analyze') }}>分析下一章</button>}
+      {structurePaused && <>
+        <h3>结构复核</h3>
+        {core?.unresolved.map((item, index) => <p key={index}>未解决：{item.kind} · {item.mention}</p>)}
+        <p>请查看候选与原文信息后逐项确认。未知实体等不支持的冲突仍会阻挡。</p>
+        {candidate?.pending_review_ids.map(id => <button key={id} disabled={disabled || !!core?.unresolved.length}
+          onClick={() => { void perform('review_structure', { review_id: id }) }}>确认结构项 {id}</button>)}
+        {core?.unresolved.some(item => item.kind === 'ALIAS_CONFLICT') && <div>
+          <label>冲突别名<input disabled={disabled} value={alias} onChange={e => setAlias(e.target.value)} /></label>
+          <label>别名所属人物<select disabled={disabled} value={aliasTarget} onChange={e => setAliasTarget(e.target.value)}>
+            <option value="">请选择</option>{characters.map(c => <option key={c.id} value={c.id}>{c.canonical_name} ({c.id})</option>)}
+          </select></label>
+          <button disabled={disabled || !alias.trim() || !aliasTarget} onClick={() => {
+            void perform('review_structure', { alias, target_character_id: aliasTarget })
+          }}>确认别名归属</button>
+        </div>}
+        <button disabled={!modelEnabled || !!core?.pending_review_ids.length || !!core?.unresolved.length}
+          onClick={() => { void perform('continue') }}>继续台词归属</button>
+      </>}
+      {candidate && !structurePaused && <>
+        <h3>台词复核</h3>
+        {story?.dialogues.filter(line => candidate.pending_review_ids.includes(line.id)).map(line =>
+          <div key={line.id}><p>{line.text}</p><p>当前说话人：{line.speaker_id ?? line.speaker_type}</p>
+            <button disabled={disabled || line.speaker_type === 'UNKNOWN'} onClick={() => {
+              void perform('review_dialogue', { review_id: line.id, decision_id: crypto.randomUUID(),
+                expected_speaker_id: line.speaker_id })
+            }}>确认当前归属 {line.id}</button>
+            <label>改派说话人<select aria-label={`改派说话人 ${line.id}`} disabled={disabled}
+              value={speakerTargets[line.id] ?? ''} onChange={e => setSpeakerTargets({ ...speakerTargets, [line.id]: e.target.value })}>
+              <option value="">请选择明确人物</option>{characters.map(c =>
+                <option key={c.id} value={c.id}>{c.canonical_name} ({c.id})</option>)}
+            </select></label>
+            <button disabled={disabled || !speakerTargets[line.id]} onClick={() => {
+              const decision = crypto.randomUUID()
+              void perform('review_dialogue', { review_id: line.id, decision_id: decision,
+                expected_speaker_id: line.speaker_id, correction: {
+                  id: decision, project_id: project, type: 'REASSIGN_SPEAKER', scope: 'DIALOGUE',
+                  affected_ids: [line.id], created_by: 'experimental-ui', version: 1,
+                  payload: { dialogue_line_id: line.id, from_character_id: line.speaker_id,
+                    to_character_id: speakerTargets[line.id] },
+                } })
+            }}>确认改派 {line.id}</button>
+            {line.speaker_type === 'UNKNOWN' && <p>归属未知，不能直接确认；必须显式改派。本场人物范围仍由服务端校验。</p>}
+          </div>)}
+        <h3>跨章人物对应</h3>
+        <p>每个人物必须明确选择新建或复用；不按同名自动合并，不允许多个本章人物复用同一人物。</p>
+        {characters.map(c => <label key={c.id} style={{ display: 'block' }}>{c.canonical_name} ({c.id})
+          <select aria-label={`人物映射 ${c.id}`} disabled={disabled} value={decisions[c.id] ?? ''}
+            onChange={e => setDecisions({ ...decisions, [c.id]: e.target.value })}>
+            <option value="">请选择，不自动匹配</option><option value="__NEW__">明确新建人物</option>
+            {snapshot.accepted_structure.characters.map(known =>
+              <option key={known.id} value={known.id}>复用：{known.canonical_name} ({known.id})</option>)}
+          </select>
+        </label>)}
+        <button disabled={disabled || blocked || !mappingReady} onClick={() => {
+          void perform('accept', { decisions: Object.fromEntries(characters.map(c =>
+            [c.id, decisions[c.id] === '__NEW__' ? null : decisions[c.id]])) })
+        }}>接受本章及人物映射</button>
+        {blocked && <p>仍有未完成复核，禁止接受本章。</p>}
+      </>}
+      {candidate && <details><summary>查看本章候选与结构复核原始信息</summary>
+        <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(candidate, null, 2)}</pre>
+      </details>}
+      <details><summary>核对已保存原文</summary>{view?.source_spans?.map(span =>
+        <p key={span.id} style={{ whiteSpace: 'pre-wrap' }}>{span.id}：{span.original_text}</p>)}</details>
+      {snapshot.accepted_chapters === snapshot.chapter_count && <>
+        <h3>多章剧本候选</h3>
+        {!snapshot.generation_outcome && <p>全部章节已接受；尚未生成或发布剧本。</p>}
+        <p>生成会逐场调用模型；失败不保留半成品，重试将重新生成全部场景。保存结果不等于正式发布。</p>
+        {snapshot.generation_outcome !== 'READY_CANDIDATE' && <button disabled={!modelEnabled || !!candidate}
+          onClick={() => { void perform('generate', { target_format: 'short_drama' }) }}>生成全部场景候选（短剧）</button>}
+        {snapshot.generation_outcome === 'READY_CANDIDATE' && <>
+          <p>候选已生成并保存；未正式发布。可刷新后重新读取。</p>
+          {view && <ChapterCandidateView state={view} />}
+          {view && <ChapterQualityView state={view} connection={connection} />}
+          {view && <ChapterProposalView state={view} connection={connection} />}
+          <details><summary>查看剧本、角色本和校验报告</summary>
+            <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(view?.generation_result?.candidate, null, 2)}</pre>
+          </details>
+        </>}
+      </>}
+    </>}
+  </section>
+}

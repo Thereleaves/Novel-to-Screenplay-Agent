@@ -6,11 +6,14 @@ import StructureConfirm from '@/pages/StructureConfirm'
 import ScreenplayPage from '@/pages/ScreenplayPage'
 import RolebookPage from '@/pages/RolebookPage'
 import ComparePage from '@/pages/ComparePage'
+import ChapterExperiment from '@/pages/ChapterExperiment'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {import.meta.env.VITE_CHAPTER_EXPERIMENT === 'true' &&
+          <Route path="/chapter-experiment" element={<ChapterExperiment />} />}
         <Route path="/" element={<Navigate to="/projects" replace />} />
         <Route path="/projects" element={<MainLayout />}>
           <Route index element={<ProjectList />} />

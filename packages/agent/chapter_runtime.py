@@ -1,0 +1,84 @@
+"""Explicit experimental commands with durable exclusion and automatic saves.
+
+No automatic next chapter or publication. Generation saves candidates only. Completed
+request replay returns its historical result, not the latest run snapshot.
+An abrupt process death or failed commit leaves a blocking claim: never silently
+repeat a potentially billed model request. This is not exactly-once execution.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+
+from packages.agent.vs1a import VS1AExecutionError
+from packages.domain import ReassignSpeakerCorrectionRule
+from packages.infra.llm import LLMProvider
+from packages.storage.chapter_checkpoints import ChapterCheckpointStore
+
+
+class ChapterRuntime:
+    def __init__(self, store: ChapterCheckpointStore):
+        self.store = store
+
+    async def execute(self, *, project_id: str, run_id: str, source_sha256: str,
+                      expected_revision: int, request_id: str, action: str,
+                      arguments: dict | None = None, provider: LLMProvider | None = None) -> dict:
+        allowed = {
+            "analyze": {"retry"}, "continue": {"retry"},
+            "review_structure": {"review_id", "alias", "target_character_id"},
+            "review_dialogue": {"review_id", "decision_id", "expected_speaker_id", "correction"},
+            "accept": {"decisions"},
+            "generate": {"target_format", "retry"},
+        }
+        # Copy JSON command before the first await; callers cannot mutate a claim.
+        args = json.loads(json.dumps(arguments if arguments is not None else {}, allow_nan=False))
+        if action not in allowed or not isinstance(args, dict) or not set(args) <= allowed[action]:
+            raise ValueError("INVALID_CHAPTER_COMMAND")
+        if "retry" in args and type(args["retry"]) is not bool:
+            raise ValueError("INVALID_RETRY_FLAG")
+        if action == "generate" and (not isinstance(args.get("target_format"), str)
+                                      or not args["target_format"].strip() or len(args["target_format"]) > 100):
+            raise ValueError("INVALID_TARGET_FORMAT")
+        if action in {"analyze", "continue", "generate"} and provider is None:
+            raise ValueError("PROVIDER_REQUIRED")
+        # Validate persisted input before claiming. Once claimed, reload under
+        # exclusion so a concurrent writer cannot supply a stale local session.
+        self.store.load(project_id=project_id, run_id=run_id, expected_source_sha256=source_sha256)
+        token, replay = self.store.claim(project_id=project_id, run_id=run_id,
+            expected_source_sha256=source_sha256, expected_revision=expected_revision,
+            request_id=request_id, command={"action": action, "arguments": args})
+        if replay is not None:
+            return replay
+        session, revision = self.store.load(project_id=project_id, run_id=run_id,
+                                            expected_source_sha256=source_sha256)
+        if revision != expected_revision:
+            raise ValueError("CHECKPOINT_REVISION_CONFLICT")
+        expected = session.snapshot()["fingerprint"]
+        status = "SUCCEEDED"
+        try:
+            if action == "analyze":
+                await session.analyze_next(provider, **args)
+            elif action == "continue":
+                await session.continue_current(provider, expected_fingerprint=expected, **args)
+            elif action == "review_structure":
+                session.review_structure(expected_fingerprint=expected, **args)
+            elif action == "review_dialogue":
+                if args.get("correction") is not None:
+                    args["correction"] = ReassignSpeakerCorrectionRule.model_validate(args["correction"])
+                session.review_dialogue(expected_fingerprint=expected, **args)
+            elif action == "generate":
+                result = await session.generate_candidate(provider, expected_fingerprint=expected, **args)
+                if result.outcome != "READY_CANDIDATE":
+                    status = "FAILED"
+            else:
+                session.accept_current(expected_fingerprint=expected, **args)
+        except asyncio.CancelledError:
+            self.store.finish(session, expected_revision=revision, request_id=request_id,
+                              token=token, status="CANCELLED")
+            raise
+        except (ValueError, TypeError, VS1AExecutionError):
+            # Persist the safe session failure code, not source/model exception
+            # text. Replay returns the same FAILED receipt without another call.
+            status = "FAILED"
+        return self.store.finish(session, expected_revision=revision, request_id=request_id,
+                                  token=token, status=status)

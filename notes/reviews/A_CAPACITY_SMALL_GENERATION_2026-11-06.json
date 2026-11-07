@@ -1,0 +1,33 @@
+{
+  "status": "PASS_BOUNDED_ENGINEERING_REVIEW_WITH_COMPRESSION",
+  "fixture": "small", "source_characters": 3278, "chapters": 2,
+  "source_sha256": "0671da69997ef872aa288b5f109fe08dcdc807b7067b7d8fba9b51639571089c",
+  "checkpoint_revision": 6, "scenes": 2, "rolebooks": 2,
+  "new_requests_this_turn": 4, "total_requests_including_initial_probe": 6,
+  "provider_reported_total_tokens": 42127,
+  "generation_completion_tokens": [1259, 3452],
+  "per_request_output_limit": 4096,
+  "all_finish_reasons": "stop", "transport_truncation_observed": false,
+  "automatic_retry_or_repair": false, "billing_verified": false,
+  "dialogue_order_text_and_speakers": "8/8 exact matches",
+  "literal_registration_marker_coverage": "17/34; first chapter uses one range compression",
+  "automatic_fixture_result": "REVIEW_REQUIRED",
+  "compression_review": {
+    "reviewer": "agent engineering acceptance, not user content signoff",
+    "block_id": "block:screenplay-scene:capacity-small:0001:0005",
+    "transformation_type": "COMPRESS",
+    "referenced_source_spans": 17,
+    "represented_range": "第1室第1至第17项登记",
+    "retained_facts": ["逐项核对", "档案柜标签与登记册编号对应", "林澈记录", "没有打开档案柜", "没有移动文件袋"],
+    "verdict": "Acceptable under existing compression rules for this repetitive synthetic fixture; exact marker absence is not treated as proven omission.",
+    "limitations": "Individual label numbers are summarized, not reproduced; not a general semantic fidelity guarantee."
+  },
+  "validation": {"passed": true, "warnings": 2, "information_items": 2},
+  "checkpoint_readback": "PASS",
+  "publication": false, "human_content_signoff": false,
+  "evidence_directory": "data/real_acceptance/capacity-ladder-20261106-01",
+  "generation_evidence": "small-continuation-generate-small.json",
+  "offline_evaluator": "scripts/evaluate_capacity_candidate.py",
+  "remaining": ["medium and large model execution", "production upload integration", "oversized chapter handling", "dialogue scoring calibration"],
+  "next": "Bounded medium-tier first-chapter analysis/generation; keep separate tracking of import capacity, transport completion, literal coverage and accepted compression."
+}

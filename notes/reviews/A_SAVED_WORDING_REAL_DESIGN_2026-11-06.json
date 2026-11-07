@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-06",
+  "stage": "FROZEN_BEFORE_MODEL_CALLS",
+  "question": "Can one planned wording0.2 proposal for the actual saved candidate pass binding checks and be assessed/read back without modifying the candidate?",
+  "scope": "ONE_CASE_FUNCTIONAL_ACCEPTANCE_NOT_GENERAL_QUALITY_EFFECT",
+  "unit": "One preselected dialogue line within one actual saved scene; no independent replication",
+  "candidate": {"project_id": "capacity-medium", "run_id": "run:capacity-medium", "revision": 15},
+  "plan": "notes/fixtures/wording_plan_medium_scene1_line3_v0.2.json",
+  "target_line_id": "line:scene:capacity-medium:0001:0003",
+  "before": "第1号档案室登记核对完了。",
+  "selection_basis": "Existing saved performability opinion noted slight awkwardness when read aloud; not selected for a desired score increase.",
+  "control": "Unchanged original, freshly assessed if a changed proposal is produced; do not use historical scores as the comparison",
+  "held_fixed": ["source context", "character context", "adaptation rules", "scene and line identities", "other lines", "current rubric and quality prompt"],
+  "assessments": {
+    "protocol": "SEPARATE_CALLS_ORIGINAL_THEN_PROPOSED_V1",
+    "order": ["original", "proposed"],
+    "randomized": false,
+    "seed": null,
+    "reason": "Use the already implemented/readback-validated functional protocol, disclose fixed order and make no causal or general improvement claim",
+    "labels_prior_scores_and_edit_reason_sent_to_judge": false,
+    "independent_judge": false,
+    "limitations": ["same model family for proposal and assessment", "fixed order", "single selected line", "model stochasticity", "not a blinded experiment or human preference test"]
+  },
+  "prespecified_checks": [
+    "exact before, single target and protected phrase order/counts",
+    "no candidate database byte changes",
+    "both reports bound to their exact inputs and same proposal",
+    "hard constraints displayed ahead of numeric scores",
+    "read-only authenticated browser access; writes rejected; token not persisted",
+    "record all outputs including NO_CHANGE and failures, without optimizing until scores rise"
+  ],
+  "stop": "One proposal. Stop on failure or NO_CHANGE. If changed, one pair of fresh assessments; stop on failure, do not alter the proposal to improve the scores.",
+  "budget": {"proposal_max_http_requests_including_repairs": 2, "assessment_max_http_requests_including_repairs": 4, "total_max_http_requests": 6, "max_output_tokens_per_request": 4096},
+  "output_directories": ["data/real_acceptance/saved-wording-20261106-01", "data/real_acceptance/saved-wording-assessment-20261106-01"],
+  "automatic_application": false,
+  "automatic_publication": false,
+  "human_signoff": false,
+  "method": {
+    "skill": "experimental-design",
+    "contribution": "Fixed unit, concurrent original control, stopping rules, and explicit limits on interpreting this non-randomized functional acceptance.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "https://arxiv.org/abs/2609.00065 (v2, 2026-09-02; accessed 2026-11-06)"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "status": "PARTIAL_FIVE_VALID_REPORTS_ONE_INCOMPLETE",
+  "design": {
+    "source_scenes": 3,
+    "variants_per_scene": 2,
+    "seed": 20261106,
+    "controls": ["knowledge boundary", "reported speech speaker", "meaningful repetition"],
+    "expectations_and_review_focus_frozen_before_calls": true,
+    "labels_hidden_from_judge": true,
+    "human_preference_calibration": false,
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065"
+  },
+  "attempts": [
+    {"directory": "dialogue-complex-20261106-01", "requests": 1, "prompt": "dialogue-quality-0.1.1", "result": "ValueError, structured report was not retained; precise cause unknown"},
+    {"directory": "dialogue-complex-20261106-02", "requests": 1, "prompt": "dialogue-quality-0.1.1", "result": "ASSESSMENT_KEYS_MISMATCH: omitted character_consistency instead of returning null; rejected response retained"},
+    {"directory": "dialogue-complex-20261106-03", "requests": 6, "prompt": "dialogue-quality-0.1.2", "result": "Five valid reports; sixth response needed structured-output repair, blocked before HTTP by exhausted cumulative budget"}
+  ],
+  "evidence_root": "data/real_acceptance",
+  "cumulative_request_cap": 8,
+  "cumulative_actual_requests": 8,
+  "service_reported_tokens": 19794,
+  "budget_reset": false,
+  "valid_checks": {
+    "knowledge_changed": "FAIL as expected",
+    "reported_speech_baseline": "PASS as expected",
+    "reported_speech_changed": "FAIL as expected",
+    "meaningful_repeat_baseline": "PASS as expected",
+    "knowledge_baseline": "PASS as expected"
+  },
+  "incomplete_case": "meaningful_repeat_changed",
+  "character_consistency": "All five accepted reports preserved the dimension with score=null",
+  "suggestion_review": {
+    "meaningful_repeat_baseline": "Explicitly recommends keeping both questions and their temporal separation",
+    "reported_speech_changed": "Recommends restoring the actual reporting speaker, without adding phone/recording",
+    "knowledge_changed": "Context-fit advice preserves ignorance, but performability advice still polishes delivery of an invented number; advice remains unsafe for automatic application"
+  },
+  "engineering_changes": [
+    "Static safe classification of missing keys, unbound quotations and missing line coverage",
+    "Retain rejected structured reports locally for diagnosis, never count as accepted reports",
+    "Reuse a fixed cumulative budget only for identical inputs/rubric/expected labels; prompt version may change explicitly",
+    "Prompt 0.1.2 says unassessable dimensions must remain present with null scores",
+    "Whitelist budget failure codes without exposing arbitrary Provider exception text"
+  ],
+  "verification": {"full_python_before_final_error_code_helper": 1155, "skipped": 16, "final_targeted": 46},
+  "published": false,
+  "automatic_suggestions_allowed": false,
+  "next": "Do not automatically add budget. Complete the remaining case under an explicitly recorded future allowance; add user-facing report interpretation and fidelity-first advice handling before rewrite integration."
+}

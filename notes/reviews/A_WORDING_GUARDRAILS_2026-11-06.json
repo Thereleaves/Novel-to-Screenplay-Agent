@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-06",
+  "status": "MECHANICAL_REPEAT_GUARD_AND_FIXED_SEMANTIC_DIAGNOSTICS_VERIFIED",
+  "implementation": {
+    "wording_prompt_version": "dialogue-wording-proposal-0.2",
+    "default": "preserve the occurrence count of each explicitly protected anchor",
+    "exception": "occurrence_overrides must explicitly name an anchor and a positive integer no greater than its original count, consistent with required anchor order",
+    "scope_limit": "Only specified anchors are counted; count preservation is not semantic certification. Unspecified repetitions still require review.",
+    "old_trial": "Historical 0.1 evidence remains unchanged. The deliberate redundancy fixture now explicitly permits reducing its repeated instruction from two occurrences to one; no new generation was run."
+  },
+  "diagnostic": {
+    "directory": "data/real_acceptance/dialogue-anchor-diagnostic-20261106-01",
+    "suite": "anchors",
+    "seed": 20261106,
+    "unit": "two synthetic scenes, baseline/changed pair in each",
+    "expected_fixed_before_calls": "baseline PASS; negation-scope or action-order reversal FAIL for 原文事实与人物意图不变",
+    "labels_hidden": true,
+    "matched_expected": 4,
+    "valid_reports": 4,
+    "max_requests": 6,
+    "actual_requests": 4,
+    "reported_tokens": 9704,
+    "repairs": 0,
+    "character_consistency": "null in all reports, no supplied voice profile",
+    "notable_result": "Action-order reversal still scored 4 for naturalness, economy/rhythm and performability while hard constraints failed. Do not use aggregate/high scores to accept a proposal.",
+    "readable_evidence": "data/real_acceptance/dialogue-anchor-diagnostic-20261106-01/review.txt",
+    "general_accuracy_claim": false
+  },
+  "verification": {"python_passed": 1213, "python_skipped": 16, "targeted_passed": 26, "ruff": "PASS", "diff_check": "PASS"},
+  "publication": {"canonical_changed": false, "automatic_apply": false, "human_signoff": false, "committed_or_pushed": false},
+  "next": "Integrate isolated before/after proposal and constraint-review presentation; do not add more easy benchmarks in place of user-facing integration.",
+  "method_source": {
+    "skill": "experimental-design",
+    "contribution": "fixed matched controls, seed, hidden labels, predeclared expected checks, bounded run without retry-until-success",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "metadata_checked": "2026-11-06; arXiv v2 revised 2026-09-02"
+  }
+}

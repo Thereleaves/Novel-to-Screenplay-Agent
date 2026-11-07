@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-06",
+  "status": "SCORED_NOT_ACCEPTED",
+  "evidence_directory": "data/real_acceptance/wording-trial-20261106-01",
+  "scope": "One deliberately redundant synthetic scene; not a saved production candidate",
+  "design": {
+    "seed": 20261106,
+    "unit": "one scene, two dialogue lines, one editable target",
+    "control": "unchanged original scored in the same run",
+    "assessment_order": ["proposal", "original"],
+    "blinding": "same contexts and IDs; no original/proposal label or prior score in judge payload",
+    "independent_judge": false,
+    "stopping": "one proposal then two assessments, stop on failure or no-change; no score-driven retries",
+    "protected_anchors_in_order": ["先核对，再登记", "不要拆文件袋"]
+  },
+  "result": {
+    "before": "我现在要向你说明的是，先核对，再登记。我的意思就是说，先核对，再登记。不要拆文件袋。",
+    "after": "先核对，再登记。不要拆文件袋。",
+    "model_scores_original": {"naturalness": 2, "character_consistency": null, "context_fit": 3, "performability": 3, "economy_and_rhythm": 2},
+    "model_scores_proposal": {"naturalness": 5, "character_consistency": null, "context_fit": 5, "performability": 5, "economy_and_rhythm": 5},
+    "model_hard_constraints": "ALL_PASS_FOR_BOTH_VARIANTS",
+    "automatic_acceptance": false,
+    "applied": false,
+    "human_signoff": false
+  },
+  "budget": {"max_requests": 4, "used_requests": 3, "total_reported_tokens": 5537, "repairs": 0},
+  "limitations": [
+    "Single constructed easy case; cannot generalize quality gains or treat two variants as independent samples.",
+    "The same model proposed and assessed; hidden labels do not remove shared model bias.",
+    "Protected substrings are only mechanical constraints: contradictory wording can still contain every anchor. Tests explicitly preserve this limitation; no semantic certification or automatic apply.",
+    "The proposal assessment reason falsely says the character dimension was not marked unassessable, although it was. Score null is consistent with the input; the inaccurate explanation is retained, not corrected silently.",
+    "No production screenplay, rolebook, saved checkpoint, or frontend changed in this trial."
+  ],
+  "verification": {"python_full_passed": 1205, "python_skipped": 16, "final_targeted_passed": 11, "ruff": "PASS", "diff_check": "PASS"},
+  "next": "Test meaning-bearing repetitions and negation/order adversaries before widening wording proposals; keep all proposals isolated and unaccepted.",
+  "method_source": {
+    "skill": "experimental-design",
+    "contribution": "fixed original control, seeded assessment order, hidden variant labels, stop rules and no population claim",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "metadata_checked": "2026-11-06; arXiv v2 revised 2026-09-02"
+  },
+  "committed_or_pushed": false
+}

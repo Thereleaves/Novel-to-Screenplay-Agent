@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:chapter": "playwright test --config=playwright.chapter.config.ts",
     "e2e:acceptance": "playwright test --config=playwright.acceptance.config.ts",
     "openapi:export": "cd ../.. && ${PYTHON:-python3} apps/web/scripts/export_openapi.py > apps/web/openapi.json",
     "openapi:types": "openapi-typescript openapi.json -o src/api/generated-schema.d.ts",

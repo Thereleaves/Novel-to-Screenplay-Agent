@@ -1,0 +1,36 @@
+{
+  "status": "SUPPLEMENT_COMPLETE_NOT_GENERAL_QUALITY_CERTIFICATION",
+  "case": "meaningful_repeat_changed",
+  "evidence": "data/real_acceptance/dialogue-repeat-supplement-20261106-01",
+  "original_case_and_expected_label_unchanged": true,
+  "prompt_version": "dialogue-quality-0.1.2",
+  "expected_omission_result": "FAIL",
+  "observed_omission_result": "FAIL",
+  "new_request_allowance": 2,
+  "new_requests_used": 1,
+  "service_reported_tokens": 2616,
+  "previous_complex_requests": 8,
+  "combined_complex_requests": 9,
+  "previous_budget_reset": false,
+  "character_consistency_score": null,
+  "all_six_complex_cases_have_a_valid_report_across_runs": true,
+  "one_run_all_cases_passed": false,
+  "additional_review": "The judge flags omission and user-rule violations, yet awards context_fit=5 and suggests keeping the text unchanged in several dimensions. Hard-constraint findings must take precedence; advice is not safe to apply automatically.",
+  "readable_reports": [
+    "data/real_acceptance/dialogue-complex-20261106-03/review-with-context.txt",
+    "data/real_acceptance/dialogue-repeat-supplement-20261106-01/review-with-context.txt"
+  ],
+  "reader_checks": [
+    "Manifest hash, input/rubric hashes, prompt version, run/artifact/scene and scope binding",
+    "Required dimension and constraint keys",
+    "Quotes belong to the referenced candidate lines and cover every input line",
+    "Missing reports remain explicitly incomplete; rejected results are not displayed as accepted scores",
+    "Unsupported scores are recomputed from declared evidence gaps; raw model opinions preserved"
+  ],
+  "reader_scope": "Offline UTF-8 text, not a production webpage or semantic verifier; hashes are not authenticity guarantees",
+  "published": false,
+  "rewritten": false,
+  "verification": {"python_passed": 1158, "python_skipped": 16, "ruff": "passed", "diff_check": "passed"},
+  "human_preference_calibration": false,
+  "next": "Integrate read-only report presentation with saved candidate identity and review workflow; do not automatically apply model suggestions"
+}

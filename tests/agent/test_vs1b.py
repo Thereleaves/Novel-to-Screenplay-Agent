@@ -28,6 +28,7 @@ from packages.domain import (
     SpeakerType,
     StoryStructure,
 )
+from packages.infra.llm import LLMOutputTruncatedError
 
 SCENE_ID = "scene:demo:0001"
 CHAR_ID = "char:demo:0001"
@@ -205,6 +206,7 @@ def test_existing_pending_state_has_no_provider_call() -> None:
 
 @pytest.mark.parametrize("outcome,code", [
     (RuntimeError("transport failed"), "VS1B_PROVIDER_FAILED"),
+    (LLMOutputTruncatedError(), "VS1B_OUTPUT_TRUNCATED"),
     (ValueError("malformed private raw output"), "VS1B_RAW_VALIDATION_FAILED"),
     (_raw(source_scene_id="scene:demo:9999"), "VS1B_NORMALIZATION_FAILED"),
 ])

@@ -1,0 +1,20 @@
+{
+  "binding": {
+    "project_id": "capacity-medium",
+    "run_id": "run:capacity-medium",
+    "source_sha256": "fd0a3d7cfbac867f1bf1245ed213c8fbbf250fcf0e6c5402f2a5ec09db8209ff",
+    "revision": 15,
+    "candidate_sha256": "229c9013f84f8c36877401d7e8a4ed07d06560facc9e8fbe56911e7e48c6fe55"
+  },
+  "scene_id": "scene:capacity-medium:0001",
+  "prompt_version": "dialogue-wording-proposal-0.2",
+  "quality_bundle_sha256": "9894d108f8c33cb2503d4b1731cc64062f501fd976062823e871132ff06f0b04",
+  "expected_before": "第1号档案室登记核对完了。",
+  "plan": {
+    "input_sha256": "4a3e0ae5bb920084fdc979c4fcd7d35a057fb6e9a8432bd152d2e20907c00d31",
+    "target_line_id": "line:scene:capacity-medium:0001:0003",
+    "objective": "仅尝试减轻这一句连读时的拗口，必要时补足语法连接；保留第1号档案室、登记这一核对对象及核对完了的完成状态。不添加核对范围、数量、人物态度或新的动作；不改其他台词，尤其不删核对完再登记和不拆文件袋。没有明确收益就返回空edits。",
+    "protected_in_order": ["第1号档案室", "登记", "核对完了"],
+    "occurrence_overrides": {}
+  }
+}

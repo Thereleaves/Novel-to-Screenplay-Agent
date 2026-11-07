@@ -1,0 +1,85 @@
+"""Loopback-only browser harness: real HTTP/SQLite, explicitly fake model outputs."""
+from __future__ import annotations
+
+import asyncio
+import json
+import tempfile
+from pathlib import Path
+
+
+async def seed_proposal(directory):
+    from packages.agent.chapter_quality import candidate_quality_inputs
+    from packages.agent.dialogue_proposal import digest
+    from packages.agent.dialogue_wording import RawWordingProposal, WordingPlan, validate_wording
+    from packages.agent.proposal_assessment import assess_proposal_pair, proposal_assessment_inputs
+    from tests.agent.test_chapter_generation_storage import setup
+    from tests.agent.test_multi_scene_execution import Provider
+    from tests.test_proposal_assessment import AssessmentProvider
+
+    store, runtime, binding = await setup(directory)
+    await runtime.execute(**binding, action="generate", expected_revision=1, request_id="seed-proposal",
+                          arguments={"target_format": "short_drama"}, provider=Provider())
+    session, revision = store.load(project_id=binding["project_id"], run_id=binding["run_id"],
+                                  expected_source_sha256=binding["source_sha256"])
+    candidate, requests = candidate_quality_inputs(session)
+    original = requests[0]
+    line = original.lines[0]
+    plan = WordingPlan(input_sha256=digest(original.model_dump()), target_line_id=line.line_id,
+                       objective="模拟措辞测试，非真实优化", protected_in_order=[line.text])
+    proposal = {"binding": {**binding, "revision": revision, "candidate_sha256": digest(candidate)},
+        "proposal": validate_wording(original, plan, RawWordingProposal.model_validate({"edits": [
+            {"line_id": line.line_id, "before": line.text, "after": "嗯，" + line.text, "reason": "TEST_ONLY"}]}))}
+    rubric = json.loads((Path(__file__).resolve().parents[2] / "notes/fixtures/dialogue_quality_rubric_v0.1.json").read_text())
+    _, before, after = proposal_assessment_inputs(session, revision, proposal)
+    assessment = await assess_proposal_pair(AssessmentProvider([before, after], rubric),
+                                            session, revision, proposal, rubric=rubric)
+    return store, proposal, assessment
+
+
+def main():
+    import uvicorn
+
+    from apps.api.chapter_experiment import create_chapter_experiment_app
+
+    calls = []
+
+    class FakeProvider:
+        async def generate_json(self, **kwargs):
+            stage = kwargs["stage"]
+            calls.append(stage)
+            if stage == "ADAPT_SCENE":
+                from tests.agent.test_multi_scene_execution import Provider
+                return await Provider().generate_json(**kwargs)
+            payload = json.loads(kwargs["messages"][-1]["content"])
+            spans = payload["source_spans"]
+            ids = [span["id"] for span in spans]
+            evidence = next(span["id"] for span in spans if "我记住了" in span["normalized_text"])
+            if stage == "EXTRACT_STRUCTURE":
+                raw = {"characters": [{"mention": "苏晚", "aliases": [], "confidence": 0.6,
+                                        "evidence_span_ids": [evidence]}],
+                    "scenes": [{"start_span_id": ids[0], "end_span_id": ids[-1], "location": "书房",
+                                "time_of_day": "DAY", "summary": "苏晚回答", "cast_mentions": ["苏晚"],
+                                "confidence": 0.95, "evidence_span_ids": ids}], "unresolved": []}
+            elif stage == "ATTRIBUTE_DIALOGUE":
+                raw = {"lines": [{"text": "我记住了。", "span_ids": [evidence],
+                    "speaker_id": "char:book:0001", "speaker_type": "CHARACTER", "evidence_level": "E1",
+                    "confidence": 0.6, "reasoning": "TEST_ONLY"}]}
+            else:
+                raise AssertionError("Unexpected model stage")
+            return kwargs["response_model"].model_validate(raw)
+
+    with tempfile.TemporaryDirectory(prefix="chapter-browser-") as directory:
+        store, proposal, assessment = asyncio.run(seed_proposal(Path(directory)))
+        app = create_chapter_experiment_app(enabled=True,
+            store=store, provider=FakeProvider(), proposal_bundle=proposal, proposal_assessment_bundle=assessment,
+            access_token="test-only-chapter-browser-token-not-production")
+
+        @app.get("/health")
+        def health():
+            return {"status": "TEST_ONLY", "calls": calls, "proposal_fixture": proposal["binding"]}
+
+        uvicorn.run(app, host="127.0.0.1", port=8001, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

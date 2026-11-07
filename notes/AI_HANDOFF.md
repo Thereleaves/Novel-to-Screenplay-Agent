@@ -1,8 +1,365 @@
 # AI 交接 A 候选编排主线同步
 
-更新时间：2026-11-03；Owner：A。
+更新时间：2026-11-07；Owner：A。
 
 ## 当前结论
+
+最新：容量/质量集成回归通过并形成PR材料，本轮没有运行时代码变化或真实模型调用。
+本地Python1289/16skip、Web361/28文件、浏览器11+3、Ruff/compileall/pip check/lint/build/
+OpenAPI无漂移/diffcheck通过。源码隔离快照排除.git/.env/data/旧node_modules，fresh npm ci后
+Python1289/16skip、Web361/lint/build/实验浏览器3再次通过；Python复用已安装依赖。
+本机Node25.9，远端Node24及Windows本轮未验收。npm audit high通过但有8项开发依赖moderate；
+omit-dev报告0项。不要写成零漏洞或远端CI全绿，没有执行强制依赖升级。
+容量三档离线读回重跑PASS，medium评分输入/已保存计划与配对dry-run通过，冻结8文件不变。
+新的A_CAPACITY_QUALITY_PR_READY_2026-11-07.md汇总事实边界、复验命令与提交步骤；报告
+A_CAPACITY_QUALITY_INTEGRATION_2026-11-07.json记录指纹。历史真实证据在ignored data目录，
+组员拉取代码可跑模拟链路，不会自动得到真实数据库；不要上传密钥/原始运行目录。
+未暂存、提交、推送或创建PR，未核对远端合并条件。下一步完整提交须用户授权，随后检查
+实际CI；开发优先正式操作入口接入跨章流程，不把1.3万固定合成样例外推成长篇质量认证。
+大档生成、超长拆章、逐场持久化续跑、人工质量校准仍未完成。提案继续KEEP_ORIGINAL。
+
+最新：程序字面对照已离线接入评分/提案只读页，完成真实保存数据浏览器验收。
+纯函数dialogueLiteralComparison.ts以当前结构化原文的scene_id+台词ID精确比较，不按文本猜ID；
+逐字相同/变化/缺失ID/未知与说话人变化分列。来源不全或重复ID不作确定匹配；同文不同ID保留，
+局部节选不推断整场遗漏。ChapterLine仅增加可选scene_id类型说明，未改传输协议或后端。
+各面板仍先验证绑定报告/提案，版本或连接变化、重读失败均清掉旧结果。原文抽取准确性、
+顺序、因果/语义、质量不在比较范围内，不能自动判断自由文本解释正确或把相同认作签收。
+真实medium rev15：原稿4相同、提案3相同1变化，均无缺失/未知/归属变化；保留原始错误理由。
+证据literal-dialogue-readback-20261107-01含逐行校验/两张字面对照截图，状态不变/写403/令牌清空PASS。
+8份冻结文件SHA未变，本轮0真实模型调用，KEEP_ORIGINAL。未提交推送，临时服务已停。
+Web361/28文件（新增35）、定向84、隔离浏览器3（模拟模型）、Python读回专项50通过；
+lint/build/JS语法/diffcheck通过，未重跑Python全量；构建和jsdom既有提醒仍在。
+详见notes/reviews/A_LITERAL_DIALOGUE_COMPARISON_2026-11-07.json。下一步汇总当前容量/质量
+集成验收和待提交改动，不能把本轮功能验收写成模型解释可靠性已解决或台词质量已提升。
+禁止为了原稿评分而追加刷调用、改历史报告或自动应用提案。
+
+最新：0.1.3已做真实已知问题复测，同一原稿/保存提案两份新评审，2/4请求19305token、
+无repair，已停止。预先冻结设计见A_QUALITY_013_REAL_DESIGN_2026-11-07.json；不是随机
+prompt A/B、独立裁判或质量认证。数据saved-wording-assessment-013-20261107-01含浏览器证据。
+旧的“提案未改写”错误本次未复现，但原稿理由又捏造“个别措辞略有差异”：4句与结构化
+原文及绑定原文引号内对白完全一致。解释问题NOT_CLEARED；不将新提案五维5分视为采纳依据。
+原稿四维4/人物5，双方约束PASS；原始错误/建议保留，不扩写新对白，不自动应用，KEEP_ORIGINAL。
+新pair版本/引用/报告API与文件相等、网页读回/写403/令牌清空/状态不变均PASS；冻结6文件
+SHA相同，临时服务已关闭。新增全5分仍待复核无应用的回归；Python专项76，Web326/26文件，
+Ruff/lint/build/JS语法/diffcheck通过，本轮无Python全量重跑、无提交推送。
+完整复核及方法来源见notes/reviews/A_QUALITY_013_REAL_RESULT_2026-11-07.json。
+下一步做离线字面比较（原文对白→原稿/提案）作为单独事实面板，明确同句/变化/缺失/未知，
+绑定实际输入并处理重复ID/缺失原文；不能用字符串一致声称语义保真，不修饰历史模型理由，
+不要继续调提示词并反复付费直到取得高分。
+
+最新：评分prompt0.1.3已区分评审器操作与候选规则，仅解释完整历史模板的操作前缀；
+不能忽略其他逐字保留约束。保存输入/hash/计划不变，避免旧提案失效。报告读回使用
+build_quality_report纯校验（无provider），明确支持0.1.2/0.1.3，pair须同prompt/rubric；
+前端同步版本检查/显示和旧版歧义提示。理由与建议原样保留，引用正确不认证解释正确。
+真实历史medium revision15的质量/提案/配对API与文件相等，浏览器读回PASS，DB及四份
+输入/报告文件SHA未变；证据data/real_acceptance/quality-prompt-013-readback-20261106-01。
+旧计划/提案CLI dry-run均通过。上一轮真实错误理由未改，原提案仍KEEP_ORIGINAL。
+11月6日完整回归Python1289/16skip、专项117；Web325/26文件、专项48；隔离浏览器3，
+Ruff/lint/build/JS语法/diffcheck均通过。11月7日补齐中断交接并复核文件SHA/服务已关闭。
+0真实模型调用，未提交推送；新提示词实际遵循程度、质量提升及人工签收均未验证。
+详见notes/reviews/A_QUALITY_RULE_SEPARATION_2026-11-07.json。下一步先冻结限额验证计划，
+再对不变的原稿/保存提案用0.1.3做两个新评审；新目录、固定停止条件，检查已知解释错误，
+不得混合新旧prompt分数配对、不反复调用争取提分、不覆盖旧记录或自动应用提案。
+
+最新：真实medium保存候选的wording0.2提案/两份新评审/实际网页读回均完成，功能PASS，
+质量提升未建立，KEEP_ORIGINAL。第1场第3句仅增加“的”和逗号，其他三句/保护片段不变。
+原稿自然度/表演/节奏4，提案3；情境5→4、人物4→4，同模型单例不是通用质量结论。
+提案评审错误声称“未发生改写”，理由间有矛盾，原始报告保留、提案不应用/不发布。
+实际3/6HTTP、26363报告token、无repair；停止追加调用。DB仍revision15且逐字节不变。
+真实浏览器验证proposal与pair全文/绑定/分项/约束优先/写403/令牌不持久化，临时服务已停。
+证据data/real_acceptance/saved-wording-assessment-20261106-01/browser-readback；设计及总结
+notes/reviews/A_SAVED_WORDING_REAL_DESIGN_2026-11-06.json、A_SAVED_WORDING_REAL_RESULT_2026-11-06.json。
+新增Web回归：模型约束全PASS且review=false、质量分下降时仍无自动应用，不代表人工签收。
+Python专项65、Web320/26文件，Ruff/lint/build/JS语法/diffcheck通过；本轮未重跑全量Python。
+未提交推送。下一步离线澄清评分器操作限制与候选改写规则，补回归；注意当前质量prompt
+0.1.2及chapter_quality.RULES绑定输入hash，前端也检查版本，不能简单升级导致历史包不可读。
+保留版本化历史报告，不改旧证据、不立即付费重评或试改到高分。
+
+最新：propose_saved_wording.py已接保存候选，默认dry查看binding/input hash/台词。
+execute需显式SavedWordingPlan（完整binding、评分包hash、场景、精确before、wording0.2计划），
+最多2HTTP/1逻辑提案，每次4096输出token，不自动评分/应用；输出前重查DB/计划/评分文件。
+25专项通过，覆盖失败/并发修改/不覆盖/完整CLI→pair CLI→鉴权读回；NO_CHANGE下游0评分。
+浏览器当前wording0.2夹具3通过（真HTTP/SQLite、模拟输出），最终Python1278/16skip、
+Ruff/Web lint/compileall/diffcheck通过，无生产前端变更/提交推送。临时服务已关闭。
+真实medium第1场第3句保守计划已离线验证：notes/fixtures/wording_plan_medium_scene1_line3_v0.2.json。
+本轮0真实调用，不能声称真实改写成功。报告A_SAVED_WORDING_ENTRY_2026-11-06.json。
+下一步该计划限额真实提案，NO_CHANGE停止；有修改再单独评分并浏览器读回，不扩大自动采纳。
+
+最新：原稿/提案分别评审已接入proposal_assessment、GET /proposal、只读对照面板。
+评分输入只有待评台词变化，其余原文/人物/规则/范围一致；报告绑定candidate+proposal
+hash并分别验证输入/引用/rubric，拒绝交换报告或复用原稿报告。不是独立裁判或盲评，
+高分不能抵消硬约束失败；不自动采纳。score_saved_proposal默认dry，显式execute上限
+4HTTP/2逻辑评审，每次4096输出token；NO_CHANGE无调用，失败/并发变化不保存完整包。
+本轮0真实调用，medium真实提案仍NO_CHANGE。PROPOSED与评分完整浏览器链路目前由模拟
+输出验证，不声称真实改写已验收。最终Python1253/16skip、专项28、Web319、浏览器11+3，
+Ruff/lint/build/diffcheck通过；新增npm e2e:chapter并接CI，Web job安装dev依赖供测试夹具。
+临时服务已停，无提交推送/远端CI结果。报告A_PROPOSAL_ASSESSMENT_2026-11-06.json。
+下一步为保存候选接当前wording0.2限额提案CLI，再做有明确表达缺陷的真实单句验收；
+不复用合成wording0.1旧结果，不强求NO_CHANGE稿产生修改。
+
+最新：隔离提案GET /proposal与ChapterProposalView只读对照已接入。服务重建当前候选
+输入并验证整个proposal；前端复核逐行before/after/归属/运行/revision并隔离过期响应。
+无提案与不建议修改分开显示；无应用按钮，修改后评审NOT_PROVIDED，原稿评分不能代用。
+serve_chapter_readback支持显式--proposal-bundle。真实保存pause NO_CHANGE浏览器读回PASS，
+状态不变/写403/令牌不持久化；证据dialogue-pause-proposal-20261106-01/browser-readback。
+真实有修改PROPOSED尚未浏览器验收，仅单测覆盖。Python全量1224/16skip（最后1测试前），
+最终专项12通过；Web306/26文件、lint/build/Ruff通过。0模型调用，临时服务已停，未提交推送。
+下一步绑定修改后文本的独立评审，再验证实际有修改提案读回；禁止自动采纳或发布。
+
+最新：wording0.2默认保持指定保护片段出现次数，显式occurrence_overrides才可减少，
+严格检查次数/片段/顺序。冗余fixture现在明确许可2→1；旧0.1证据不覆盖、不重新生成。
+真实anchors诊断两组原稿/否定或顺序反转稿共4例，实际4/6请求9704token、无repair，
+预设PASS/FAIL全命中。顺序错稿自然度/节奏/表演仍4分，必须保留硬约束优先。
+数据dialogue-anchor-diagnostic-20261106-01含可读review.txt；总结A_WORDING_GUARDRAILS_2026-11-06.json。
+全量1213/16skip、专项26通过、Ruff/diffcheck通过，无前端变更/提交推送/正式产物变化。
+下一步优先提案对照与约束复核的只读功能集成，不无限追加简单评分样例；无自动接受。
+
+最新：dialogue_wording隔离措辞提案 + check_wording_trial固定合成冗余样例已跑真模型。
+单行/精确before/input绑定/保护片段按顺序/其他行冻结；不应用、不产canonical。
+保护片段仅机械条件，反例测试证明不等于语义正确；不能自动接受高分。pause-only未放宽。
+wording-trial-20261106-01实际3/4请求5537token，隐藏版本标签、seed20261106先提案后
+原稿同期评分。套话重复句缩为“先核对，再登记。不要拆文件袋。”；模型自然度/节奏
+2→5，其余可评维度3→5，人物null、约束PASS。但同模型单合成样例，不是普遍提升。
+报告reason有“未标人物不可评”误述（实际已标）原样留存。A_WORDING_TRIAL_2026-11-06.json。
+全量1205通过/16跳过，最终专项11通过，Ruff/diffcheck通过，未提交推送/无前端变更。
+下一步有意义重复/否定/顺序反例验证，不把旧真实medium报告或此样例当成广泛改写许可。
+
+最新：5维真实建议已逐条复核，拒绝删除“核对完再登记”；只试验第1场第3句停顿。
+dialogue_proposal.py + propose_saved_dialogue.py提供隔离标点提案（非通用措辞改写）：
+绑定当前评分包/DB/input hash，只能单目标一条edit，词语/数字/归属/顺序冻结，
+原稿不变/提案不可自动应用。空edits是有效NO_CHANGE，禁止刷调用强求修改。
+真实dialogue-pause-proposal-20261106-01用1/2请求7041token，返回NO_CHANGE。版本15/
+候选hash不变；无质量提升结论。全量1192/16skip（最后2测试前），最终专项16通过。
+复核/预定设计/技能来源/实际结果见A_DIALOGUE_SUGGESTION_REVIEW_2026-11-06.json。
+下一步固定有明确表达缺陷的样例后再扩措辞提案与同期盲评；旧评分不是同期对照，
+不要对同一正常原稿反复改写争取加分。未提交推送、无人工签收、无前端变更。
+
+最新真实读回：saved-quality-20261106-01中有实际medium第1场评分包（rev15绑定），
+本轮独立2请求用1，总9486token无repair。其余5场未评分；不重用旧诊断报告冒充。
+score_saved_chapter.py默认dry-run，只读DB、单场、显式--execute与新隔离输出目录。
+check-chapter-quality-readback.mjs已用真实包验证网页部分覆盖、理由建议一致、状态不变、
+写403、令牌不持久化，截图/result在该目录browser-readback。临时服务已停。
+模型硬约束全PASS、4–5分，但建议精简“核对完再登记”有丢顺序信息风险，不自动采用。
+下一步做真实建议保真复核，再设计受控改写，不急于批量评分。全量1177/16skip（最后
+dry-run测试前），Ruff/Web lint通过，未提交推送。详见A_SAVED_QUALITY_READBACK_2026-11-06.json。
+
+最新：ChapterQualityView只读面板已挂到实验候选下方，点击读取才发/quality GET。
+运行/原文/revision/产物/场景/引用/版本及安全标记在浏览器再验证；哈希重建靠后端。
+硬约束先展示，不合成总分，不自动应用建议；未读/未评分/部分评分分开。state或连接
+变更/卸载取消请求，旧响应隔离；重新读取失败不保留旧评分。Web295通过/25文件，
+lint/build通过，实验Playwright2通过，后端专项31通过。本轮0真实模型请求。
+浏览器E2E真实HTTP/SQLite（FakeProvider）验证未评分读取不改状态/不多调用模型；
+有报告展示和过期响应由单测覆盖。下一步真实候选限预算评分并浏览器读回。
+medium六场仍未评分，不可把固定diagnostic样例当作真实candidate的评分。未提交推送。
+
+最新：chapter_quality实现保存候选报告只读绑定校验，实验API新增GET /quality，
+工厂quality_bundle深拷贝；serve_chapter_readback --quality-bundle显式读取JSON。
+无报告NOT_ASSESSED、部分PARTIALLY_ASSESSED；严格比对当前存储revision/source/candidate
+及每场输入、rubric、prompt、引用、派生标记。无网络模型调用/无写入/无自动应用。
+真实medium仍revision15，6场无评分（正确返回未评分），数据库逐字节未变。
+全量1172通过/16跳过，随后新增2用例，最终专项16通过。未改前端、未提交推送。
+下一步实现实验页面只读评分面板（约束优先、旧响应隔离），再真实候选限预算评分。
+当前没有实际候选评分包，不能把diagnostic样例套用到medium候选。
+
+最新：重复遗漏唯一未完成样例已单独补验（2请求新额度用1，2616token），原输入ID/
+预期不变，FAIL命中；旧预算不重置。complex累计9请求跨轮得到6样例有效报告，不是
+一次全通过。该样例仍有高分/保持现状建议与遗漏FAIL矛盾，禁止自动建议应用。
+新增read_dialogue_diagnostic可读文本，绑定/引用检查后显示硬约束优先、原文与人物
+依据、无依据评分及未审建议；两份review-with-context.txt见汇总
+A_DIALOGUE_REPEAT_SUPPLEMENT_2026-11-06.json。未接生产页面/未校准审美/未改剧本。
+下一步只读评分展示接入保存候选及复核。未提交推送。
+
+最新complex诊断：3独立场景×2版本，累计8/8请求19794token。前两请求无效（第二次
+明确缺character_consistency键），0.1.2补“不省略、填null”后5报告有效；第6样例需
+JSON修复却预算耗尽，修复未发HTTP，不能声称6/6通过。数据dialogue-complex-20261106-
+01/02/03；汇总A_DIALOGUE_COMPLEX_DIAGNOSTIC_2026-11-06.json。5份有效报告预设项匹配，
+人物一致性均null，有意义重复建议保留，但虚构号码表演建议仍不安全，不自动应用。
+新增拒绝报告留存/静态错误码、同输入rubric预期共享预算（仅允许prompt版本变化）。
+全量1155/16skip后补安全错误码helper，专项46通过。未提交推送。下一步补剩余样例
+需明确新预算，不自动循环；可读评分和建议保真审阅优先于自动改写。
+
+最新scope复测：dialogue-diagnostic-20261106-02，prompt0.1.1，4请求/9148token；
+原4样例预设检查均匹配，遗漏由UNCERTAIN变FAIL。但审阅发现2份缺人物依据仍给3分，
+错误意图样例建议可能传播错误，规则项有不一致。不要报“评分校准完成”。报告
+A_DIALOGUE_SCOPE_RETEST_2026-11-06.json。新report记录prompt/scope，显式
+unassessable_dimensions产生unsupported_score_dimensions并强制复核，原分保留；
+suggestions_actionable=false，未自动改写。新字段离线专项42通过，未真实重测。
+下一步多独立复杂场景/建议保真检查，暂不把模型分数作为改写自动门禁。未提交推送。
+
+最新台词评分：新增check_dialogue_calibration默认dry-run，4预设变体、隐藏标签，
+8请求上限实际4次/8908token。意图反转和说话人互换FAIL正确，遗漏关键句UNCERTAIN
+与预期FAIL不符；模型怀疑局部节选。原结果在dialogue-diagnostic-20261106-01保留。
+已增加evaluation_scope FULL_SCENE/EXCERPT及prompt0.1.1澄清，专项39通过，尚未真实
+复测新prompt。此前全量1148/16skip。A_DIALOGUE_DIAGNOSTIC_2026-11-06.json。
+下一步固定预算复测范围澄清，再多独立场景/人工偏好；不宣称评分校准已完成，不自动
+改写/发布。现有保存候选及容量预算未动，新增诊断单独预算。未提交推送。
+
+最新：medium真实候选浏览器读回和导出已验收（6场景/2角色本，revision15），3份
+DOCX内容/来源/警告及完整JSON核验通过，刷新令牌重新输入、写请求403、版本不变。
+零新模型调用；服务已关。A_CAPACITY_MEDIUM_READBACK_2026-11-06.json，下载在
+capacity-ladder-20261106-01/medium-browser-readback。新增inspect_capacity_quality
+只读绑定真实6场24句评分输入；尚未模型评分/校准/改写。Web277、Python专项39通过，
+Windows Word排版仍未验证。下一步复杂文本与评分校准；不重跑已成功容量样例。
+
+最新：medium显式8192输出额度重试成功，revision15保存6场景/2角色本、24句台词匹配。
+7新请求含第4场QUOTE纠正，全部stop，76020报告token；累计22/24。第一场4169输出
+token。原失败未覆盖，见A_CAPACITY_MEDIUM_RETRY_2026-11-06.json。分析仍4096，新增
+生成8请求子预算并受原24请求约束，不重置旧账本。5个压缩块各引用23段，字面oracle
+仍REVIEW_REQUIRED（23/138标记），agent认为重复动作压缩可接受但不是人工签收。
+1141测试通过/16跳过，Ruff/diffcheck通过。未正式发布或提交。下一步中档阅读导出
+验收、复杂文本及评分校准；勿重跑已成功候选或把历史失败当最新状态。
+
+最新medium：13006字符6章分析/显式接受完成，24句台词匹配；第5章局部人物ID颠倒，
+已显式交叉映射。生成第3场输出4096 token、finish_reason=length失败；前2场成功但
+无部分候选保存发布，revision14读回NO_COMPLETE_CANDIDATE。累计15/24请求，未提高
+预算或重试。新增VS1B_OUTPUT_TRUNCATED用于未来调用，原始证据保留旧通用错误码。
+报告A_CAPACITY_MEDIUM_GENERATION_2026-11-06.json。下一步解决分阶段输出预算，不能
+宣称中档完整生成通过，也不要取消生产限制；当前重试重新生成所有场景。下方为历史。
+
+最新small整篇生成：3278字符两章→2场景/2角色本，revision6读回；总6请求/42127
+报告token，本轮新增4。ADAPT输出1259/3452<4096，均stop无repair。8句台词全部正确。
+第一章将17登记压缩为1至17项，17段证据齐全、关键动作保留；第二章逐条保留。
+字面oracle仍REVIEW_REQUIRED（17/34标记），agent按允许压缩规则复核可接受，不伪装
+自动通过或用户签收。报告A_CAPACITY_SMALL_GENERATION_2026-11-06.json。下一步中档
+受限验证，勿重跑small刷结果；生产限制未变，未提交推送。
+
+最新容量阶段：check_capacity_ladder构造3278/13006/32353字符的2/6/12章压力样例，
+实验参数验证/SQLite全量读回通过。最小档仅第一章1638字符真实分析通过，2请求/
+9172token，四句台词oracle通过；还未签收、未生成。中/大档仅离线验证，不能宣称
+3万字生成已通过。正式12000汉字/单章限制未变，超长单章仍不拆分。报告见
+A_CAPACITY_LADDER_2026-11-06.json，数据capacity-ladder-20261106-01。
+下一步先完成small第二章及整篇生成的输出预算验收，再扩大；不要自动重跑首章。
+
+最新：两章真实模型端到端工程验收通过，原run:real-smoke续跑至revision6，真实
+deepseek-chat累计6请求/18250报告token（本轮新4），无repair。agent检查后显式映射，
+2场景/2角色本保存读回；2warning+2info原样保留。只读浏览器导出剧本及两个角色本
+Word和完整JSON通过，临时服务已关。报告A_TWO_CHAPTER_REAL_ACCEPTANCE_2026-11-06.json。
+原文仅157字符，不代表长文容量；无用户内容签收/Windows排版/正式发布。专项23测试
+通过，未提交推送。下一步阶梯式容量验收，然后评分校准；不要重复调用短样例刷结果。
+
+最新：候选可读剧本/角色本/报告和原生Word、完整JSON下载已接。候选专用导出不
+借用生产COMPLETED状态，所有导出保留未发布声明和来源/警告。真实浏览器固定
+Provider链路覆盖刷新读回、两种Word范围和JSON实际下载，调用数保持6。10项新增
+工具测试覆盖无效结果拒绝及OOXML内容。默认/实验build、lint通过。未调用付费模型，
+未提交推送；Windows Word排版未验收。下一步按原顺序做两章真实模型端到端验收。
+最终本轮Web277通过、浏览器2通过；默认/实验build、lint、diffcheck通过。
+
+最新2026-11-06：generate已接命令/HTTP/页面，全部章节接受才可生成；成功候选以
+checkpoint v3和命令回执原子保存，GET generation_result读回，恢复时重验场景/来源/
+角色本/报告。失败无部分候选，取消保存，重试须显式，成功不重复生成。提交失败
+回滚候选保留claim，测试已覆盖；兼容旧checkpoint。实验页面仍JSON展示，未发布。
+验证Python全量1114/16 skipped，后增回滚用例生成专项10通过；Web267、浏览器2
+（包含两章生成及刷新读回）、build/Ruff/diffcheck通过。无新增付费调用，未提交推送。
+下一步：可读剧本/角色本/报告与导出，之后真实两章闭环；不要直接跳到长文或评分。
+
+2026-11-06：已通过实验HTTP契约调用真实deepseek-chat分析自编两章样例的第一章，
+2请求/4609服务报告token，无repair；保存后新store读回及幂等重放零追加调用通过。
+证据data/real_acceptance/chapter-real-model-20261106-01。WAITING_REVIEW但无待审ID，
+仍待人物映射/签收，不自动批准。新增bounded_llm持久请求预算、真实服务启动器及
+独立真实检查CLI；默认dry-run，服务loopback且需独立令牌，密钥不打印不提交。
+后续：生成候选的持久化/读取及命令API/UI，然后两章真实闭环和评分校准；尚未完成。
+不把下方fake测试历史误读为当前仍未接真实模型，也不把这次短样例当容量验收。
+本轮Python全量1105 passed /16 skipped，新增11测试；Ruff/diffcheck通过。
+前端未改，未重跑Web和浏览器；全部工作仍在本地未提交。
+
+2026-11-05 可写实验工作台已接：显式模型费用确认、失败retry、结构/别名/台词复核、
+说话人改派、逐人物映射；无默认同名合并、无自动下一章、未审项阻挡接受。并行读取
+状态/诊断要求同版本无占用；不确定响应清掉快照要求重读。GET附原文供核对。
+真实HTTP/SQLite浏览器两章验收已跑通，模型为fake、无真实付费调用；新增独立
+playwright.chapter.config.ts/test-only后端。仍未接生成发布，未提交推送。
+验收：Python1094/16 skipped、Web266、真实HTTP/SQLite浏览器2、默认关闭回归11，
+Ruff/lint/build/compileall/diffcheck通过；模型fixture，非真实容量/质量验证。
+
+2026-11-05 按新顺序收敛：统一回归/文档纠错后，开始多章可操作流程。新增严格预算/
+候选源产物绑定检查及6项边界测试（非法原文 ID 原本已由领域模型拒绝）。新增实验
+source-text 导入与页面粘贴导入，复用 parse_text，无模型调用；显式保存、摘要回填、
+超限拒绝、不覆盖已有运行。同页网络不确定重试保留请求 ID，刷新后需核对。
+尚无分析复核生成的操作 UI，未完成真实容量/评分校准。全批未提交推送，PR未创建。
+Python1094 passed /16 skipped；下一步接分析/人物映射/复核交互，再接结果保存读取。
+本轮Web257、实验开启浏览器11通过；默认/实验构建、lint/Ruff/compileall/pipcheck/
+diffcheck通过。浏览器实验接口为模拟响应；验收报告latest_consolidation已追加证据。
+
+2026-11-05 实验前端只读诊断页已补，VITE_CHAPTER_EXPERIMENT=true 进程环境启用，
+/chapter-experiment，开发代理到127.0.0.1:8001，默认隐藏。令牌仅内存，手动读取/
+清除，不重试/轮询；响应绑定项目/运行/原文，明确分析完成不是生成成功。
+目前没有初始化/分析/复核写操作 UI，下一步可写实验工作台；不要称前端已完整闭环。
+无真实模型调用，未启动服务，未提交推送。
+验收：Web254通过，原有E2E10通过，lint及默认/实验开启构建通过。实验页仅组件
+与模拟fetch测试，尚无真实实验后端浏览器联调；Python本轮未重跑。
+
+2026-11-05 独立实验 HTTP 工厂已补：apps/api/chapter_experiment.py，默认关闭、不挂
+生产 main，需显式 store/token/provider。初始化/读取/诊断/分析复核命令可用，严格
+校验参数，200 也需检查 status；没有生成/发布/人工恢复 HTTP，未接前端/后台任务。
+共享令牌仅用于可信本机实验，不是多租户鉴权；生产 OpenAPI/上传限制不改。
+无真实模型调用或服务启动，全批未提交。全量Python1084/16 skipped后，追加两章
+逐步重建 app/store 测试，接口12项通过；不是实际进程重启，模型为 fake。Ruff/
+compileall/diff check通过；Web未重跑。下一步实验前端适配，真实容量/评分仍未校准。
+
+2026-11-05 新增占用只读诊断与受约束恢复。CLI 使用 SQLite mode=ro，不创建数据库/
+修改表，不输出原文/token。recover_interrupted 需最新诊断指纹、操作员与原因及两项
+严格人工确认；不验证 worker 是否已停，不可直接开 HTTP。恢复只保留最后检查点并
+递增版本、原请求 INTERRUPTED、旧 token 失效；无模型调用或自动重试。
+测试覆盖迟到 worker、旧诊断、幂等重放、事务失败回滚、只读 CLI。未动真实运行，
+未提交推送。下一步评估实验 API 隔离和错误契约，不解除生产多章限制。
+验收：新增13项，Python 1073 passed / 16 skipped（49.07s），Ruff/compileall/diff
+check 通过。1条既有弃用警告，未重跑 Web，无真实模型调用。
+
+2026-11-05 ChapterRuntime 命令互斥/自动保存已接实验 store。命令执行前 durable claim，
+完成事务原子写检查点+结果；同请求同参数重放历史结果，不重调模型。执行中其他
+命令及直接 save 拒绝；取消保存，硬退出/未知异常/提交失败保留占用，绝不自动抢占。
+尚无人工解除入口，下一步先做只读诊断及受约束恢复，不要直接开生产 HTTP。
+没有模型恰好一次承诺；未改生产流程，未提交推送、无真实调用。
+验收：新增9项，Python 1060 passed / 16 skipped（40.89s），Ruff/compileall/diff
+check 通过；未重跑 Web。事务故障注入验证检查点/结果共同回滚，不隐式重调。
+
+2026-11-05 待复核恢复已补：checkpoint v2 保存复核前候选与决定回执，恢复重放现有
+结构/台词复核函数并逐项比对，未确认内容仍阻挡接受。归属失败保持显式 retry，
+恢复不调用模型，重试不重新抽取；兼容 v1 章节边界。运行中和生成仍不支持保存。
+接 API 前先补运行互斥/自动保存事务边界，不能用保存 CAS 代替执行锁。未接生产
+数据库/API/页面，无真实模型调用，全批未提交推送。
+验收：新增11项，保存恢复共20项；Python 1051 passed / 16 skipped（42.01s），
+Ruff/compileall/diff check 通过；未重跑 Web。并发 CAS 与数据库损坏拒绝均有测试。
+
+2026-11-05 新增可选章节边界 checkpoint + 独立 SQLite ChapterCheckpointStore。
+重建已接受身份映射、保存复核/失败/上下文回执，CAS 防过期写入、请求 ID 对保存去重。
+仅初始/已确认边界/无候选分析失败可恢复；运行中、未完成复核及生成阶段拒绝保存。
+下一步优先扩展待复核状态安全恢复，再接 API；不要把保存去重当作模型恰好一次执行。
+未接生产数据库/页面，未发布产物，无真实模型调用，全批仍未提交推送。
+本轮 Python 1040 passed / 16 skipped（新增9项保存恢复测试），Ruff/diff check 通过；
+未重跑 Web。已有 Starlette/AnyIO 弃用警告不影响测试通过。
+
+2026-11-05 新增有界前章原文背景：chapter_context.py 已接实验 ChapterAnalysisSession
+的后章抽取/归属及复核继续；<=4000 JSON 字符、整段省略计数、前章引用不得充当
+本章证据、拒绝未来章节。11 项新测试通过，无真实模型调用。复合 prompt 版本及
+context hash 在 context_receipts，基础 VS1A trace 不单独代表实际上下文版本。
+最终 Python 1031 passed / 16 skipped，Ruff/compileall/pip check 通过，未重跑 Web。
+原有阶段验收报告保留历史；生产 API/持久化/页面未接，新增代码全批仍本地未提交。
+
+2026-11-05 独立验收通过（仅实验性基础范围）：重新跑 Python 1020/16 skipped、
+Web 246、e2e 10（35.1s）及其他 CI 本地检查；无新增阻断问题、未改实现。
+阶段报告 acceptance_recheck 已记录 SHA256。可准备基础能力 PR，不代表生产
+多章/真实质量提升已完成。全批仍未提交推送、未检查最新远端 CI。
+
+2026-11-05 连续阶段已贯通：章节分析/结构及台词复核 → 项目人物显式映射 → 全局
+场景/台词 ID → 多场生成/角色本/校验候选 → 实际输出的只读评分输入。新增
+chapter_analysis.py（实验性内存协调器）及 25 项测试。评分适配器绑定当前场景
+原文和实际生成文本，不改写、不发布。全量 Python 1020/16 skipped、Web 246、
+e2e 10，其他 CI 对应本地检查通过。当前全批未提交，未调用真实模型。
+下一步跨章剧情上下文、持久化/API；不要把内存失败重试当作重启恢复，也不要
+把两章 fake Provider 测试当真实大容量或质量提升。README 与阶段 JSON 已同步。
+
+2026-11-05 只读评分核心：新增 packages/agent/dialogue_quality.py，17 项离线测试
+验证评分结构、精确引用、输入/rubric 绑定、缺证据 null、保真阻挡和失败传播。
+无 API/UI/持久化集成，无真实评分调用，无自动改写。rubric 仍未人工校准。
+容量下一步不能直接逐章循环 VS1A：人物 ID 每次从 1 编号，需要项目级人物登记
+及显式跨章映射；同名不等于同人。全量 Python 995 passed / 16 skipped，Ruff
+通过。仍在当前分支本地，未提交新增两批修改，未重跑 Web。
+
+2026-11-05 用户已批准容量/台词质量新阶段，由 A/Codex 开发，组员做独立评测。
+已新增离线 inspect_source_capacity.py 和 dialogue_quality_rubric_v0.1.json；容量
+定向 5 tests passed。预检保留段落 ID、不截断，评分规则仅草案，均未接生产链路。
+默认上传 12000 汉字且 runtime 单章；不能仅提高上限。下一步跨章身份与顺序编排，
+再接只读评分器；默认不改写台词，未启用真实模型批量试验。详见 project_state 顶部。
 
 2026-11-04 CI 修复：用户日志的 Python 7 fail（CLI scripts 导入依赖 PYTHONPATH）
 及 Web 2 fail（旧 .doc 选项/旧空态文案）均已定位并修复。现在入口自行定位仓库根，
