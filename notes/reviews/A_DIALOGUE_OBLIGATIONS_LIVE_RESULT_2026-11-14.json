@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-14",
+  "status": "LIVE_FAILED_STOPPED_NEXT_PROTOCOL_OFFLINE_ONLY",
+  "plan": "notes/reviews/A_DIALOGUE_OBLIGATIONS_LIVE_PLAN_2026-11-14.json",
+  "plan_sha256": "8f3b7d5e05adcc18e9463cecb92be3e40f2da2476ae3647ab9a7aff6a2489d69",
+  "design": {
+    "cases": 5,
+    "logical_requests": 15,
+    "max_http_requests": 17,
+    "unit": "Development cases with shared source families; not independent holdout",
+    "skill": "experimental-design",
+    "stop_rule": "First format or binding failure; no semantic retries or reuse of remaining budget"
+  },
+  "live": {
+    "protocol": "dialogue-obligations-0.1.0",
+    "model": "deepseek-chat",
+    "independent_judge": false,
+    "http_requests": 2,
+    "format_repairs": 0,
+    "transport_retries": 0,
+    "truncations": 0,
+    "prompt_tokens": 1918,
+    "completion_tokens": 577,
+    "total_tokens": 2495,
+    "valid_structured_responses": 2,
+    "accepted_source_extractions": 1,
+    "accepted_candidate_observations": 0,
+    "completed_cases": 0,
+    "stopped_task": {
+      "case_id": "workshop_instruction",
+      "phase": "original"
+    },
+    "failure": "OBLIGATION_CANDIDATE_SPAN_INVALID",
+    "example": {
+      "quote": "我现在要向你交代",
+      "model_start": 0,
+      "model_end": 7,
+      "exact_start": 0,
+      "exact_end": 8
+    },
+    "unexecuted": "Workshop proposed observation and all other four cases",
+    "agent_semantic_finding": "The rejected observation classifies direct operational instructions as DELEGATION_EXPRESSED; its own reason describes instructions, not entrusted message delivery. This is an agent finding, not a changed or accepted model verdict."
+  },
+  "private_evidence": {
+    "directory": "data/real_acceptance/dialogue-obligations-20261114-01",
+    "file_count": 7,
+    "directory_mode": "0700",
+    "file_mode": "0600",
+    "readback": "SAVED_BINDING_VERIFIED",
+    "artifacts_sha256": {
+      "budget.sqlite": "b6bf4c9aa0cb3786aeeef0ebfa3dc8d887fd7a8cdeecf12c31e9ba178ab985e2",
+      "manifest.json": "ae689fc613686179e4bc2e52fb41b7147b403f4229e3e8aa67ed67ddc27d8d79",
+      "raw-01.json": "9590cc121485e116f333a0f4f9d204718c3d59b627019543f93c079f94becae1",
+      "raw-02.json": "d8c575b3e56a2303095f848e46817e3bbcd25832bc95931c6b6c37d3e2b4f68d",
+      "result.json": "e40b5516aa9429503b4021e041fefa0aa27df16d262e6bea043c43bdeccb60dc",
+      "structured-01.json": "92f3dd1ccfa1cea1f2eb82bed52b1874cb78a0f376ac9f774189c0bf70586dad",
+      "structured-02.json": "6e2732fc7b1182a10ea07e662820c90e441b65e324c5f1cf71605e8112a384db"
+    }
+  },
+  "next_offline": {
+    "prompt_version": "dialogue-obligations-0.1.1",
+    "real_model_calls": 0,
+    "changes": [
+      "Exact line-local quote and zero-based occurrence; program computes Unicode positions",
+      "No fuzzy matching, normalization, classification rewrite or adoption of old failed offsets",
+      "Repeated evidence must be distinct and nonoverlapping",
+      "Explicitly distinguish direct instructions from entrusted message delivery"
+    ],
+    "implementation_sha256": {
+      "packages/agent/dialogue_obligations_quotes.py": "12110685a7015a36478e181d99460396af760454e82da9642c25273703a9f46c",
+      "tests/test_dialogue_obligations_quotes.py": "8b252628747c41a9f8500b61d7c05cf69e629d2d6d85144ded0058c434ca876a"
+    }
+  },
+  "frozen_live_harness_sha256": "4ea8413f58225d7780f40add46827fbaa7cbf4e88bae1bac2e0817f55973ea6b",
+  "boundaries": {
+    "decision": "KEEP_ORIGINAL",
+    "applied": false,
+    "published": false,
+    "semantic_fidelity_certified": false,
+    "quality_improvement_established": false,
+    "human_responses": 0,
+    "production_api_ui_database_changes": false,
+    "commit_push_merge": false
+  },
+  "next_step": "Freeze a separate small 0.1.1 live verification plan; first test exact quote protocol and direct-instruction classification. Do not claim isolation or valid quotes certify semantic support.",
+  "validation": {
+    "frozen_live_implementations_unchanged": 19,
+    "prior_evidence_files_unchanged": 317,
+    "prior_reports_unchanged": 14,
+    "web_e2e_build_windows_remote_ci": "NOT_RUN",
+    "python_passed": 2064,
+    "python_skipped": 16,
+    "python_duration_seconds": 95.62,
+    "python_warnings": "One existing Starlette/AnyIO deprecation warning",
+    "ruff": "PASS",
+    "diff_check": "PASS"
+  }
+}

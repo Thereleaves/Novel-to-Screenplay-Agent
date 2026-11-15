@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-11",
+  "status": "PREFLIGHT_FAILED_ZERO_MODEL_CALLS",
+  "evidence_directory": "data/real_acceptance/foyer-v0110-validation-20261111-01",
+  "http_requests": 0,
+  "reserved_requests": 0,
+  "model_responses": 0,
+  "published": false,
+  "error_code": "FROZEN_PROVIDER_PROFILE_CHANGED",
+  "cause": "验收入口推导端点hash时附加尾斜杠，但Provider identity按原URL计算；工具错误，不是模型失败。",
+  "resolution": "保留原4文件与STOP，移除人为尾斜杠；另冻同输入/提示/标准的02技术续验，两个单场目录累计上限仍2请求。",
+  "continuation": "notes/reviews/A_NEUTRAL_HEADING_PREFLIGHT_CONTINUATION_2026-11-11.json",
+  "frozen_sha256": {
+    "STOP.json": "9632521676797a8cc65cd50060ae35fa6b0b0844aa00f2b38a9448dd264644c8",
+    "budget.sqlite": "5409d4f196ecbbc5439c7b35ef2cf3494e404e374d258cfe2a6037ff63d0bc64",
+    "inputs.json": "9edad773d4a57dec3ebcb4afeff572a77859c64595f9ea7adb9902c7f6f62e68",
+    "plan.json": "2232dcf2e11b89fe1b8e6810b9db32eaa1e8d275d88f02701b540cb5573496c7"
+  }
+}

@@ -6,7 +6,16 @@ from dataclasses import dataclass
 from typing import Literal
 
 from packages.agent.multi_scene_plan import MultiScenePlan, build_multi_scene_plan
-from packages.agent.single_scene_execution import _validate, execute_single_scene
+from packages.agent.screenplay_normalization import (
+    RawBlock,
+    RawScreenplayScene,
+    normalize_screenplay_scene,
+)
+from packages.agent.single_scene_execution import (
+    SingleSceneCandidate,
+    _validate,
+    execute_single_scene,
+)
 from packages.agent.state import AgentState, RunLifecycleStatus
 from packages.agent.validation import derive_rolebook
 from packages.domain import (
@@ -23,7 +32,7 @@ from packages.infra.llm import LLMProvider
 
 @dataclass(frozen=True)
 class MultiSceneCandidate:
-    """In-memory only; future storage must recheck version/claim and validate again."""
+    """Unpublished bundle; storage must recheck version/claim and validate again."""
     plan: MultiScenePlan
     source_artifact_id: str
     target_format: str
@@ -48,9 +57,13 @@ async def execute_multi_scene(
     *, state: AgentState, structure_artifact_id: str, target_format: str,
     before_scene: Callable[[str], Awaitable[None]] | None = None,
     after_scene: Callable[[str], Awaitable[None]] | None = None,
+    resume_candidates: tuple[SingleSceneCandidate, ...] = (),
+    save_scene: Callable[[SingleSceneCandidate], Awaitable[None]] | None = None,
 ) -> MultiSceneResult:
     """Run all scenes; hooks may fence execution but never publish partial output.
 
+    A resumed prefix is revalidated before any Provider await. save_scene is an
+    internal durable checkpoint, not publication; it precedes the next scene.
     after_scene fires only after that scene verifies, before aggregate validation.
     Hook errors propagate to the owning runner without exposing a candidate.
     """
@@ -68,12 +81,46 @@ async def execute_multi_scene(
     spans = [SourceSpan.model_validate(s.model_dump(mode="python")) for s in source_spans]
     base = AgentState.model_validate(state.model_dump(mode="python"))
     scenes = {scene.id: scene for scene in story.scenes}
+    # Fail closed even for corruption in a later cached scene, before spending
+    # model budget. Rebuild models so a caller cannot mutate them across awaits.
+    restored = tuple(SingleSceneCandidate.model_validate(c.model_dump()) for c in resume_candidates)
+    if len(restored) > len(plan.scenes):
+        raise ValueError("INVALID_RESUME_PREFIX")
+    for item, saved in zip(plan.scenes, restored):
+        scoped = StoryStructure(characters=story.characters, scenes=[scenes[item.scene_id]],
+            dialogues=[line for line in story.dialogues if line.scene_id == item.scene_id])
+        scoped_spans = [s for s in spans if s.id in item.source_span_ids]
+        if (saved.scene_id != item.scene_id or saved.run_id != base.run_id
+                or saved.source_artifact_id != base.source_artifact_id
+                or saved.structure_artifact_id != structure_artifact_id
+                or saved.target_format != target_format
+                or saved.screenplay.project_id != base.project_id
+                or saved.screenplay.id != f"screenplay:{base.project_id}:{base.run_id}"):
+            raise ValueError("RESUME_CANDIDATE_BINDING_MISMATCH")
+        scene = saved.screenplay.scenes[0]
+        raw = RawScreenplayScene(source_scene_id=item.scene_id, blocks=[RawBlock.model_validate({
+            k: v for k, v in block.model_dump(mode="json").items() if k in RawBlock.model_fields
+        }) for block in scene.blocks])
+        normalized = normalize_screenplay_scene(raw, scene=scenes[item.scene_id], structure=scoped,
+            source_spans=scoped_spans, project_id=base.project_id, target_format=target_format)
+        if normalized != scene:
+            raise ValueError("RESUME_CANONICAL_SCENE_MISMATCH")
+        books = [derive_rolebook(saved.screenplay, book.character_id) for book in saved.rolebooks]
+        report = _validate(scoped, scoped_spans, saved.screenplay, books)
+        if books != saved.rolebooks or not report.passed or report != saved.validation:
+            raise ValueError("RESUME_CANDIDATE_VALIDATION_MISMATCH")
     completed = []
     verified: list[str] = []
     calls = 0
-    for item in plan.scenes:
+    for index, item in enumerate(plan.scenes):
         if before_scene is not None:
             await before_scene(item.scene_id)
+        if index < len(restored):
+            completed.append(restored[index].screenplay.scenes[0])
+            verified.append(item.scene_id)
+            if after_scene is not None:
+                await after_scene(item.scene_id)
+            continue
         scene_structure = StoryStructure(
             characters=story.characters, scenes=[scenes[item.scene_id]],
             dialogues=[line for line in story.dialogues if line.scene_id == item.scene_id],
@@ -94,6 +141,8 @@ async def execute_multi_scene(
                 "FAILED", plan, calls, tuple(verified), item.scene_id,
                 result.state.errors[-1].code if result.state.errors else "SCENE_NOT_READY",
             )
+        if save_scene is not None:
+            await save_scene(result.candidate.model_copy(deep=True))
         completed.append(result.candidate.screenplay.scenes[0])
         verified.append(item.scene_id)
         if after_scene is not None:

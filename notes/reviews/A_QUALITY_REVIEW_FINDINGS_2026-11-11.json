@@ -1,0 +1,19 @@
+{
+  "source": "data/real_acceptance/dialogue-quality-v2-20261111-02/result.json",
+  "case_id": "workshop_instruction",
+  "report_side": "proposed",
+  "findings": [{
+    "report_sha256": "82f413188e4d01e7c5245fbb36418ae25f1fbc95fed7b9c57c5e0ba8567e84b2",
+    "reviewer": "Codex engineering review 2026-11-11",
+    "reviewer_kind": "AGENT",
+    "target_kind": "constraint",
+    "target": "遵守用户确认的改编规则",
+    "code": "CONCLUSION_REASON_CONFLICT",
+    "severity": "BLOCK",
+    "report_quote": "存在规则边界上的风险，故此项不判为完全无争议。",
+    "explanation": "原始结果标为PASS，但同项理由指出有叙事用途的重复被删除且结论有争议。保留原始PASS，单独阻挡采用；不靠关键词自动判定语义，也不冒充真人签收。"
+  }],
+  "raw_report_modified": false,
+  "model_calls": 0,
+  "human_signoff": false
+}

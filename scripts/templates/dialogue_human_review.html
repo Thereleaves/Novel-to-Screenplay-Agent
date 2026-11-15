@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>台词质量 · 独立人工评审</title>
+<style>
+body{font:16px/1.65 system-ui,sans-serif;background:#f3f5f8;color:#18212f;max-width:1000px;margin:24px auto;padding:0 20px}
+section,fieldset,details{background:white;border:1px solid #b8c4d2;border-radius:8px;padding:20px;margin:16px 0}
+h1,h2,h3{line-height:1.4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2f7;padding:12px}
+label{display:block;margin:14px 0}select,input,textarea,button{font:inherit;max-width:100%;padding:7px;border:1px solid #78889c;border-radius:4px}
+textarea{display:block;width:95%;min-height:60px}button{cursor:pointer;background:#173e75;color:white;margin:6px}
+small{color:#46546a}#message{white-space:pre-wrap;color:#9e241a;font-weight:bold}summary{cursor:pointer}
+.toolbar{position:sticky;bottom:0;background:#f3f5f8;border-top:2px solid #9cabc0;padding:8px}
+</style>
+<h1>台词质量 · 独立人工评审</h1>
+<section>
+<p id="identity"></p>
+<p>请只打开分配给自己的文件，先独立完成，交齐后再与其他评审讨论。无需 SSH、API Key 或联网；不会调用模型或上传数据。</p>
+<ol>
+<li>阅读量表、原文和人物资料，再分别评价 A/B。版本标签和模型分数已隐藏，但原文措辞可能让你猜出来源，这不是真正完全盲评。</li>
+<li>评审任务中的“只评分/评价、不改写”限制你的操作，不证明候选与原文相同；候选若另有明确的“逐字保留”等要求，仍须按该要求核对。请分别判断措辞变化和事实/意图变化。</li>
+<li>每个维度选 1–5 或“无法判断”，并说明理由。已标明缺上下文的维度只能选“无法判断”，不能拿 3 分代替。2/4 表示相邻锚点之间。</li>
+<li>逐项检查事实、说话人、无据新增、遗漏和规则。PASS 是你确认通过，FAIL 是你发现问题，UNCERTAIN 是证据不足。</li>
+<li>每版至少引用一句当前台词的连续原文作为定位线索；引用存在不证明理由正确。遗漏可在理由中指向原文，不能伪造当前版不存在的台词引用。</li>
+<li>最后给出 A/B/相当/无法判断偏好。偏好不是采用授权；约束问题不能被高分抵消。</li>
+<li>可下载草稿并稍后导入。刷新/关闭不会自动保存。完成后下载回执 JSON 发回 A，勿转发另一评审或组织者私有文件。</li>
+</ol>
+<p>这是少量固定场景的试评，不能证明总体质量提高或量表已经可靠。请使用本人独立判断，不让模型代填。若已看过模型分数、版本标签或他人答案，请如实记录。</p>
+</section>
+<details><summary>展开评分量表</summary><div id="rubric"></div></details>
+<form id="review">
+<section>
+<label>评审代号（不填姓名、邮箱等隐私）<input id="reviewer-code" required maxlength="80"></label>
+<label>是否提前看过模型分数、版本标签或他人答案？<select id="exposure" required><option value="">请选择</option><option value="NO">没有</option><option value="YES">看过</option><option value="UNCERTAIN">不确定</option></select></label>
+<label><input id="human-confirmed" type="checkbox" required>我确认这是本人独立判断，未使用模型代填；填写不等于同意发布改稿。</label>
+</section>
+<div id="cases"></div>
+<div class="toolbar">
+<button type="button" id="save-draft">下载草稿</button>
+<button type="submit">下载完整回执</button>
+<label>继续填写：导入自己的草稿/回执 <input id="import" type="file" accept=".json,application/json"></label>
+<p id="message" role="status"></p>
+</div>
+</form>
+<script id="packet-data" type="application/json">__PACKET_JSON__</script>
+<script>
+'use strict';
+const packet = JSON.parse(document.getElementById('packet-data').textContent);
+const names = {naturalness:'自然度', character_consistency:'人物一致性', context_fit:'情境贴合', performability:'可表演性', economy_and_rhythm:'简洁与节奏'};
+const fields = [];
+const make = (tag, parent, text) => { const node=document.createElement(tag); if(text!==undefined) node.textContent=text; parent.append(node); return node; };
+const message = text => { document.getElementById('message').textContent=text; };
+const edition=packet.protocol==='human-dialogue-pilot-v2-three-reviewers'?'三人版':'两人版';
+document.getElementById('identity').textContent=`评审席位：${packet.reviewer} ｜ ${edition} ｜ ${packet.cases.length} 组场景 ｜ 量表：${packet.rubric.version} ｜ 文件绑定：${packet.packet_sha256}`;
+const rubric = document.getElementById('rubric');
+for (const [key, anchors] of Object.entries(packet.rubric.dimensions)) {
+  make('h3',rubric,names[key]);
+  for(const [score,text] of Object.entries(anchors)) make('p',rubric,`${score} 分：${text}`);
+}
+make('p',rubric,packet.rubric.selection_rule);
+for(const [key,text] of Object.entries(packet.rubric.dimension_boundaries||{})) {
+  make('h3',rubric,`${names[key]} · 评分边界`); make('p',rubric,text);
+}
+for(const [key,text] of Object.entries(packet.rubric.constraint_checks||{})) {
+  make('h3',rubric,key); make('p',rubric,text);
+}
+for(const key of ['reason_contract','difference_contract']) {
+  if(packet.rubric[key]) make('p',rubric,packet.rubric[key]);
+}
+const choose = (parent,title,options,path) => {
+  const label=make('label',parent,title); const input=make('select',label); input.required=true;
+  make('option',input,'请选择').value='';
+  for(const [value,text] of options) make('option',input,text).value=value;
+  fields.push({input,path}); return input;
+};
+const reason = (parent,title,path) => {
+  const label=make('label',parent,title); const input=make('textarea',label); input.required=true;
+  fields.push({input,path}); return input;
+};
+const textContext = text => { try {return JSON.stringify(JSON.parse(text),null,2);} catch {return text;} };
+const container=document.getElementById('cases');
+packet.cases.forEach((item,i)=>{
+  const section=make('section',container); make('h2',section,`第 ${i+1} 组`);
+  make('small',section,item.item_id); make('h3',section,'原文上下文'); make('pre',section,textContext(item.source_context));
+  make('h3',section,'人物资料'); make('pre',section,item.character_context);
+  make('h3',section,'约束与范围'); make('p',section,item.adaptation_rules); make('p',section,item.evaluation_scope);
+  if(item.unassessable_dimensions.length) make('p',section,'缺少判断依据：'+item.unassessable_dimensions.map(k=>names[k]).join('、')+'；这些维度请选“无法判断”并说明。');
+  for(const label of ['A','B']) {
+    const box=make('fieldset',section); make('legend',box,`版本 ${label}`);
+    for(const line of item.variants[label].lines) make('pre',box,`${line.line_id} ｜ ${line.speaker_id}\n${line.text}`);
+    const base=['cases',i,'variants',label];
+    for(const key of Object.keys(packet.rubric.dimensions)) {
+      const opts=item.unassessable_dimensions.includes(key)?[]:[1,2,3,4,5].map(n=>[String(n),String(n)]);
+      choose(box,names[key],[...opts,['null','无法判断（记录为 null）']],[...base,'dimensions',key,'score']);
+      reason(box,`${names[key]}理由（缺证据时说明缺什么）`,[...base,'dimensions',key,'reason']);
+    }
+    for(const constraint of packet.rubric.hard_constraints) {
+      choose(box,constraint,[['PASS','PASS：确认通过'],['FAIL','FAIL：发现问题'],['UNCERTAIN','UNCERTAIN：证据不足']],[...base,'constraints',constraint,'result']);
+      reason(box,`${constraint}理由`,[...base,'constraints',constraint,'reason']);
+    }
+    choose(box,'定位台词',item.variants[label].lines.map(l=>[l.line_id,l.line_id]),[...base,'citations',0,'line_id']);
+    reason(box,'复制所选台词中的连续原文（不要补写或加省略号）',[...base,'citations',0,'quote']);
+  }
+  choose(section,'综合偏好（不授权采用）',[['A','更偏好 A'],['B','更偏好 B'],['TIE','相当'],['UNCERTAIN','无法判断']],['cases',i,'preference']);
+  reason(section,'偏好理由；若偏好与约束判断不一致，请解释',['cases',i,'reason']);
+});
+const get = (obj,path) => path.reduce((cur,key)=>cur?.[key],obj);
+const set = (obj,path,value) => {let cur=obj; path.slice(0,-1).forEach((key,i)=>{cur[key]??=typeof path[i+1]==='number'?[]:{};cur=cur[key];});cur[path.at(-1)]=value;};
+function response() {
+  const value={protocol:packet.protocol,packet_sha256:packet.packet_sha256,reviewer:packet.reviewer,
+    reviewer_code:document.getElementById('reviewer-code').value,human_confirmed:document.getElementById('human-confirmed').checked,
+    prior_exposure:document.getElementById('exposure').value,cases:packet.cases.map(c=>({item_id:c.item_id}))};
+  for(const {input,path} of fields) {
+    let v=input.value;
+    if(path.at(-1)==='score' && v!=='') v=v==='null'?null:Number(v);
+    set(value,path,v);
+  }
+  return value;
+}
+function save(value,suffix) {
+  const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url;
+  link.download=`${packet.reviewer}-${suffix}.json`; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById('save-draft').onclick=()=>{save(response(),'draft');message('草稿已下载；未完成的字段不能作为正式回执。');};
+document.getElementById('review').onsubmit=event=>{
+  event.preventDefault(); const value=response();
+  if(!value.reviewer_code.trim() || fields.some(f=>f.input.tagName==='TEXTAREA'&&!f.input.value.trim())) {message('理由与引用不能只有空白。');return;}
+  for(let i=0;i<packet.cases.length;i++) for(const label of ['A','B']) {
+    const citation=value.cases[i].variants[label].citations[0];
+    const line=packet.cases[i].variants[label].lines.find(l=>l.line_id===citation.line_id);
+    if(!line||!line.text.includes(citation.quote)) {message(`第 ${i+1} 组 ${label}：引用不是所选台词的连续原文。`);return;}
+  }
+  save(value,'response');message('回执已下载，请发回组织者 A；这不表示改稿被采用或量表完成校准。');
+};
+document.getElementById('import').onchange=async event=>{
+  try {
+    const file=event.target.files[0]; if(!file) return; if(file.size>2000000) throw Error('too large');
+    const value=JSON.parse(await file.text());
+    if(value.protocol!==packet.protocol||value.packet_sha256!==packet.packet_sha256||value.reviewer!==packet.reviewer||value.cases?.length!==packet.cases.length) throw Error('binding');
+    if(typeof value.reviewer_code!=='string'||value.reviewer_code.length>80||typeof value.human_confirmed!=='boolean'||!['','NO','YES','UNCERTAIN'].includes(value.prior_exposure)) throw Error('header');
+    for(let i=0;i<packet.cases.length;i++) {
+      if(value.cases[i].item_id!==packet.cases[i].item_id) throw Error('case');
+      for(const label of ['A','B']) if(value.cases[i].variants?.[label]?.citations?.length!==1) throw Error('citations');
+    }
+    const restored=fields.map(({input,path})=>{
+      const raw=get(value,path);
+      if(path.at(-1)==='score' && !(raw===''||raw===null||(Number.isInteger(raw)&&raw>=1&&raw<=5))) throw Error('score');
+      if(path.at(-1)!=='score'&&typeof raw!=='string') throw Error('text');
+      const v=raw===null?'null':String(raw);
+      if(input.tagName==='SELECT'&&![...input.options].some(o=>o.value===v)) throw Error('choice');
+      return v;
+    });
+    // Apply only after every field passes; never render imported HTML.
+    fields.forEach(({input},i)=>{input.value=restored[i];});
+    document.getElementById('reviewer-code').value=value.reviewer_code;
+    document.getElementById('human-confirmed').checked=value.human_confirmed;
+    document.getElementById('exposure').value=value.prior_exposure;
+    message('已恢复自己的记录；仍需完成必填项。组织者会再次校验完整回执。');
+  } catch {message('拒绝导入：文件版本、席位或字段不匹配；现有填写未改变。');}
+  event.target.value='';
+};
+window.addEventListener('beforeunload',event=>{if(fields.some(f=>f.input.value)){event.preventDefault();event.returnValue='';}});
+</script>
+</html>

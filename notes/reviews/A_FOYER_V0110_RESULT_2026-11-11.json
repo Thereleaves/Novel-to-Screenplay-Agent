@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-11",
+  "status": "PASSED_FIXED_SCENE_ENGINEERING_REVIEW_NOT_HUMAN_SIGNOFF",
+  "plan": "notes/reviews/A_FOYER_V0110_VALIDATION_PLAN_2026-11-11.json",
+  "acceptance_plan": "notes/reviews/A_NEUTRAL_HEADING_ACCEPTANCE_PLAN_2026-11-11.json",
+  "preflight_continuation": "notes/reviews/A_NEUTRAL_HEADING_PREFLIGHT_CONTINUATION_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/foyer-v0110-validation-20261111-02",
+  "scope": "同一已接受前厅场景的新响应；不是重新分析、整章候选或真人签收。不改旧READY_CANDIDATE及标题错误。",
+  "execution": {"http_requests": 1, "max_http_requests": 2, "provider_reported_total_tokens": 10193, "repair": 0, "truncation": 0, "transport_retry": 0, "published": false},
+  "checks": {
+    "title": "场景 - 旧剧院前厅 - 黄昏",
+    "neutral_title": "PASS；未再猜选外景或内景",
+    "normalization_derive_verify": "LOCAL_VERIFY_PASSED",
+    "literal_dialogues": "全部5句文本、角色、源段及顺序与冻结oracle一致",
+    "body": "16个正文源段按ACTION/DIALOGUE顺序拼接，去除原对白外层引号后逐字一致，源坐标非递减；正文21块加1标题共22块",
+    "semantic": "Agent逐段阅读：铁盒保持封闭、没有放映/看过片子的新增事实，停钟与手机记时及等待动作不变；标题中性不认证室内外字段。",
+    "retained_validation": {"SOURCE_ORDER_PARTIAL": 1, "SOURCE_ORDER_SCOPE_LIMITED": 1},
+    "human_signoff": false
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "1c8680b4fd48213c162028c389ed559132ccc0e510e518bd157af5a95bbf6f98",
+    "capture.json": "93fa7ac4f263b8334e6e667a48d03043121d85d30089dd0d243c0f494545caf1",
+    "inputs.json": "745926476244092eff206f6bc0a33e5a423c1ffed7c320b074a70be8e0eb38c0",
+    "plan.json": "9b97ec64262abc154210a7d80263467a5b4206f090b1bf0c9eab0bb5fdde20e5",
+    "structured-diagnose-001.json": "8c0a15acbaa342c7b00b06e92132ed84cba845911f10ea62ce896370d81c61c1"
+  },
+  "decision": "单场门槛通过，允许另冻整篇生成计划；不复用该响应充当整篇首场，不续跑单场预算，不宣称泛化质量改善。"
+}

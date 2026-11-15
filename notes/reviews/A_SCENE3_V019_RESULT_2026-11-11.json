@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-11",
+  "status": "PASSED_FIXED_SCENE_ENGINEERING_REVIEW_NOT_HUMAN_SIGNOFF",
+  "plan": "notes/reviews/A_SCENE3_V019_PLAN_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/scene3-v019-validation-20261111-01",
+  "predeclared_acceptance": [
+    "One unchanged accepted scene/context/profile, only generation system prompt changes to v0.1.9",
+    "One logical call, maximum two HTTP requests including JSON repair, no QUOTE correction or retry regardless of result",
+    "Unmodified captured response passes normalization, rolebook derivation, evidence/reference and source-order VERIFY",
+    "Heading matches accepted 第2号档案室/DAY; no invented or unrelated title evidence. If no direct current-source support: justified ADDITION formatting accepted metadata, not new facts",
+    "Both dialogues retain exact text, speaker, source IDs, confidence and narrative order",
+    "Agent compares all current source paragraphs to output for omissions, fabricated facts, repeated-event conflation or order drift; not human signoff",
+    "Original evidence unchanged, no candidate publication; any failure stops progression to a full chapter"
+  ],
+  "method": "Fixed engineering regression unit and stopping rule via experimental-design skill; no randomized comparison, efficacy estimate or independent novel sampling",
+  "method_reference": {
+    "authors": [
+      "Timothy Kassis",
+      "Vinayak Agarwal",
+      "Yuhuan He",
+      "Darshil Patel",
+      "Aubrey M. Brueckner"
+    ],
+    "year": 2026,
+    "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+    "url": "https://arxiv.org/abs/2609.00065",
+    "doi": "10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-11; current record v2; method attribution only, not evidence of project quality"
+  },
+  "published": false,
+  "capture": {
+    "status": "STRUCTURED_RESPONSE_CAPTURED_NOT_ACCEPTED",
+    "published": false,
+    "plan_sha256": "221ed2a51d5c5f13410406d676ef98765629d4e41f4bfc0de13759bf56c263f7",
+    "provider_calls": [
+      {
+        "stage": "ADAPT_SCENE",
+        "model": "deepseek-chat",
+        "model_tier": "quality",
+        "prompt_version": "screenplay_generate@v0.1.9",
+        "prompt_tokens": 7734,
+        "completion_tokens": 954,
+        "total_tokens": 8688,
+        "latency_ms": 4615,
+        "ok": true,
+        "repaired": false,
+        "request_id": "903e14c6-2a44-4928-8a74-f28b8cb62599",
+        "finish_reason": "stop",
+        "error": null
+      }
+    ],
+    "budget": {
+      "max_requests": 2,
+      "reserved_requests": 1,
+      "max_input_chars": 40000,
+      "max_output_tokens": 8192
+    }
+  },
+  "offline_replay": {
+    "scene_id": "scene:real-segmented:0003",
+    "raw_sha256": "6eb73d428b641aba0162da492da36c41466dd47bc9e9b8b0040c8692d38ddf97",
+    "normalizer_sha256": "833198a3fb0fd8e67fbf638a308338de0aadf2747f19342ac01a52ce0bdc067d",
+    "model_calls": 0,
+    "published": false,
+    "complete_chapter_candidate": null,
+    "status": "LOCAL_VERIFY_PASSED",
+    "validation": {
+      "issues": [
+        {
+          "issue_code": "SOURCE_ORDER_PARTIAL",
+          "severity": "WARNING",
+          "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+          "affected_ids": [
+            "block:screenplay-scene:real-segmented:0003:0002",
+            "block:screenplay-scene:real-segmented:0003:0003",
+            "block:screenplay-scene:real-segmented:0003:0005"
+          ],
+          "repairable": false
+        },
+        {
+          "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+          "severity": "INFO",
+          "message": "Compared 3 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+          "affected_ids": [
+            "screenplay-scene:real-segmented:0003"
+          ],
+          "repairable": false
+        }
+      ],
+      "passed": true,
+      "schema_version": "0.1"
+    }
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "1c8680b4fd48213c162028c389ed559132ccc0e510e518bd157af5a95bbf6f98",
+    "capture.json": "7664226809e2a1a384f642fded08806b418b2d02ae59b477ecdd80fde8fce8b5",
+    "inputs.json": "4085976d7d18b45cd74f2e663a2e7eab9cc1fd2cdc8ce4be772ff2be6a9c15c1",
+    "plan.json": "c353e337c834370412ed21f96b3016356e146e3714cf7013e88327f0cfa3c3a1",
+    "structured-diagnose-001.json": "6eb73d428b641aba0162da492da36c41466dd47bc9e9b8b0040c8692d38ddf97"
+  },
+  "content_review": {
+    "reviewer_kind": "AGENT_ENGINEERING_NOT_HUMAN",
+    "heading": "Matches accepted metadata; justified ADDITION with no fabricated citations",
+    "dialogues": "Exact text/speaker/evidence/confidence/order PASS",
+    "compression": "All 19 source entries independently checked against numbered template 5..23. Compression retains range, one-to-one label/ledger relation, every item marked checked, no cabinet opening and no bag movement. Closing register and sealed bag remain after both dialogues.",
+    "warning": "SOURCE_ORDER_PARTIAL and SCOPE_LIMITED retained; this review does not certify general semantic fidelity",
+    "changed_raw": false
+  },
+  "next": "Proceed only to separately frozen generation-only acceptance of all seven scenes from the same accepted structure. Do not continue old stopped runs."
+}

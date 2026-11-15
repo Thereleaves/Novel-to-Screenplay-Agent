@@ -20,11 +20,14 @@ from packages.agent.chapter_analysis import ChapterAnalysisSession
 from packages.agent.chapter_quality import read_candidate_quality
 from packages.agent.chapter_runtime import ChapterRuntime
 from packages.agent.proposal_assessment import read_proposal_assessment
+from packages.agent.proposal_decision import ProposalDecision, build_decision, review_context
+from packages.agent.scene_metadata_review import SceneMetadataDecision
 from packages.agent.state import AgentState
 from packages.domain import ReassignSpeakerCorrectionRule, SourceSpan
-from packages.infra.llm import LLMProvider
+from packages.infra.llm import LLMProvider, scene_resume_profile
 from packages.infra.parsing import parse_text
 from packages.storage.chapter_checkpoints import ChapterCheckpointStore
+from packages.storage.proposal_decisions import ProposalDecisionStore
 
 
 class StrictBody(BaseModel):
@@ -36,6 +39,7 @@ class Initialize(StrictBody):
     source_artifact_id: str = Field(min_length=1, max_length=200)
     spans: list[SourceSpan] = Field(min_length=1, max_length=2000)
     max_chapter_chars: StrictInt = Field(default=6000, ge=1, le=12000)
+    split_long_chapters: StrictBool = False
 
     @model_validator(mode="after")
     def bound_source(self):
@@ -52,6 +56,7 @@ class ImportText(StrictBody):
     request_id: str = Field(min_length=1, max_length=200, pattern=r"\S")
     text: str = Field(min_length=1, max_length=200000)
     max_chapter_chars: StrictInt = Field(default=6000, ge=1, le=12000)
+    split_long_chapters: StrictBool = False
 
 
 class StructureArgs(StrictBody):
@@ -78,6 +83,10 @@ class AcceptArgs(StrictBody):
     decisions: dict[str, str | None]
 
 
+class MetadataArgs(StrictBody):
+    decision: SceneMetadataDecision
+
+
 class GenerateArgs(RetryArgs):
     target_format: str = Field(min_length=1, max_length=100, pattern=r"\S")
 
@@ -86,13 +95,14 @@ class Command(StrictBody):
     request_id: str = Field(min_length=1, max_length=200, pattern=r"\S")
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     expected_revision: StrictInt = Field(ge=1)
-    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "accept", "generate"]
+    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "accept", "generate"]
     arguments: dict[str, JsonValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_arguments(self):
         schema = {"analyze": RetryArgs, "continue": RetryArgs, "review_structure": StructureArgs,
-                  "review_dialogue": DialogueArgs, "accept": AcceptArgs, "generate": GenerateArgs}[self.action]
+                  "review_dialogue": DialogueArgs, "review_scene_metadata": MetadataArgs,
+                  "accept": AcceptArgs, "generate": GenerateArgs}[self.action]
         self.arguments = schema.model_validate(self.arguments).model_dump(mode="json")
         return self
 
@@ -103,8 +113,12 @@ def _safe_error(exc: Exception) -> HTTPException:
     code = str(exc)
     if code == "CHECKPOINT_NOT_FOUND":
         return HTTPException(404, detail=code)
+    if code in {"CHAPTER_TOO_LARGE_FOR_EXPERIMENT", "CHAPTER_ATOMIC_GROUP_TOO_LARGE",
+                "CHAPTER_QUOTE_BOUNDARY_AMBIGUOUS"}:
+        return HTTPException(422, detail=code)
     if code in {"CHECKPOINT_REVISION_CONFLICT", "CHECKPOINT_SOURCE_MISMATCH",
-                "CHAPTER_EXECUTION_BUSY", "COMMAND_IDEMPOTENCY_CONFLICT", "IDEMPOTENCY_CONFLICT"}:
+                "CHAPTER_EXECUTION_BUSY", "COMMAND_IDEMPOTENCY_CONFLICT", "IDEMPOTENCY_CONFLICT",
+                "PROPOSAL_ALREADY_DECIDED", "PROPOSAL_REVIEW_CONTEXT_CONFLICT"}:
         return HTTPException(409, detail=code)
     # Parsing errors can contain source text; never pass exception details through.
     return HTTPException(422, detail="INVALID_EXPERIMENT_STATE")
@@ -116,7 +130,9 @@ def create_chapter_experiment_app(*, enabled: bool = False,
                                   access_token: str | None = None,
                                   quality_bundle: dict | None = None,
                                   proposal_bundle: dict | None = None,
-                                  proposal_assessment_bundle: dict | None = None) -> FastAPI:
+                                  proposal_assessment_bundle: dict | None = None,
+                                  enable_proposal_decisions: bool = False,
+                                  proposal_review_findings: list | None = None) -> FastAPI:
     app = FastAPI(title="Experimental chapter API", docs_url=None, redoc_url=None, openapi_url=None)
     if not enabled:
         return app
@@ -126,22 +142,38 @@ def create_chapter_experiment_app(*, enabled: bool = False,
     saved_quality = deepcopy(quality_bundle)
     saved_proposal = deepcopy(proposal_bundle)
     saved_proposal_assessment = deepcopy(proposal_assessment_bundle)
-    quality_rubric = json.loads((Path(__file__).resolve().parents[2]
-        / "notes/fixtures/dialogue_quality_rubric_v0.1.json").read_text(encoding="utf-8"))
+    saved_findings = deepcopy(proposal_review_findings or [])
+    decisions = ProposalDecisionStore(store) if enable_proposal_decisions else None
+    quality_rubrics = {f"dialogue-quality-{version}": json.loads((Path(__file__).resolve().parents[2]
+        / f"notes/fixtures/dialogue_quality_rubric_v{version}.json").read_text(encoding="utf-8"))
+        for version in ("0.1", "0.2")}
+
+    def rubric_for_reports(reports):
+        if not isinstance(reports, list) or any(not isinstance(r, dict) for r in reports):
+            raise ValueError("INVALID_QUALITY_REPORTS")
+        versions = {r.get("rubric_version") for r in reports} or {"dialogue-quality-0.1"}
+        if len(versions) != 1 or not versions <= quality_rubrics.keys():
+            raise ValueError("QUALITY_RUBRIC_VERSION_MISMATCH")
+        return quality_rubrics[next(iter(versions))]
 
     def authenticate(x_chapter_token: str | None = Header(default=None)):
         if x_chapter_token is None or not secrets.compare_digest(x_chapter_token.encode(), access_token.encode()):
             raise HTTPException(401, detail="EXPERIMENT_AUTH_REQUIRED")
 
     dependencies = [Depends(authenticate)]
+    def require_writable():
+        if store.read_only:
+            raise HTTPException(403, detail="EXPERIMENT_READ_ONLY")
+
+    write_dependencies = [*dependencies, Depends(require_writable)]
     prefix = "/experimental/chapters/{project_id}/{run_id}"
 
-    @app.put(prefix, dependencies=dependencies)
+    @app.put(prefix, dependencies=write_dependencies)
     def initialize(project_id: str, run_id: str, body: Initialize):
         try:
             session = ChapterAnalysisSession(body.spans, state=AgentState(
                 project_id=project_id, run_id=run_id, source_artifact_id=body.source_artifact_id),
-                max_chapter_chars=body.max_chapter_chars)
+                max_chapter_chars=body.max_chapter_chars, split_long_chapters=body.split_long_chapters)
             revision = store.save(session, expected_revision=0, request_id=body.request_id)
             return {"revision": revision, "snapshot": session.snapshot()}
         except (ValueError, sqlite3.Error) as exc:
@@ -153,7 +185,10 @@ def create_chapter_experiment_app(*, enabled: bool = False,
             session, revision = store.load(project_id=project_id, run_id=run_id,
                                            expected_source_sha256=source_sha256)
             return {"revision": revision, "snapshot": session.snapshot(),
+                    "proposal_decisions_enabled": decisions is not None and not store.read_only,
                     "generation_result": session.generation_result(),
+                    "generation_progress": store.scene_progress(session, expected_revision=revision,
+                                                                 profile=scene_resume_profile(provider)),
                     "source_spans": session.checkpoint()["payload"]["spans"]}
         except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
             raise _safe_error(exc) from None
@@ -163,7 +198,8 @@ def create_chapter_experiment_app(*, enabled: bool = False,
         try:
             session, revision = store.load(project_id=project_id, run_id=run_id,
                                            expected_source_sha256=source_sha256)
-            return await read_candidate_quality(session, revision, saved_quality, rubric=quality_rubric)
+            rubric = rubric_for_reports(saved_quality["reports"] if saved_quality is not None else [])
+            return await read_candidate_quality(session, revision, saved_quality, rubric=rubric)
         except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
             raise _safe_error(exc) from None
 
@@ -172,12 +208,14 @@ def create_chapter_experiment_app(*, enabled: bool = False,
         try:
             session, revision = store.load(project_id=project_id, run_id=run_id,
                                            expected_source_sha256=source_sha256)
+            rubric = rubric_for_reports([saved_proposal_assessment[key] for key in (
+                "original_report", "proposed_report")] if saved_proposal_assessment is not None else [])
             return await read_proposal_assessment(session, revision, saved_proposal,
-                saved_proposal_assessment, rubric=quality_rubric)
+                saved_proposal_assessment, rubric=rubric)
         except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
             raise _safe_error(exc) from None
 
-    @app.put(prefix + "/source-text", dependencies=dependencies)
+    @app.put(prefix + "/source-text", dependencies=write_dependencies)
     def import_text(project_id: str, run_id: str, body: ImportText):
         # Reuse canonical parsing; clients never manufacture SourceSpan identities.
         # Saving is atomic and idempotent; an existing run cannot be overwritten.
@@ -185,9 +223,45 @@ def create_chapter_experiment_app(*, enabled: bool = False,
             document = parse_text(body.text, filename="chapter-experiment.txt")
             initial = Initialize(request_id=body.request_id,
                 source_artifact_id=f"experimental-source:{document.source_hash}",
-                spans=document.spans, max_chapter_chars=body.max_chapter_chars)
+                spans=document.spans, max_chapter_chars=body.max_chapter_chars,
+                split_long_chapters=body.split_long_chapters)
             return initialize(project_id, run_id, initial)
         except ValueError as exc:
+            raise _safe_error(exc) from None
+
+    def decision_evidence():
+        rubric = rubric_for_reports([saved_proposal_assessment[key] for key in (
+            "original_report", "proposed_report")] if saved_proposal_assessment is not None else [])
+        return deepcopy({"proposal": saved_proposal, "assessment": saved_proposal_assessment,
+                         "rubric": rubric, "findings": saved_findings})
+
+    @app.get(prefix + "/proposal/review-context", dependencies=dependencies)
+    async def read_review_context(project_id: str, run_id: str, source_sha256: str):
+        if decisions is None:
+            raise HTTPException(404, detail="PROPOSAL_DECISIONS_DISABLED")
+        try:
+            session, revision = store.load(project_id=project_id, run_id=run_id,
+                                           expected_source_sha256=source_sha256)
+            context = await review_context(session, revision, decision_evidence())
+            existing = await decisions.existing(binding=context["binding"], proposal_sha256=context["proposal_sha256"])
+            if existing and existing["context_sha256"] != context["context_sha256"]:
+                raise ValueError("PROPOSAL_REVIEW_CONTEXT_CONFLICT")
+            return {**context, "existing": existing}
+        except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+            raise _safe_error(exc) from None
+
+    @app.post(prefix + "/proposal/decisions", dependencies=write_dependencies)
+    async def decide_proposal(project_id: str, run_id: str, body: ProposalDecision):
+        if decisions is None:
+            raise HTTPException(404, detail="PROPOSAL_DECISIONS_DISABLED")
+        try:
+            session, revision = store.load(project_id=project_id, run_id=run_id,
+                                           expected_source_sha256=body.source_sha256)
+            if revision != body.expected_revision:
+                raise ValueError("CHECKPOINT_REVISION_CONFLICT")
+            record = await build_decision(session, revision, decision_evidence(), body)
+            return decisions.save(record)
+        except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
             raise _safe_error(exc) from None
 
     @app.get(prefix + "/diagnostic", dependencies=dependencies)
@@ -198,7 +272,7 @@ def create_chapter_experiment_app(*, enabled: bool = False,
         except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
             raise _safe_error(exc) from None
 
-    @app.post(prefix + "/commands", dependencies=dependencies)
+    @app.post(prefix + "/commands", dependencies=write_dependencies)
     async def execute(project_id: str, run_id: str, body: Command):
         if body.action in {"analyze", "continue", "generate"} and provider is None:
             raise HTTPException(503, detail="EXPERIMENT_PROVIDER_NOT_CONFIGURED")

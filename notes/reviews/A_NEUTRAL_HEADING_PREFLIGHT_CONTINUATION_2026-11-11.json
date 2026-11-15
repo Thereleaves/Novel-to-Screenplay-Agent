@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-11",
+  "status": "FROZEN_BEFORE_ANY_REAL_CALL",
+  "parent_plan": "notes/reviews/A_NEUTRAL_HEADING_ACCEPTANCE_PLAN_2026-11-11.json",
+  "first_directory": "data/real_acceptance/foyer-v0110-validation-20261111-01",
+  "first_outcome": "Provider配置检查失败，0预算预留/0HTTP/0响应；不冒充完成模型诊断。",
+  "fix": "验收脚本计算profile端点hash不再人为添加尾斜杠，实际Provider identity仍在调用前比对。没有修改Prompt、原文、结构、oracle或通过标准。",
+  "new_stage_1_directory": "data/real_acceptance/foyer-v0110-validation-20261111-02",
+  "new_stage_1_plan": "notes/reviews/A_FOYER_V0110_VALIDATION_PLAN_2026-11-11.json",
+  "cumulative_stage_1_max_requests": 2,
+  "budget_reason": "旧目录预留0且STOP；新目录上限2，两个目录相加仍最多2，不追加原付费额度。旧目录独占创建规则拒绝续跑。",
+  "stage_2": "完全沿用parent_plan：只有第一阶段内容核对通过才执行整篇6场生成，最多10请求；失败即停止，不改验收标准刷通过。"
+}

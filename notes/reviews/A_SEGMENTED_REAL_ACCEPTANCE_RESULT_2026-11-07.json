@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-07",
+  "owner": "A",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "baseline": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "status": "ENGINEERING_PIPELINE_PASS_CONTENT_ACCEPTANCE_FAILED",
+  "design": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_PLAN_2026-11-07.json",
+  "evidence_directory": "data/real_acceptance/segmented-long-chapter-20261107-01",
+  "evidence_is_gitignored": true,
+  "summary": "A real deepseek-chat run processed one 8632-character chapter in four paragraph units. All 117 original spans and sixteen dialogue speaker/text/span tuples survived. Seven scene fragments and two rolebooks were saved and exported. Agent content review found replacement characters and an invented night heading, so the output is not approved despite the existing automatic report passing.",
+  "implementation_this_turn": [
+    "Added check_segmented_chapter.py: default dry run, immutable fixture/implementation manifest, private fresh directory, fixed cumulative budget, one explicit command per invocation",
+    "Reject retry flags, prior failed/incomplete/oracle-failed receipts, stale revisions, missing inputs/databases and changed implementation/provider identity; inspect remains read-only",
+    "Persist original runtime receipt, call metadata without estimated monetary cost, and exact SQLite readback; independent dialogue oracle covers source IDs and repeated lines",
+    "Added 27 offline harness tests; tests caught and fixed a missing-source-file diagnostic before freezing",
+    "Extended the existing read-only browser/export probe for the segmented saved receipt; reports explicitly exclude content approval"
+  ],
+  "budget_and_usage": {
+    "max_requests": 22,
+    "reserved_requests": 18,
+    "logged_calls": 18,
+    "analysis_calls": 11,
+    "adaptation_calls": 7,
+    "repair_calls": 0,
+    "transport_retries": 0,
+    "truncations": 0,
+    "provider_failures": 0,
+    "max_input_characters_per_request": 40000,
+    "max_output_tokens_per_request": 8192,
+    "reported_prompt_tokens": 98888,
+    "reported_completion_tokens": 20940,
+    "reported_total_tokens": 119828,
+    "billing_verified": false,
+    "further_calls_after_content_review": 0
+  },
+  "unit_reviews": [
+    {"unit": 1, "source_paragraphs": [0, 36], "scene_locations": ["第1号档案室", "第2号档案室"], "dialogues": 6, "oracle": "PASS", "decision": "Create 林澈 as global char 0001 and 苏晚 as global char 0002; source boundaries and key actions checked"},
+    {"unit": 2, "source_paragraphs": [37, 70], "scene_locations": ["第2号档案室", "第3号档案室"], "dialogues": 4, "oracle": "PASS", "decision": "Local IDs are reversed: local 0001 苏晚 maps to global 0002, local 0002 林澈 maps to global 0001; preserve UNKNOWN on first continuation scene rather than silently inventing time"},
+    {"unit": 3, "source_paragraphs": [71, 104], "scene_locations": ["第3号档案室", "第4号档案室"], "dialogues": 4, "oracle": "PASS", "decision": "Same explicit reversed local-to-global mapping; scene/action ranges checked"},
+    {"unit": 4, "source_paragraphs": [105, 116], "scene_locations": ["第4号档案室"], "dialogues": 2, "oracle": "PASS", "decision": "Same explicit reversed local-to-global mapping; retain UNKNOWN on continuation and original room closure"}
+  ],
+  "saved_result": {
+    "revision": 10,
+    "raw_runtime_outcome": "READY_CANDIDATE",
+    "raw_automatic_validation_passed": true,
+    "original_chapters": 1,
+    "accepted_units": 4,
+    "source_spans_unchanged_and_ordered": 117,
+    "dialogues_exact_order_text_speaker_source": 16,
+    "scene_fragments": 7,
+    "original_rooms": 4,
+    "rolebooks": 2,
+    "lines_per_rolebook": [8, 8],
+    "warnings": {"SOURCE_ORDER_PARTIAL": 7, "SOURCE_ORDER_SCOPE_LIMITED": 7},
+    "formal_publication": false
+  },
+  "content_findings": [
+    {
+      "priority": "P1",
+      "code": "GENERATED_REPLACEMENT_CHARACTERS",
+      "block_id": "block:screenplay-scene:real-segmented:0001:0007",
+      "observed": "A compressed action contains 林澈把每一���记为已核对, including three U+FFFD code points absent from the source.",
+      "cause": "RawBlock.text accepts strings and normalization copies text; no replacement-character guard exists. Retained data does not establish whether the characters originated at model generation or transport decoding.",
+      "fix_next": "Reject newly introduced replacement/invalid text at the generation boundary with safe diagnostics, preserve failed evidence and do not silently replace it with guessed Chinese text. Cover action, dialogue and heading cases plus legitimate source occurrences in tests."
+    },
+    {
+      "priority": "P1",
+      "code": "UNSUPPORTED_SCENE_TIME",
+      "block_id": "block:screenplay-scene:real-segmented:0003:0001",
+      "observed": "内景 - 第2号档案室 - 夜, with no source spans and transformation ADDITION; accepted metadata is UNKNOWN and room 2 begins in daylight in source paragraph 30.",
+      "model_rationale": "场景标题由已知地点与未知时间组合生成；时间为 UNKNOWN，故以夜/光线不明的通用呈现按短剧惯例标注。",
+      "cause": "Existing normalization accepts evidence-free ADDITION with a nonempty rationale and does not verify heading time. The source-order report explicitly excludes headings; a rationale is not evidence.",
+      "fix_next": "Bind generated heading location/time to accepted scene metadata; UNKNOWN must remain unknown rather than defaulting to night. Add deterministic checks, update the prompt contract consistently and test failure/no-publication/resume behavior. Separately design explicit continuation metadata review; do not inherit time solely because adjacent scenes share a location."
+    },
+    {
+      "priority": "P2",
+      "code": "DANGLING_OPEN_QUOTE_IN_CUE",
+      "block_ids": ["block:screenplay-scene:real-segmented:0004:0003", "block:screenplay-scene:real-segmented:0004:0005"],
+      "observed": "Two action cues retain an opening Chinese quote before a separate dialogue block.",
+      "fix_next": "Add narrowly scoped cue-format handling with nested-quote and source-quote regressions; do not globally strip quotation marks or alter dialogue content."
+    }
+  ],
+  "stop_enforcement": {
+    "receipt": "step-content-review.json",
+    "status": "FAILED",
+    "subsequent_command_without_key": "ACCEPTANCE_STOPPED_ON_PREVIOUS_EVIDENCE",
+    "original_runtime_receipt_changed": false,
+    "known_bad_candidate_relabelled_as_good": false,
+    "paid_retry_or_prompt_change": false
+  },
+  "readback_and_export": {
+    "status": "PASS_TRANSPORT_AND_EXPORT_FIDELITY_ONLY",
+    "evidence": "segmented-browser-readback/result.json",
+    "refresh_and_reconnect": true,
+    "token_cleared_on_refresh": true,
+    "write_request_denied_403": true,
+    "word_files": ["screenplay.docx", "rolebook-1.docx", "rolebook-2.docx"],
+    "docx_ooxml_contains_all_saved_text_binding_and_disclaimer": true,
+    "json_candidate_exact": true,
+    "databases_and_frozen_evidence_sha256_unchanged": true,
+    "temporary_loopback_services_stopped": true,
+    "windows_word_layout": "NOT_TESTED",
+    "human_content_signoff": false,
+    "content_quality_verified": false
+  },
+  "verification": {
+    "python_full_passed": 1375,
+    "python_skipped": 16,
+    "python_collected": 1391,
+    "new_offline_tests": 27,
+    "ruff": "PASS",
+    "javascript_syntax": "PASS",
+    "git_diff_check": "PASS",
+    "frontend_unit_and_lint": "PASS: 395 tests in 31 files; ESLint passed",
+    "known_warnings": ["Existing Starlette AnyIO alias deprecation", "Existing jsdom getComputedStyle pseudo-element diagnostic", "Existing Node localstorage-file warning"],
+    "ordinary_mock_browser_suites": "NOT_RERUN_THIS_TURN; previous 11 normal and 6 chapter scenarios remain historical evidence",
+    "remote_ci": "NOT_CHECKED"
+  },
+  "frozen_sha256": {
+    "design": "64f9440741f930681594de3290066e4fe2306aa38ced9e2d6d6b4e1c5911de6d",
+    "source.txt": "da4dda672748bd1b204cf1387d88aed6ca61587fdc35e00be6224a40e96f3463",
+    "manifest.json": "dc26ef3fd1b2d6be4d1db47015b6d92b817629178f8f2516daaca5a67943bb9a",
+    "step-generate.json": "af60d7933bef6e79938e97679288c03dbe337a2052ac143a7815cafd9ecb51b4",
+    "step-content-review.json": "cf4fb4d55c0ac0193669cc7cd6a2f63fd6084a5b9fec8fe8f0f020b3f1895d27",
+    "chapters.sqlite": "babe9bbe22c66a0817b0c7c18a0add81b834802df0e7c73f47dc2639117b446a",
+    "budget.sqlite": "c7e2de143c07ba3528de7acbb086ea39f33cd8405408c8de63d1d056a721a092"
+  },
+  "git_actions": {"committed": false, "pushed": false, "merged": false},
+  "next": "Offline regression and generation guards for the observed replacement text and invented scene time first, then cue cleanup and explicit continuation metadata handling. Preserve this failed content result. Any subsequent real call requires a separately frozen bounded run, not a continuation of this stopped experiment. Dialogue-quality calibration remains outstanding."
+}

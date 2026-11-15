@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-11",
+  "status": "FAILED_GENERATION_NO_COMPLETE_CANDIDATE",
+  "plan": "notes/reviews/A_LONG_CHAPTER_RECHECK_PLAN_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/segmented-recheck-20261111-01",
+  "source": {"characters": 8632, "spans": 117, "original_chapters": 1, "analysis_units": 4, "dialogues": 16},
+  "analysis": {
+    "all_units_explicitly_accepted": true,
+    "dialogue_text_speaker_source_order_oracle": "PASS_FOR_EACH_UNIT",
+    "reviewer_kind": "AGENT_ENGINEERING_NOT_HUMAN_SIGNOFF",
+    "mapping": "unit1创建林澈0001/苏晚0002；units2-4局部人物顺序反转，显式映射至既有人物。",
+    "metadata": "unit2首场DAY用src30显式确认；unit3/4首场UNKNOWN分别引用相邻已接受前段src59/src88白天，改为DAY；不修改原始模型core或当前证据范围。"
+  },
+  "generation": {
+    "revision": 13,
+    "status": "FAILED",
+    "error_code": "VS1B_NORMALIZATION_FAILED",
+    "failed_scene_id": "scene:real-segmented:0003",
+    "private_verified_prefix_scene_count": 2,
+    "planned_scene_fragments": 7,
+    "candidate": null,
+    "published": false,
+    "logical_generation_calls": 3,
+    "normalization_failure_exact_rule": "UNKNOWN_NO_RAW_RESPONSE_SAVED",
+    "interpretation": "第三场JSON结构解析后未通过规范化。现有安全记录未保留原始块或具体规则，不能武断归因于标题、置信度、说话人或token上限。3次生成finish_reason均stop，无截断。"
+  },
+  "usage": {"requests": 14, "budget": 22, "reported_total_tokens": 90908, "repairs": 0, "retries": 0},
+  "stopped": true,
+  "readback": "只读SQLite/API复验revision13、candidate=null、写请求403；0模型调用。没有完整候选，因此未做本次成功Word/角色本导出验收。",
+  "old_failed_evidence": "2026-11-07目录6份源文/manifest/生成/内容失败/数据库/预算hash均原样。新失败也保留，不增加预算、换目录刷重试或改写旧结果。",
+  "frozen_sha256": {
+    "source.txt": "da4dda672748bd1b204cf1387d88aed6ca61587fdc35e00be6224a40e96f3463",
+    "manifest.json": "a1c8ef7fea8ede023f4b58bd850fa99ad23bf52ead1c9a29dfde89e77c8255e3",
+    "provider-profile.json": "84608c1dde8ab3ddeb597ba9595e0fb2e9bcfdafe223d9667c0bb99bbe916d9f",
+    "step-generate.json": "b32e364e9e2d620bf92ac5886530a2e558069b75e35ea2bf4f8b1835746a9e98",
+    "chapters.sqlite": "b3a05890177a84684e2c055fbe712b56d9d54038e690690052cb3bdd215637b2",
+    "budget.sqlite": "de678e7f7872f468fa2901f771d2211668c360f11a0a13ee84a838eab8d083e3"
+  },
+  "post_run_improvement": "验收脚本升级v2，为后续新冻结运行在规范化前保存模型结构输出到600权限私有文件，不记请求消息/headers/key；拒绝覆盖、失败不重试。仅用假模型测试，不回填本次缺失输出。",
+  "next": "后续需预先冻结一次受控诊断运行并定位具体失败规则，再离线修复回归；本轮不继续调用。不能宣称长章全链通过或无限容量。"
+}

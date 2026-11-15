@@ -1,0 +1,37 @@
+{
+  "protocol": "dialogue-pairwise-benchmark-1",
+  "date": "2026-11-11",
+  "status": "FROZEN_BEFORE_FIRST_PAIRWISE_ONLINE_CALL",
+  "purpose": "按用户确认改为自动行为测试、换位成对模型比较及后续少量抽查；完整三人评分表不再是推进开发的前提。不是用模型同意冒充真人认可。",
+  "seed": 20261111,
+  "prompt_version": "dialogue-pairwise-0.1.0",
+  "rubric_version": "dialogue-quality-0.2",
+  "rubric_file_sha256": "4e9cb769438dd223c27109006bfbd4b6e4278ff83af8eb177bfd03295d494833",
+  "holdout_file_sha256": "59fecb95ab2b8f3350744e5ae59eccb168d0fd72174d52f3742523d5f90373b3",
+  "groups": {
+    "DEVELOPMENT_CONTROL": ["knowledge", "reported_speech", "meaningful_repeat"],
+    "HELD_OUT_AUTHORED_CONTROL": ["seal_condition", "registration_order"],
+    "SAVED_REAL_PROPOSAL": ["workshop_instruction", "rain_retry", "quoted_reminder"],
+    "HISTORICAL_ANCHOR": ["historical_punctuation_anchor"]
+  },
+  "controls": "五组均包含正常原版与定向破坏版。新两组为Agent在本轮写定、首次在线使用的条件否定/操作顺序对照；不是独立第三方文学素材、真人金标准或对未知小说的泛化验证。三个旧对照属于开发回归，不与新两组混算。",
+  "schedule": "固定seed打乱九组顺序；每组两个独立上下文调用，original/proposed各先呈现一次。原文/规则及台词可见，来源标签、预期答案、旧模型分数和case_id不入裁判消息。原文可能暴露版本来源，不声称完全盲评。",
+  "judge": "当前仅有DeepSeek配置，本轮显式existing+allow-same-model使用deepseek-chat。不是独立裁判；无另一个模型密钥时不自动fallback伪装交叉验证。separate接口要求独立配置三项，但不同名称/供应商也不自动证明判断独立。",
+  "budget": {"logical_calls": 18, "max_http_requests_including_repairs": 20, "max_input_chars_per_request": 40000, "max_output_tokens_per_request": 4096, "transport_retries": 0},
+  "stop": "提供方/结构/引文/输入绑定失败立即停止，保留已完成与未完成的分母。正常语义分歧不触发刷票；只完成固定18次日程。失败后本轮不修改提示词继续重试，不追加预算；不以较好结果替换原记录。",
+  "measurement": {
+    "unit": "scene_pair",
+    "hard_constraint_sensitivity": "每对定向破坏在两个方向均FAIL才算该对检出；分别列出PASS漏检、UNCERTAIN和方向分歧。",
+    "false_alarm": "正常原版任一方向任一硬约束FAIL记为该对误报；正常UNCERTAIN单列。分母是完成的场景对，不是约束数乘调用数。",
+    "preference": "映射回original/proposed后列original/proposed/TIE/UNCERTAIN/UNSTABLE；不算加权总分，不要求改稿胜出。",
+    "consistency": "语言偏好和五项硬约束分别检查换位一致性；两次相同不证明语义正确，不当两名独立评审。",
+    "mechanical": "行ID新增/删除、说话人及相对顺序变化可程序核对；语义保真仍NOT_CERTIFIED。",
+    "inference": "小样本描述性诊断；不作显著性、总体准确率、校准完成或台词质量已提升结论。阅读理由与证据，不能仅看PASS。"
+  },
+  "spotcheck": "只生成后续候选队列：真实提案中分歧/非PASS/结构变化等全部标记，再从其余清晰组固定seed随机抽一组。仅问是否改意、哪版自然、具体一句依据；本轮不冒充真人、不分发或代答。全量旧评审包及真实回执保留，旧2号处理决定不改。",
+  "persistence": "全新私有data/real_acceptance/dialogue-pairwise-20261111-01，先写带完整输入、任务顺序、代码及来源hash的manifest，再调用。保留raw、结构响应、预算账本、结果。只读读回重新验证每份报告及汇总，包括未成对的单次输出。",
+  "decision": "KEEP_ORIGINAL",
+  "automatic_application": false,
+  "automatic_publication": false,
+  "method_reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. arXiv:2609.00065, current record verified 2026-11-11 (revised 2026-09-02). https://doi.org/10.48550/arXiv.2609.00065 . Experimental-design skill informs pre-specification, blocking and avoiding pseudoreplication; not evidence this Chinese screenplay rubric is validated."
+}

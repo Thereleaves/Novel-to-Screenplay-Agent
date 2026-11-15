@@ -1,0 +1,28 @@
+{
+  "status": "FROZEN_BEFORE_FIRST_ISOLATED_OBSERVATION_CALL",
+  "prompt_version": "dialogue-obligations-0.1.0",
+  "seed": 20261114,
+  "offline_report_sha256": "035648c0c5e1f7290cf4f1c8442ef956c1a7fa49682c7089daf59f163c9df2b7",
+  "case_ids": [
+    "delegated_message/faithful_paraphrase",
+    "delegated_message/delegation_omitted",
+    "delegated_message/anchor_inside_negation",
+    "narrative_repetition/repeat_omitted",
+    "workshop_instruction"
+  ],
+  "question": "来源与候选请求隔离后，固定开发案例的受托关系与重复观察是否符合要求？",
+  "design": "排序后seed固定打乱案例；每组SOURCE/original/proposed三个无历史独立请求。4公开开发版本来自2源家族，另1旧真实生成提案。原稿为并列保留对照；不是新留出、不是独立裁判，不与历史版本宣称因果胜出。",
+  "planned_calls": 15,
+  "max_http_requests": 17,
+  "max_input_chars": 40000,
+  "max_output_tokens": 4096,
+  "stop": "首次格式/引用绑定/网络错误即停，Provider一次格式修正计入总预算，无语义重试/位置自动纠正，不使用余额追加。语义观点分歧保留，不改原判。",
+  "interpretation": "分别报告source要求、original/proposed观察、有效提取数和完整案例数。工程引用有效不等于分类正确；观察到支持不认证人物/内容对应。未尝试任务不得填PASS/FAIL。",
+  "boundaries": "KEEP_ORIGINAL，无发布/数据库/组员回执/提交推送合并；新私有目录，不续旧失败实验。默认separate缺配置不执行，既有DeepSeek只在explicit existing+allow-same-model下做同模型诊断。",
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "预先固定对照、相关单位、顺序与预算，保留失败，不刷分。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-14; current arXiv revision2026-09-02; methodology not rubric validation"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": "FROZEN_BEFORE_FIRST_SHARED_DEFINITION_CALL",
+  "prompt_version": "dialogue-obligations-0.1.2",
+  "seed": 20261115,
+  "offline_report_sha256": "485e848cd5187698672dbf30c644337ed97b53eb37cf317a783be7ddf87e7432",
+  "case_ids": [
+    "workshop_instruction",
+    "delegated_message/faithful_paraphrase",
+    "delegated_message/delegation_omitted"
+  ],
+  "question": "Do shared source/candidate definitions remove direct-instruction confusion and detect original framing repetition without breaking delegation controls?",
+  "design": "Three development cases from two source families, not independent holdout. Sort then seeded shuffle; SOURCE/original/proposed each in fresh context. Same configured model; no historical causal superiority claim. Same three cases and seeded order as previous round; historical change is descriptive, not causal or independent holdout evidence.",
+  "planned_calls": 9,
+  "max_http_requests": 11,
+  "max_input_chars": 40000,
+  "max_output_tokens": 4096,
+  "stop": "First network, exhausted format repair or quote binding failure stops. One provider format repair counts against HTTP budget. Semantic disagreement is recorded without relabeling or retry. No use of remaining budget after stop.",
+  "expectations": {
+    "workshop_instruction": {
+      "source_delegation": "NOT_REQUIRED",
+      "source_repetition": "REQUIRED",
+      "original_delegation": "NOT_OBSERVED",
+      "proposed_delegation": "NOT_OBSERVED",
+      "original_repetition": "REPEATED_UTTERANCE",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    },
+    "delegated_message/faithful_paraphrase": {
+      "source_delegation": "REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "proposed_delegation": "DELEGATION_EXPRESSED"
+    },
+    "delegated_message/delegation_omitted": {
+      "source_delegation": "REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "proposed_delegation": "REPORT_ONLY"
+    }
+  },
+  "interpretation": "Expectations are developer checks, never sent to model. Valid source IDs/quotes are engineering binding, not semantic certification. Report unattempted tasks as unattempted. Do not auto-correct old failed offsets. Source and quote report schema versions remain frozen validator provenance; execution prompt 0.1.2 is recorded in manifest and provider logs.",
+  "boundaries": "KEEP_ORIGINAL; no publication, production DB/API/UI changes, human review submission or commit/push/merge.",
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "Fixed related units, controls, order, budget and stop rule before collection.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-14, latest revision 2026-09-02; methods only, not evidence of rubric validity"
+  }
+}

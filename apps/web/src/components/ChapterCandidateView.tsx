@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChapterState } from '@/services/chapterExperimentService'
 import { candidateJson, candidateParagraphs, readCandidate } from '@/utils/chapterCandidate'
 import { downloadFile } from '@/utils/exporter'
+import DialogueReviewImport from './DialogueReviewImport'
 
 export default function ChapterCandidateView({ state }: { state: ChapterState }) {
   const [role, setRole] = useState('')
@@ -26,7 +27,8 @@ export default function ChapterCandidateView({ state }: { state: ChapterState })
       const content = format === 'json' ? candidateJson(state)
         : await (await import('@/utils/chapterCandidateDocx')).chapterCandidateDocx(state, role || undefined)
       if (current !== generation.current) return
-      downloadFile(content, `实验候选_${format === 'json' ? '完整数据' : role || '剧本'}_${state.snapshot.run_id}_r${state.revision}`, format)
+      const origin = state.generation_source ? 'generation_view' : state.replay_source ? 'replay_view' : 'r'
+      downloadFile(content, `实验候选_${format === 'json' ? '完整数据' : role || '剧本'}_${state.snapshot.run_id}_${origin}${state.revision}${state.reviewed_version ? '_' + state.reviewed_version.version_id.slice(-12) : ''}`, format)
       setMessage('已发起本地下载；未发布或修改服务器结果。')
     } catch (error) {
       if (current === generation.current) setMessage(error instanceof Error ? error.message : '导出失败')
@@ -43,6 +45,7 @@ export default function ChapterCandidateView({ state }: { state: ChapterState })
     <button disabled={busy} onClick={() => { void save('docx') }}>下载候选 Word</button>
     <button disabled={busy} onClick={() => { void save('json') }}>下载完整候选 JSON</button>
     {message && <p role="status">{message}</p>}
+    <DialogueReviewImport candidate={candidate} runId={state.snapshot.run_id} />
     <article style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
       {paragraphs.map((item, index) => item.heading ? <h3 key={index}>{item.text}</h3> : <p key={index}>{item.text}</p>)}
     </article>

@@ -6,10 +6,48 @@ No fuzzy matching, speaker inference, source rewriting, IDs or model calls.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from packages.domain import DialogueLine, SourceSpan
+from packages.domain import Character, DialogueLine, SourceSpan, SpeakerType
+
+
+def build_required_recipient_cues(
+    dialogues: Sequence[DialogueLine], source_spans: Sequence[SourceSpan],
+    characters: Sequence[Character],
+) -> list[dict[str, str]]:
+    """Extract only whole-paragraph, explicit named-speaker recipient cues.
+
+    A narrow literal guard, not semantic recipient extraction. No alias/pronoun
+    resolution, fuzzy matching, cross-span joins, rewriting or invented context.
+    Unsupported patterns still need content review; an empty list is no approval.
+    """
+    names = [c.canonical_name for c in characters]
+    by_id = {c.id: c.canonical_name for c in characters}
+    spans = {s.id: s.normalized_text for s in source_spans}
+    recipients = sorted(set(names) | {"两人", "另外两人", "众人", "大家"}, key=lambda s: (-len(s), s))
+    audience = "|".join(re.escape(n) for n in recipients if n)
+    cues = []
+    for line in dialogues:
+        speaker = by_id.get(line.speaker_id)
+        if (line.speaker_type is not SpeakerType.CHARACTER or not speaker or names.count(speaker) != 1
+                or len(line.source_span_ids) != 1 or not line.text):
+            continue
+        sid = line.source_span_ids[0]
+        source = spans.get(sid, "")
+        if (source.count(line.text) != 1
+                or sum(sid in other.source_span_ids for other in dialogues) != 1):
+            continue
+        matched = re.match(rf"{re.escape(speaker)}对(?:{audience})(?:说|问|回答)[：:]", source)
+        if matched is None:
+            continue
+        cue = matched.group()
+        for opener, closer in (("“", "”"), ("「", "」"), ("『", "』"), ('"', '"'), ("＂", "＂")):
+            if source == cue + opener + line.text + closer:
+                cues.append({"line_id": line.id, "source_span_id": sid, "text": cue})
+                break
+    return cues
 
 
 @dataclass(frozen=True)

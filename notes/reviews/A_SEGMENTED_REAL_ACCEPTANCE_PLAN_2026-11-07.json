@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-07",
+  "owner": "A",
+  "status": "FROZEN_BEFORE_REAL_CALLS",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "baseline": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "purpose": "Verify explicit paragraph batching of one oversized original chapter with the configured real model; not literary-quality certification or comparison of prompts.",
+  "harness": "scripts/check_segmented_chapter.py",
+  "evidence_directory": "data/real_acceptance/segmented-long-chapter-20261107-01",
+  "fixture": {
+    "origin": "Self-authored synthetic capacity fixture, first four rooms of medium tier, body unchanged, original chapter headings replaced by one heading",
+    "characters": 8632,
+    "original_chapters": 1,
+    "source_spans": 117,
+    "explicit_dialogues": 16,
+    "named_characters": ["林澈", "苏晚"],
+    "max_unit_characters": 2600,
+    "unit_characters": [2597, 2579, 2594, 856],
+    "semantic_boundaries": "Four rooms; paragraph units may cross room boundaries. The model must distinguish scenes and retain prior-unit continuity.",
+    "key_narrative_checks": ["Four numbered rooms in order", "Daytime throughout", "Only inspect registration records and cabinet labels", "Do not open cabinets or sealed red bags", "Do not move bags", "Close the ledger at each room's conclusion"]
+  },
+  "limits": {
+    "max_requests_cumulative": 22,
+    "max_input_characters_per_request": 40000,
+    "max_output_tokens_per_request": 8192,
+    "sdk_transport_retries": 0,
+    "timeout_seconds": 120,
+    "runtime_json_repair": "At most one existing structured-output repair per call; consumes the same cumulative request allowance",
+    "planning_basis": "If the three cross-room units each yield two scenes and the last yields one: four extraction, seven attribution and seven adaptation calls = eighteen, leaving four repair reservations. Actual structure may differ; do not increase the cap.",
+    "billing": "Attempt reservations and provider-reported tokens only; not verified monetary charges. Never refund uncertain/failed requests."
+  },
+  "procedure": [
+    "Offline tests first; init a new private directory without model calls and freeze source, full unit plan, implementation hashes and budget database",
+    "Invoke one explicit runtime action per CLI command, opening the existing database and cumulative ledger each time",
+    "Before accepting each unit, inspect source, boundaries, characters, dialogue text/speaker/exact span IDs and unresolved review requirements; record explicit identity decisions",
+    "Reviews are performed by the agent against this explicit synthetic fixture, not human signoff; unsupported ambiguity stops acceptance",
+    "Generate only after all units are accepted, with target_format short_drama and sufficient remaining minimum requests",
+    "Inspect saved screenplay, rolebooks and validation; compare all sixteen dialogue text/speaker/span tuples in original order",
+    "Read-only SQLite reopen must reproduce the runtime response exactly; retain every step receipt and the original evidence"
+  ],
+  "stop_conditions": [
+    "Failed runtime command or transport/provider error",
+    "Truncated output",
+    "Dialogue oracle mismatch or observed unsupported narrative change",
+    "Unsupported or unresolvable structure/dialogue review",
+    "Budget exhaustion or insufficient requests for one call per planned scene",
+    "Fixture, implementation, budget configuration or provider identity change",
+    "Unknown RUNNING claim after interruption; no automatic unlock"
+  ],
+  "prohibited": ["Automatic review approval", "Retry failed experiments until green", "Change frozen prompts/budgets to fit outputs", "Publish to formal artifacts", "Treat a high model score as human approval"],
+  "acceptance_scope": {
+    "required": ["Four analysis units accepted explicitly", "All 117 original spans remain unchanged and ordered", "All sixteen dialogues retained with exact speaker/text/span binding", "Complete candidate saved and read back", "No known key narrative contradiction"],
+    "not_claimed": ["Natural-novel long-form quality", "Unlimited input", "Complete semantic or causal fidelity", "Dialogue quality improvement", "Human signoff", "Windows Word layout", "Remote CI", "Formal multichapter publication"]
+  }
+}

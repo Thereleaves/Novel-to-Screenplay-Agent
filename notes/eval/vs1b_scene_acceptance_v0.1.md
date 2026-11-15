@@ -195,3 +195,23 @@ expected.json 是**本地验收答案**，不发给 Provider、不修改模型�
 本轮温室完整通过；修表店先后发现标题误分场、招牌误归旁白、说话人 ID 与 reasoning
 矛盾。前两项已补提示规则；最后一项未解决且阻止该样本验收。停止付费重试，
 不得把修订后反复使用的样本称为独立盲测。详见 `../reviews/A_INDEPENDENT_SAMPLES_2026-11-02.json`。
+
+## 11. 相同引用 ID 的确定性清理（A，2026-11-11）
+
+七场真实生成的第七场只因单个台词块包含两个完全相同的来源 ID 而失败。保留原在线失败及
+原始响应；新增显式预处理 `normalize_duplicate_evidence`，复制 raw 对象后稳定去重单块
+`source_span_ids`，随后执行全部原门禁。严格 normalizer 本身依然拒绝未清理的重复引用。
+
+- 同文本不同 line_id 的台词仍是不同发言事件，必须全部保留；不得借此删除“重复对白”。
+- 不改正文、角色、置信度、标签或其他字段；不同字符串（包括前后空白）不合并；未知/越界
+  引用去重后仍须被拒绝。空证据、遗漏或重复 line_id、错误说话人、QUOTE 偏差仍拒绝。
+- QUOTE 修正先做保护字段比较再清理引用，不能用去重掩盖越权改动；不增加模型预算。
+- 回执只含 response_call / block_ordinal / removed_count；实际生效标记 state 策略版本。
+  续场键 v3 绑定此策略，不跨版本复用私有前缀，历史完整候选只读兼容。
+- 用七份未改动真实响应离线重放，生成七场、两角色本、十六台词；原在线记录仍 FAILED。
+  固定样本 92 项编号动作及对白内容/人物/顺序另作工程核对，不是真人内容签收或语义认证。
+  SOURCE_ORDER_PARTIAL / SOURCE_ORDER_SCOPE_LIMITED 保留，不能把 passed 当全面保真。
+
+定向测试：`tests/agent/test_evidence_id_normalization.py`、`test_chapter_scene_resume.py`、
+`tests/test_saved_chapter_generation.py`。结果和边界见
+`../reviews/A_CHAPTER_V019_REPLAY_RESULT_2026-11-11.json`。

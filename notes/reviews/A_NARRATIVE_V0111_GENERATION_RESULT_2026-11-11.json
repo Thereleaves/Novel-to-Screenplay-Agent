@@ -1,0 +1,260 @@
+{
+  "date": "2026-11-11",
+  "status": "PASSED_FIXED_STORY_GENERATION_ENGINEERING_REVIEW_NOT_HUMAN_SIGNOFF",
+  "plan": "notes/reviews/A_NARRATIVE_V0111_GENERATION_PLAN_2026-11-11.json",
+  "acceptance_plan": "notes/reviews/A_RECIPIENT_CUE_ACCEPTANCE_PLAN_2026-11-11.json",
+  "gate_result": "notes/reviews/A_SCENE4_V0111_RESULT_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/narrative-v0111-generation-20261111-01",
+  "published": false,
+  "human_signoff": false,
+  "sample": {
+    "title": "借来的灯",
+    "characters_including_whitespace": 6305,
+    "source_paragraphs": 60,
+    "body_paragraphs": 59,
+    "dialogues": 15,
+    "people": 3,
+    "scenes": 6,
+    "chapters": 1,
+    "analysis_units_in_parent": 3,
+    "provenance": "同一篇Agent自编回归故事；预先固定oracle，但此前已用于针对性修复，不是外部盲测。六场非六个独立小说样本。"
+  },
+  "execution": {
+    "run_id": "run:real-borrowed-light:narrative-v0111-generation-20261111-01",
+    "parent_run": "run:real-borrowed-light:context-v03",
+    "parent_checkpoint_revision": 8,
+    "generation_prompt": "screenplay_generate@v0.1.11",
+    "content_contract": "screenplay-content-v3-recipient-cue",
+    "model": "deepseek-chat",
+    "http_requests": 6,
+    "max_http_requests": 10,
+    "logical_scene_calls": 6,
+    "provider_reported_total_tokens": 48253,
+    "structure_repair_requests": 0,
+    "quote_repair_requests": 0,
+    "transport_retries": 0,
+    "truncated_calls": 0,
+    "raw_response_scope": "保存6个逻辑调用最终结构响应，本次无结构/QUOTE修正；不把结构化记录器描述为所有HTTP传输正文捕获。",
+    "runtime_outcome": "READY_CANDIDATE",
+    "validation_passed": true,
+    "screenplay_scenes": 6,
+    "rolebooks": 3,
+    "candidate_file_readback": "PASS",
+    "fresh_generation_without_old_prefix": true,
+    "content_acceptance": "PASS_FIXED_STORY_AGENT_ENGINEERING_REVIEW",
+    "published": false,
+    "human_signoff": false,
+    "persistence_scope": "独立JSON结果文件及6个私有场景文件，不是新ChapterRuntime SQLite成功检查点。复用已接受原文/结构，不重做分析；原revision8、旧候选和STOP记录不改。",
+    "after_run": "本次阶段结束，不续用预算、不自动采用或发布；后续阅读只允许零模型调用。"
+  },
+  "turn_cost": {
+    "single_scene_requests": 1,
+    "single_scene_tokens": 13630,
+    "whole_generation_requests": 6,
+    "whole_generation_tokens": 48253,
+    "total_http_requests": 7,
+    "total_provider_reported_tokens": 61883,
+    "combined_max_http_requests": 12,
+    "repair_requests": 0
+  },
+  "acceptance": {
+    "neutral_headings": {
+      "status": "PASS",
+      "titles": [
+        "场景 - 旧剧院前厅 - 黄昏",
+        "场景 - 旧剧院前厅 - 黄昏",
+        "场景 - 放映间 - 夜",
+        "场景 - 放映间 - 夜",
+        "场景 - 舞台侧门 - 夜",
+        "场景 - 舞台侧门（剧院侧门、屋檐下、巷口） - 夜"
+      ],
+      "meaning": "中性前缀，地点/时间逐场匹配已接受元数据；不认证未建模的内外景属性。"
+    },
+    "dialogue_text_speaker_source_order": {
+      "status": "PASS",
+      "count": 15,
+      "method": "与冻结原文oracle逐项比较文字、canonical人物、源段及排列顺序；两个先别动。仍为不同来源/事件。"
+    },
+    "body_check": {
+      "status": "PASS",
+      "method": "去除原对白外层引号，按源段拼接ACTION/DIALOGUE逐字比较；全部正文源段有且仅在正确位置出现，源段坐标非递减、段内串联文字一致。不是放宽通用改编为必须逐字复制的产品规则。",
+      "body_blocks": 76,
+      "body_paragraphs_present": 59,
+      "exact_paragraphs": 59,
+      "changed_paragraphs": [],
+      "unexpected_source_or_multisource_body_blocks": 0
+    },
+    "recipient_cues": {
+      "status": "PASS",
+      "protected_cues": 11,
+      "scene_4_previous_omissions": 5,
+      "method": "原文精确受话提示与line_id/source_span绑定；ACTION在对应DIALOGUE紧前，不能错源/改写/移位，无自动补文。",
+      "limits": "只覆盖明确整段受话句式；复杂动作/跨段/别名/代词仍需复核，不能从本例通过推断通用语义认证。"
+    },
+    "semantic_checklist": [
+      {
+        "id": "sealed_box",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "铁盒始终封闭，封条未揭，胶片未取出，三人没有放映。"
+      },
+      {
+        "id": "two_stops",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "p3阻止动盒扣，p36阻止推抽屉；两句先别动。分属不同场景/源段，与对应动作及反应同序。"
+      },
+      {
+        "id": "uncertain_time",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "交接时间相差一刻钟、停车凭条不能证明交接时间、旧记录不改，待核对状态保留。"
+      },
+      {
+        "id": "unreadable_label",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "遮挡笔画仍看不清，未撕胶带或补成完整字。"
+      },
+      {
+        "id": "limited_signature",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "陈岳只签便笺，不签全部无误栏目，也不替周岑签名。"
+      },
+      {
+        "id": "custody_order",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "陈岳两手接住铁盒后周岑才松布带，再将灯交给周岑；离开者带灯不带盒。"
+      },
+      {
+        "id": "unresolved_ending",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "次晨还灯、核清记录再交接盒子，离开未将疑问变成已解决。"
+      },
+      {
+        "id": "action_reaction",
+        "result": "PASS_AGENT_REVIEW",
+        "observation": "逐段阅读配合59正文段精确重组，段内/段间动作和回应顺序未改变。"
+      }
+    ],
+    "independent_readback": {
+      "status": "PASS",
+      "model_calls": 0,
+      "method": "只读加载typed结果及6个SingleSceneCandidate，使用禁止联网Provider恢复完整execute_multi_scene，candidate/plan/verified_scene_ids逐字段相同，logical_calls=0；重新派生角色本和聚合VERIFY。",
+      "not": "未写回SQLite、未伪造成功checkpoint、未修改或续用旧候选。"
+    },
+    "retained_issues": {
+      "SOURCE_ORDER_PARTIAL": 5,
+      "SOURCE_ORDER_SCOPE_LIMITED": 6
+    },
+    "warning_interpretation": "本例外部逐段文字比对通过，不会反写通用验证器的范围警告；警告不等于已发现内容错误，也不代表完整语义认证。"
+  },
+  "verification": {
+    "full_python": {
+      "passed": 1777,
+      "skipped": 16,
+      "seconds": 90.23,
+      "warning": "Existing Starlette/AnyIO deprecation"
+    },
+    "focused_recipient_content_prompt_normalization_diagnostic": {
+      "passed": 343,
+      "seconds": 2.12
+    },
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "production_code_changed_this_turn": false,
+    "web_unit_build_e2e": "NOT_RERUN_THIS_TURN：本轮未改前端；前轮445单测/18浏览器项及默认build通过，不作为新候选页面验收。",
+    "new_candidate_browser_word": "NOT_EXECUTED：新产物为独立文件，现有重放页面限定OFFLINE_REPLAY或旧SQLite来源，不能改标签冒充。",
+    "windows_word": "NOT_TESTED",
+    "remote_ci": "NOT_CHECKED",
+    "audit_iteration_note": "独立零调用审计命令第一次在已完成重建后对dataclass调用model_dump时报AttributeError；改用Pydantic TypeAdapter序列化重新完整执行所有断言通过，未改原产物或产品代码，不涉及新模型请求。",
+    "historical_frozen_files_unchanged": 142,
+    "current_generation_frozen_files": 17,
+    "single_scene_frozen_files": 5,
+    "implementation_matches_frozen_plan": true,
+    "reference": "预设分阶段工程验收和正确样本单位，参见acceptance_plan内核实后的实验设计方法引用；不是统计显著性或泛化质量结论。"
+  },
+  "prior_evidence_checked": [
+    {
+      "report": "notes/reviews/A_FOYER_V0110_PREFLIGHT_RESULT_2026-11-11.json",
+      "sha256": "7b2882b80507a0b80e156a4a86ebbcb9e994031bdb29bf53b9b79f41385d0a1f",
+      "unchanged_files": 4
+    },
+    {
+      "report": "notes/reviews/A_FOYER_V0110_RESULT_2026-11-11.json",
+      "sha256": "d7ba39c4564f131e55c9f3b3ba319349fa4329336ec8cb15c70c6600f5bb99d9",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_V0110_GENERATION_RESULT_2026-11-11.json",
+      "sha256": "72b38305b937068d22bde5e9087d4f51e3a42ce6c58e98765cdd750e71e15265",
+      "unchanged_files": 18
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_V03_RECHECK_RESULT_2026-11-11.json",
+      "sha256": "be2a0833e04941aff7599407592377db90daa4520a161e3477146a9ac79b6338",
+      "unchanged_files": 34
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_CHAPTER_RESULT_2026-11-11.json",
+      "sha256": "6de5ca8e9b50b5108aec81cb67ce9f542837c46bb660c5aedee651e993e701b3",
+      "unchanged_files": 15
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_REPLAY_READBACK_RESULT_2026-11-11.json",
+      "sha256": "9fd84d7417294d545b6c8019094b410894a4fa27c22cbe76c616b75fa1015bff",
+      "unchanged_files": 6
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_V019_REPLAY_RESULT_2026-11-11.json",
+      "sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+      "unchanged_files": 19
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_V019_GENERATION_RESULT_2026-11-11.json",
+      "sha256": "e9ed2f0982952289f942bcfa8b95deaea1aec05c25387280363401c8c2eaf692",
+      "unchanged_files": 18
+    },
+    {
+      "report": "notes/reviews/A_SCENE3_V019_RESULT_2026-11-11.json",
+      "sha256": "488b6189b7372d9dfaa904db59da7861aa17558a360fbc2ff165e6030275582f",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_SCENE3_DIAGNOSTIC_RESULT_2026-11-11.json",
+      "sha256": "a03ac34dde78e83062a5b490f2291355e4d0f97e27296a5a592b6622295e5fac",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json",
+      "sha256": "18e6c99d28513fb9f5bb17a77975b4314e615db9115dee27195a02e4c4261c4d",
+      "unchanged_files": 6
+    },
+    {
+      "report": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_RESULT_2026-11-07.json",
+      "sha256": "4691d64b833dca08c976844f9ee398b6d80b318dd62123b4befadb5843a808bf",
+      "unchanged_files": 7
+    }
+  ],
+  "frozen_sha256": {
+    "budget.sqlite": "68156f678e46175682a9a26d466863ad2055997ba9af6f5c724844b01861b7c6",
+    "inputs.json": "05aac3287d2b5c1f5c05f4f4c7656a5c9aee6432698a6d42bf3370014da66239",
+    "plan.json": "8a14859d18f225f2f8055433ad3c718890b1196acfde555d0d28f395bfd4a391",
+    "receipt.json": "ee8b6f536cda04bbe919bbb92e3ac54a8f04ccf7044e74d05476d2fd8f81a80a",
+    "result.json": "854e4f87a6269e39864792d10970de595cb35826dd3b16ebfd13407ca551c1c1",
+    "structured-generate-001.json": "b8bba435cae44fa76743be3e0781cad9e7179345e6fad295ee214f094e499ba7",
+    "structured-generate-002.json": "20e81e5c017b728823888f38459c7e9e1aa24013a094ee9e71bd501dd2b333c7",
+    "structured-generate-003.json": "30da810c859e5fdef2977b494e945eecab2f659b2c7f7d1eb6e910c48a17a060",
+    "structured-generate-004.json": "277a82878799a9d51b3ac75840d9f3faf29470bf57eb4741439d95d05221b50e",
+    "structured-generate-005.json": "a6df21a82c3713ec38ac992d937eb6e822ba6f65050346a6c884eb1c605d0bb8",
+    "structured-generate-006.json": "cf9d21e7b16cdee4c04e94c011928964b59611d11958a0ed05319acbc73fa070",
+    "verified-scene-001.json": "5d37a914e56a43a99ccf04af5118317f6c81761f5b7a9fb9a537a488163a0b99",
+    "verified-scene-002.json": "3d93ea36cba200a7836138aad2ab5c347af1f6f39164acda3250207aca39d750",
+    "verified-scene-003.json": "45e287fda4e90f4788cc837de9b0a1a93fb6e2ba0b7c9d73750ff50581029f67",
+    "verified-scene-004.json": "9cf332879d0365cd8e7cbc2463517971ef5d63d96906e364a330cd9c35cf9785",
+    "verified-scene-005.json": "cbfccdfe1143377128e70097eba7136d2be316d44c6749b5673f29e4eea4145c",
+    "verified-scene-006.json": "33ba0f58d04907a160f34184ebda2000705f59ca3ec387b607c498eb05c4c1ce"
+  },
+  "next_steps": [
+    "为通过的真实在线生成文件候选提供独立只读来源信息，不能用OFFLINE_REPLAY标签或伪造SQLite revision。",
+    "在零模型调用条件下验证新候选的页面刷新、6场/3角色本、Word×4和完整JSON；保留全部范围警告。",
+    "新量表仍需真实人工校准，Windows Word实际排版待人工检查；与本次原文完整性通过分别记账。",
+    "完成后按用户要求再提交/推送；本轮不执行commit、push或merge。"
+  ]
+}

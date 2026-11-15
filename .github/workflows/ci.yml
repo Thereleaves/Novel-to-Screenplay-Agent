@@ -78,6 +78,9 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Verify scoped dependency override compatibility
+        run: npm run test:dependency-compat
+
       - name: Build production bundle
         run: npm run build
 
@@ -86,8 +89,8 @@ jobs:
           npm run openapi:generate
           git diff --exit-code -- openapi.json src/api/generated-schema.d.ts
 
-      - name: Audit production dependency graph
-        run: npm audit --audit-level=high
+      - name: Audit runtime and development dependency graph
+        run: npm audit --audit-level=moderate
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -97,3 +100,6 @@ jobs:
 
       - name: Run isolated chapter and proposal browser tests (fake provider only)
         run: npm run e2e:chapter
+
+      - name: Run isolated proposal decision browser test (synthetic declaration only)
+        run: npm run e2e:decision

@@ -30,7 +30,8 @@ class Provider:
         return kwargs["response_model"].model_validate({
             "source_scene_id": payload["scene"]["scene_id"],
             "blocks": [{
-                "block_type": "SCENE_HEADING", "text": "内景 - 房间 - 白天",
+                "block_type": "SCENE_HEADING",
+                "text": f"内景 - {payload['scene']['location'] or '地点未知'} - {payload['scene']['time_of_day'] or 'UNKNOWN'}",
                 "source_span_ids": [span["id"] for span in payload["source_spans"]],
                 "transformation_type": "PARAPHRASE",
             }, *[{
@@ -93,6 +94,21 @@ def test_truncation_after_verified_scene_discards_partial_output_without_retry()
     assert result.verified_scene_ids == ("scene:demo:0001",)
     assert result.failed_scene_id == "scene:demo:0002"
     assert result.logical_calls == len(provider.calls) == 2
+
+
+def test_heading_evidence_diagnostic_survives_multi_scene_boundary():
+    class MissingEvidence(Provider):
+        async def generate_json(self, **kwargs):
+            raw = await super().generate_json(**kwargs)
+            if len(self.calls) == 2:
+                raw.blocks[0].source_span_ids = []
+            return raw
+    provider = MissingEvidence()
+    result = run(setup(), provider)
+    assert result.error_code == "VS1B_BLOCK_EVIDENCE_REQUIRED"
+    assert result.outcome == "FAILED" and result.candidate is None
+    assert result.failed_scene_id == "scene:demo:0002" and result.logical_calls == 2
+    assert result.verified_scene_ids == ("scene:demo:0001",)
 
 
 def test_second_scene_pending_blocks_before_first_call():

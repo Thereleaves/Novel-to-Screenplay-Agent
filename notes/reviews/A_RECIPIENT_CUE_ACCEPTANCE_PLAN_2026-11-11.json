@@ -1,0 +1,56 @@
+{
+  "version": "recipient-cue-real-validation-v1",
+  "date": "2026-11-11",
+  "question": "Can v0.1.11 preserve exact source-bound recipients in the formerly failing fourth scene and in a fresh six-scene generation of the same story?",
+  "unit": "One fixed authored story, one selected regression scene, six dependent scenes; not independent novels or randomized causal inference",
+  "source": "notes/fixtures/original/borrowed_light_20261111.txt",
+  "source_sha256": "18ca596b387a58c50f3f514cd8e850b5af998cb5e89ae35a5201202589b199f6",
+  "oracle": "notes/fixtures/original/borrowed_light_20261111.expected.json",
+  "oracle_sha256": "88975beb0ae0b91158831d722cc803f447f9566406f7fd3bb2a7f246c7fc413f",
+  "inputs": "Read-only accepted source and structure from A_NARRATIVE_V03_RECHECK_RESULT_2026-11-11.json revision 8; no old screenplay or cached generation",
+  "stages": [
+    {
+      "stage": "Scene 4",
+      "plan": "A_SCENE4_V0111_PLAN_2026-11-11.json",
+      "max_http": 2,
+      "max_output_tokens": 8192,
+      "logical_calls": 1,
+      "acceptance": [
+        "LOCAL_VERIFY_PASSED",
+        "Five exact recipient cues in source order immediately before their DIALOGUE with exact evidence",
+        "All five dialogue texts/speakers/evidence/order exact",
+        "All 22 source paragraphs preserved without factual/causal changes",
+        "Neutral scene heading matches accepted 放映间 / NIGHT metadata"
+      ],
+      "stopping": "One logical call including at most one structural repair. Any failure stops paid testing for this design; no QUOTE repair."
+    },
+    {
+      "stage": "Full generation, conditional on stage 1 content PASS",
+      "max_http": 10,
+      "max_output_tokens": 8192,
+      "logical_scene_calls": 6,
+      "acceptance": [
+        "New six-scene candidate, three rolebooks and passing machine validation",
+        "All 15 dialogue texts/speakers/evidence/order preserved",
+        "All 59 body paragraphs preserved without factual/causal changes",
+        "All 11 explicitly protected recipient cues retained; neutral headings agree with accepted scene metadata",
+        "Frozen oracle invariants including both 先别动 events, sealed box, disputed time, limited signature, lamp transfer and unresolved ending",
+        "File persistence readback exactly equals returned typed result"
+      ],
+      "stopping": "One generation-only attempt. Freeze its exact implementation/provider/input plan before requests; no retries/restart after failure, no old scene prefix reuse."
+    }
+  ],
+  "limits": "At most 12 HTTP requests across both stages; no quality-scoring calls, no model-selected retries, no old evidence mutations, no publication",
+  "interpretation": "Model stochasticity and previous targeted fixture use mean this is a regression validation, not an unbiased estimate of general improvement. Runtime READY_CANDIDATE and validation passed do not certify all semantics. Agent source review is not human signoff. No Windows Word claim.",
+  "references": [
+    {
+      "authors": "Kassis, T.; Agarwal, V.; He, Y.; Patel, D.; Brueckner, A. M.",
+      "year": 2026,
+      "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+      "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+      "verified_record": "https://arxiv.org/abs/2609.00065",
+      "record_checked": "2026-11-11",
+      "status": "arXiv preprint; current record v2 revised 2026-09-02; no journal reference"
+    }
+  ]
+}

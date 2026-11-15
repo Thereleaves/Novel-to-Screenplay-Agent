@@ -64,6 +64,7 @@ export function validateChapterProposal(raw: unknown, state: ChapterState, conne
         || pair.binding.candidate_sha256 !== data.candidate_sha256
         || pair.original_report.input_sha256 === pair.proposed_report.input_sha256
         || pair.original_report.prompt_version !== pair.proposed_report.prompt_version
+        || pair.original_report.rubric_version !== pair.proposed_report.rubric_version
         || pair.original_report.rubric_sha256 !== pair.proposed_report.rubric_sha256) throw Error()
       for (const [report, texts] of [[pair.original_report, p.original_lines], [pair.proposed_report, p.proposed_lines]] as const) {
         validateQualityReport(report, { runId: connection.run, artifactId: p.artifact_id, sceneId: p.scene_id, lines: texts })

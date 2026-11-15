@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -57,6 +58,17 @@ class LLMProvider(Protocol):
         prompt_version: str = "",
         trace: Any = None,
     ) -> str: ...
+
+
+def scene_resume_profile(provider: LLMProvider | None) -> dict | None:
+    """Unknown adapters cannot opt into reuse by accidentally sharing a class name."""
+    identify = getattr(provider, "scene_resume_identity", None)
+    if not callable(identify):
+        return None
+    profile = json.loads(json.dumps(identify(), allow_nan=False))
+    if not isinstance(profile, dict) or not profile:
+        raise ValueError("INVALID_SCENE_RESUME_PROFILE")
+    return profile
 
 
 @dataclass
@@ -158,6 +170,19 @@ class DeepSeekProvider:
             timeout=timeout_seconds,
             max_retries=max_retries,
         )
+
+    def scene_resume_identity(self) -> dict:
+        """Non-secret generation identity; budgets are not refunded by reuse.
+
+        Token/output configuration changes conservatively invalidate reuse.
+        The endpoint is hashed so a configured URL cannot leak credentials.
+        """
+        return {"provider": f"{type(self).__module__}.{type(self).__qualname__}",
+                "endpoint_sha256": hashlib.sha256(str(self._client.base_url).encode()).hexdigest(),
+                "fast_model": self.fast_model, "quality_model": self.quality_model,
+                "max_output_tokens": self.max_output_tokens, "stream": self.stream,
+                "thinking": self.thinking, "reasoning": self.reasoning,
+                "json_response_format": self.json_response_format}
 
     def _model_for(self, tier: ModelTier) -> str:
         return self.quality_model if tier == "quality" else self.fast_model

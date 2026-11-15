@@ -48,7 +48,8 @@ def test_golden_reviews_persist_and_reopen_scene_two_ready(tmp_path):
             assert plan.messages is not None
             lines = [line for line in story.dialogues if line.scene_id == scene.id]
             blocks = [{
-                "block_type": "SCENE_HEADING", "text": "INT. ROOM - DAY",
+                "block_type": "SCENE_HEADING",
+                "text": f"内景 - {scene.location or '地点未知'} - {scene.time_of_day.value if scene.time_of_day else 'UNKNOWN'}",
                 "source_span_ids": [scene.source_span_ids[0]],
                 "transformation_type": "PARAPHRASE",
             }]

@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-14",
+  "status": "LOCAL_READ_ONLY_REPORT_VERIFIED",
+  "source_report": "notes/reviews/A_DIALOGUE_NEWTEXT_LIVE_RESULT_2026-11-14.json",
+  "source_artifacts_verified": 27,
+  "cases": 4,
+  "model_calls": 0,
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "formal_frontend_integration": false,
+  "semantic_fidelity_certified": false,
+  "quality_improvement_established": false,
+  "private_output": "data/real_acceptance/dialogue-review-view-20261114-02",
+  "superseded_preview": "data/real_acceptance/dialogue-review-view-20261114-01",
+  "implementation_sha256": {
+    "scripts/export_dialogue_review.py": "6055bf2c3eb65a1dfcc0bdfffef93349398a3a01e19418a1a46c48c5e1312904",
+    "tests/test_export_dialogue_review.py": "5960871e50dbfdb59708bf230d6aac3742025059a67999677fea5aee27dce141"
+  },
+  "output_sha256": {
+    "receipt.json": "45338afe405d102281edb52f97a791e066174656ad75d6cfd2708b904b5f7611",
+    "review.html": "7e17b677393152771d6e307181ee0609adb490c0d555ea8d4037b799848395df",
+    "review.json": "dd06be7f4a90203c09c1d02374debf3527b28b86feaf63c91d0e60efdb29f259"
+  },
+  "verification": {
+    "targeted_pytest": "10 passed",
+    "full_python_suite_exit_code": 0,
+    "python_passed": 2100,
+    "python_skipped": 16,
+    "ruff": "passed",
+    "diff_check": "passed",
+    "default_no_write": "verified",
+    "source_hashes_and_rebuilt_summary": "verified",
+    "output_receipt_and_0700_0600_permissions": "verified",
+    "chromium": {
+      "viewport_widths": [390, 1280],
+      "all_details_expanded": true,
+      "horizontal_overflow": false,
+      "page_errors": [],
+      "sections": 4,
+      "buttons": 0
+    },
+    "full_web_e2e_build_windows_remote_ci": "not run"
+  },
+  "limitations": [
+    "Offline saved diagnostics only; no provider, server or database mutation.",
+    "Only delegated-message and narrative-repetition obligations are covered.",
+    "Valid quotations do not establish correctness of model interpretation.",
+    "REVIEW_REQUIRED_NOT_ACCEPTED is not approval; incomplete results are not passing results.",
+    "Private exports contain original text and candidate dialogue; share only within authorized scope.",
+    "Hashes bind local evidence, not an independently signed authenticity guarantee."
+  ],
+  "next_step": "Add explicit provenance links from candidate workbench without approval or publication actions.",
+  "commit_push_merge": false
+}

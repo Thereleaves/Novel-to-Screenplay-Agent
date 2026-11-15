@@ -11,7 +11,7 @@
  * 5. Any upload failure prevents run creation.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { message as antdMessage } from 'antd'
@@ -26,11 +26,12 @@ const mocks = vi.hoisted(() => ({
   loadProject: vi.fn(),
   navigate: vi.fn(),
   setSourceDocumentId: vi.fn(),
+  projectId: 'proj_test_001',
 }))
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mocks.navigate,
-  useParams: () => ({ projectId: 'proj_test_001' }),
+  useParams: () => ({ projectId: mocks.projectId }),
 }))
 
 vi.mock('@/services/runService', () => ({
@@ -53,7 +54,7 @@ vi.mock('@/store/useStore', () => {
     setSourceDocumentId: mocks.setSourceDocumentId,
   }
   // Page code uses both useStore() (hook) and useStore.getState() (imperative)
-  const useStore = () => state
+  const useStore = () => ({ ...state, currentProject: { ...state.currentProject, id: mocks.projectId } })
   useStore.getState = () => state
   return { useStore }
 })
@@ -119,10 +120,58 @@ describe('ImportPage: file import behaviour', () => {
   const messageErrorSpy = vi.spyOn(antdMessage, 'error')
 
   beforeEach(() => {
+    mocks.projectId = 'proj_test_001'
     vi.clearAllMocks()
     mocks.uploadSource.mockResolvedValue({ sourceId: 'src:proj_test_001:001', documentId: 'doc_1' })
     mocks.startRun.mockResolvedValue(undefined)
     cleanup()
+  })
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
+
+  it('opens a project-bound cross-chapter copy without uploading or starting the formal run', () => {
+    vi.stubEnv('VITE_CHAPTER_EXPERIMENT', 'true')
+    const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
+    const { rerender } = render(<ImportPage />)
+    const draft = '第一章\n苏晚说：“我记住了。”'
+    fireEvent.change(screen.getByPlaceholderText('在此粘贴小说文本…'), { target: { value: draft } })
+    fireEvent.click(screen.getByRole('button', { name: '打开跨章工作区' }))
+    expect(screen.getByLabelText('小说原文')).toHaveValue(draft)
+    expect(screen.getByLabelText('项目 ID')).toHaveValue('proj_test_001')
+    fireEvent.change(screen.getByLabelText('访问令牌'), { target: { value: 'secret'.repeat(6) } })
+    fireEvent.click(screen.getByRole('button', { name: /关闭工作区/ }))
+    expect(screen.getByPlaceholderText('在此粘贴小说文本…')).toHaveValue(draft)
+    expect(mocks.uploadSource).not.toHaveBeenCalled()
+    expect(mocks.startRun).not.toHaveBeenCalled()
+    expect(fetcher).not.toHaveBeenCalled()
+    // React Router reuses the page on a parameter-only route switch.
+    mocks.projectId = 'another-project'; rerender(<ImportPage />)
+    expect(screen.getByPlaceholderText('在此粘贴小说文本…')).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: '打开跨章工作区' }))
+    expect(screen.getByLabelText('项目 ID')).toHaveValue('another-project')
+    expect(screen.getByLabelText('小说原文')).toHaveValue('')
+    expect(screen.getByLabelText('访问令牌')).toHaveValue('')
+  })
+
+  it('blocks entry while TXT is loading and ignores a canceled late file read', async () => {
+    vi.stubEnv('VITE_CHAPTER_EXPERIMENT', 'true')
+    const readers: { onload?: (event: { target: { result: string } }) => void; abort: ReturnType<typeof vi.fn> }[] = []
+    class Reader {
+      abort = vi.fn()
+      readAsText = vi.fn()
+      constructor() { readers.push(this) }
+    }
+    vi.stubGlobal('FileReader', Reader)
+    render(<ImportPage />)
+    fireEvent.change(screen.getByPlaceholderText('在此粘贴小说文本…'), { target: { value: '旧草稿' } })
+    uploadFile(createFile('new.txt', '新文件'))
+    await waitFor(() => expect(readers).toHaveLength(1))
+    expect(screen.getByRole('button', { name: '打开跨章工作区' })).toBeDisabled()
+    expect(screen.getByPlaceholderText('在此粘贴小说文本…')).toHaveValue('')
+    fireEvent.change(screen.getByPlaceholderText('在此粘贴小说文本…'), { target: { value: '手动新草稿' } })
+    expect(readers[0].abort).toHaveBeenCalled()
+    readers[0].onload?.({ target: { result: '已取消文件的旧文本' } })
+    fireEvent.click(screen.getByRole('button', { name: '打开跨章工作区' }))
+    expect(screen.getByLabelText('小说原文')).toHaveValue('手动新草稿')
   })
 
   it('fills the frozen two-scene sample without upload or model dispatch', async () => {

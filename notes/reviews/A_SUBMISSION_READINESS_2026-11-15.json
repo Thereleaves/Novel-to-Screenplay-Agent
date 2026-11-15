@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-15",
+  "status": "LOCAL_SUBMISSION_SNAPSHOT_VERIFIED_NOT_COMMITTED",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "base_short_sha": "e556017",
+  "snapshot": {
+    "path": "/tmp/novel-submission-20261115-LD2IUu",
+    "method": "Copy git-listed tracked and non-ignored untracked files, without .git, ignored data or node_modules",
+    "copied_files": 745,
+    "changed_files_at_test_start": 256,
+    "modified_at_test_start": 62,
+    "untracked_at_test_start": 194,
+    "python_dependencies": "Existing Python 3.13.5 environment reused; actual project module path verified inside snapshot",
+    "web_dependencies": "Fresh npm ci with lifecycle scripts enabled; not a dry run",
+    "node": "25.9.0"
+  },
+  "verification": {
+    "pytest": {"passed": 2153, "skipped": 16, "warnings": 1, "seconds": 103.81},
+    "vitest": {"passed": 478, "files": 37, "seconds": 50.05},
+    "dependency_compatibility": {"passed": 2},
+    "chapter_e2e": {"passed": 7, "seconds": 41.2},
+    "decision_e2e": {"passed": 1, "seconds": 9.2},
+    "regular_e2e": {"passed": 11, "seconds": 30.4},
+    "fresh_npm_ci": "PASS", "lint": "PASS", "build": "PASS", "ruff": "PASS",
+    "npm_audit_moderate_threshold": "ZERO_KNOWN_ADVISORIES",
+    "diff_check": "PASS",
+    "secret_pattern_scan": "No matches for selected private-key/GitHub/OpenAI token patterns; heuristic only, not a complete security audit"
+  },
+  "suggested_pr_title": "feat: integrate chapter workflow, bound dialogue diagnostics and review safeguards",
+  "review_groups": [
+    "Chapter import, splitting, scene continuation and metadata review",
+    "Bound dialogue diagnosis, saved evidence verification and local read-only report display",
+    "Explicit proposal decision, independent candidate exports and quality review guards",
+    "Regression tests, scoped dependency security fixes, CI and acceptance records"
+  ],
+  "submission_rules": [
+    "Use A_SUBMISSION_MANIFEST_2026-11-15.json to verify explicit paths and hashes before staging; it intentionally excludes its own hash",
+    "Include untracked implementation, tests, templates, fixtures and public evidence indexes; git commit -am alone is insufficient",
+    "Do not include ignored real_acceptance databases/raw responses, environment secrets, node_modules or browser output",
+    "Do not split changes into independently mergeable PRs merely by directory: frontend/backend/contract/tests have dependencies",
+    "After creating a PR, wait for actual remote checks on its head SHA; this report does not establish mergeability"
+  ],
+  "limits": [
+    "No remote fetch, mergeability check, remote CI or Windows Word test this round",
+    "CI uses Node 24 while local validation used Node 25.9.0",
+    "Historical FAIL_HEADING_SETTING and pending semantic/content review remain",
+    "Private real-model evidence is intentionally unavailable in this clean snapshot; synthetic tests do not replace live semantic acceptance",
+    "Final readiness records and handoff-only edits were added after snapshot tests; no executable changes followed the snapshot"
+  ],
+  "real_model_calls": 0,
+  "index_modified": false,
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

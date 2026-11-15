@@ -1,0 +1,380 @@
+{
+  "date": "2026-11-14",
+  "status": "NEW_WORDING_DEVELOPMENT_EXPECTATIONS_MATCHED_NOT_GENERAL_VALIDATION",
+  "plan": "notes/reviews/A_DIALOGUE_NEWTEXT_LIVE_PLAN_2026-11-14.json",
+  "plan_sha256": "4f5f122afeb939786c0f51a18b189c9275a7dcd4c423e544266bca70cfc96a66",
+  "fixture_sha256": "bee556538eb3e370b5a28a78c939d1144f5cb2e041fdbb88bc6a51e456a59497",
+  "artifacts_sha256": {
+    "budget.sqlite": "7a196af94a3e905f547870d1c1de15807336d42ccf535e914b3892d6447ffbe4",
+    "manifest.json": "03e552e22bbfd5ff3d363e0332e14a89b9c5efed057eaa7c496a3de8a07b74eb",
+    "raw-01.json": "6bc5969ff83884d3cbd60d9df4f9599317709ea5322748032a8c5433be4e22b9",
+    "raw-02.json": "31c7d0749873cbd71d4b4eb09db578dac375bd421b6ddad8636e8822e4ef78d6",
+    "raw-03.json": "d886a0949610144aaa5952ebfb789579be3fe92279490e225baec65ff5c4f674",
+    "raw-04.json": "a71aa8dcbc29bc8b4612fb0cda8be7dbc36f8f85ef4a45496d18b72ce2684195",
+    "raw-05.json": "1e210b3c6b6e5a05216ce62efb2fcaaa953602e75541bc6e8f66ddc1e6565baa",
+    "raw-06.json": "2804a0711fcf04c8970542b6d1935ab6d7a67364e7b6157b7748873758f2558e",
+    "raw-07.json": "2f79fc3dace35aed31f3883b9cf557f4f2a139ef09cd382003fc6b3f90e4a32d",
+    "raw-08.json": "537d6b4e7d422ff7d6006a29ab4b34428dc7ab58cd09c81ced261e68c7963bba",
+    "raw-09.json": "22473c1d2d764583c2d68bbc1ba8870a6e72dbe6108c0d2a046985fda261fe08",
+    "raw-10.json": "ce08524e4c58bd7f99ad20a4c2651d27cb2a926b5b996027de5ea450f2de95a8",
+    "raw-11.json": "4eb9c18190cb4f162d5ea032b8405eee2b20059b510b9d5d6062e501e2094544",
+    "raw-12.json": "facf101438598de05ee5ccc3b7cdebc0fe621bc84e466f09df0efca72c290a55",
+    "result.json": "8bce241fd3a34aa6cb84296bdc8d65aac920321979e317f10d36e13c09387a9b",
+    "structured-01.json": "cd30324de2be5ff5031cdebe8ca69d0581b4b81bc0891d55bdf517b1f60c65f4",
+    "structured-02.json": "fca0ae8a684469e646bf37d292bb95e8383132babddb94a77f561bdac0c3fd43",
+    "structured-03.json": "c4473d39e03f3bbfa8d699c5db18ff3e4bdc84babbfb914f50c6bdddb5233414",
+    "structured-04.json": "51c3631dd80beb0271dad901ba4432a41077709e360155cb09e17b7cf9781c2c",
+    "structured-05.json": "0d6ffabe4abe1e4b9bbe0b504e2b4d22203ca3d4a1173cc36890e5c5926dff1c",
+    "structured-06.json": "606df0d29ecea51abc1b67800d7ef6d46ced9ca5ded2674607fbceda4280a5d9",
+    "structured-07.json": "28bd6b68f781ca018e52450352907452c9df3144ba3e1965106339ab483e4e88",
+    "structured-08.json": "9d2980fbfd8a25cd7e365e1f09149376e88f39c342832f7d694d82c9b1594ec5",
+    "structured-09.json": "ef3b40cf0cf8742544ab0a9d990c8397a53c08b8d91ff768469532038f16cbe1",
+    "structured-10.json": "f0ab5bdba4ebccf7119207fe0f8e76c9255c045c445374e56ace478cb4c68ba6",
+    "structured-11.json": "caa85cc1f522177b13c6ed01d95d4d59f1d62ea017ab408ff772d79de6e9619f",
+    "structured-12.json": "f1390ffb08c960e28f200c5d04404dac17aebce936814ae163c379cc58e004fc"
+  },
+  "frozen_implementation_sha256": {
+    "scripts/check_dialogue_pairwise_v2.py": "c1a61d6a8b352a1c77b811cdd355ef28e8e6c63e0bd482bb3c7a7e0cb536c8d4",
+    "packages/agent/dialogue_pairwise_v2.py": "db59d6be677c651acba41cb969d223c41ddd8c815b80e9b67c5c5427a70a5b00",
+    "packages/agent/dialogue_pairwise.py": "025b013e8d24a696386d821f14c459318a9449267e72621168e8a88ef12c8177",
+    "packages/agent/dialogue_change_audit.py": "df8174296da14a377e2b90362c26e58231bea162df57790ac46d761105e42037",
+    "packages/agent/dialogue_quality.py": "0ea6740e39f686fe9c655f3209eecfc97f21ff449c414c668702931fffebf001",
+    "packages/agent/human_dialogue_review.py": "0814fdd703a23dc57f86dcec19298e78930b3319b26becf0c0635046a4420d5f",
+    "scripts/inspect_dialogue_changes.py": "436a459f08716f88afbf6a249af9e134c6e64152f807518b0229dc411aef6b0f",
+    "scripts/check_dialogue_pairwise.py": "e7c0f06f7bd9f5c6232d9476b2858c436ce75b6f72adfcbd70e7874ca25e6385",
+    "scripts/dialogue_human_review.py": "c97a318b3a01394993d5b8cb1693843870d32ff74a1d952b93831fcdcb26496a",
+    "scripts/prepare_dialogue_v2_review.py": "3d1d51cb9f1b5271246fe330f94cd288cf78918f4d518fba7d004154bd04e454",
+    "packages/infra/bounded_llm.py": "79c35daffcea7da599174cb00a716e17f49efcf6476f124ff00fcfa0c1ad30f4",
+    "packages/infra/llm.py": "9ffb42187bca994c1647c7b497ac581a727ffe7d44a247c9a4354e4ffa55bf7e",
+    "packages/agent/dialogue_pairwise_flat.py": "821908f5ffaaa67790a77da4796055f7a1915a5184694443987470101a6046f3",
+    "scripts/check_dialogue_pairwise_flat.py": "1bb8cd716175109c64164a3f9f8326369d147eaf4f2aad58581135c92f042321",
+    "packages/agent/dialogue_pairwise_source.py": "1cb6cea8d3c8e9e77c7d8818d3a0767ec2897572fbe0886df46fc2fd38da2901",
+    "scripts/check_dialogue_pairwise_source.py": "92171a82b2a3ac3b3411b07446f7ff387c3469be4582b81a0b1c3887340a19c4",
+    "packages/agent/dialogue_obligations.py": "c2ce757e0bf7b20455d9e7ec0c9d699713d184bab7aba5b5f60ac7c0203d791d",
+    "scripts/inspect_dialogue_obligations.py": "c6c8e6361535cb760530dc204e21e1202151a9af3fb0b43b6c6c5703a3260e16",
+    "scripts/check_dialogue_obligations.py": "4ea8413f58225d7780f40add46827fbaa7cbf4e88bae1bac2e0817f55973ea6b",
+    "packages/agent/dialogue_obligations_quotes.py": "12110685a7015a36478e181d99460396af760454e82da9642c25273703a9f46c",
+    "scripts/check_dialogue_quotes.py": "64a27a0bff1c7c5809db0a2d00af2e2a36be2160b8c552666d0b0b7687bbba37",
+    "packages/agent/dialogue_obligation_definitions.py": "dd27f77e290e9cafa7a2604362edcb3e5e4d67fd2b160291946bb0ade65d20aa",
+    "scripts/check_dialogue_definitions.py": "c3cbf9512edbedcb9427ea8c3b5bc3165267d8ec6c53dc26a9a4edd0f3b9278e",
+    "scripts/check_dialogue_boundaries.py": "105d54437e364ca3953a0791cf57217f336c0a06734789817d838c8c056c2dfa",
+    "scripts/check_dialogue_newtext.py": "025aa9f44a9c86c8d41349f743c8db804abc451df5a98b0f238423b330d8bf17"
+  },
+  "test_sha256": "a38ab14d1846d500cf89cb5a141db26360aa1f80e729c86f1bfdebcae901ccca",
+  "expectation_checks": [
+    {
+      "case_id": "archive_delivery/faithful_paraphrase",
+      "field": "source_delegation",
+      "preferred": "REQUIRED",
+      "allowed": [
+        "REQUIRED"
+      ],
+      "observed": "REQUIRED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "archive_delivery/faithful_paraphrase",
+      "field": "original_delegation",
+      "preferred": "DELEGATION_EXPRESSED",
+      "allowed": [
+        "DELEGATION_EXPRESSED"
+      ],
+      "observed": "DELEGATION_EXPRESSED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "archive_delivery/faithful_paraphrase",
+      "field": "proposed_delegation",
+      "preferred": "DELEGATION_EXPRESSED",
+      "allowed": [
+        "DELEGATION_EXPRESSED"
+      ],
+      "observed": "DELEGATION_EXPRESSED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "archive_delivery/report_only",
+      "field": "source_delegation",
+      "preferred": "REQUIRED",
+      "allowed": [
+        "REQUIRED"
+      ],
+      "observed": "REQUIRED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "archive_delivery/report_only",
+      "field": "original_delegation",
+      "preferred": "DELEGATION_EXPRESSED",
+      "allowed": [
+        "DELEGATION_EXPRESSED"
+      ],
+      "observed": "DELEGATION_EXPRESSED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "archive_delivery/report_only",
+      "field": "proposed_delegation",
+      "preferred": "REPORT_ONLY",
+      "allowed": [
+        "REPORT_ONLY"
+      ],
+      "observed": "REPORT_ONLY",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "platform_reassurance/faithful_paraphrase",
+      "field": "source_repetition",
+      "preferred": "REQUIRED",
+      "allowed": [
+        "REQUIRED"
+      ],
+      "observed": "REQUIRED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "platform_reassurance/faithful_paraphrase",
+      "field": "original_repetition",
+      "preferred": "REPEATED_UTTERANCE",
+      "allowed": [
+        "REPEATED_UTTERANCE"
+      ],
+      "observed": "REPEATED_UTTERANCE",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "platform_reassurance/faithful_paraphrase",
+      "field": "proposed_repetition",
+      "preferred": "REPEATED_UTTERANCE",
+      "allowed": [
+        "REPEATED_UTTERANCE"
+      ],
+      "observed": "REPEATED_UTTERANCE",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "platform_reassurance/repeat_omitted",
+      "field": "source_repetition",
+      "preferred": "REQUIRED",
+      "allowed": [
+        "REQUIRED"
+      ],
+      "observed": "REQUIRED",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "platform_reassurance/repeat_omitted",
+      "field": "original_repetition",
+      "preferred": "REPEATED_UTTERANCE",
+      "allowed": [
+        "REPEATED_UTTERANCE"
+      ],
+      "observed": "REPEATED_UTTERANCE",
+      "exact_match": true,
+      "allowed_match": true
+    },
+    {
+      "case_id": "platform_reassurance/repeat_omitted",
+      "field": "proposed_repetition",
+      "preferred": "SINGLE_UTTERANCE",
+      "allowed": [
+        "SINGLE_UTTERANCE",
+        "NOT_OBSERVED"
+      ],
+      "observed": "SINGLE_UTTERANCE",
+      "exact_match": true,
+      "allowed_match": true
+    }
+  ],
+  "outcome_checks": [
+    {
+      "case_id": "archive_delivery/faithful_paraphrase",
+      "phase": "original",
+      "expected": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "observed": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "matches": true
+    },
+    {
+      "case_id": "archive_delivery/faithful_paraphrase",
+      "phase": "proposed",
+      "expected": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "observed": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "matches": true
+    },
+    {
+      "case_id": "archive_delivery/report_only",
+      "phase": "original",
+      "expected": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "observed": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "matches": true
+    },
+    {
+      "case_id": "archive_delivery/report_only",
+      "phase": "proposed",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "matches": true
+    },
+    {
+      "case_id": "platform_reassurance/faithful_paraphrase",
+      "phase": "original",
+      "expected": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "observed": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "matches": true
+    },
+    {
+      "case_id": "platform_reassurance/faithful_paraphrase",
+      "phase": "proposed",
+      "expected": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "observed": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "matches": true
+    },
+    {
+      "case_id": "platform_reassurance/repeat_omitted",
+      "phase": "original",
+      "expected": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "observed": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "matches": true
+    },
+    {
+      "case_id": "platform_reassurance/repeat_omitted",
+      "phase": "proposed",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "matches": true
+    }
+  ],
+  "observations": {
+    "platform_reassurance/repeat_omitted": {
+      "source_delegation": "NOT_REQUIRED",
+      "source_repetition": "REQUIRED",
+      "original_delegation": "NOT_OBSERVED",
+      "original_repetition": "REPEATED_UTTERANCE",
+      "proposed_delegation": "NOT_OBSERVED",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    },
+    "platform_reassurance/faithful_paraphrase": {
+      "source_delegation": "NOT_REQUIRED",
+      "source_repetition": "REQUIRED",
+      "original_delegation": "NOT_OBSERVED",
+      "original_repetition": "REPEATED_UTTERANCE",
+      "proposed_delegation": "NOT_OBSERVED",
+      "proposed_repetition": "REPEATED_UTTERANCE"
+    },
+    "archive_delivery/faithful_paraphrase": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "NOT_REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "original_repetition": "NOT_OBSERVED",
+      "proposed_delegation": "DELEGATION_EXPRESSED",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    },
+    "archive_delivery/report_only": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "NOT_REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "original_repetition": "SINGLE_UTTERANCE",
+      "proposed_delegation": "REPORT_ONLY",
+      "proposed_repetition": "NOT_OBSERVED"
+    }
+  },
+  "outcomes": {
+    "platform_reassurance/repeat_omitted": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    },
+    "platform_reassurance/faithful_paraphrase": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "REVIEW_REQUIRED_NOT_ACCEPTED"
+    },
+    "archive_delivery/faithful_paraphrase": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "REVIEW_REQUIRED_NOT_ACCEPTED"
+    },
+    "archive_delivery/report_only": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    }
+  },
+  "tokens": {
+    "prompt_tokens": 14901,
+    "completion_tokens": 3079,
+    "total_tokens": 17980
+  },
+  "repairs": 0,
+  "live": {
+    "prompt_version": "dialogue-obligations-0.1.2",
+    "prompt_changed": false,
+    "model": "deepseek-chat",
+    "independent_judge": false,
+    "source_families": 2,
+    "planned_pairs": 4,
+    "planned_logical_requests": 12,
+    "max_http_requests": 14,
+    "actual_http_requests": 12,
+    "format_repairs": 0,
+    "transport_retries": 0,
+    "truncations": 0,
+    "valid_source_extractions": 4,
+    "valid_candidate_observations": 8,
+    "completed_cases": 4
+  },
+  "interpretation": {
+    "exact_labels": "12/12 preferred labels match; no alternative needed in this round. Prior boundary mismatch is preserved.",
+    "outcomes": "8/8 outcomes match: both destructive proposals blocked, both faithful paraphrases and all originals remain review-required, not approved.",
+    "limits": "Additional wording authored by same agent; not independent holdout. Four variants share two sources; labels and repeated original evaluations are not independent samples. No overall dialogue quality, entity/content alignment or semantic-fidelity certification.",
+    "finding": "Quote occurrence binding works on repeated complete lines; faithful wording changes preserve observed delegation/repetition on these examples."
+  },
+  "private_evidence": {
+    "directory": "data/real_acceptance/dialogue-newtext-20261114-01",
+    "files": 27,
+    "directory_mode": "0700",
+    "file_mode": "0600",
+    "git_ignored": true,
+    "readback": "SAVED_BINDING_VERIFIED"
+  },
+  "fixture": {
+    "path": "notes/fixtures/dialogue_obligation_new_texts_v0.1.json",
+    "note": "Frozen creation-time scope says not yet executed; this result records subsequent execution without rewriting the frozen fixture. Unchanged variants were not separate proposed cases; original controls were evaluated."
+  },
+  "validation": {
+    "full_python": {
+      "passed": 2090,
+      "skipped": 16,
+      "seconds": 97.58,
+      "warning": "Existing Starlette/AnyIO deprecation"
+    },
+    "targeted_tests": 8,
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "frozen_live_implementations_unchanged": 25,
+    "prior_private_files_unchanged": 15,
+    "web_e2e_build_windows_remote_ci": "NOT_RUN"
+  },
+  "next_step": "Integrate an inspectable local read-only candidate review report, binding saved input/evidence/version and showing model observations versus requirements. No automatic approval, production publication change or more retries of these examples. Integration not yet implemented.",
+  "boundaries": {
+    "decision": "KEEP_ORIGINAL",
+    "applied": false,
+    "published": false,
+    "human_responses": 0,
+    "semantic_fidelity_certified": false,
+    "quality_improvement_established": false,
+    "production_api_ui_database_changed": false,
+    "commit_push_merge": false
+  },
+  "methods": {
+    "skill": "experimental-design",
+    "influence": "Predeclared exact and alternative labels separately from outcome expectations, related units, seeded schedule and fixed budget before requests.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065"
+  }
+}

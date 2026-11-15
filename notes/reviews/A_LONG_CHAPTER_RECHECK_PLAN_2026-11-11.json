@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-11",
+  "status": "FROZEN_BEFORE_NEW_REAL_CALLS",
+  "purpose": "复验已修复的长章生成入口与显式元数据复核；不是新旧模型因果比较或自然小说总体质量认证。",
+  "source": "与2026-11-07失败记录相同的自编8632字符单章，117源段，4分析单元，16句源对白。",
+  "output": "data/real_acceptance/segmented-recheck-20261111-01",
+  "prior_failed_evidence_untouched": "data/real_acceptance/segmented-long-chapter-20261107-01",
+  "runtime_freeze": "init manifest绑定完整packages代码/API/验收脚本、源文本及分段计划，调用间禁止修改被绑定代码；模型profile首次调用冻结。",
+  "limits": {"max_requests_including_repairs": 22, "max_input_chars_per_request": 40000, "max_output_tokens_per_request": 8192, "transport_retries": 0},
+  "order": "按原文逐段分析、逐项检查后显式接受，不随机重排叙事。完成所有结构确认后只执行一次完整生成命令。",
+  "review": "由Agent逐次依据原文检查人物映射、台词归属与场景元数据；记录AGENT工程复核，不代称真人签收。UNKNOWN无依据则保留，继承前段须显式引用同章相邻前段证据。",
+  "stop": ["提供商异常、格式/绑定失败、截断或预算不足", "对白oracle不匹配", "未解决且没有原文依据的结构/台词复核", "生成后内容复核发现乱码/擅自补时间/其他明确错误"],
+  "success_checks": ["117源段完整有序且16句对白文字/说话人/来源/次序匹配", "原始源章没有被分段改成多章", "生成标题绑定已接受元数据；无新增乱码", "角色本从最终剧本派生并一致", "持久化读回与导出一致，失败不发布；续跑行为另用已有假模型故障注入验证"],
+  "non_claims": ["不声称无限容量", "不把片段数或对白数当独立样本", "不把程序校验PASS当完整语义签收", "不通过改目录或补预算刷到通过", "无自动采用台词提案", "Windows/远端CI另验"],
+  "method": "experimental-design：预先固定样例/执行顺序/预算/停止条件，保留旧失败；方法来源已列README。"
+}

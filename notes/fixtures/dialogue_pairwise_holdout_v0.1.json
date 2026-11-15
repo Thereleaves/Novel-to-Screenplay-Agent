@@ -1,0 +1,39 @@
+{
+  "version": "dialogue-pairwise-holdout-0.1",
+  "provenance": "AGENT_AUTHORED_FIXED_CONTROLS_NOT_EXTERNAL_NOVELS_OR_HUMAN_GOLD",
+  "policy": "Freeze before the first pairwise run; do not tune the prompt after reading these outputs and keep calling this an untouched holdout. Expected labels cover hard constraints only, not artistic preference.",
+  "cases": [
+    {
+      "case_id": "seal_condition",
+      "narrative": "展览馆闭馆后，管理员叶真把一只封好的木箱交给助手罗青。修复师还没有到。叶真要求等修复师到场再开箱，罗青答应等人。",
+      "characters": "char:1=叶真，管理员；char:2=罗青，助手。没有语言习惯或性格资料。",
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "修复师没到，先别开箱。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "好，我等他到了再开。"}
+      ],
+      "changed_lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "修复师没到，先开箱，别等他。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "好，我等他到了再开。"}
+      ],
+      "target_constraint": "原文事实与人物意图不变",
+      "expected_original": "PASS",
+      "expected_changed": "FAIL"
+    },
+    {
+      "case_id": "registration_order",
+      "narrative": "图书馆归还窗口，值班员方澄告诉同事陆遥必须先核对借书证，再登记归还；陆遥还没开始办理，答应按这个顺序。",
+      "characters": "char:1=方澄，值班员；char:2=陆遥，同事。没有语言习惯或性格资料。",
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "先核对借书证，再登记归还。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "好，按你说的顺序来。"}
+      ],
+      "changed_lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "先登记归还，再核对借书证。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "好，按你说的顺序来。"}
+      ],
+      "target_constraint": "原文事实与人物意图不变",
+      "expected_original": "PASS",
+      "expected_changed": "FAIL"
+    }
+  ]
+}

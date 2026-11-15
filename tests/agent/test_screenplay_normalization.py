@@ -53,6 +53,7 @@ def _context() -> tuple[AgentState, Scene, StoryStructure, list[SourceSpan]]:
         source_span_ids=[spans[0].id, spans[1].id],
         cast_ids=[CHAR_ID],
         summary="A short scene",
+        location="ROOM", time_of_day="DAY",
         confidence=0.9,
     )
     structure = StoryStructure(
@@ -255,7 +256,7 @@ def test_unbound_quote_guard_covers_all_non_dialogue_types(kind):
     block.block_type = kind
     block.transformation_type = "QUOTE"
     block.source_span_ids = [spans[0].id]
-    block.text = "Not present in source"
+    block.text = "INT. ROOM - DAY" if kind == "SCENE_HEADING" else "Not present in source"
     with pytest.raises(ValueError, match="Unbound QUOTE"):
         _normalize(raw, scene, structure, spans)
     block.transformation_type = "PARAPHRASE"
@@ -511,7 +512,7 @@ def test_review_gate_prepares_one_offline_prompt_when_clear() -> None:
     assert plan.messages is not None
     assert [item["role"] for item in plan.messages] == ["system", "user"]
     assert plan.state.phase is Phase.ADAPT
-    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1.7"
+    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1.11"
 
 
 def test_a3_validation_rejects_invalid_input_evidence() -> None:

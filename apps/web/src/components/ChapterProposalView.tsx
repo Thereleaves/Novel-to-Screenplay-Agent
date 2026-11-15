@@ -3,6 +3,7 @@ import { readChapterProposal, type ChapterConnection, type ChapterState } from '
 import { validateChapterProposal, type ChapterProposal } from '@/utils/chapterProposal'
 import QualityReportDetails from './QualityReportDetails'
 import LiteralDialogueComparison from './LiteralDialogueComparison'
+import ChapterProposalDecision from './ChapterProposalDecision'
 
 export default function ChapterProposalView({ state, connection }: { state: ChapterState; connection: ChapterConnection }) {
   const key = JSON.stringify([connection.project, connection.run, connection.source, connection.token])
@@ -54,6 +55,9 @@ export default function ChapterProposalView({ state, connection }: { state: Chap
           <article aria-label="原稿评审"><h4>原稿评审</h4><QualityReportDetails report={visible.data.assessment.original_report} /></article>
           <article aria-label="提案评审"><h4>提案评审</h4><QualityReportDetails report={visible.data.assessment.proposed_report} /></article>
         </section> : <p>未提供修改后文本的绑定评审；不能据此判断提案更好。</p>}
+        {state.proposal_decisions_enabled === true && visible.data.status === 'PROPOSED'
+          && <ChapterProposalDecision key={`${state.revision}:${key}:${visible.data.proposal.proposal_sha256}`}
+            state={state} connection={connection} proposal={visible.data} />}
       </>}
     </>}
   </section>

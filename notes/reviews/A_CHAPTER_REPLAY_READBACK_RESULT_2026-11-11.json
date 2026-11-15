@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-11",
+  "status": "PASS_READBACK_AND_EXPORT_FIDELITY_NO_NEW_MODEL_GENERATION",
+  "evidence_directory": "data/real_acceptance/chapter-v019-readback-20261111-01",
+  "source_report": "notes/reviews/A_CHAPTER_V019_REPLAY_RESULT_2026-11-11.json",
+  "source_report_sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+  "implementation": {
+    "server": "scripts/serve_replay_readback.py",
+    "route": "/experimental/chapters/replay-view",
+    "page": "/chapter-replay",
+    "enabled_only_when": "VITE_CHAPTER_EXPERIMENT=true",
+    "storage": "Frozen files, startup-validated in-memory read-only view; no SQLite creation or historical checkpoint rewriting",
+    "validation": "Frozen replay/parent files and run/input/raw-response bindings checked; all saved scenes strictly normalized and rolebooks/aggregate VERIFY rebuilt with a provider that forbids any model call; exact saved candidate equality required",
+    "provenance": "OFFLINE_REAL_RESPONSE_REPLAY, original online FAILED, independent replay run, report/input/result hashes and zero additional model calls shown in UI/Word/JSON",
+    "version": "reading_view_version=1 is a display format version, not a database revision. No checkpoint_revision on replay JSON.",
+    "security": "Loopback-only CLI; explicit 32+ printable-ASCII token in header, constant-time comparison, GET authentication, all write methods denied, no-store responses. Browser token held only in memory, cleared on reload, never exported.",
+    "non_actions": [
+      "No model client or model-key lookup",
+      "No generation/confirmation/publication controls",
+      "No automatic retry or production API fallback",
+      "No human decision on a real proposal",
+      "No mutation of any prior receipt/report/candidate"
+    ]
+  },
+  "browser": {
+    "status": "PASS",
+    "scope": "Real saved offline replay readback and export fidelity, not new model generation or human signoff",
+    "report_sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+    "replay_source": {
+      "kind": "OFFLINE_REAL_RESPONSE_REPLAY",
+      "read_only": true,
+      "model_calls": 0,
+      "checkpoint_persisted": false,
+      "human_signoff": false,
+      "original_online_outcome": "FAILED",
+      "original_run_id": "run:real-segmented:chapter-v019-generation-20261111-01",
+      "report_sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+      "result_sha256": "e4d7b8b7d06254c7bd65991fe264c1aefff2ac71826ae77fd3d40b652e5ce67d",
+      "inputs_sha256": "d7a4d8e932215f1f10338db13fd8d0bd054da09586d35544a9965a5752361f82",
+      "response_count": 7
+    },
+    "refreshed_readback": true,
+    "screenplay_scenes": 7,
+    "rolebooks": 2,
+    "source_sha256": "6a3c518c87d38879ee398a2eb4c8337bad55edcb88e0903c83eade2977aed1ef",
+    "authenticated_read": true,
+    "writes_denied": true,
+    "word_paragraph_order_and_repetition": "EXACT_UI_MATCH_ALL_THREE_FILES",
+    "json_candidate_and_provenance": "EXACT_MATCH",
+    "external_requests": 0,
+    "model_calls": 0,
+    "published": false,
+    "human_signoff": false,
+    "windows_word_layout": "NOT_TESTED",
+    "files": {
+      "screenplay.docx": "431f06702769203dc8f31dfb3d438df06bc01563a15efa5332f5fce407227ec2",
+      "screenplay-page.png": "3654b95a5d98a74e4444f3c52b9cacd8539e2a8357660150a18af7c2b84fa3c2",
+      "rolebook-1.docx": "47c3d186f059f4694ad7d315e74e15dd72c8ba059ce2a246edff64b1cd569986",
+      "rolebook-2.docx": "177844719ec2a10654a9764af1f5c3f0f28c6962d610457aa635447296ee1491",
+      "candidate.json": "fe9350c1cfd29509a1fcab04182c2730084b01d932ff2f9bd66114aaaeec01da"
+    }
+  },
+  "frozen_sha256": {
+    "candidate.json": "fe9350c1cfd29509a1fcab04182c2730084b01d932ff2f9bd66114aaaeec01da",
+    "rolebook-1.docx": "47c3d186f059f4694ad7d315e74e15dd72c8ba059ce2a246edff64b1cd569986",
+    "rolebook-2.docx": "177844719ec2a10654a9764af1f5c3f0f28c6962d610457aa635447296ee1491",
+    "result.json": "2457167d45e37a9afb9e741667faf9633f409542200453713d8b51cffe5ccc25",
+    "screenplay.docx": "431f06702769203dc8f31dfb3d438df06bc01563a15efa5332f5fce407227ec2",
+    "screenplay-page.png": "3654b95a5d98a74e4444f3c52b9cacd8539e2a8357660150a18af7c2b84fa3c2"
+  },
+  "implementation_sha256": {
+    "scripts/serve_replay_readback.py": "476d2994fbc73d22cc5e165bfeb4717de68709a33c878a6fd4bfcdf3e15b73ef",
+    "tests/test_replay_readback.py": "a0fdf3018b05b6a06aae9f1c5d89e8c0fac0295f0539cda970fa3ce02affd64c",
+    "apps/web/scripts/check-replay-readback.mjs": "390ddc67441c9188a6afa6e5522f2c8db717db6e1e6fc936d48a45f7a2522740",
+    "apps/web/src/pages/ReplayCandidate.tsx": "486ff2bcd1db70e8178de0913b253cef80225dccee90ffffb3f01b0492906561",
+    "apps/web/src/pages/__tests__/ReplayCandidate.test.tsx": "bd908af75fd6bbf653d6be946f6c4ff7e013f62286a42943514ed41a37c5ed2a",
+    "apps/web/src/App.tsx": "f71baac54abfcda45793a9fd1a90625fc34eebb7dca56cf4eb1cebad5c7cc812",
+    "apps/web/src/utils/chapterCandidate.ts": "1fc773263c884fea1ffa94dd3732b136c696ba6f0a5b087f06e47a0b30d46a52",
+    "apps/web/src/utils/__tests__/chapterCandidate.test.ts": "ae21697027d051181922ea805653f7e8dd22fa7150cd198f4067309cc9913e27",
+    "apps/web/src/services/chapterExperimentService.ts": "384c4749f42791cfa75f52862582f9ae6fd27b56bfb01db809b0f1dbff61ff00",
+    "apps/web/src/components/ChapterCandidateView.tsx": "993cdcbe8ebc66955e0aa978023affad777ad82d560c5163d8c751b666cb0029"
+  },
+  "verification": {
+    "python": {
+      "passed": 1674,
+      "skipped": 16,
+      "seconds": 91.89,
+      "exit_code": 0,
+      "new_tests": 16
+    },
+    "web": {
+      "passed": 445,
+      "files": 36,
+      "seconds": 62.79,
+      "exit_code": 0,
+      "new_tests": 12
+    },
+    "e2e": {
+      "regular": 11,
+      "chapter_experiment": 7,
+      "synthetic_human_decision": 1,
+      "real_frozen_replay": "PASS"
+    },
+    "builds": {
+      "default": "PASS",
+      "chapter_experiment_enabled": "PASS"
+    },
+    "lint": "PASS",
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "visual_inspection": "Actual Chromium screenshot inspected: seven-scene reading entry and explicit replay provenance visible; no claim of production styling or Windows Word layout",
+    "prior_frozen_evidence_files_unchanged": 60,
+    "residual_environment_warnings": [
+      "Starlette BlockingPortal deprecation",
+      "jsdom getComputedStyle pseudo-element missing",
+      "Node localstorage-file/color warnings",
+      "Ant Design context/Spin warnings in old browser tests",
+      "Vite buffer externalization and large bundles"
+    ],
+    "limitations": [
+      "Not a new online generation success",
+      "Readback/export consistency does not certify complete narrative semantics",
+      "Windows Word actual pagination/layout not tested",
+      "No new natural-text generalization experiment or human rubric calibration",
+      "Remote GitHub CI not checked"
+    ],
+    "servers_stopped_after_checks": true
+  },
+  "model_calls": 0,
+  "published": false,
+  "human_signoff": false,
+  "committed": false,
+  "pushed": false,
+  "next": [
+    "Prepare a separately frozen independent naturalistic input and end-to-end budget; include analysis, identity/review boundaries, generation and content checks. Do not continue any stopped budget.",
+    "Keep the original 7-scene online failure and this derived replay readback distinct.",
+    "Keep SOURCE_ORDER_PARTIAL/SOURCE_ORDER_SCOPE_LIMITED and the dialogue-quality human review requirements visible; do not auto-adopt higher-scoring proposals."
+  ]
+}

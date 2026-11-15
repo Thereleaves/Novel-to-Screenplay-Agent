@@ -1,9 +1,10 @@
 """Opt-in experimental SQLite checkpoint store, separate from published artifacts.
 
-No production database initialization, API wiring, or automatic checkpointing.
-Callers must save after each analysis/review transition. Uncheckpointed work is lost on
-restart. Request IDs deduplicate saves, not LLM calls; CAS prevents stale writes,
-not concurrent execution. Files contain source text and require private storage.
+No production database initialization. ChapterRuntime saves safe transitions and
+verified private scenes under durable command claims. Direct session callers must
+save explicitly; uncheckpointed work is lost on restart. Request replay and claims
+do not guarantee exactly-once external model calls. Files contain source text and
+require private storage.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import uuid
 from pathlib import Path
 
 from packages.agent.chapter_analysis import ChapterAnalysisSession, fingerprint
+from packages.agent.single_scene_execution import SingleSceneCandidate
 
 
 class ChapterCheckpointStore:
@@ -42,6 +44,11 @@ class ChapterCheckpointStore:
                 project TEXT NOT NULL, run TEXT NOT NULL, request TEXT NOT NULL,
                 digest TEXT NOT NULL, result TEXT NOT NULL,
                 PRIMARY KEY(project, run, request))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS chapter_scene_checkpoints (
+                project TEXT NOT NULL, run TEXT NOT NULL, generation TEXT NOT NULL,
+                position INTEGER NOT NULL, scene TEXT NOT NULL, payload TEXT NOT NULL, digest TEXT NOT NULL,
+                PRIMARY KEY(project, run, generation, position),
+                UNIQUE(project, run, generation, scene))""")
 
     def _connect(self):
         if self.read_only:
@@ -146,6 +153,90 @@ class ChapterCheckpointStore:
              expected_source_sha256: str) -> tuple[ChapterAnalysisSession, int]:
         with self._connect() as db:
             return self._load(db, project_id, run_id, expected_source_sha256)
+
+    def _assert_execution(self, db, *, project_id, run_id, source_sha256,
+                          expected_revision, request_id, token):
+        row = db.execute("SELECT token, status FROM chapter_commands WHERE project=? AND run=? AND request=?",
+                         (project_id, run_id, request_id)).fetchone()
+        if row != (token, "RUNNING"):
+            raise ValueError("STALE_EXECUTION_TOKEN")
+        current = db.execute("SELECT revision, source FROM chapter_checkpoints WHERE project=? AND run=?",
+                             (project_id, run_id)).fetchone()
+        if current != (expected_revision, source_sha256):
+            raise ValueError("CHECKPOINT_REVISION_CONFLICT")
+
+    def fence_execution(self, **claim) -> None:
+        with self._connect() as db:
+            db.execute("BEGIN")
+            self._assert_execution(db, **claim)
+
+    def scene_candidates(self, *, generation_key: str, **claim) -> tuple[SingleSceneCandidate, ...]:
+        """Internal only. HTTP never returns partial scene payloads."""
+        with self._connect() as db:
+            db.execute("BEGIN")
+            self._assert_execution(db, **claim)
+            return self._scene_candidates(db, claim["project_id"], claim["run_id"], generation_key)
+
+    def _scene_candidates(self, db, project, run, generation):
+        # Historical read-only databases must not be migrated just for inspection.
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chapter_scene_checkpoints'").fetchone():
+            return ()
+        rows = db.execute("SELECT position, scene, payload, digest FROM chapter_scene_checkpoints "
+                          "WHERE project=? AND run=? AND generation=? ORDER BY position",
+                          (project, run, generation)).fetchall()
+        candidates = []
+        for index, (position, scene, payload, digest) in enumerate(rows):
+            raw = json.loads(payload)
+            if (position != index or fingerprint(raw) != digest
+                    or raw.get("scene_id") != scene or raw.get("run_id") != run
+                    or raw.get("screenplay", {}).get("project_id") != project):
+                raise ValueError("SCENE_CHECKPOINT_CORRUPT")
+            candidates.append(SingleSceneCandidate.model_validate(raw))
+        return tuple(candidates)
+
+    def save_scene(self, candidate: SingleSceneCandidate, *, generation_key: str, position: int, **claim) -> None:
+        """Append a verified private scene under the same durable command claim.
+
+        Scene saves deliberately do not advance the public checkpoint revision;
+        the owning command remains RUNNING and fences other commands until finish.
+        A lost claim/failed transaction must stop execution, never publish or skip.
+        """
+        candidate = SingleSceneCandidate.model_validate(candidate.model_dump())
+        if (candidate.run_id != claim["run_id"] or candidate.screenplay.project_id != claim["project_id"]
+                or candidate.structure_artifact_id != f"experimental-structure:{claim['project_id']}:{generation_key}"):
+            raise ValueError("SCENE_CHECKPOINT_BINDING_MISMATCH")
+        raw = candidate.model_dump(mode="json")
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            self._assert_execution(db, **claim)
+            prior = self._scene_candidates(db, claim["project_id"], claim["run_id"], generation_key)
+            if type(position) is not int or position != len(prior) or candidate.scene_id in {s.scene_id for s in prior}:
+                raise ValueError("SCENE_CHECKPOINT_ORDER_CONFLICT")
+            db.execute("INSERT INTO chapter_scene_checkpoints VALUES (?, ?, ?, ?, ?, ?, ?)",
+                       (claim["project_id"], claim["run_id"], generation_key, position, candidate.scene_id,
+                        json.dumps(raw, ensure_ascii=False), fingerprint(raw)))
+
+    def scene_progress(self, session: ChapterAnalysisSession, *, expected_revision: int,
+                       profile: dict | None) -> dict:
+        """Counts only, not an authorization to resume or a playable partial artifact."""
+        checkpoint = session.checkpoint()["payload"]
+        snapshot = checkpoint["snapshot"]
+        target = (checkpoint.get("generation") or {}).get("binding", {}).get("target_format", "short_drama")
+        total = len(snapshot["accepted_structure"]["scenes"])
+        count = 0
+        with self._connect() as db:
+            db.execute("BEGIN")
+            _, revision = self._load(db, snapshot["project_id"], snapshot["run_id"], snapshot["source_sha256"])
+            if revision != expected_revision:
+                raise ValueError("CHECKPOINT_REVISION_CONFLICT")
+            if profile is not None:
+                count = len(self._scene_candidates(db, snapshot["project_id"], snapshot["run_id"],
+                                                   session.generation_key(target, profile)))
+        if count > total:
+            raise ValueError("SCENE_CHECKPOINT_CORRUPT")
+        return {"profile_known": profile is not None, "cached_scene_count": count,
+                "total_scene_count": total, "publication_allowed": False,
+                "automatic_retry_allowed": False}
 
     def _load(self, db, project_id, run_id, expected_source_sha256):
         row = db.execute("SELECT revision, source, payload FROM chapter_checkpoints "

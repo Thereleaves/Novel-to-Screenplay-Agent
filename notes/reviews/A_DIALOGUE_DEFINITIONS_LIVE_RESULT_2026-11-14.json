@@ -1,0 +1,249 @@
+{
+  "date": "2026-11-14",
+  "status": "DECLARED_DEVELOPMENT_EXPECTATIONS_MATCHED_NOT_GENERAL_VALIDATION",
+  "plan": "notes/reviews/A_DIALOGUE_DEFINITIONS_LIVE_PLAN_2026-11-14.json",
+  "plan_sha256": "d2f215b9fa4b77caa52a64e248a5bfaf00bc0868c585bc649a8bf10e46450b78",
+  "artifacts_sha256": {
+    "budget.sqlite": "61391d76db7ea6f1cdb43a0aba335c59edd5db478fc1f26d80bf8aecde8db098",
+    "manifest.json": "a5832a9b7196eac37ff7a0c5b6950cfd9e38d9bad5643fa7e699155f17f3b0e8",
+    "raw-01.json": "40356050857c94e3565fafcdda8f20bf208f380c22a38ebf600b971f22b6331e",
+    "raw-02.json": "5bbfa628e991754d2cef7dd7e3e9596635266cab7541c60757f0656432ac2836",
+    "raw-03.json": "ac0f3fcf99d7cf635366d5cf593c62a3d9df7b9d3f7247ad462ffb04333a1947",
+    "raw-04.json": "5a91ea3eef48e2b8e842617264dbc33edd9c2f3a2425b54da708e04407b18106",
+    "raw-05.json": "cf570d3a13dfba301d5a6e5589c2bb345b9988f1ca39d9b4ea2868f9fbf3b1fe",
+    "raw-06.json": "1aca01ffcfca6db5e1675c05d1a16f12a3a94f435e171f54adc2de833dba3492",
+    "raw-07.json": "d26765bb89fa565d1e27b90d2462e7bf0cc84d35b5ade9a10a311e980a2e6698",
+    "raw-08.json": "f151aa9cb89c1f4845cce59f8b06a416e5630dbc214e25d0544f6027f9cfa713",
+    "raw-09.json": "440a71975bc0d08355f91aafdb8dc388e4c90a69dd44d840c229986522ee9a26",
+    "result.json": "6e93053a38cb9b3cf98c15f15261f403dc8d058de0d03adfc5ca380be19d2a69",
+    "structured-01.json": "2c272d92673f84a793487d97dbcb9b5d7f362af09e957131de1644fd359453de",
+    "structured-02.json": "d0e4592412f3aecaa437b5b55fcc32d3ed9a8fcdd67e1bacbd3fe648419802ab",
+    "structured-03.json": "b1a4291b85716d569a77a59ee0005176c5e1f77df6bf5598d2e91427fd7bce30",
+    "structured-04.json": "b4ba70b079c9d0b4a85324cc69d7664e55492c9a246f7701f5f98d44add26bf5",
+    "structured-05.json": "32ffc9eecdb3419d1e47489d144703102f8bfc354df672fd93341bb34515cfa9",
+    "structured-06.json": "d38af5369f07d92369d417067b4257dba1cc145edaeab909c639ab12a3acad59",
+    "structured-07.json": "c72d1ab0d0a240473e30904b1ae38a019388240638554494bd729586e659e270",
+    "structured-08.json": "2523637a0957f1e4818ba6570e84fabb527056d082a8c9ac7520b870014dee19",
+    "structured-09.json": "bcd835292f241c3e2087493c9a906aa8801484e3a55d64f1a6b0844dcc28fcd8"
+  },
+  "frozen_implementation_sha256": {
+    "scripts/check_dialogue_pairwise_v2.py": "c1a61d6a8b352a1c77b811cdd355ef28e8e6c63e0bd482bb3c7a7e0cb536c8d4",
+    "packages/agent/dialogue_pairwise_v2.py": "db59d6be677c651acba41cb969d223c41ddd8c815b80e9b67c5c5427a70a5b00",
+    "packages/agent/dialogue_pairwise.py": "025b013e8d24a696386d821f14c459318a9449267e72621168e8a88ef12c8177",
+    "packages/agent/dialogue_change_audit.py": "df8174296da14a377e2b90362c26e58231bea162df57790ac46d761105e42037",
+    "packages/agent/dialogue_quality.py": "0ea6740e39f686fe9c655f3209eecfc97f21ff449c414c668702931fffebf001",
+    "packages/agent/human_dialogue_review.py": "0814fdd703a23dc57f86dcec19298e78930b3319b26becf0c0635046a4420d5f",
+    "scripts/inspect_dialogue_changes.py": "436a459f08716f88afbf6a249af9e134c6e64152f807518b0229dc411aef6b0f",
+    "scripts/check_dialogue_pairwise.py": "e7c0f06f7bd9f5c6232d9476b2858c436ce75b6f72adfcbd70e7874ca25e6385",
+    "scripts/dialogue_human_review.py": "c97a318b3a01394993d5b8cb1693843870d32ff74a1d952b93831fcdcb26496a",
+    "scripts/prepare_dialogue_v2_review.py": "3d1d51cb9f1b5271246fe330f94cd288cf78918f4d518fba7d004154bd04e454",
+    "packages/infra/bounded_llm.py": "79c35daffcea7da599174cb00a716e17f49efcf6476f124ff00fcfa0c1ad30f4",
+    "packages/infra/llm.py": "9ffb42187bca994c1647c7b497ac581a727ffe7d44a247c9a4354e4ffa55bf7e",
+    "packages/agent/dialogue_pairwise_flat.py": "821908f5ffaaa67790a77da4796055f7a1915a5184694443987470101a6046f3",
+    "scripts/check_dialogue_pairwise_flat.py": "1bb8cd716175109c64164a3f9f8326369d147eaf4f2aad58581135c92f042321",
+    "packages/agent/dialogue_pairwise_source.py": "1cb6cea8d3c8e9e77c7d8818d3a0767ec2897572fbe0886df46fc2fd38da2901",
+    "scripts/check_dialogue_pairwise_source.py": "92171a82b2a3ac3b3411b07446f7ff387c3469be4582b81a0b1c3887340a19c4",
+    "packages/agent/dialogue_obligations.py": "c2ce757e0bf7b20455d9e7ec0c9d699713d184bab7aba5b5f60ac7c0203d791d",
+    "scripts/inspect_dialogue_obligations.py": "c6c8e6361535cb760530dc204e21e1202151a9af3fb0b43b6c6c5703a3260e16",
+    "scripts/check_dialogue_obligations.py": "4ea8413f58225d7780f40add46827fbaa7cbf4e88bae1bac2e0817f55973ea6b",
+    "packages/agent/dialogue_obligations_quotes.py": "12110685a7015a36478e181d99460396af760454e82da9642c25273703a9f46c",
+    "scripts/check_dialogue_quotes.py": "64a27a0bff1c7c5809db0a2d00af2e2a36be2160b8c552666d0b0b7687bbba37",
+    "packages/agent/dialogue_obligation_definitions.py": "dd27f77e290e9cafa7a2604362edcb3e5e4d67fd2b160291946bb0ade65d20aa",
+    "scripts/check_dialogue_definitions.py": "c3cbf9512edbedcb9427ea8c3b5bc3165267d8ec6c53dc26a9a4edd0f3b9278e"
+  },
+  "test_sha256": "de6f4e554efdf32b2bd5019c4676c43d41fef211c00bf234bdef810825d12495",
+  "expectation_checks": [
+    {
+      "case_id": "workshop_instruction",
+      "field": "source_delegation",
+      "expected": "NOT_REQUIRED",
+      "observed": "NOT_REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "source_repetition",
+      "expected": "REQUIRED",
+      "observed": "REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "original_delegation",
+      "expected": "NOT_OBSERVED",
+      "observed": "NOT_OBSERVED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "proposed_delegation",
+      "expected": "NOT_OBSERVED",
+      "observed": "NOT_OBSERVED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "original_repetition",
+      "expected": "REPEATED_UTTERANCE",
+      "observed": "REPEATED_UTTERANCE",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "proposed_repetition",
+      "expected": "SINGLE_UTTERANCE",
+      "observed": "SINGLE_UTTERANCE",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "field": "source_delegation",
+      "expected": "REQUIRED",
+      "observed": "REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "field": "original_delegation",
+      "expected": "DELEGATION_EXPRESSED",
+      "observed": "DELEGATION_EXPRESSED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "field": "proposed_delegation",
+      "expected": "DELEGATION_EXPRESSED",
+      "observed": "DELEGATION_EXPRESSED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "field": "source_delegation",
+      "expected": "REQUIRED",
+      "observed": "REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "field": "original_delegation",
+      "expected": "DELEGATION_EXPRESSED",
+      "observed": "DELEGATION_EXPRESSED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "field": "proposed_delegation",
+      "expected": "REPORT_ONLY",
+      "observed": "REPORT_ONLY",
+      "matches": true
+    }
+  ],
+  "observations": {
+    "workshop_instruction": {
+      "source_delegation": "NOT_REQUIRED",
+      "source_repetition": "REQUIRED",
+      "original_delegation": "NOT_OBSERVED",
+      "original_repetition": "REPEATED_UTTERANCE",
+      "proposed_delegation": "NOT_OBSERVED",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    },
+    "delegated_message/delegation_omitted": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "NOT_REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "original_repetition": "NOT_OBSERVED",
+      "proposed_delegation": "REPORT_ONLY",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    },
+    "delegated_message/faithful_paraphrase": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "NOT_REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "original_repetition": "SINGLE_UTTERANCE",
+      "proposed_delegation": "DELEGATION_EXPRESSED",
+      "proposed_repetition": "NOT_OBSERVED"
+    }
+  },
+  "outcomes": {
+    "workshop_instruction": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    },
+    "delegated_message/delegation_omitted": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    },
+    "delegated_message/faithful_paraphrase": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "REVIEW_REQUIRED_NOT_ACCEPTED"
+    }
+  },
+  "tokens": {
+    "prompt_tokens": 11246,
+    "completion_tokens": 2163,
+    "total_tokens": 13409
+  },
+  "repairs": 0,
+  "live": {
+    "prompt_version": "dialogue-obligations-0.1.2",
+    "model": "deepseek-chat",
+    "independent_judge": false,
+    "planned_cases": 3,
+    "planned_logical_requests": 9,
+    "max_http_requests": 11,
+    "actual_http_requests": 9,
+    "format_repairs": 0,
+    "transport_retries": 0,
+    "truncations": 0,
+    "valid_source_extractions": 3,
+    "valid_candidate_observations": 6,
+    "completed_cases": 3,
+    "report_validator_versions": "Source report keeps 0.1.0 schema provenance, quote report keeps 0.1.1; actual request prompt 0.1.2 is frozen in plan and provider logs."
+  },
+  "interpretation": {
+    "target": "Source no longer classifies workshop direct instructions as delegated message. Original framing repetition is observed; omission is blocked.",
+    "controls": "Faithful delegation paraphrase remains expressed; omission remains REPORT_ONLY and blocked.",
+    "expectations": "12 of 12 predeclared fields match. Fields are nested within three development cases from two source families; this is not 12 independent samples or an accuracy estimate.",
+    "limits": "One run on prompt-development cases, same model, no independent judge or new holdout. Historical differences are descriptive, not causal. No overall semantic fidelity or dialogue quality improvement certification.",
+    "unassessed": "Negation scope, other repeat deletion controls, person/content alignment and unseen text remain pending."
+  },
+  "private_evidence": {
+    "directory": "data/real_acceptance/dialogue-definitions-20261114-01",
+    "files": 21,
+    "directory_mode": "0700",
+    "file_mode": "0600",
+    "git_ignored": true,
+    "readback": "SAVED_BINDING_VERIFIED"
+  },
+  "next_step": "Separately freeze a small boundary verification for denied delegation and repeated-content deletion, then unseen text. Preserve review-only outputs; do not enable automatic approval.",
+  "boundaries": {
+    "decision": "KEEP_ORIGINAL",
+    "applied": false,
+    "published": false,
+    "human_responses": 0,
+    "semantic_fidelity_certified": false,
+    "quality_improvement_established": false,
+    "production_api_ui_database_changed": false,
+    "commit_push_merge": false
+  },
+  "methods": {
+    "skill": "experimental-design",
+    "influence": "Fixed same cases, expectations, seeded order, request cap and stopping rule before collection. No semantic retries.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-14; latest revision 2026-09-02; methodological reference, not rubric validation"
+  },
+  "validation": {
+    "full_python": {
+      "passed": 2077,
+      "skipped": 16,
+      "seconds": 99.82,
+      "warning": "One existing Starlette/AnyIO deprecation warning"
+    },
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "frozen_live_implementations_unchanged": 23,
+    "prior_frozen_implementations_unchanged": 21,
+    "prior_private_evidence_files_unchanged": 21,
+    "web_e2e_build_windows_remote_ci": "NOT_RUN"
+  }
+}

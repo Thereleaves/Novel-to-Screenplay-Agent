@@ -6,6 +6,612 @@
 
 # 0. Metadata
 
+2026-11-15 最新：44afe39的CI报错来自提交前清理冻结脚本EOF空行，导致严格哈希校验阻挡。
+已恢复两脚本原始字节、增加精确Git属性例外及28项完整性测试；不更新旧证据、不跳过校验。
+最终Python2181通过/16跳过，Ruff及只读真实诊断验证通过；远端CI须等待修复提交检查，不自动合并。
+记录：notes/reviews/A_CI_FROZEN_BYTES_FIX_2026-11-15.json；无模型调用、无质量改判。
+
+2026-11-15 最新：提交候选256项变更已在独立清单快照验证，不依赖被忽略的私有验收文件。
+全新npm ci及构建通过，Python2153/16skip、Web478、浏览器19、依赖兼容2通过，审计0已知告警。
+显式路径/哈希清单和PR范围：A_SUBMISSION_MANIFEST_2026-11-15.json、A_SUBMISSION_READINESS_2026-11-15.json。
+本轮仅新增准备记录/交接更新；未暂存/提交/推送/合并，未做远端CI/Windows/内容签收。
+
+2026-11-15 最新：开发依赖8项中风险告警清除，当前npm audit为0项已知告警，非完整安全保证。
+Vitest补丁升至4.1.12；typescript-estree单链minimatch覆盖11.0.1，保留其他版本，新增2项兼容测试和CI入口。
+CI审计门槛收紧到moderate；前端478、浏览器19、兼容2项通过，lint/build/OpenAPI无漂移/diffcheck通过。
+npm ci仅dry-run；Python全量沿用上一轮，未跑远端CI/Windows；没有真实模型调用、提交、推送或合并。
+历史内容缺陷未改判；维护说明和结果见A_DEPENDENCY_SECURITY_RESULT_2026-11-15.json。
+
+2026-11-14 最新：真实候选+单场诊断自动Chromium联合验收已通过（见A_CHAPTER_DIAGNOSTIC_BROWSER_RESULT）。
+本轮提交前全量回归：Python2153通过16跳过；Web478通过；浏览器常规11、跨章7、提案确认1通过。
+补齐npm run e2e:decision及CI独立步骤；Ruff/lint/build/compileall/pip check/OpenAPI无漂移/diffcheck通过。
+npm audit高风险门槛通过，但仍报告8项中风险开发依赖链问题；未自动force修复，未改变依赖锁文件。
+本地Node25.9.0与CI Node24不同，远端CI及Windows未验证；本轮无真实模型调用、无提交/推送/合并。
+历史FAIL_HEADING_SETTING和单场诊断待复核保留，技术回归不是质量签收。
+记录：notes/reviews/A_PRE_SUBMISSION_REGRESSION_2026-11-14.json；后续单独评估依赖修复并整理提交范围。
+
+2026-11-14 最新：真实单候选诊断只读导出与工作台本地读取已接通，不伪装原改稿比较。
+新增 export_chapter_diagnostic.py，核对公共索引/证据/实现哈希、原始响应与报告，再针对当前只读DB重建绑定；默认不写。
+独立HTML展示中文状态、原文要求、候选观察与引文，原始记录折叠；明确实际调用0.1.2与旧校验结构版本区别。
+真实导出 data/real_acceptance/chapter-diagnostic-view-20261114-02/{review.html,review.json,receipt.json}；01为初始预览，非最终验收件。
+工作台识别独立单候选类型，额外核对原文场景ID、实际line_id/speaker_id；浏览器仍不认证文件或原文规则。
+本轮模型调用0，旧真实证据和DB未改；结果保持待复核，历史FAIL_HEADING_SETTING不改判，无批准/应用/发布入口。
+Python2153通过16skip（112.10s）；导出器9项专项及最终HTML调整重测通过；Web478通过，工作台2E2E通过。
+build/lint/Ruff/diffcheck通过；Chromium390/1280展开详情均不溢出、0操作按钮；已知依赖和包体积警告保留。
+E2E使用合成Provider和真实HTTP/SQLite，验证匹配/说话人不符/不上传；尚未在运行中的真实候选页面做人工联合验收。
+下一步完成真实候选页面的只读联合验收及待提交变更整理，不追加模型调用或自动扩大场景范围。
+记录 notes/reviews/A_CHAPTER_DIAGNOSTIC_VIEW_RESULT_2026-11-14.json；未提交/推送/合并，未做Windows/远端CI。
+
+2026-11-14 最新：限定单场同源诊断CLI完成真实链路验收，结果待复核、未批准。
+新增 diagnose_chapter_obligations.py；默认离线无写，显式execute才创建私有新目录并调用模型；目录不可复用。
+预算固定2HTTP尝试（含修复）、每次40000输入字符/4096输出token、无传输重试；不是货币费用保证。
+执行前冻结manifest；原始结构化响应先留痕，最终result内嵌完整报告；失败/取消不保留已接受报告。
+按预先记录方案仅调用context-v03第1场：2逻辑请求完成、2HTTP额度耗尽，无其他场景或新目录重试。
+模型标签：原文两项NOT_REQUIRED；候选受托NOT_OBSERVED、重复SINGLE_UTTERANCE；结果REVIEW_REQUIRED_NOT_ACCEPTED。
+来源/精确引文/当前候选绑定和零调用读回重建通过；这不证明标签语义正确，也不证明整场保真或台词质量。
+历史FAIL_HEADING_SETTING不变；数据库哈希不变，5个私有文件600/目录700，代码/证据哈希均核验。
+11项CLI测试覆盖dry-run、成功、失败/无效引用/修复耗额/取消、私有目录及预检阻挡；本轮无前端/API变更。
+下一步单独展示这个已绑定的单候选诊断，不冒充原改稿比较；同源浏览器报告连接仍未完成。
+方案/记录 A_CHAPTER_OBLIGATION_CLI_SMOKE_PLAN_2026-11-14.json、A_CHAPTER_OBLIGATION_CLI_SMOKE_RESULT_2026-11-14.json。
+全量Python2144通过、16跳过（103.21s），Ruff/diffcheck通过；1条依赖弃用警告保留；本轮未跑Web/Windows/远端CI。
+未提交/推送/合并。
+
+2026-11-14 最新：单场同源隔离诊断执行内核与只读重建校验已完成合成响应验收。
+新增 chapter_obligation_diagnostic.py；调用方传限额Provider及重开存储loader，内核不构造在线客户端、不写DB。
+每场最多2逻辑请求：原文要求和匿名候选观察分开上下文；不接聊天历史、不发送两侧内容到同一请求。
+调用前后及最终返回前重建当前绑定；过期版本、无效来源/引文、Provider错误或取消停止，不重试、不返回部分成功。
+校验前结构化响应可交给persist回调供失败审计，回调记录不代表已接受报告；HTTP修复/费用上限由调用方控制。
+输出只描述一个已保存候选，复用旧阻挡矩阵但不伪装原改稿比较；KEEP_ORIGINAL，不批准、不应用、不发布。
+17项专项测试通过；原文/候选请求隔离、DB不变、四个版本失效时点、篡改/无台词/取消等均覆盖。
+真实模型调用0；历史4案例报告及6场同源inputs只读重建仍通过（5输入/1无台词），历史内容问题不改判。
+尚未接真实调用CLI、冻结预算或同源review.json；下一步补这些边界后再做限定单场真实验证。
+记录 notes/reviews/A_CHAPTER_OBLIGATION_RUNNER_RESULT_2026-11-14.json；无提交/推送/合并。
+全量Python2133通过、16跳过（103.88s），Ruff/diffcheck通过；1条依赖弃用警告保留。本轮无Web/Windows/远端CI。
+
+2026-11-14 最新：保存候选的同源诊断输入准备与重建校验已实现，尚未执行同源诊断。
+新增 chapter_obligation_binding.py 与 prepare_chapter_obligations.py；只读DB、默认不写，显式导出私有inputs.json。
+绑定版本、完整候选、结构/原文片段哈希及各场完整原文、人物上下文、规则、台词；两种场景ID显式映射。
+发现旧评分适配器会因无台词场景拒绝整份输入：新准备器单独将无台词场景标为NOT_APPLICABLE_NO_DIALOGUE，不更改旧评分逻辑。
+真实历史context-v03候选6场：5场准备、1场无台词；导出后重开DB重建校验通过，DB哈希未变，输出700/600。
+历史FAIL_HEADING_SETTING不变：本轮不是内容复审，不把“输入绑定通过”写成台词或剧本验收通过。
+16项专项测试覆盖篡改后重算hash、来源/人物/规则/台词/映射、过期版本、并发变更、空台词、私有输出及无DB修改。
+旧只读报告4案例仍VERIFIED_NO_WRITE；本轮模型调用0，无前端/API/发布门禁改动，无提交/推送/合并。
+下一步隔离执行器消费这些输入，接受诊断前重新读取候选验证绑定；inputs.json尚不能作为review.json导入工作台。
+记录 notes/reviews/A_CHAPTER_OBLIGATION_BINDING_RESULT_2026-11-14.json。
+全量Python2116通过、16跳过（97.95s），Ruff/diffcheck通过；1条依赖弃用警告保留。本轮未跑Web/Windows/远端CI。
+
+2026-11-14 最新：实验候选工作台新增离线诊断 JSON 本地读取入口（DialogueReviewImport）。
+只在浏览器内存读取 <=2 MB 文件，不上传/持久化/调用模型；不新增 API，不影响质量状态和发布门禁。
+逐案例核对运行/产物/场景身份及完整台词的顺序、匿名说话人和精确文本；不匹配明确隔离。
+这是内容/身份对照，不是密码学认证，不核验原文、改编规则或人物实际身份；文件自述始终标为未认证。
+现有独立诊断样例通常不匹配普通工作台运行，不能直接当其结论。正式同源诊断生成/服务端绑定尚未接入。
+切换候选或运行清空报告；延迟文件读取丢弃；文本转义显示，无外部链接或批准/应用入口。
+前端473测试通过（新增16项），工作台真实HTTP/SQLite配合合成Provider的2项E2E通过，lint/build/diffcheck通过。
+E2E验证本地导入不新增请求或Provider调用；本轮真实模型调用0。依赖jsdom、构建buffer/包体积警告保留。
+旧27来源文件及摘要再次只读校验通过；本轮未重跑全Python、Windows或远端CI；未提交/推送/合并。
+下一步应建立真实候选到诊断输入的显式同源映射，再考虑展示可信关联；不要把当前本地导入升级为发布依据。
+记录 notes/reviews/A_DIALOGUE_WORKBENCH_IMPORT_RESULT_2026-11-14.json。
+
+2026-11-14 最新：离线台词只读复核报告已实现（scripts/export_dialogue_review.py），不等同于正式前端接入。
+默认只核验、不写文件；显式 --export-dir 才创建新的私有目录。核验27个来源文件哈希、实现版本并重建摘要。
+页面展示4对已保存案例的原文要求、候选台词、理由、精确引文/位置和输入身份；不完整提取明确标记未完成。
+没有批准/应用/发布入口，本轮模型调用0；KEEP_ORIGINAL，仍只覆盖受托传话和叙事性重复，不认证完整质量。
+导出 data/real_acceptance/dialogue-review-view-20261114-02/review.html；01为窄屏修复前预览，保留但不作为最终验收件。
+10项专项测试通过，Chromium 390/1280宽度展开全部详情后无横向溢出、无页面错误、0操作按钮。
+全量Python2100通过、16跳过；Ruff/diffcheck通过；保留1条依赖弃用警告。未跑完整Web/E2E/build/Windows/远端CI。
+输入27文件冻结校验、输出回执和700/600权限检查通过；无提交/推送/合并。
+下一步将只读诊断与候选工作台建立显式来源链接；仍不接自动批准，不把诊断通过写成质量提升。
+记录 notes/reviews/A_DIALOGUE_READONLY_REVIEW_RESULT_2026-11-14.json。
+
+2026-11-14 最新：0.1.2新增措辞验证完成，4对/2源家族/12真实请求，12精确字段及8结果状态预期全部吻合。
+资料室传话与站台重复的保意改写未误阻挡；仅转述/删除第二遍的破坏性改稿均BLOCKED；原稿均保持待复核。
+实际12HTTP/17980报告token，0repair/截断/传输重试，全部来源/引文绑定有效；不使用剩余预算追加调用。
+仍为Agent编写开发材料、同模型单轮，不是独立留出/质量提升或人物内容对应的语义认证；旧边界5/6差异保留。
+新check_dialogue_newtext.py纯函数构造输入，不向模型发送作者标签；0.1.2提示词和已有证据均未改。
+新27私有文件700/600、只读回放通过；上轮15私有文件未变，fixture文件保持创建时内容，实测状态以本记录为准。
+下一步转向候选只读复核报告的接入，先做本地证据绑定与可视化读回，不改变正式发布/自动应用规则，不继续反复刷例句。
+KEEP_ORIGINAL，无正式API/UI/数据库变更，无提交推送合并；实验设计技能用于预先区分精确标签、可接受替代与阻挡结果。
+记录notes/reviews/A_DIALOGUE_NEWTEXT_LIVE_RESULT_2026-11-14.json；尚未完成只读报告接入。
+全量Python2090通过、16跳过（97.58s），Ruff/diffcheck通过；Web/E2E/build/Windows/远端CI本轮未跑。
+
+2026-11-14 最新：0.1.2否定受托/重复删除边界实测完成，两破坏性改稿均BLOCKED、原稿均未误阻挡。
+固定2案例6逻辑请求/8HTTP上限，实际6请求8830报告token；0repair/截断/传输重试，6提取引用绑定均有效。
+否定受托正确识别DELEGATION_DENIED；重复原稿定位occurrence 0/1，删去第二遍后被阻挡。
+精确字段预期5/6吻合：删重复候选预期SINGLE_UTTERANCE、实际NOT_OBSERVED；保持原始差异，不追改方案或判成全通过。
+结果状态预期4/4吻合，仍只是开发案例一次同模型诊断，不是整体语义/质量认证，不自动批准。
+新增dialogue_obligation_new_texts_v0.1.json：资料室传话/站台重复2源家族、6版本，离线结构与隔离通过，真实调用0。
+下一步冻结新文本小样验证，先沿用提示词，不因单个枚举差异立即调整；新方案需提前区分标签一致性与阻挡结果。
+新15私有文件700/600、读回通过，旧21私有文件未变。全Python2082通过16skip（101.05s），Ruff/diffcheck通过。
+本轮无Web/E2E/build/Windows/远端CI，无正式API/UI/数据库改动、无commit/push/merge。
+记录notes/reviews/A_DIALOGUE_BOUNDARIES_LIVE_RESULT_2026-11-14.json；实验设计技能用于冻结预算和预期，方法来源见方案。
+
+2026-11-14 最新：统一定义提示词0.1.2完成同组3案例9次真实请求，12项预声明字段预期全部吻合。
+实际9HTTP/13409报告token，0格式修正/截断/传输重试；3原文提取与6候选观察引用绑定全通过。
+workshop原文不再将直接操作指令判为受托；原稿前后铺垫判为重复，删除铺垫的改稿判单次并阻挡。
+忠实转告改写仍识别明确受托，委托省略仍识别仅转述并阻挡；原稿均未误阻挡，但保持REVIEW_REQUIRED_NOT_ACCEPTED。
+这是已用于提示词开发的3案例/2源家族单次结果，不是12个独立样本，不证明泛化、稳定性或相对旧版因果提升。
+新增check_dialogue_definitions.py使用0.1.2两侧提示词；保留旧校验器版本作为schema来源，执行版本记录在manifest/调用日志。
+新21私有证据文件700/600、只读回放通过；旧0.1.1的21证据与21冻结实现未改，本轮未追加余额调用。
+下一步验证此前未纳入本轮的否定受托范围和重复删除边界，再做小量新文本检查；暂不接正式裁判或自动发布。
+始终KEEP_ORIGINAL，无正式API/UI/数据库变更，无提交推送合并；实验设计技能用于固定案例/预期/预算，方法引用已记入方案。
+记录notes/reviews/A_DIALOGUE_DEFINITIONS_LIVE_RESULT_2026-11-14.json；不将字段吻合写成整体台词质量认证。
+全量Python2077通过、16跳过（99.82s）；Ruff/diffcheck通过。Web/E2E/build/Windows/远端CI本轮未运行。
+
+2026-11-14 最新：引文出现序号协议0.1.1完成3案例9次真实请求，绑定全通过，语义验收未通过。
+固定11HTTP上限，实际9调用11030报告token，0repair/截断/传输重试；3原文提取+6候选观察全部绑定有效。
+忠实转告改写识别为DELEGATION_EXPRESSED，委托省略识别REPORT_ONLY并阻挡；两版本共享原文，不算独立样本。
+workshop候选两版均正确识别直接指令而非受托传话，但source误判REQUIRED，original漏识别前后重复铺垫，原稿被误阻挡。
+12项预声明字段预期中10吻合/2不吻合，不报告为独立准确率；source同提示词上轮NOT_REQUIRED、本轮REQUIRED，仍不稳定。
+本轮21私有文件700/600、只读回放通过，21冻结实现未改；旧7证据/19冻结实现未改，无追加预算调用。
+另新增0.1.2离线提示词模块dialogue_obligation_definitions.py，两侧共享传话/重复定义，保留原文候选隔离；尚无真实调用。
+下一步单独冻结小样验证source直接指令分类和original框架重复识别，未通过前不扩样、不接自动批准。
+全Python2069通过16skip（104.46s，新增0.1.2模块前）；其后含3新定义测试的定向73通过（1.74s）。
+Ruff/diffcheck通过；Web/E2E/build/Windows/远端CI未跑。KEEP_ORIGINAL，无正式API/UI/数据库变更或提交推送合并。
+记录notes/reviews/A_DIALOGUE_QUOTES_LIVE_RESULT_2026-11-14.json；0.1.1完成是工程绑定完成，不是语义质量认证。
+
+2026-11-14 最新进展：隔离协议0.1.0真实验证已执行并在第2请求失败停止，不是token上限。
+冻结5案例/15逻辑请求/17HTTP上限；实际2HTTP、2495报告token，0格式修复/截断/传输重试。
+仅workshop_instruction原文义务提取通过，原稿观察因OBLIGATION_CANDIDATE_SPAN_INVALID被拒；0完整案例。
+模型引文存在但字符偏移错误；Agent另发现其把直接操作指令当作受托传话，候选隔离不能保证语义正确。
+7个私有证据文件已保留并只读验证，19项执行前冻结实现未改；未使用剩余额度继续调用。
+新增独立0.1.1离线适配器dialogue_obligations_quotes.py：模型给出精确引文和出现序号，由程序定位；
+不模糊匹配、不改分类、重复必须独立不重叠，并明确直接操作指令不等于代为传话。
+0.1.1尚未实测，不将旧失败响应自动修复后充当新通过；继续KEEP_ORIGINAL，不发布或认证语义/质量改善。
+下一步冻结0.1.1独立小样验证方案，优先验证定位协议和直接指令分类，再考虑其余开发对照。
+本轮无正式API/UI/数据库改动、无提交推送合并。详见A_DIALOGUE_OBLIGATIONS_LIVE_RESULT_2026-11-14.json。
+最新全量Python：2064通过、16跳过（95.62s）；Ruff/diffcheck通过。Web/E2E/build/Windows/远端CI未重跑。
+
+2026-11-14 当前：独立原文义务/候选观察协议已完成离线工程验收，真实模型验证尚未执行。
+新增dialogue_obligations.py：源请求只读原文S库/规则/范围，两个候选请求分别只读本版台词/范围，
+行/人物ID映射L/P局部编号；不发原文、角色背景、规则、另一版、源义务或旧评分给候选观察器。
+受托表达/仅转述/否定受托/未观察到/不确定分开，重复需两个不重叠实际位置；Unicode精确引文校验。
+对照源要求和候选观察单独生成BLOCKED/REVIEW，不回写原判断；节选缺失不直接算整场遗漏。
+即使观察到支持也不认证人物/受话人/传话内容对应，始终KEEP_ORIGINAL、未认证语义或质量提升。
+observe_pair三独立请求编排已用合成Provider测试，先验pair绑定、逐步检查、失败即停并保留原始响应。
+inspect_dialogue_obligations.py默认0调用0写入，无execute；7开发版本预检最大2277字符（含schema）。
+include-saved只读核验旧45文件并逐项重现21响应：20有效/1workshop重复FAIL但遗漏PASS矛盾，反向仍未执行。
+旧共同上下文意见未冒充独立观察；本轮新模型调用0、真人0、不催整套评分表、无正式库/API/UI修改或提交推送合并。
+旧317证据/14前序报告/17冻结实现hash未变。新50/相关226通过；全Python2044通过/16skip（99.61s）。
+全仓Ruff/diffcheck通过；Web/E2E/build/Windows/远端CI未跑；记录A_DIALOGUE_OBLIGATIONS_OFFLINE_RESULT_2026-11-14.json。
+下一步另冻小规模真实验证方案/预算，检验隔离是否减少委托脑补、保意换词误报和重复删除漏判，不用旧余额刷结果。
+独立提取的关系分类与claim仍可能错；后续还须核对人物和传话内容对应，不能把工程隔离/位置正确当语义通过。
+
+2026-11-13 当前：原文编号裁判0.2.2已实现，21真实响应来源绑定通过；第21项语义/硬约束矛盾被拒，未完成整轮验收。
+新增dialogue_pairwise_source.py/check_dialogue_pairwise_source.py：程序按句末/换行/240代码点完整分段，
+S编号+精确偏移+hash可重建原文，保留JSON包装/转义/空白/重复；候选A/B证据分域，不让模型自由抄原文。
+ID仅证明来源，不认证结论；解析后继续原有严格检查，不替换原判。旧0.1/0.2/0.2.1及失败未改。
+固定11对22项/24HTTP上限，实际21请求126832报告token，0repair/截断/传输重试；20有效报告/10完整镜像对。
+workshop_instruction的proposed-first判narrative_repetition=FAIL却no_missing_dialogue=PASS，
+SEMANTIC_CONSTRAINT_CONTRADICTION拦截；第22反向未执行，无余额续刷或自动补判。
+7开发版本双向均完成：4保意版无硬约束误报；3破坏版中2版目标双向FAIL，delegation_omitted仍PASS/FAIL分歧。
+quoted_reminder两方向判委托保留但理由仅证明转述，Agent异议独立记录不追改模型；历史锚点本轮识别“的”和逗号。
+雨中重试两次偏好改稿不等于采用；保持KEEP_ORIGINAL，独立裁判/真人签收/质量改善仍未认证。
+新data/real_acceptance/dialogue-pairwise-source-20261113-01共45文件，700/600、gitignored、全hash与读回通过。
+旧272证据/14前序报告/15冻结实现hash未变；新代码执行前冻结且未改，无正式库/API/UI变更、无提交推送合并。
+新34/重点176通过，全Python1994通过/16skip（94.06s），Ruff/diffcheck通过；Web/E2E/build/Windows/远端CI未跑。
+计划/结果A_DIALOGUE_PAIRWISE_SOURCE_{PLAN,RESULT}_2026-11-13.json。实验设计技能固定对照/预算/停止规则并已引用。
+下一步：区分原文要求的委托关系与候选本身保留的关系，禁止拿原文补足候选删去的含义；允许忠实换词。
+另立版本先离线测试结构化关系与显式冲突，不自动修正结论；新预算另冻，不重跑本轮或催组三人填完整表。
+
+2026-11-12 当前：浅层裁判0.2.1已实现，首个真实JSON/模式有效，但候选台词冒充原文引文被拒，仍未完成验收。
+新增dialogue_pairwise_flat.py/check_dialogue_pairwise_flat.py：14检查行+2语言行+共享引文ID，合成JSON深度7→4；
+无损展开复用原0.2源/台词引用与自洽校验，不补括号、不补结论、不替换错误引文。旧实现hash保持不变。
+固定同11对22项、24HTTP上限；真实仅1HTTP/4854报告token，0repair/0截断/0传输重试，failure即停。
+delegated_message/faithful_paraphrase的proposed-first中，A的source_quotes填成候选‘我妈托我告诉你的…’，
+该句不在共同原文，触发SEMANTIC_SOURCE_CITATION_MISMATCH。0有效最终报告/0完整镜像对，不算语义通过。
+合法JSON这一次观测也不能宣称整轮格式稳定；21方向尚未执行，不填PASS或FAIL、不用余额追加。
+新证据data/real_acceptance/dialogue-pairwise-flat-20261112-01共5文件，700/600、gitignored、hash只读重建通过。
+旧267证据（包含前轮7失败文件）与14前序报告未变，未改正式库/API/UI、未应用发布、未提交推送合并。
+新37单测/重点142通过；最终全Python1960通过/16skip（124.18s），全仓Ruff/diffcheck通过。
+计划/结果A_DIALOGUE_PAIRWISE_FLAT_{PLAN,RESULT}_2026-11-12.json；Web/E2E/build/Windows/远端CI未跑。
+下一步：程序给原文精确片段分配S类编号，让模型选ID，与A/B候选证据分域；先离线检查来源/完整性，另冻真实预算。
+编号只防来源错引，不认证所引片段支持结论。无需组三人重做整表；实验设计技能固定对照和停止条件，引用已记录。
+
+2026-11-11 当前：新diff+语义子项裁判0.2已实现并执行一次有界诊断，因JSON格式失败停止，尚未完成模型验收。
+新packages/agent/dialogue_pairwise_v2.py与scripts/check_dialogue_pairwise_v2.py不修改旧0.1/逐字层。
+同ID diff按本次A/B重新映射，不传作者标签/来源/旧评分；委托与叙事重复分别给原文/台词引文及结论。
+显式子项FAIL/UNCERTAIN与对应硬约束矛盾即拒绝，语义与语言分开；这些工程检查不是自由文本语义认证。
+固定2来源7开发版本+4旧真实提案，22逻辑项/24HTTP上限；只有既有deepseek-chat，无独立裁判配置。
+真实3HTTP（1repair）、15996报告tokens、无截断/传输重试；1有效单方向、0完整镜像对，第2任务即停。
+失败是delegated_message/faithful_paraphrase的original-first；JSON漏闭合且偏好字段错层级，repair内容原样重复。
+finish_reason均stop，不是token上限；只在内存探查，未补写/采用错误JSON。第一方向两版约束PASS、语言偏好原稿。
+不得把这1意见写成7版本通过；3破坏版及4真实提案本轮尚未调用。保持KEEP_ORIGINAL、无人类签收/自动采用。
+新证据data/real_acceptance/dialogue-pairwise-v2-20261111-01共7文件，700/600、gitignored，部分结果只读重建通过。
+旧260证据及14前序报告hash不变，旧实现hash不变；未提交推送合并，不改正式API/UI或正式数据库。
+新33单测、重点105通过、全Python1923通过/16skip（94.24s），全仓Ruff/diffcheck通过。
+方案A_DIALOGUE_PAIRWISE_V2_PLAN_2026-11-11.json；结果A_DIALOGUE_PAIRWISE_V2_RESULT_2026-11-11.json。
+下一步优先减少输出嵌套并提高格式稳定性，先离线协议测试，再另冻预算做新一次验证；不能接着刷本轮。
+不用催组三人重填完整表；实验设计技能用于固定对照、相关单位与失败停止，引用已写计划/报告。
+
+2026-11-11 最新：逐字差异/显式语义观察点离线层已验收，新增Provider调用0，未改上一轮模型结果。
+新增dialogue_change_audit.py及inspect_dialogue_changes.py：同ID逐字增删、Unicode代码点左闭右开偏移、
+标点/空白/字词变化分开、精确重建原稿与候选。旧pairwise实现/提示词/hash均保持原样。
+默认0调用0写入；include-saved先校验旧39文件与汇总/结构响应；execute只写新私有JSON/静态HTML，
+verify-dir离线重建。正式API/UI组件未接此层；独立inspection.html为组织者审计页，不是盲评包。
+历史锚点明确增“的”和逗号，两个Agent显式定位的“只加逗号”断言均与字面差异冲突；不改原PASS。
+workshop_instruction与quoted_reminder的绑定原句锚点1→0，列出今日重复/母亲委托转告复查问题。
+观察点/断言是Agent明确登记，非自动语义识别；变词不判FAIL、命中不判PASS，无观察点为NOT_CONFIGURED。
+新增两来源七版本开发对照：4作者预期保意、3预期破坏，含忠实换词和关键词在否定内的反例。
+本轮语义模型验证NOT_RUN；离线测试通过不代表模型正确识别七版本，也不是新留出或真人签收。
+data/real_acceptance/dialogue-change-audit-20261111-01含audit.json/inspection.html，均已读回一致。
+真实Chromium16案例/36行对及全部增删标记精确匹配、桌面/390窄屏通过、外网0/JS错误0，无脚本表单。
+浏览器证据独立dialogue-change-audit-browser-20261111-01，Agent查看两截图；没有Windows验收。
+旧255冻结文件（前216+pairwise39）hash不变，新目录700/文件600且gitignored。
+Python1890通过/16skip，重点72，新44；Ruff/lint/diffcheck通过。应用E2E/build/全Web单测/远端CI本轮未跑。
+设计A_DIALOGUE_CHANGE_AUDIT_PLAN_2026-11-11.json；结果A_DIALOGUE_CHANGE_AUDIT_RESULT_2026-11-11.json。
+实验设计技能用于并列正反对照及限制样本解释，方法出处已写入记录。KEEP_ORIGINAL、未提交推送合并。
+下一步再以独立新版本让裁判读取确定的字面diff并分别核对语义义务；先冻结协议和预算，不能改旧报告或刷分。
+独立裁判仍需明确配置，不因缺配置重启整套三人评分收件；新七版本尚待未来有界模型验证。
+
+2026-11-11 最新（优先于下方人工收件计划）：按用户确认改为行为测试 + 换位成对比较 + 少量抽查。
+完整七组三席位评分不再是开发前提；旧包/旧真实回执原样保留，本轮真人答卷仍为0，不催收完整表。
+新增dialogue_pairwise.py及check_dialogue_pairwise.py：五项约束与语言偏好分字段，不打总分；
+AB/BA独立上下文、来源映射私有、引用/全行覆盖/输入与量表绑定；机械检查ID/说话人/顺序，
+语义NOT_CERTIFIED。默认0调用0写入，verify-dir离线重建；错误即停，不覆盖目录或自动发布。
+separate需LLM_JUDGE_API_KEY/BASE_URL/MODEL三项，未配置不静默fallback；当前仅DeepSeek。
+本轮显式同模型诊断：固定9对/18调用，18/20HTTP，81730报告token，0repair/截断/传输重试；
+按冻结日程完成，不续剩余额度。3旧控制目标3/3检出、2新自编控制2/2，均要求两个方向FAIL；
+正常版0误报/0不确定，但新seal_condition两项非目标约束换位不一致，不能称全判断准确。
+四组真实提案：rain_retry两次偏好改稿、全约束PASS；workshop_instruction偏好原稿但
+关键对白/规则判断FAIL与PASS不一致；quoted_reminder与历史锚点偏好换位不一致。
+Agent读理由还发现转告稿不再明确“母亲委托转告”、历史锚点新增“的”和逗号却被说成只加逗号。
+这些异议独立记录，不回写原模型意见或假装真人签收；有两个一致PASS也不能证明含义完全保留。
+后续短问队列3定向+1固定随机清晰组（本轮仅生成，未分发或代答）；KEEP_ORIGINAL，未认证改善。
+新data/real_acceptance/dialogue-pairwise-20261111-01有39冻结私有文件，700/600、gitignored；
+旧216文件（177生成导出+13新版包+20合成浏览器证据+3旧ZIP+3真实回执）hash不变。
+报告notes/reviews/A_DIALOGUE_PAIRWISE_RESULT_2026-11-11.json；冻结设计A_DIALOGUE_PAIRWISE_PLAN_2026-11-11.json。
+Python1846通过/16skip，重点157，新28；Web457/36文件，Ruff/lint/diffcheck通过；只读重建通过。
+未commit/push/merge；Windows/远端CI/E2E/build本轮未重跑，不继承旧结论。
+下一步补可审计的逐字差异和受托转告/叙事性重复最小对照；新版本另冻计划，不能重称已看样例为新留出。
+有明确独立裁判配置后再作有界交叉比较，不因缺裁判配置而催组员重做完整评分表。
+
+2026-11-11 最新：v0.2量表三席位七组人工评阅材料已生成并工程验收，本轮真人回执仍为0。
+三组新真实措辞提案、一组历史锚点、三组合成对照全部纳入，每人评价全部7组两版；
+固定seed20261111，隐藏模型分数/来源/对照预期，近似平衡A/B和顺序，非完全盲评或独立小说样本。
+scripts/prepare_dialogue_v2_review.py默认零写入预检，核对冻结hash/原manifest-result绑定、
+原提案精确重建、成对评分、历史锚点与对照；显式execute才出全新私有包，不调用模型或写正式库。
+四组真实提案保留8份v0.2评分；对照仅改动版有本轮评分，不造原版评分或成对差值。
+新包data/human_review/dialogue-v02-seven-pairs-20261111-01/reviewer-{1,2,3}.zip各附新版指南，
+页面显示量表0.2/三人版/7组，可离线下载草稿分段完成。只发各自ZIP，不发整目录或私有资料。
+新study哈希73e1fc1ed19dbbdb63bb69b4df40081a7bce638d12c9dd790e0ad29d7be7cf1b。
+新七组及旧四组真实Chromium各三席位草稿/回执往返PASS，外网0/JS错误0；答卷全部SYNTHETIC，
+隔离在独立测试目录，未混入正式status。三人收齐也仅NEEDS_DISCUSSION，1+3仍缺2号。
+旧3ZIP/3真实回执及177生成导出证据文件hash不变；旧2号按用户要求不用于旧轮主要解读，
+新轮三席位从零收集，不把旧回执改标签、不擅自剔除新2号；旧真实回执均被新绑定拒收。
+Python1818通过/16skip，重点100通过；Web457/36文件、Ruff/lint/node语法/diffcheck通过。
+报告notes/reviews/A_DIALOGUE_V2_HUMAN_MATERIALS_RESULT_2026-11-11.json；组员只读
+notes/handoffs/TEAM_DIALOGUE_V2_REVIEW_GUIDE_2026-11-11.md，不提前读报告或README组织者细节。
+下一步收新回执后逐项核对依据与分歧，分别解释新样本/旧锚点/对照；继续KEEP_ORIGINAL、未校准、未发布。
+本轮0模型调用、未commit/push/merge，Windows Word/远端CI未验；未重跑应用E2E/build，不借旧结论。
+
+2026-11-11 当前：v0.1.11真实在线文件候选的页面/Word/JSON验收完成，0新增模型调用。
+新增serve_generation_readback.py及默认关闭的/chapter-generation，验证冻结报告/父证据/门槛，
+原始响应规范化必须与保存场景相等，再零调用重派生角色本/VERIFY，完整结果逐字段一致。
+独立generation_source=ONLINE_GENERATION_FILE；不冒充OFFLINE_REPLAY/旧revision8，不造SQLite检查点。
+强token/回环只读、所有写请求拒绝；页面/Word/JSON保留在线run、结构来源run、文件hash、
+原在线请求数、当前读0调用及未发布/未真人签收说明。刷新清令牌/旧候选，无自动重试。
+真实Chromium6场/3角色本/Word×4/完整JSON通过；Word所有段落/重复/顺序精确等于页面，
+JSON完整候选及来源精确等于冻结数据，5WARNING+6INFO保留，未授权401/写403/外网0。
+旧7场离线重放也重新读回/导出3Word+JSON通过，原失败来源不变；旧164个冻结文件hash均未变。
+完整记录notes/reviews/A_NARRATIVE_V0111_READBACK_RESULT_2026-11-11.json；新产物在私有
+data/real_acceptance/narrative-v0111-readback-20261111-01/，不是正式发布稿或Windows排版验收。
+Python1797通过/16skip、Web457通过/36文件，Ruff/lint/diffcheck及默认/实验两种构建通过。
+下一步准备v0.2量表真实人工校准材料；Windows Word实际分页待本机检查，不用导出一致性代替。
+本轮未提交/推送/合并；下方“新候选页面/Word未验”为历史，不追改既有报告或失败结果。
+
+2026-11-11 当前结论（优先于下方历史）：v0.1.11受话提示已做单场及整篇真实复验通过。
+第四场1请求13630token，5提示/5对白/22正文段通过；另冻新生成run，6请求48253token，
+全6场/3角色本READY_CANDIDATE，0修正/截断/重试。整篇59正文段（只拆对白外层引号）逐字一致，
+15句台词文字/人物/引用/顺序和11处受保护提示通过；6个中性标题匹配已接受元数据。
+Agent按冻结oracle阅读确认关键事件/因果顺序、有限签字及未解决疑问保留，不是真人签收。
+同一6305字符自编故事回归，复用v03已接受结构，不是重分析/外部小说泛化或艺术质量认证。
+完整JSON及6场文件落盘，零调用重建candidate/plan/角色本/VERIFY逐字段一致；5WARNING+6INFO保留。
+本轮累计7请求61883token，阶段结束不续用预算；旧142冻结文件不变，新单场5/整篇17文件冻结。
+新候选未生成SQLite检查点，也未做页面/Word验收，不借用旧候选导出结论。未commit/push/merge。
+结果及测试：notes/reviews/A_NARRATIVE_V0111_GENERATION_RESULT_2026-11-11.json。
+下一步为这份真实在线生成的文件候选接独立只读来源/页面/Word/JSON验收；不标成离线重放或旧revision8。
+之后才补新量表真人校准材料；Windows排版、远端CI仍待。下方“v0.1.11尚未实测”为历史记录。
+
+2026-11-11 最新续推：v0.1.10中性标题已做单场及完整6场真实验证，全部标题通过。
+首个单场目录因验收工具给URL额外加尾斜杠造成profile hash不符，在0请求处停止；保留STOP，
+修正工具后另冻相同输入/标准和累计2请求上限。新单场用1请求10193token通过16正文段/5台词。
+再复用已接受原文/结构另开生成run，不重分析、不复用旧生成前缀；完整6场/3角色本，7/10请求，
+52374报告token（含第三场1次结构修正，无截断/网络重试）。本轮合计8请求62567token。
+但第四场漏掉5个受话提示：源段29/31/36/41/45，删除“对许宁/对陈岳/对周岑/对两人”。
+15句台词文字/人物/引用/顺序保持、54/59正文段精确一致、源顺序不变，仍不能替代受话完整性。
+内容FAIL并STOP；原result仍READY_CANDIDATE、自动VERIFY通过，5WARNING+6INFO保留，不回写/发布。
+结构修正前的无效文本未捕获，不能说已查明具体无效字段；六份留存是各逻辑调用最终结构输出。
+离线新增v0.1.11 required_recipient_cues：仅精确整段、唯一引语、明确canonical说话人与
+姓名/两人等受话对象，生成紧前同源原文ACTION；缺失/改写/移位/错源用安全码阻挡，不自动补文。
+不匹配的代词/复杂句式仍需复核；不是通用语义识别。content契约v3绑定缓存，旧产物不改。
+保存的6份真实输出离线normalize：第四场VS1B_RECIPIENT_CUE_REQUIRED，其余5场通过；0新调用。
+新提示尚未真实复验。真实候选只做结果文件读回，未接新SQLite/页面/Word，不借用前轮导出当本轮验收。
+测试及冻结哈希见notes/reviews/A_NARRATIVE_V0110_GENERATION_RESULT_2026-11-11.json；旧115文件不变。
+最终Python1777通过/16skip，重点242通过；Web445/36文件、常规浏览器11、跨章浏览器7通过，
+Ruff/lint/diffcheck及TypeScript/Vite默认构建通过。跨章首轮6通过/1失败是两套测试并行共用
+输出目录导致trace文件ENOENT；独立临时输出目录重跑7项通过，未改产品代码/断言，服务已停止。
+以上浏览器是route模拟或真实HTTP/SQLite+假模型，不是本轮真实候选浏览器内容验收；既有警告保留。
+下一步先对第四场受话提示做新有界真实验证，通过后再完整生成。不重开本轮STOP/改旧报告或追加预算。
+台词量表真人校准、Windows/远端CI仍待后续；本轮未commit/push/merge。下方v0.1.10未实测是历史。
+
+2026-11-11 最新续推：v0.3同场接续真实复验通过，并完成《借来的灯》整篇6场/3角色本生成。
+另冻新run从原文分析，1章/3单元/6305字符/60源段/15对白；非外部小说盲测。两个切片接续
+解释正确，第三单元角色局部ID1/2反向时显式映射到canonical2/1，未按数字直接合并。
+15/26请求、91724报告token，0repair/截断/重试；revision8 READY_CANDIDATE且文件读回相等。
+全部60源段/15对白的覆盖、文字、人物、引用及顺序通过；去除对白外层引号后59正文段逐字相同。
+但首场标题错误写为“外景 - 旧剧院前厅 - 黄昏”，正文是室内；Scene无已确认内外景字段，
+旧提示强制猜前缀，validator只核地点/时间，不认证内外景。整体内容验收FAIL，STOP结束付费调用；
+保留原READY_CANDIDATE/完整候选，不回写FAILED、不删响应、不发布/真人签收。5 WARNING+6 INFO保留。
+随后离线升screenplay_generate@v0.1.10：统一“场景 - 地点 - 时间”；normalizer支持中性及旧
+前缀，地点/时间/引用规则不变，content契约v2绑定缓存，旧候选不改。新prompt真实验证尚未执行。
+真实Chromium只读验收刷新/6场/3角色本/Word×4/JSON通过，Word段落文字/重复/顺序与页面、
+保存候选一致，JSON完整绑定一致；未授权401、写403、外网0、模型调用0，两个临时服务已停。
+导出是包含已知标题错误的诊断材料，不是签收稿；Windows Word排版未验，台词量表校准未完成。
+全量Python1715通过/16skip，标题/prompt/cache重点226通过，Ruff/lint/diffcheck/node语法通过；
+本轮未重跑Web全量单测/build/常规E2E，远端CI未查，既有Starlette警告保留。未commit/push/merge。
+报告notes/reviews/A_NARRATIVE_V03_RECHECK_RESULT_2026-11-11.json；新私有证据目录
+data/real_acceptance/narrative-context-v03-20261111-01冻结34文件，前81个冻结文件hash不变。
+下一步先另冻小预算v0.1.10中性标题真实验证，再新完整验收；不重开旧STOP目录/覆写失败/补预算刷通过。
+下方“未生成、v0.3未真实验”的说法是前轮历史；最新生成通过仍不等于完整语义或泛化质量已认证。
+
+2026-11-11 最新续推：独立连续叙事《借来的灯》真实验收在结构语义复核处停止，未生成完整候选。
+新固定样本6305字符（含空白/标点）/60源段/15句对白/3角色/1章3单元；不是外部小说盲测。
+check_narrative_chapter.py固定输入、独立oracle、模型/代码hash、18请求预算，逐步执行并私有
+记录原始响应。前2单元49段/12句台词字面、人物、引用和顺序匹配，7请求35058报告token，
+无repair/截断/网络重试。第2单元boundary_reason误称从前厅转到放映间，实际是继续末场
+放映间源段21..25之后的第26段。location/time本身正确，错误在解释；命令SUCCEEDED不等于语义通过。
+按冻结标准写STOP，未接受第2单元/未分析第3单元/未生成/未发布；库仍revision4 WAITING_REVIEW，
+仅1/3单元接受。剩余11请求不续用，不把Agent工程复核叫真人签收。
+离线改进chapter-context@v0.3-units：末场原文起止坐标+摘录paragraph_index，明确容量切片
+不等于剧情转场，不把更早场景当紧邻前场；不自动继承地点/时间/身份，不把模型摘要当事实。
+4000字符预算不变；真实输入离线背景3928字符，末场范围21..25正确，旧v0.2/v0.1策略兼容。
+新policy尚未真实复验，不能声称模型错误已消除。旧检查点恢复逐字段一致，原响应/预算不改。
+全量Python1706通过/16skip，新增32测试；Ruff/diffcheck通过，既有Starlette警告保留。
+本轮未改前端，未重跑Web/E2E/build，Windows/远端CI未验；未commit/push/merge。
+冻结计划/结果：notes/reviews/A_NARRATIVE_CHAPTER_{PLAN,RESULT}_2026-11-11.json，证据目录
+data/real_acceptance/narrative-borrowed-light-20261111-01。此前66个冻结文件验hash不变。
+下一步另冻有界v0.3接续验证，再完整生成；不重开此停止运行。预算按每单元结构+每场归属+
+每场生成估计，不能把归属误算成每单元一次。台词评分有效性/真人校准仍未完成。
+
+2026-11-11 最新续推：7场离线重放候选的只读页面/JSON/Word验收完成，本轮0模型调用。
+新增serve_replay_readback.py，默认只验冻结证据，显式execute才起回环只读服务；无需模型密钥，
+不写SQLite，不把旧FAILED检查点改成成功。启动核对父报告/原响应/输入/结果hash绑定，
+用完整已存场景重建规范化、角色本和聚合VERIFY，结果必须逐字段相等；无在线Provider。
+新增默认关闭的/chapter-replay，复用候选阅读/导出但无导入/生成/确认/发布按钮。页面及Word/JSON
+明确OFFLINE_REAL_RESPONSE_REPLAY、原在线FAILED、原/新run、hash；展示格式版本不冒充检查点revision。
+真实Chromium验证刷新清令牌、重新读取、完整剧本/两角色本切换，下载3份Word和1份JSON。
+Word全部段落文字/重复次数/顺序精确等于页面；JSON候选和来源精确等于冻结证据；7条WARNING+
+7条INFO保留，未授权读取401/写403/外网0，旧60个冻结文件不变。不是新在线成功或真人内容签收。
+全量Python1674通过/16skip、Web445/36文件；常规E2E11/跨章7/合成决定1及真实重放浏览器通过；
+Ruff/lint/diffcheck及默认/实验双构建通过。既有环境/构建警告保留，测试服务已停止。
+本机Word实际分页/Windows、远端CI未验；未commit/push/merge，保留前序改动。
+详见notes/reviews/A_CHAPTER_REPLAY_READBACK_RESULT_2026-11-11.json；私有导出在
+data/real_acceptance/chapter-v019-readback-20261111-01。README补启动/边界/操作。
+下一步另冻独立自然叙事文本的端到端验收输入、预算和内容标准，不在旧样例/旧预算中刷通过；
+台词评分有效性/真人校准仍未被本轮阅读一致性验收替代。
+
+2026-11-11 最新（优先于下方“新提示词尚未真实复验”）：v0.1.9 第3场真实验证通过，
+1请求/8688报告token；仅格式化已接受元数据的空引用标题正确标有理由ADDITION，正文不改。
+另冻全部7场生成计划，复用已接受8632字符/117源段结构，不重做分析、不复用旧生成前缀。
+用了7/10请求56958token，第7场单块重复同一来源ID而FAILED，内部6场，candidate=null；
+无截断/repair/重试，已停止，保留原失败和7份600权限原始响应，不用剩余预算刷通过。
+随后确定性exact-ID清理：只合并单块内相同source_span_ids、保留首现顺序，不改正文/角色/
+置信度/标签，不删未知/越界来源，不合并重复台词事件，不增模型调用；QUOTE修正先核保护字段。
+VS1B返回安全计数回执并标策略v1，续场键v3绑定策略；旧局部前缀不跨策略复用，旧完整候选只读。
+七份未改动真实响应零网络重放，完整7场/2角色本/16台词及聚合VERIFY/文件读回通过；92项编号
+动作按序逐项对照，台词正文/人物/引用/置信度/顺序一致，保留7条PARTIAL+7条SCOPE_LIMITED。
+仅固定自编样本AGENT工程核对，不是新的在线成功、自然小说泛化或真人签收，原失败不追改。
+真实调用本轮合计8次65646token，随后全部离线。Python1658通过/16skip、Web433/35文件、
+Ruff/diffcheck通过，既有环境警告保留；本轮未重跑E2E/build，未验该新候选UI/Word/Windows/远端CI。
+报告A_CHAPTER_V019_REPLAY_RESULT_2026-11-11.json区分单场成功/在线失败/离线候选；
+五组旧证据41个冻结文件哈希均不变。未commit/push/merge，前序改动保留。
+下一步先零模型调用验证独立绑定的重放候选页面读回/导出，再另冻独立文本端到端方案；
+不回写旧停止库，不把离线passed或模型高分当作完整质量证明，不代真人确认。
+
+2026-11-11 后续最新：第3场有界诊断已执行，一次deepseek-chat请求，10412报告token，
+无截断/repair/重试。新结构响应25块，首块标题PARAPHRASE但source_span_ids=[]，被既有证据
+规则正确拒绝。原始响应私有留存；旧失败无响应，不能将新原因回填为旧失败确定原因。
+新prompt v0.1.9明确标题证据/已确认元数据格式化的边界；无当前直接依据可按既有规则用
+有理由的ADDITION，不伪造引用/地点/时间，不自动改标签。新安全码VS1B_BLOCK_EVIDENCE_REQUIRED，
+单场detail带block_ordinal，多场返回对应code；拒绝仍无候选、不增加修复。新提示词尚未真实复验。
+diagnose_saved_scene.py默认dry-run，固定旧revision/输入/profile/代码、一逻辑调用至多2 HTTP，
+本次用1即停止；支持只读--replay无模型调用。旧两次失败和本次新响应/预算不改。
+仅内存反事实修改标题两个字段后可通过既有VERIFY并派生2角色本，仍有顺序范围警告；
+此副本不是模型新响应、不存候选/不发布，不等于真实长章通过。完整长章仍candidate=null。
+详见A_SCENE3_DIAGNOSTIC_RESULT_2026-11-11.json及冻结PLAN。Python1632通过/16skip、Web433/35文件，
+Ruff/diffcheck通过；浏览器E2E/构建未重跑，Windows/远端CI未验。未提交/推送。
+下一步先冻小预算v0.1.9单场真实验证，再决定整章验收；不继续旧停止预算、不代真人签收。
+
+2026-11-11 本轮最新（优先于下方历史）：系统复核门控和显式人工决定→独立候选版本已实现；
+长章新真实复验已执行但失败，不能称容量问题已全部解决。门控保留原评分，FAIL/绑定BLOCK阻挡，
+UNCERTAIN/null/无依据数字/2或4分需复核；全PASS仍需人工确认。显式AGENT发现绑定report SHA/摘录，
+不靠关键词认证自由文本逻辑，真实workshop原PASS保留并单独阻挡。
+确认接口绑定原稿revision/source/提案/评审/发现，逐项检查及风险理由；拒绝无新稿。确认只修改指定对白，
+标PARAPHRASE并重派生角色本/VERIFY，append-only独立reviewed版本，原检查点/原评分不变、不发布。
+保存拒绝并发占用/过期/冲突，重复请求幂等，读回重新构建；浏览器可Word/JSON导出及刷新查决定。
+serve_proposal_review.py只在私有数据库副本启动，无Provider，默认dry-run；入口默认关闭。
+所有确认测试均SYNTHETIC，不是真人签收；未对任何真实提案执行确认。姓名是自述，不是认证身份。
+8632字符长章新目录segmented-recheck-20261111-01：117源段/4单元/16对白完成结构核对，3次显式
+续场元数据复核；14/22请求、90908报告token，生成第3/7场VS1B_NORMALIZATION_FAILED，rev13，
+candidate=null，无发布。仅内部2场前缀，未当完整导出。无截断/repair/重试，错误具体规则未知。
+本次预算已停止；旧2026-11-07失败6份hash保持不变。新脚本v2为未来运行加规范化前600权限结构响应
+留存，仅离线验收，不补回旧响应、不继续旧预算。下一步先有界诊断第3场，不简单归因于token上限。
+本轮实现/验证见notes/reviews/A_REVIEW_GATE_AND_DECISION_RESULT_2026-11-11.json，真实失败独立见
+A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json；README补完整操作。分支未提交/推送，前序改动保留。
+最终Python1611通过/16skip、Web433/35文件、浏览器常规11/跨章7/人工决定1通过；Ruff/lint/双构建通过。
+远端CI、Windows排版、新量表真人校准均未验证；完整口径与限制见上述结果文件。
+
+2026-11-11 最新：台词评分v0.2规则/提示词完善及有界真实试验完成，不能宣称人工校准完成。
+已收3份原始人工回执；按用户决定主要参考1/3号，2号原样保留不作本轮主要解读，三人协议不改。
+新增dialogue_quality_rubric_v0.2，prompt0.2.0；分清自然度与内容保真、人物依据null、语义/事件遗漏、
+转述人与被引人物，禁止仅凭行ID、短句或增加标点判改进。新报告拒绝纯占位理由，不追改旧量表和意见。
+3段新自编场景各生成一次真实措辞候选并分别评分，另复评1组旧提案、3固定风险对照；不是外部小说抽样。
+首轮结构输出无效，含1次repair共2请求后停止；显式诊断续验只增加原始输出留存、共享原18请求预算，
+使用14请求完成。合计16/18、71897提供商报告token；未隐藏失败、不重新分配额度，不再继续真实调用。
+3个预设风险目标命中，但转述对照仍有说话人FAIL/事实PASS矛盾；workshop删重复存在歧义，
+模型理由承认风险却给PASS；部分4分与无问题理由不符。全部KEEP_ORIGINAL、applied/published=false。
+3新场景/1历史锚点分开，人物缺依据保持null，不算总分或推断总体效果；同模型自评不是独立裁判。
+实验API/UI支持两版严格读回，拒绝混版/篡改；CLI可显式--rubric-version 0.2（默认0.1），
+新独立试验脚本固定v0.2。离线人工页显示新边界；测试包SYNTHETIC，v0.2尚无真人回执。
+Python全量1575通过/16skip，Web416通过/33文件，Ruff/lint、默认及实验构建通过；
+三席位v0.2离线浏览器往返PASS、外网请求0；跨章浏览器7项通过（真HTTP/SQLite+假模型）。
+首轮浏览器因旧prompt版本硬编码1项失败，已迁移v0.2夹具与断言并整组重跑通过；既有环境/构建警告保留。
+离线重验11份真实评分与3提案通过绑定/引用/保护检查；v0.1量表、旧库、提案、评分和三回执字节哈希不变。
+分支codex/a-chapter-import-entry-20261107，仍未提交/推送，前序未提交工作保留。
+报告notes/reviews/A_DIALOGUE_QUALITY_V2_RESULT_2026-11-11.json，README含操作入口及限制。
+实验设计/统计技能用于预先固定样例顺序与预算、分离独立场景/历史证据，不是有效性认证。
+后续优先讨论PASS/理由矛盾、重复与受托转述的语义边界；新一轮评审须另冻新包，不改历史分数。
+旧长章内容FAILED仍未再验，Windows/远端CI未验证，常规非跨章浏览器套件本轮未重跑。
+下方2026-11-07的回执0为历史快照。
+
+2026-11-07 最新：按用户三名组员改为三人独立试评，三份新ZIP均包含离线页/公开材料/操作指南。
+新目录data/human_review/dialogue-pilot-three-reviewers-20261107-01，页面标“三人版”；
+仍每人完整评4组双版，不拆场景分工。协议v2-three-reviewers与旧v1分离；旧包字节、公开材料
+及绑定哈希均保持一致，新旧回执不得混用。CLI显式--reviewers 3，默认仍2以兼容旧流程。
+第三席位另排顺序及平衡来源标签，单场只能2:1、全4组呈现整体6:6，不宣称完全盲评/顺序平衡。
+必须收齐三份才PILOT_COMPLETE_NEEDS_DISCUSSION；任意两个席位可先显示分歧但仍AWAITING_REVIEW。
+三人评分/约束/偏好按席位保留，null不补值、少数意见不被多数票覆盖；不自动改稿或认证质量。
+新增23项回归（该模块65项）；全量Python1551通过/16skip、Web410/33文件、三席位离线浏览器
+下载/草稿恢复/完整回执往返通过，0外网请求，Ruff/lint/diffcheck通过；既有警告仍在。
+Windows/远端CI、应用全套e2e/build本轮未验证。八份旧质量证据哈希不变，无新模型调用或提交推送。
+实际真人回执仍0；新浏览器测试目录中的SYNTHETIC答案不得计作真人。报告
+notes/reviews/A_THREE_REVIEWER_PACKAGES_2026-11-07.json。以下两人版描述是历史阶段，当前发三人新版。
+
+2026-11-07 文档补充：新增notes/handoffs/TEAM_DIALOGUE_HUMAN_REVIEW_GUIDE_2026-11-07.md，
+可随各自ZIP分别发给两位组员；覆盖Windows打开、全4组双版独立评分、null/UNCERTAIN、引用、
+草稿恢复、回执提交与排障，不透露样例来源/模型分数/预期答案。不改评分包、代码或原证据，
+现有两个ZIP SHA与上一轮记录一致，实际状态仍AWAITING_REVIEW；未代发消息或提交推送。
+
+2026-11-07 最新：台词人工试评工具与首批离线评审包完成，真实人工校准尚未完成。
+仍在codex/a-chapter-import-entry-20261107（e556017/PR #52），本轮及前序改动未提交/推送。
+新增human_dialogue_review纯校验/描述性对照、dialogue_human_review CLI和离线HTML；不接正式API。
+固定3组风险对照+1组已保存medium真实模型改稿；后者重验数据库/提案/同0.1.3评分绑定，0调用。
+种子20261107；双评审A/B对调、场景逆序；仅发各自ZIP，隐藏模型分数/版本来源及私有映射。
+页面无需SSH/安装/密钥；空白默认、null/UNCERTAIN、理由/引用、事前接触声明、独立判断声明，
+草稿下载恢复及回执JSON；无自动上传或保存。校验版本/席位/完整项/严格分数/逐字引用，重复席位
+或代号拒绝；哈希不认证真人身份/独立性。完整双回执仅PILOT_COMPLETE_NEEDS_DISCUSSION，
+保留分歧/缺失及逐项模型差值，不计算加权总分、不宣称量表可靠或质量提升、仍KEEP_ORIGINAL。
+首批data/human_review/dialogue-pilot-20261107-01（ignored）是真实待填写包，status=AWAITING_REVIEW，
+实际人工回执0；browser-test目录中的SYNTHETIC-TEST答案仅工程验收，不得冒充人工。
+新增42项Python；全量1528通过/16skip、Web410/33文件、双席位文件浏览器往返通过且0网络请求；
+Ruff/lint/diffcheck通过。既有Starlette/jsdom/Node警告保留；常规/实验全套e2e、build本轮未重跑，
+远端CI/Windows未验证。旧量表/评分/提案/数据库与长章FAILED证据不改，不新发模型调用。
+实验设计技能用于预先固定顺序/来源隐藏/不伪增样本量，README含方法出处和完整操作。
+报告notes/reviews/A_HUMAN_DIALOGUE_REVIEW_2026-11-07.json；下一步收集独立人工回执、复核分歧，
+可并行制定新目录/固定预算的真实综合再验计划，不在旧FAILED实验上重跑或先宣称内容已修复。
+
+2026-11-07 最新：隔离跨章工作台新增显式场景地点/时间复核，已完成离线及浏览器验收。
+分支codex/a-chapter-import-entry-20261107（e556017/PR #52）不变，本轮及前序改动均未提交推送。
+仅当前候选在结构/台词阻挡解除后、接受前可操作；地点/时间逐项修改，确定值需逐字源段摘录与理由，
+未知可明确保留，不自动补值。续场限定当前首场+同原章紧邻上一已接受场景，时间沿用还要求地点相同；
+显式选择前段已确认值及前段证据，不按同名推断。证据只记复核记录，不污染当前场景/台词source IDs。
+新review_scene_metadata命令复用revision/占用/幂等控制，不调用Provider，不自动接受、生成或发布。
+原core结构保留，story仅地点/时间覆盖；修改时启用v5检查点并在恢复时重放复核记录。拒绝源段/摘录/
+旧值不符、删记录降版本等不一致状态；合法旧v1–v4仍可读，不迁移/改写历史库。只读API写入明确403。
+网页显示当前值、候选局部ID/前段全局ID、证据、确认框和历史；每次版本更新清空草稿，过期响应禁继续。
+新增Python40、Web15、浏览器1。全量Python1486通过/16skip，Web410/33文件；常规浏览器11、
+跨章7通过，Ruff/lint/默认及实验开关构建/diffcheck通过。既有环境/组件/构建提醒仍在。
+只读重放原真实第2单元首场UNKNOWN，以第30段“白天”引用在内存改DAY，台词/来源范围不变；
+原6份证据及冻结方案SHA不变，rev10/FAILED保留。本轮0真实模型调用，无远端CI/Windows验收。
+README含操作步骤，记录notes/reviews/A_SCENE_METADATA_REVIEW_2026-11-07.json。下一步台词质量
+人工校准流程与小预算新真实综合验收计划；本功能不认证人工理由、连续性或完整语义，不修复旧Word。
+下方“下一步续场元数据复核”是此前阶段记录，当前已实现上述受限入口。
+
+2026-11-07 最新：上轮真实产物暴露的乱码、标题时间和cue残留问题已加生成入口防护并离线验收。
+仍在codex/a-chapter-import-entry-20261107（基线e556017/PR #52），本轮及前序改动未提交推送。
+新增screenplay-content-v1：禁止新增U+FFFD/非XML控制字符/孤立代理项；U+FFFD仅允许所引源段的
+完整逐字QUOTE。标题地点/时间严格绑定accepted Scene，UNKNOWN/null不能猜成夜，禁止额外标题。
+提示词同步v0.1.8；错误用固定安全码，先于QUOTE修复检查，不追加修复调用。cue清理仅处理紧邻
+精确对白且可由单一原文和cue_before确认的外层开引号，保留对白、嵌套引文和不明确情形。
+续跑键升级v2并绑定内容契约，已有缓存进入调用前重验；旧完整历史候选只读兼容，不追改/重新签收。
+离线重放上轮7场：第1场U+FFFD拒绝、第3场UNKNOWN→夜拒绝、另5场归一化通过（不是内容签收），
+第4场两处cue仅在内存清理；原6份运行证据与冻结方案SHA全部不变，FAILED内容回执仍保留。
+新增68项定向+3项正式HTTP无发布回归；全量Python1446通过/16skip，Web395/31文件，常规
+浏览器11/跨章6通过，Ruff/lint/build通过。既有Starlette/jsdom/AntD/Node/构建提醒仍在。
+本轮0真实模型调用，无新质量/容量实证，无远端CI或Windows验收。详见
+notes/reviews/A_SCREENPLAY_CONTENT_GUARDS_2026-11-07.json。下一步显式续场元数据复核、
+台词质量人工校准，再另定有界真实验收；当前防护不认证已接受元数据本身、内外景或完整语义。
+下条“下一步离线修复”及未覆盖标题/乱码描述是修复前历史记录，不代表当前代码能力。
+
+2026-11-07 最新：真实长章分段工程链路已跑通，内容验收未通过。分支仍为
+codex/a-chapter-import-entry-20261107（基线e556017/PR #52），本轮及前序本地改动未提交推送。
+新增受控验收CLI、27项离线测试及冻结方案。自编8632字符单章、117源段，按2600字符预算拆成
+4单元；逐次核对/接受和显式人物映射完成，16句对白文字/归属/来源/顺序匹配。真实deepseek-chat
+18/22请求、119828报告token，无repair、截断或失败重试。保存7个场景片段及2角色本（各8句），
+原始source与分段完整，rev10 SQLite读回一致；没有自动拼回4个房间的语义场景。
+内容复核发现两个P1：第1场压缩动作有3个U+FFFD替换字符；第3场accepted time UNKNOWN却被
+生成成“夜”，原续场未给时间转换、room 2开始为白天。另两处cue保留多余开引号。当前校验未
+覆盖标题时间/乱码，不能将validation.passed或对白oracle PASS理解为完整内容通过。
+已保留原始7条SOURCE_ORDER_PARTIAL及7条SOURCE_ORDER_SCOPE_LIMITED，不改坏字/结果/评分；
+内容复核单独记FAILED并拦截后续脚本命令，停止付费调用，不刷重试。真实只读浏览器刷新/重连、
+令牌清空、写403及Word/JSON与保存候选一致通过（包括已知内容问题）；数据库及证据SHA不变，
+临时服务已停。Word导出忠实性不是内容签收或Windows版式验收，不作为已验收演示稿。
+Python1375通过/16skip、1391 collected，Web395通过/31文件，Ruff/lint/JS语法/diffcheck通过；
+既有Starlette/jsdom/Node警告仍在，常规模拟浏览器11+6本轮
+未重跑，远端CI/Windows未验收。工程方案/结果在notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_*
+2026-11-07.json，原始数据在ignored data/real_acceptance/segmented-long-chapter-20261107-01。
+优先下一步：离线回归+乱码拒绝、标题与已接受时间绑定（UNKNOWN不得猜夜）、cue处理，再评估
+显式续场元数据复核；新真实调用另冻结预算计划，不改本轮证据。台词质量人工校准仍未完成。
+
+2026-11-07 最新：长章完整段落分批已接入隔离实验API/Runtime/网页，默认关闭，显式
+split_long_chapters=true或勾选“按段落拆分长章”后启用。仍在
+codex/a-chapter-import-entry-20261107（基线e556017/PR #52），本轮与此前本地改动未提交推送。
+新planner按完整段落及支持识别的引号组分批，保留SourceSpan ID、原文、顺序与原始章节索引；
+预算含双换行，不在段内硬切。单段/引语组超长或长章引号不明则拒绝；非语义分场，ASCII单
+引号/撇号等特殊写法不在可靠识别范围。总量20万字符/2000段及模型独立预算不变，非无限容量。
+原始章数与单元进度分别显示，原章全部单元接受才计该章完成；同章各段仍要求结构/台词复核
+和显式人物映射。可查看当前单元原文及分段范围；费用勾选/失败重试/最终整本校验仍有效。
+前文背景新版本chapter-context@v0.2-units允许同章已接受前段，不允许当前/未来单元作为背景；
+仅当前source_spans可作证据，4000字符背景预算不变。v4检查点固化分段契约/预算并重建校验；
+未开启分段的旧v1/v2/v3行为保持，不修改历史数据库或真实评分/容量证据。
+新增模拟模型验收：单章33328字符/33段→7单元，97968字符/97段→20单元，最大单元5048字符；
+完成分析、人工决定的测试替身、逐单元SQLite保存/重开和完整候选生成，源段完整有序。不能
+称为真实模型近十万字验收或全部对白/语义保真；生成模型使用固定测试输出，不衡量内容质量。
+浏览器长章拒绝→显式分段→结构/归属复核→同人物复用→刷新恢复→两场生成/Word下载及OOXML
+检查通过；第二单元分析失败重试和分段后生成只补剩余场景的后端回归通过。
+最终Python1348通过/16跳过、Web395通过/31文件、常规浏览器11/跨章浏览器6通过；Ruff、lint、
+默认及实验开关构建、diffcheck通过。曾发现v4尚未生成时generation=null导致进度读取异常，
+以及旧context fixture无version的兼容问题，均修复并全量重跑。既有警告仍在，不宣称零警告。
+本轮0真实模型调用、未提交推送、未检查远端CI或Windows排版。README包含操作/限制/复验步骤；
+记录notes/reviews/A_CHAPTER_SEGMENTATION_2026-11-07.json。下一步固定预算/样例/停止条件，
+做受控真实长章分段验收，再推进台词质量人工校准；不扩大已知质量证据、不自动采用高分提案。
+
+2026-11-07 后续：实验逐场保存与失败续跑完成，基线仍main=e556017/PR #52，分支
+codex/a-chapter-import-entry-20261107；本地改动（含此前导入入口）尚未提交推送。
+ChapterRuntime按场在VERIFY后保存私有候选，在新模型调用前重验完整缓存前缀；复用键
+绑定原文、已接受结构、目标格式、生成/修复prompt及显式Provider配置身份。变更配置或
+身份未知不复用；旧库无场景记录则重做，旧完整候选读回兼容，只读访问不迁移历史数据库。
+API只返回匹配内部场数，不暴露半套新结果；前端仍要求费用确认及失败重试勾选。
+所有场景通过后重新派生整本角色本并统一校验，完整保存与命令回执原子提交，才可导出。
+模拟10场第8场失败→重开只生成8–10场；真实子进程硬退出→第一场保留，但未知RUNNING
+不自动解除。操作员确认进程停止与未知费用后才恢复；旧执行写入被拒绝。缓存损坏/错序/
+归属或配置变化、保存失败/最终提交失败均有回归；复用场景不再扣请求，失败预留不退。
+启动器新增--resume-existing，要求原chapters.sqlite/budget.sqlite及原预算；只读预检，
+不补建缺库、不清空预算或占用，不在启动时自动调用模型；分档CLI多账本不走此入口。
+验收Python1320通过/16跳过、Web378通过/30文件、常规浏览器11、跨章浏览器5；
+Ruff/lint/默认与实验开关构建/diffcheck通过。浏览器真实HTTP/SQLite+模拟模型，正常流程
+仍由既有fixture验证；不把本地测试当成真实模型恢复验收或远端CI成功。
+本轮0真实模型调用；Windows排版/远端CI未验证。README已修正过期限制并补启动/续跑步骤，
+技术记录A_CHAPTER_SCENE_RESUME_2026-11-07.json。正式API仍无持久逐场恢复，不自动发布；
+旧snapshot.durable_recovery_supported=false保留兼容，实验进度独立generation_progress。
+下一步优先超长单章安全切分/更大输入验证，再完善台词质量人工校准；大档完整真实生成、
+无限容量、模型解释可靠性及质量提升均未得到新结论。下方保留此前入口阶段的历史记录。
+
+2026-11-07 常规导入页跨章入口已实现并本地验收：PR #52已合并至main=e556017；
+基于此新建codex/a-chapter-import-entry-20261107，本轮变更尚未提交推送。
+开启VITE_CHAPTER_EXPERIMENT=true后，“导入文本”新增隔离工作区：TXT/粘贴副本、固定项目、
+新实验run、逐次显式保存/模型确认/复核/人物映射/候选生成与下载。默认关闭入口；独立8001
+服务与令牌要求不变，无正式源文档上传/运行创建/发布，也不在服务失败时回退正式API。
+关闭销毁令牌、保留原页草稿及仅内存恢复信息；重开保留原文摘要/导入请求ID但重输令牌。
+切换项目清空旧草稿与实验会话；TXT未读完不能打开，已取消读取不会覆盖后来草稿；DOCX暂
+不支持跨章入口。刷新需用已记录项目/run/SHA及令牌显式恢复，不能将关闭当成服务端取消。
+验收Python1289通过/16跳过、Web368通过/29文件、常规浏览器11通过、跨章浏览器4通过；
+Ruff/lint/build/diffcheck通过。浏览器真HTTP/SQLite+模拟模型，正式项目元数据为响应fixture。
+两章复核阻挡/复用人物/候选导出、503不回退和关闭恢复均通过；初次新增测试的模块拦截过宽及
+错误提示断言已修正后完整重跑。0真实模型调用；不是新容量或质量提升实证。远端CI/Windows
+未验收。说明见README跨章段落，记录A_CHAPTER_IMPORT_ENTRY_2026-11-07.json。
+下一步逐场持久化及失败续跑；目前失败仍可能需要整本重生成，不自动发布候选或采用高分提案。
+
 2026-11-07 提交阶段补记：用户要求先提交、PR由用户创建。容量/质量实验整套122文件
 已提交为a655cb4（feat: add bounded chapter workflow and dialogue quality review），并通过
 SSH正常快进推送至origin/codex/a-mainline-real-acceptance-20261104；未强推、未合并main。

@@ -1,0 +1,131 @@
+"""Narrow, source-bound recipient protection; no semantic equivalence guesses."""
+from copy import deepcopy
+
+import pytest
+
+from packages.agent.screenplay_content import ScreenplayContentError
+from packages.agent.screenplay_normalization import RawBlock, normalize_screenplay_scene
+from packages.agent.single_scene_execution import execute_single_scene
+from packages.domain import Character, SpeakerType
+from packages.prompts import screenplay_generate_v0_1 as prompt
+from packages.prompts.source_order_plan import build_required_recipient_cues
+from tests.agent.test_vs1b import RecordingFakeProvider, _inputs, _raw
+
+
+def context(cue="甲对乙说：", opener="“", closer="”"):
+    state, story, spans = _inputs()
+    story.characters[0].canonical_name = "甲"
+    story.characters.append(Character(id="char:demo:0002", canonical_name="乙"))
+    story.scenes[0].cast_ids.append("char:demo:0002")
+    text = cue + opener + story.dialogues[0].text + closer
+    spans[0].normalized_text = spans[0].original_text = text
+    return state, story, spans
+
+
+def required(story, spans):
+    return build_required_recipient_cues(story.dialogues, spans, story.characters)
+
+
+def normalize(raw, story, spans):
+    return normalize_screenplay_scene(raw, scene=story.scenes[0], structure=story,
+        source_spans=spans, project_id="demo", target_format="short_drama")
+
+
+@pytest.mark.parametrize("cue", ["甲对乙说：", "甲对两人说：", "甲对另外两人说：", "甲对众人问：", "甲对大家回答:"])
+@pytest.mark.parametrize("quotes", [("“", "”"), ("「", "」"), ("『", "』"), ('"', '"'), ("＂", "＂")])
+def test_explicit_source_cue_is_sent_losslessly_without_guessing(cue, quotes):
+    _, story, spans = context(cue, *quotes)
+    before = deepcopy((story, spans))
+    cues = required(story, spans)
+    assert cues == [{"line_id": story.dialogues[0].id, "source_span_id": spans[0].id, "text": cue}]
+    payload = prompt.build_payload(story.scenes[0], story.characters, story.dialogues, spans,
+                                  target_format="short_drama")
+    assert payload["required_recipient_cues"] == cues
+    assert (story, spans) == before
+
+
+@pytest.mark.parametrize("cue", ["甲说：", "他对乙说：", "黑暗里甲对乙说：", "甲对陌生人说：",
+    "甲低声对乙说：", "甲没有对乙说：", "乙对甲说：", "甲对乙说话了吗："])
+def test_unsupported_context_is_not_falsely_certified(cue):
+    _, story, spans = context(cue)
+    assert required(story, spans) == []  # Still needs semantic review, not deletable.
+
+
+@pytest.mark.parametrize("damage", ["trailing_action", "leading_space", "two_lines", "wrong_span", "multiple_spans", "inner_voice", "duplicate_name", "repeated_quote"])
+def test_no_forced_alignment_for_ambiguous_or_mixed_paragraphs(damage):
+    _, story, spans = context()
+    if damage == "trailing_action":
+        spans[0].normalized_text += "她走了。"
+    elif damage == "leading_space":
+        spans[0].normalized_text = " " + spans[0].normalized_text
+    elif damage == "two_lines":
+        other = story.dialogues[0].model_copy(deep=True)
+        other.id += "2"
+        story.dialogues.append(other)
+    elif damage == "wrong_span":
+        story.dialogues[0].source_span_ids = ["src:elsewhere:0:0"]
+    elif damage == "multiple_spans":
+        story.dialogues[0].source_span_ids.append("src:elsewhere:0:0")
+    elif damage == "inner_voice":
+        story.dialogues[0].speaker_type = SpeakerType.INNER_VOICE
+    elif damage == "duplicate_name":
+        story.characters[1].canonical_name = "甲"
+    else:
+        spans[0].normalized_text += "Hello"
+    assert required(story, spans) == []
+
+
+@pytest.mark.parametrize("mutation", ["missing", "after", "wrong_source", "wrong_recipient", "parenthetical", "opener", "different_line", "not_adjacent"])
+def test_normalizer_blocks_lost_or_misplaced_recipient_before_quote_repair(mutation):
+    _, story, spans = context()
+    raw = _raw()
+    cue = RawBlock(block_type="ACTION", text="甲对乙说：", source_span_ids=[spans[0].id],
+                   transformation_type="QUOTE")
+    raw.blocks.insert(1, cue)
+    if mutation == "missing":
+        raw.blocks.pop(1)
+    elif mutation == "after":
+        raw.blocks.append(raw.blocks.pop(1))
+    elif mutation == "wrong_source":
+        cue.source_span_ids = []
+    elif mutation == "wrong_recipient":
+        cue.text = "甲对大家说："
+    elif mutation == "parenthetical":
+        cue.block_type = "PARENTHETICAL"
+    elif mutation == "opener":
+        cue.text += "“"
+    elif mutation == "different_line":
+        cue.line_id = "line:other:0001"
+    else:
+        raw.blocks.insert(2, cue.model_copy(update={"text": "另一个动作。"}))
+    before = raw.model_dump()
+    with pytest.raises(ScreenplayContentError, match="VS1B_RECIPIENT_CUE_REQUIRED") as caught:
+        normalize(raw, story, spans)
+    assert str(caught.value) == "VS1B_RECIPIENT_CUE_REQUIRED"
+    assert raw.model_dump() == before
+
+
+def test_exact_source_cue_is_not_injected_or_merged_with_dialogue():
+    _, story, spans = context()
+    raw = _raw()
+    raw.blocks.insert(1, RawBlock(block_type="ACTION", text="甲对乙说：",
+        source_span_ids=[spans[0].id], transformation_type="QUOTE"))
+    before = raw.model_dump()
+    result = normalize(raw, story, spans)
+    assert [b.text for b in result.blocks[1:]] == ["甲对乙说：", "Hello"]
+    assert raw.model_dump() == before
+
+
+@pytest.mark.asyncio
+async def test_missing_recipient_fails_pipeline_without_repair_or_candidate():
+    state, story, spans = context()
+    state.structure_artifact_id = "structure:demo:1"
+    raw = _raw()
+    raw.blocks[-1].text = "WRONG QUOTE"  # Recipient error must precede paid QUOTE repair.
+    provider = RecordingFakeProvider(raw)
+    result = await execute_single_scene(provider, story, spans, state=state,
+        structure_artifact_id=state.structure_artifact_id, scene_id=story.scenes[0].id,
+        target_format="short_drama")
+    assert result.outcome == "FAILED" and result.candidate is None
+    assert len(provider.calls) == 1
+    assert result.state.errors[-1].code == "VS1B_RECIPIENT_CUE_REQUIRED"

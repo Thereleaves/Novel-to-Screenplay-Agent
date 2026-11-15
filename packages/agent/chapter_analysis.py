@@ -3,7 +3,7 @@
 No API wiring, screenplay publication or automatic identity merging.
 Each chapter uses existing VS1A. Optional boundary checkpoints can be explicitly
 saved using ChapterCheckpointStore; completed generation candidates also persist.
-In-flight or per-scene generation recovery is not supported.
+Fenced per-scene saving belongs to ChapterRuntime; no automatic crash recovery.
 """
 from __future__ import annotations
 
@@ -11,16 +11,20 @@ import asyncio
 import hashlib
 import json
 from collections import Counter
+from collections.abc import Awaitable, Callable
 from copy import deepcopy
 
 from pydantic import TypeAdapter
 
 from packages.agent.chapter_context import ContextualAnalysisProvider, build_chapter_context
+from packages.agent.chapter_units import VERSION as UNIT_VERSION
+from packages.agent.chapter_units import plan_chapter_units
 from packages.agent.dialogue_normalization import assemble_story_structure
 from packages.agent.multi_scene_execution import MultiSceneResult, execute_multi_scene
 from packages.agent.multi_scene_plan import build_multi_scene_plan
 from packages.agent.review import accept_dialogue_review
-from packages.agent.single_scene_execution import _validate
+from packages.agent.scene_metadata_review import SceneMetadataDecision, apply_metadata_decision
+from packages.agent.single_scene_execution import SingleSceneCandidate, _validate
 from packages.agent.state import AgentState, RunLifecycleStatus
 from packages.agent.structure_review import confirm_structure_item, resolve_alias_conflict
 from packages.agent.validation import derive_rolebook
@@ -137,7 +141,8 @@ def reconcile_chapter(previous: StoryStructure, chapter: StoryStructure, *, proj
 class ChapterAnalysisSession:
     """Single-process coordinator. Explicit retry and explicit accept, never auto-run."""
 
-    def __init__(self, spans: list[SourceSpan], *, state: AgentState, max_chapter_chars: int = 6000):
+    def __init__(self, spans: list[SourceSpan], *, state: AgentState, max_chapter_chars: int = 6000,
+                 split_long_chapters: bool = False):
         self._state = AgentState.model_validate(state.model_dump())
         self._spans = [SourceSpan.model_validate(s.model_dump()) for s in spans]
         coordinates = [(s.chapter_index, s.paragraph_index) for s in self._spans]
@@ -150,12 +155,11 @@ class ChapterAnalysisSession:
                 or state.phase is not Phase.INGEST or state.task is not None
                 or state.lifecycle_status is not RunLifecycleStatus.PENDING):
             raise ValueError("FRESH_EXPERIMENTAL_STATE_REQUIRED")
-        self._chapters = sorted({s.chapter_index for s in self._spans})
-        if type(max_chapter_chars) is not int or max_chapter_chars <= 0:
-            raise ValueError("INVALID_CHAPTER_BUDGET")
-        if any(len("\n\n".join(s.normalized_text for s in self._spans if s.chapter_index == index))
-               > max_chapter_chars for index in self._chapters):
-            raise ValueError("CHAPTER_TOO_LARGE_FOR_EXPERIMENT")
+        self._units = plan_chapter_units(self._spans, max_chars=max_chapter_chars,
+                                         split_long_chapters=split_long_chapters)
+        self._split_long_chapters = split_long_chapters
+        # Internal cursor tracks units; public chapter counts retain original chapters.
+        self._chapters = [unit.chapter_index for unit in self._units]
         self._accepted = StoryStructure()
         self._max_chapter_chars = max_chapter_chars
         self._accepted_candidates: list[dict] = []
@@ -171,6 +175,7 @@ class ChapterAnalysisSession:
         self._generation_attempted = False
         self._generation_binding: dict | None = None
         self._context_receipts: list[dict] = []
+        self._scene_metadata_reviews: list[dict] = []
 
     def snapshot(self) -> dict:
         index = len(self._receipts)
@@ -181,7 +186,9 @@ class ChapterAnalysisSession:
         value = {
             "run_id": self._state.run_id, "project_id": self._state.project_id,
             "source_sha256": fingerprint({"spans": [s.model_dump() for s in self._spans]}),
-            "status": status, "accepted_chapters": index, "chapter_count": len(self._chapters),
+            "status": status,
+            "accepted_chapters": sum(u.part_index == u.part_count - 1 for u in self._units[:index]),
+            "chapter_count": len(set(self._chapters)),
             "current_chapter_index": self._chapters[index] if index < len(self._chapters) else None,
             "accepted_structure": self._accepted.model_dump(mode="json"),
             "candidate": candidate, "receipts": deepcopy(self._receipts), "error": self._error,
@@ -191,8 +198,28 @@ class ChapterAnalysisSession:
             "publication_allowed": False, "durable_recovery_supported": False,
             "generation_outcome": self._generation_result.outcome if self._generation_result else None,
         }
+        if self._split_long_chapters:
+            value["analysis_units"] = {"version": UNIT_VERSION, "max_unit_chars": self._max_chapter_chars,
+                "units": [unit.metadata(self._state.project_id) for unit in self._units],
+                "accepted_units": index, "current_unit_index": index if index < len(self._units) else None}
+        if self._scene_metadata_reviews:
+            value["scene_metadata_reviews"] = deepcopy(self._scene_metadata_reviews)
         value["fingerprint"] = fingerprint(value)
         return value
+
+    def _current_source(self) -> tuple[list[SourceSpan], str]:
+        unit = self._units[len(self._receipts)]
+        source = {s.id: s for s in self._spans}
+        return ([source[sid].model_copy(deep=True) for sid in unit.source_span_ids],
+                unit.chapter_id(self._state.project_id))
+
+    def _context(self, provider: LLMProvider) -> ContextualAnalysisProvider | None:
+        if not self._receipts:
+            return None
+        spans, _ = self._current_source()
+        return ContextualAnalysisProvider(provider, build_chapter_context(
+            self._accepted, self._spans, chapter_index=spans[0].chapter_index,
+            before_paragraph_index=spans[0].paragraph_index if self._split_long_chapters else None))
 
     async def analyze_next(self, provider: LLMProvider, *, retry: bool = False) -> dict:
         if self._busy or self._candidate or len(self._receipts) == len(self._chapters):
@@ -200,11 +227,8 @@ class ChapterAnalysisSession:
         if self._error and not retry:
             raise ValueError("EXPLICIT_RETRY_REQUIRED")
         index = self._chapters[len(self._receipts)]
-        chapter_spans = [s.model_copy(deep=True) for s in self._spans if s.chapter_index == index]
-        chapter_id = f"chapter:{self._state.project_id}:{index + 1:04d}"
-        contextual = ContextualAnalysisProvider(provider, build_chapter_context(
-            self._accepted, self._spans, chapter_index=index,
-        )) if self._receipts else None
+        chapter_spans, chapter_id = self._current_source()
+        contextual = self._context(provider)
         self._busy = True
         self._error = None
         try:
@@ -229,11 +253,15 @@ class ChapterAnalysisSession:
         return self.snapshot()
 
     async def generate_candidate(self, provider: LLMProvider, *, expected_fingerprint: str,
-                                 target_format: str, retry: bool = False) -> MultiSceneResult:
+                                 target_format: str, retry: bool = False,
+                                 generation_key: str | None = None,
+                                 resume_candidates: tuple[SingleSceneCandidate, ...] = (),
+                                 save_scene: Callable[[SingleSceneCandidate], Awaitable[None]] | None = None,
+                                 before_scene: Callable[[str], Awaitable[None]] | None = None) -> MultiSceneResult:
         """Reuse ADAPT → DERIVE → VERIFY on the fully mapped multi-chapter structure.
 
-        Returns a candidate that the command runtime persists atomically. A failed scene exposes no partial
-        screenplay, and the next retry regenerates all scenes (not durable resume).
+        Only the command runtime supplies fenced internal scene checkpoints.
+        A failed scene never exposes a partial screenplay as a whole-run result.
         """
         if self._busy or len(self._receipts) != len(self._chapters) or self._candidate is not None:
             raise ValueError("ALL_CHAPTERS_MUST_BE_ACCEPTED")
@@ -245,7 +273,7 @@ class ChapterAnalysisSession:
             raise ValueError("EXPLICIT_RETRY_REQUIRED")
         if not isinstance(target_format, str) or not target_format.strip():
             raise ValueError("INVALID_TARGET_FORMAT")
-        artifact_id = f"experimental-structure:{self._state.project_id}:{expected_fingerprint}"
+        artifact_id = f"experimental-structure:{self._state.project_id}:{generation_key or expected_fingerprint}"
         state = self._state.model_copy(deep=True, update={
             "phase": Phase.ADAPT, "task": None, "lifecycle_status": RunLifecycleStatus.PENDING,
             "structure_artifact_id": artifact_id,
@@ -259,6 +287,7 @@ class ChapterAnalysisSession:
             result = await execute_multi_scene(
                 provider, self._accepted, self._spans, state=state,
                 structure_artifact_id=artifact_id, target_format=target_format,
+                resume_candidates=resume_candidates, save_scene=save_scene, before_scene=before_scene,
             )
             self._generation_result = deepcopy(result)
             if result.outcome != "READY_CANDIDATE":
@@ -276,6 +305,25 @@ class ChapterAnalysisSession:
             raise
         finally:
             self._busy = False
+
+    def generation_key(self, target_format: str, profile: dict) -> str:
+        """Bind reusable scenes to immutable inputs, not changing failure/revision state.
+
+        Bump the contract when generation/normalization/validation semantics change.
+        Provider identity is an explicit non-secret allowlist, never its __dict__.
+        """
+        from packages.agent.quote_repair import CALL_VERSION
+        from packages.agent.screenplay_content import CONTENT_CONTRACT
+        from packages.agent.screenplay_normalization import EVIDENCE_NORMALIZATION_VERSION
+        from packages.prompts import screenplay_generate_v0_1 as prompt
+
+        return fingerprint({"contract": "chapter-scene-resume-v3", "content_contract": CONTENT_CONTRACT,
+            "evidence_normalization": EVIDENCE_NORMALIZATION_VERSION,
+            "prompt": [prompt.PROMPT_VERSION, prompt.SYSTEM_MESSAGE, CALL_VERSION],
+            "state": self._state.model_dump(mode="json"),
+            "structure": self._accepted.model_dump(mode="json"),
+            "spans": [s.model_dump(mode="json") for s in self._spans],
+            "target_format": target_format, "provider": profile})
 
     def _reviewable(self, expected_fingerprint: str) -> VS1AResult:
         if self._busy or self._candidate is None:
@@ -324,9 +372,7 @@ class ChapterAnalysisSession:
         if self._error and not retry:
             raise ValueError("EXPLICIT_RETRY_REQUIRED")
         index = self._chapters[len(self._receipts)]
-        contextual = ContextualAnalysisProvider(provider, build_chapter_context(
-            self._accepted, self._spans, chapter_index=index,
-        )) if self._receipts else None
+        contextual = self._context(provider)
         self._busy = True
         self._error = None
         try:
@@ -373,17 +419,31 @@ class ChapterAnalysisSession:
                                       "correction": correction.model_dump(mode="json") if correction else None})
         return self.snapshot()
 
+    def review_scene_metadata(self, *, expected_fingerprint: str, decision: dict) -> dict:
+        candidate = self._reviewable(expected_fingerprint)
+        if (candidate.structure_review_snapshot or candidate.story_structure is None
+                or candidate.pending_review_ids or candidate.structure_core.pending_review_ids
+                or candidate.structure_core.unresolved):
+            raise ValueError("LOCAL_REVIEW_REQUIRED")
+        parsed = SceneMetadataDecision.model_validate(decision)
+        story, before = apply_metadata_decision(candidate.story_structure, parsed,
+            current_spans=self._current_source()[0],
+            previous=self._accepted.scenes[-1] if self._accepted.scenes else None, all_spans=self._spans)
+        self._candidate = candidate.model_copy(deep=True, update={"story_structure": story})
+        self._scene_metadata_reviews.append({"unit_index": len(self._receipts),
+            "decision": parsed.model_dump(mode="json"), "before_value": before})
+        return self.snapshot()
+
     def accept_current(self, decisions: dict[str, str | None], *, expected_fingerprint: str) -> dict:
         candidate = self._reviewable(expected_fingerprint)
         if (candidate.pending_review_ids or candidate.structure_core.pending_review_ids
                 or candidate.structure_core.unresolved or candidate.structure_review_snapshot
                 or candidate.story_structure is None):
             raise ValueError("LOCAL_REVIEW_REQUIRED")
-        index = self._chapters[len(self._receipts)]
-        chapter_id = f"chapter:{self._state.project_id}:{index + 1:04d}"
+        spans, chapter_id = self._current_source()
         merged, maps = reconcile_chapter(
             self._accepted, candidate.story_structure, project_id=self._state.project_id,
-            chapter_id=chapter_id, source_spans=[s for s in self._spans if s.chapter_index == index],
+            chapter_id=chapter_id, source_spans=spans,
             decisions=decisions,
         )
         receipt = {"chapter_id": chapter_id, "candidate_fingerprint": expected_fingerprint,
@@ -416,6 +476,12 @@ class ChapterAnalysisSession:
         if self._generation_attempted:
             payload.update(version=3, generation={"binding": deepcopy(self._generation_binding),
                 "result": self.generation_result()})
+        if self._split_long_chapters:
+            payload.update(version=4, segmentation=UNIT_VERSION,
+                           generation=payload.get("generation"))
+        if self._scene_metadata_reviews:
+            payload.update(version=5, segmentation=UNIT_VERSION if self._split_long_chapters else None,
+                           generation=payload.get("generation"))
         return {"payload": payload, "sha256": fingerprint(payload)}
 
     def generation_result(self) -> dict | None:
@@ -482,16 +548,36 @@ class ChapterAnalysisSession:
             raise ValueError("CHECKPOINT_CHECKSUM_MISMATCH")
         version = payload.get("version")
         keys = {"version", "state", "spans", "max_chapter_chars", "accepted_candidates", "snapshot"}
-        if version in (2, 3):
+        if version in (2, 3, 4, 5):
             keys |= {"candidate_base", "candidate_review_offset"}
-        if version == 3:
+        if version in (3, 4, 5):
             keys.add("generation")
-        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3):
+        if version in (4, 5):
+            keys.add("segmentation")
+            if payload.get("segmentation") not in ((UNIT_VERSION, None) if version == 5 else (UNIT_VERSION,)):
+                raise ValueError("UNSUPPORTED_SEGMENTATION_VERSION")
+        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3, 4, 5):
             raise ValueError("UNSUPPORTED_CHECKPOINT")
         restored = cls([SourceSpan.model_validate(s) for s in payload["spans"]],
                        state=AgentState.model_validate(payload["state"]),
-                       max_chapter_chars=payload["max_chapter_chars"])
+                       max_chapter_chars=payload["max_chapter_chars"],
+                       split_long_chapters=payload.get("segmentation") == UNIT_VERSION)
         snapshot = payload["snapshot"]
+        metadata_reviews = snapshot.get("scene_metadata_reviews", [])
+        if (not isinstance(metadata_reviews, list) or bool(metadata_reviews) != (version == 5)
+                or any(not isinstance(r, dict) or set(r) != {"unit_index", "decision", "before_value"}
+                       or type(r["unit_index"]) is not int or r["unit_index"] < 0 for r in metadata_reviews)
+                or [r["unit_index"] for r in metadata_reviews] != sorted(r["unit_index"] for r in metadata_reviews)):
+            raise ValueError("INVALID_METADATA_REVIEW_HISTORY")
+
+        def replay_metadata():
+            for record in metadata_reviews:
+                if record["unit_index"] == len(restored._receipts):
+                    restored.review_scene_metadata(expected_fingerprint=restored.snapshot()["fingerprint"],
+                                                   decision=record["decision"])
+                    if restored._scene_metadata_reviews[-1] != record:
+                        raise ValueError("INVALID_METADATA_REVIEW_RECEIPT")
+
         candidates = payload["accepted_candidates"]
         if len(candidates) != len(snapshot["receipts"]) or len(candidates) > len(restored._chapters):
             raise ValueError("INVALID_CHECKPOINT_RECEIPTS")
@@ -501,6 +587,20 @@ class ChapterAnalysisSession:
                     or restored._candidate.state.project_id != restored._state.project_id
                     or restored._candidate.state.source_artifact_id != restored._state.source_artifact_id):
                 raise ValueError("CHECKPOINT_OWNER_MISMATCH")
+            if any(r["unit_index"] == len(restored._receipts) for r in metadata_reviews):
+                # Core retains original model metadata; replay explicit overrides
+                # rather than trusting the final accepted story or checksum alone.
+                original = restored._candidate.model_copy(deep=True)
+                if original.story_structure is None:
+                    raise ValueError("METADATA_ACCEPTED_STATE_MISMATCH")
+                restored._candidate.story_structure.scenes = [
+                    s.model_copy(deep=True) for s in original.structure_core.structure.scenes]
+                replay_metadata()
+                if restored._candidate != original:
+                    raise ValueError("METADATA_ACCEPTED_STATE_MISMATCH")
+            elif (restored._candidate.story_structure is not None
+                  and restored._candidate.story_structure.scenes != restored._candidate.structure_core.structure.scenes):
+                raise ValueError("UNRECORDED_SCENE_METADATA_CHANGE")
             restored.accept_current(receipt["decisions"],
                                     expected_fingerprint=restored.snapshot()["fingerprint"])
             actual = restored._receipts[-1]
@@ -512,7 +612,7 @@ class ChapterAnalysisSession:
         restored._review_receipts = deepcopy(snapshot["review_receipts"])
         restored._context_receipts = deepcopy(snapshot["context_receipts"])
         restored._error = snapshot["error"]
-        if version in (2, 3) and payload["candidate_base"] is not None:
+        if version in (2, 3, 4, 5) and payload["candidate_base"] is not None:
             base = VS1AResult.model_validate(payload["candidate_base"])
             restored._validate_review_base(base)
             offset = payload["candidate_review_offset"]
@@ -543,7 +643,10 @@ class ChapterAnalysisSession:
                 replayed["before"] = decision["before"]
                 if replayed != decision:
                     raise ValueError("INVALID_REVIEW_RECEIPT")
-        if version == 3:
+            replay_metadata()
+        if restored._scene_metadata_reviews != metadata_reviews:
+            raise ValueError("INVALID_METADATA_REVIEW_HISTORY")
+        if version == 3 or (version in (4, 5) and payload["generation"] is not None):
             restored._restore_generation(payload["generation"])
         if restored.snapshot() != snapshot:
             raise ValueError("CHECKPOINT_STATE_MISMATCH")
@@ -557,9 +660,7 @@ class ChapterAnalysisSession:
                 or candidate.state.project_id != self._state.project_id
                 or candidate.state.source_artifact_id != self._state.source_artifact_id):
             raise ValueError("CHECKPOINT_OWNER_MISMATCH")
-        index = self._chapters[len(self._receipts)]
-        spans = [s for s in self._spans if s.chapter_index == index]
-        chapter_id = f"chapter:{self._state.project_id}:{index + 1:04d}"
+        spans, chapter_id = self._current_source()
         core = candidate.structure_core
         review = candidate.structure_review_snapshot
         if review:

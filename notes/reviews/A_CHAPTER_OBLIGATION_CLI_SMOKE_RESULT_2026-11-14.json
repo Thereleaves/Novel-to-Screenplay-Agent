@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-14",
+  "status": "SINGLE_SCENE_REAL_PIPELINE_VERIFIED_NOT_ACCEPTED",
+  "plan": "notes/reviews/A_CHAPTER_OBLIGATION_CLI_SMOKE_PLAN_2026-11-14.json",
+  "private_evidence": "data/real_acceptance/chapter-obligation-live-20261114-01",
+  "scene_id": "screenplay-scene:real-borrowed-light:0001",
+  "http_attempts_reserved": 2,
+  "logical_requests_completed": 2,
+  "request_limit": 2,
+  "output_token_limit_per_request": 4096,
+  "input_chars": [18063, 1814],
+  "other_scenes_executed": 0,
+  "readback": "SAME_SOURCE_DIAGNOSTIC_REBUILT",
+  "readback_model_calls": 0,
+  "database_sha256_before_and_after": "8d88da9c4d1ff17a44a3e204b39a9ded2dad31a4d3d426c7ba3b0ffc9d6f45c1",
+  "outcome": "REVIEW_REQUIRED_NOT_ACCEPTED",
+  "model_labels": {
+    "delegated_message": {"source": "NOT_REQUIRED", "candidate": "NOT_OBSERVED"},
+    "narrative_repetition": {"source": "NOT_REQUIRED", "candidate": "SINGLE_UTTERANCE"}
+  },
+  "semantic_label_correctness_independently_verified": false,
+  "published": false,
+  "applied": false,
+  "quality_improvement_established": false,
+  "historical_content_findings": "FAIL_HEADING_SETTING unchanged, not re-reviewed",
+  "artifacts_sha256": {
+    "budget.sqlite": "5a1a7f7726d252eddc4c975486514a494c4474bf27d8b681714809076478c556",
+    "raw-source.json": "0fb4dc07ec4e435f537b75104a73cabad2c0f9faaf1bc29e95f9f0e26dda62ed",
+    "manifest.json": "eadedf22e45f90b0afbf6af42aac1aa8367de693d9e3dd411702b7aaccb0cfc5",
+    "raw-candidate.json": "dea6346619e895c96dee88caf1e471c7ae7d8895a5b94d3b05875a6ab20db482",
+    "result.json": "e6ea8679f5939a2251c546f335a60691597ffbb429d47cb6771be2dff034ba40"
+  },
+  "source_and_implementation_hashes": "verified",
+  "private_file_permissions": "0600, directory 0700",
+  "targeted_tests": "11 passed",
+  "full_python_tests": {"passed": 2144, "skipped": 16, "warnings": 1, "seconds": 103.21},
+  "ruff_and_diff_check": "passed",
+  "limitations": [
+    "Integration smoke only, no new quality/generalization claim.",
+    "No obligation reported is not full-scene semantic approval.",
+    "At most two HTTP attempts includes repairs; no new run after exhaustion.",
+    "Browser-compatible same-source report remains unimplemented."
+  ],
+  "next_step": "Expose this bound single-candidate diagnostic in a dedicated read-only report without pretending it is a rewrite pair.",
+  "commit_push_merge": false
+}

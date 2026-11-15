@@ -59,7 +59,7 @@ class _BoundedInvocation:
 
 
 class SingleSceneCandidate(BaseModel):
-    """A complete unpersisted bundle, bound to the caller's claimed input version."""
+    """A complete unpublished bundle, bound to the caller's claimed input version."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -153,6 +153,7 @@ def _failure(
     code: str,
     logical_calls: Literal[0, 1, 2],
     cause_type: str | None = None,
+    block_ordinal: int | None = None,
     validation: ValidationReport | None = None,
 ) -> SingleSceneExecutionResult:
     # Do not persist str/repr(exc), raw responses, messages or original source text.
@@ -162,7 +163,8 @@ def _failure(
         phase=state.phase,
         task=state.task,
         retryable=False,
-        detail={"logical_calls": logical_calls, "cause_type": cause_type},
+        detail={"logical_calls": logical_calls, "cause_type": cause_type,
+                **({"block_ordinal": block_ordinal} if block_ordinal is not None else {})},
     )
     failed = _with_state(
         state,
@@ -354,6 +356,7 @@ async def execute_single_scene(
             code=exc.code,
             logical_calls=invocation.logical_calls,
             cause_type=exc.cause_type,
+            block_ordinal=exc.block_ordinal,
         )
     except Exception as exc:  # noqa: BLE001 -- Safe workflow boundary, not cancellation handling.
         return _failure(

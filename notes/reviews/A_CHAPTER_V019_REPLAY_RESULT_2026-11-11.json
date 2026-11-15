@@ -1,0 +1,234 @@
+{
+  "date": "2026-11-11",
+  "status": "PASSED_FIXED_FIXTURE_OFFLINE_ENGINEERING_REVIEW_NOT_ONLINE_OR_HUMAN_SIGNOFF",
+  "evidence_directory": "data/real_acceptance/chapter-v019-offline-replay-20261111-01",
+  "plan": "notes/reviews/A_CHAPTER_V019_REPLAY_PLAN_2026-11-11.json",
+  "scope": "New deterministic pipeline over all seven unchanged real v0.1.9 responses, reusing accepted 8632-character/117-span structure. No fresh analysis, no additional model calls, no old generated prefix reuse, no publication.",
+  "sequence": [
+    {
+      "step": "FIXED_SCENE3_REAL_VALIDATION",
+      "status": "PASSED_ENGINEERING_NOT_HUMAN",
+      "http_requests": 1,
+      "maximum_http_requests": 2,
+      "reported_tokens": 8688,
+      "report": "notes/reviews/A_SCENE3_V019_RESULT_2026-11-11.json"
+    },
+    {
+      "step": "ALL_SEVEN_SCENES_REAL_GENERATION",
+      "status": "FAILED_NO_COMPLETE_CANDIDATE",
+      "http_requests": 7,
+      "maximum_http_requests": 10,
+      "reported_tokens": 56958,
+      "private_verified_prefix": 6,
+      "failed_scene": "scene:real-segmented:0007",
+      "reason": "One dialogue block contains two identical source IDs; captured raw retained unchanged",
+      "stopped": true,
+      "report": "notes/reviews/A_CHAPTER_V019_GENERATION_RESULT_2026-11-11.json"
+    },
+    {
+      "step": "DETERMINISTIC_FIX_AND_OFFLINE_REPLAY",
+      "status": "READY_CANDIDATE_WITH_SCOPE_WARNINGS",
+      "http_requests": 0,
+      "replayed_responses": 7,
+      "published": false
+    }
+  ],
+  "current_turn_real_usage": {
+    "http_requests": 8,
+    "reported_tokens": 65646,
+    "transport_retries": 0,
+    "json_repairs": 0,
+    "quote_repairs": 0,
+    "truncations": 0,
+    "stopped": true,
+    "cost": "Not estimated from static pricing; token totals are provider-reported"
+  },
+  "policy": {
+    "id": "screenplay_evidence_normalization",
+    "version": "v1",
+    "prompt": "screenplay_generate@v0.1.9",
+    "resume_contract": "chapter-scene-resume-v3",
+    "operation": "After strict raw schema validation, deduplicate exactly equal citation strings inside each block in a detached copy, keeping first-occurrence order. Then run unchanged strict normalization, derive rolebooks and VERIFY.",
+    "protected": [
+      "Raw model response object/files",
+      "Block count/order and all text",
+      "line_id, speaker_id, confidence and transformation_type",
+      "Repeated dialogue events with distinct line IDs",
+      "Unknown/out-of-scene/missing evidence rejection",
+      "QUOTE repair protected fields checked before citation cleanup"
+    ],
+    "not_performed": [
+      "No trimming or fuzzy ID merging",
+      "No source invention or removal of invalid distinct IDs",
+      "No dialogue/content deduplication",
+      "No new model retry",
+      "No prompt change for the deterministic fix",
+      "No rewriting old candidates or old FAILED receipts"
+    ],
+    "audit": "VS1B returns safe response_call/block_ordinal/removed_count receipts and marks applied policy in state.prompt_versions. Saved evidence wrapper retains raw responses; this does not add durable raw capture to every production endpoint.",
+    "compatibility": "Resume cache key includes evidence-normalization policy; old prefixes cannot be reused under v3. Completed historical candidates remain read-only compatible and are not retroactively accepted."
+  },
+  "candidate_result_sha256": "e4d7b8b7d06254c7bd65991fe264c1aefff2ac71826ae77fd3d40b652e5ce67d",
+  "input_sha256": "d7a4d8e932215f1f10338db13fd8d0bd054da09586d35544a9965a5752361f82",
+  "receipt": {
+    "status": "READY_CANDIDATE_NEEDS_CONTENT_REVIEW",
+    "plan_sha256": "1c01822a002f170ae2ac99733ee3b8c0ab6d7a363cf44360032987af51bdb69f",
+    "published": false,
+    "complete_candidate_saved": true,
+    "private_verified_prefix": 7,
+    "error_code": null,
+    "failed_scene_id": null,
+    "logical_calls": 7,
+    "result_sha256": "e4d7b8b7d06254c7bd65991fe264c1aefff2ac71826ae77fd3d40b652e5ce67d",
+    "readback_verified": true,
+    "provider_calls": [],
+    "budget": {
+      "max_requests": 0,
+      "reserved_requests": 0
+    }
+  },
+  "replay": {
+    "mode": "OFFLINE_REPLAY_REAL_RESPONSES",
+    "status": "READY_CANDIDATE_NEEDS_CONTENT_REVIEW",
+    "model_calls": 0,
+    "replayed_responses": 7,
+    "normalization_receipts": [
+      {
+        "scene_id": "scene:real-segmented:0007",
+        "response_call": 1,
+        "block_ordinal": 4,
+        "removed_count": 1
+      }
+    ],
+    "generation_receipt_sha256": "a1fb253c666c806199216df91833cd073aa78e6a2c603d4524e3b04909086c2a",
+    "published": false
+  },
+  "counts": {
+    "scenes": 7,
+    "rolebooks": 2,
+    "dialogues": 16,
+    "inventory_events": 92,
+    "source_spans": 117
+  },
+  "warning_counts": {
+    "SOURCE_ORDER_PARTIAL": 7,
+    "SOURCE_ORDER_SCOPE_LIMITED": 7
+  },
+  "raw_responses_unchanged": 7,
+  "dialogue_exact_fields_and_order_pass": true,
+  "inventory_events_coverage_order_and_evidence_pass": true,
+  "current_implementation_matches_replay_plan": true,
+  "prior_evidence_checked": [
+    {
+      "report": "notes/reviews/A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json",
+      "sha256": "18e6c99d28513fb9f5bb17a77975b4314e615db9115dee27195a02e4c4261c4d",
+      "frozen_files_unchanged": 6
+    },
+    {
+      "report": "notes/reviews/A_SCENE3_DIAGNOSTIC_RESULT_2026-11-11.json",
+      "sha256": "a03ac34dde78e83062a5b490f2291355e4d0f97e27296a5a592b6622295e5fac",
+      "frozen_files_unchanged": 5
+    },
+    {
+      "report": "notes/reviews/A_SCENE3_V019_RESULT_2026-11-11.json",
+      "sha256": "488b6189b7372d9dfaa904db59da7861aa17558a360fbc2ff165e6030275582f",
+      "frozen_files_unchanged": 5
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_V019_GENERATION_RESULT_2026-11-11.json",
+      "sha256": "e9ed2f0982952289f942bcfa8b95deaea1aec05c25387280363401c8c2eaf692",
+      "frozen_files_unchanged": 18
+    },
+    {
+      "report": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_RESULT_2026-11-07.json",
+      "sha256": "4691d64b833dca08c976844f9ee398b6d80b318dd62123b4befadb5843a808bf",
+      "frozen_files_unchanged": 7
+    }
+  ],
+  "frozen_sha256": {
+    "inputs.json": "d7a4d8e932215f1f10338db13fd8d0bd054da09586d35544a9965a5752361f82",
+    "plan.json": "89a2cbbc685c5442b310c299c6192525d9b6679e43b31cd3f0be7e8052dff731",
+    "receipt.json": "a1fb253c666c806199216df91833cd073aa78e6a2c603d4524e3b04909086c2a",
+    "replay-summary.json": "b9e9ddc01d9f46030cbcfb15ac98808cb6044b113f50744dceddbea84e0ad216",
+    "result.json": "e4d7b8b7d06254c7bd65991fe264c1aefff2ac71826ae77fd3d40b652e5ce67d",
+    "structured-generate-001.json": "d11d7e5dc6e71cdc7ee4dcb7f7f865193e3c44c7824d747f6f24ef5a592ee600",
+    "structured-generate-002.json": "f5f0f0917675a5c94a531fc8bed0de67b8e14d449e57c8098f7d2045fab0ac00",
+    "structured-generate-003.json": "736b3835d0fec4acef4e98dce9f3e2f95a66c030e3e1cf7a3b44be818c720de5",
+    "structured-generate-004.json": "0869e0e22f9952df22fd3fe5e352e0ad0038978590ccca59e2dc1dbbc2bf7433",
+    "structured-generate-005.json": "3c069c192fdf13803a01a376edabafbcb3cf6a17f53f28b601825a29ca879c09",
+    "structured-generate-006.json": "b7d55844de1c4c546365c2b208fbf6f8f2e148f97569357ae33fd2b898a2d30f",
+    "structured-generate-007.json": "0ecaa4e950f71e6ea095cd819ba22061a49df2ec4ae455ca339bfadd2cc08593",
+    "verified-scene-001.json": "f1de46730d4bd21f22b9883dc35031b1c56fad2a2a4d96d7a36ea860b6399b27",
+    "verified-scene-002.json": "64a754e20c27131956bda9429bb43352fdd036ef5e8e2a4ff8a35483fa13c194",
+    "verified-scene-003.json": "686d79172b902e7e44ebcf23c49f8f2d7d0f69091786754befc297425179cc35",
+    "verified-scene-004.json": "9248c5d7b873c279a6aa13b465ef4e49ba7f4bb15d97d10e786a1769d4e95f42",
+    "verified-scene-005.json": "ab58f266d57022065c97524ef0bd9dcab2c018550afcead51ca3b6a3d29d1692",
+    "verified-scene-006.json": "2d1c7accfbdde66c91122c6c17451630cca790692ccb2117f22b70520fc6a123",
+    "verified-scene-007.json": "976bdd4b7de4f7d87200b9be59a4b3df8ee523c7888e940098448f71cdbc98fe"
+  },
+  "content_review": {
+    "reviewer_kind": "AGENT_ENGINEERING_NOT_HUMAN",
+    "result": "PASS_FOR_THIS_FIXED_SYNTHETIC_FIXTURE_WITH_RETAINED_SCOPE_WARNINGS",
+    "candidate_binding_sha256": "e4d7b8b7d06254c7bd65991fe264c1aefff2ac71826ae77fd3d40b652e5ce67d",
+    "dialogue_check": "All 16 line IDs occur once in exact accepted order, with text, speaker_id, evidence IDs and confidence equal to accepted inputs.",
+    "inventory_check": "Parsed all 92 original room/item events (rooms 1..4, items 1..23). Expanded explicit output ranges and compared full ordered sequence; every item appears once and carries its original span ID. This fixture-specific check is not a general semantic evaluator.",
+    "compression_review": [
+      "Scene 3 retains room 2 item 5 and compresses items 6..23; every-item checking, matching cabinet/register labels, no cabinet opening and no bag movement retained.",
+      "Scene 6 compresses room 4 items 1..14; scene 7 compresses items 15..23 with corresponding labels. Original complete ranges and constraints retained.",
+      "Openings, receiver-bearing cues, exact dialogues and closing-register/sealed-bag events remain in source sequence. Scene 6 omits only the pure attribution cue 苏晚回答：, not the bound dialogue."
+    ],
+    "headings": "Scenes 1/2/4/6 use PARAPHRASE with direct current source; scenes 3/5/7 use justified ADDITION formatting already accepted room/DAY metadata without fabricated citations.",
+    "rolebooks": "Both derived rolebooks cover seven scenes in order; aggregate production VERIFY passes.",
+    "limitations": [
+      "Known repeated synthetic fixture, not held-out natural literature",
+      "SOURCE_ORDER_PARTIAL and SOURCE_ORDER_SCOPE_LIMITED remain for every scene",
+      "No complete semantic/causal/indoor-outdoor certification",
+      "AGENT review is not a human signature or rubric calibration",
+      "Saved receipt remains NEEDS_CONTENT_REVIEW as originally emitted; this separate engineering review does not rewrite it"
+    ]
+  },
+  "verification": {
+    "python": {
+      "command": "python -m pytest",
+      "passed": 1658,
+      "skipped": 16,
+      "seconds": 86.05,
+      "exit_code": 0
+    },
+    "web": {
+      "command": "npm test -- --run",
+      "files_passed": 35,
+      "passed": 433,
+      "seconds": 55.35,
+      "exit_code": 0
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "residual_environment_warnings": [
+      "Starlette BlockingPortal deprecation",
+      "jsdom getComputedStyle pseudo-element not implemented",
+      "Node localstorage-file path warning"
+    ],
+    "not_run_this_turn": [
+      "Browser E2E",
+      "Frontend builds",
+      "New candidate UI/API persistence and Word export",
+      "Windows Word layout",
+      "Remote GitHub CI"
+    ],
+    "negative_regression": "Exact-only stable normalization, raw unchanged, no extra calls, strict invalid-reference/line/speaker/quote/confidence rejection, duplicate text distinct-line preservation, QUOTE scope guard, resume policy invalidation and zero-network replay guard"
+  },
+  "method": {
+    "use": "experimental-design used to fix inputs/budgets/stopping rules before calls, separate known-fixture regression from generalization, and preserve failed runs. Not a randomized study or efficacy estimate.",
+    "reference_record": "notes/reviews/A_SCENE3_V019_RESULT_2026-11-11.json#method_reference"
+  },
+  "published": false,
+  "human_signoff": false,
+  "committed": false,
+  "pushed": false,
+  "next": [
+    "Read back and exercise UI/JSON/Word export for a separately bound replay-derived candidate without editing old stopped runs or introducing model calls.",
+    "Only then design a new independent-input end-to-end acceptance with a new frozen plan/budget; do not treat this offline result as a fresh online success.",
+    "Keep original dialogue-quality findings and human-review requirements; do not auto-adopt proposals from higher scores."
+  ]
+}

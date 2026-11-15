@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-11",
+  "status": "FROZEN_BEFORE_REAL_CALLS",
+  "purpose": "验证v0.3分段背景是否能在同一自编样例正确解释同场接续；通过逐项复核后继续完整生成、派生、校验和持久化读回。",
+  "design": "一次新的从原文开始的工程复验，顺序执行，不复用旧候选/分析或场景缓存。第二单元通过显式语义复核才进入后续。不是新旧提示的随机对照因果试验，不宣称泛化改善。",
+  "source": "notes/fixtures/original/borrowed_light_20261111.txt",
+  "source_sha256": "18ca596b387a58c50f3f514cd8e850b5af998cb5e89ae35a5201202589b199f6",
+  "oracle": "notes/fixtures/original/borrowed_light_20261111.expected.json",
+  "oracle_sha256": "88975beb0ae0b91158831d722cc803f447f9566406f7fd3bb2a7f246c7fc413f",
+  "source_size": "6305字符（含空白/标点），60源段，15句对白，1章/3单元；场景数不固定。",
+  "output": "data/real_acceptance/narrative-context-v03-20261111-01",
+  "run_id": "run:real-borrowed-light:context-v03",
+  "manifest_sha256": "2965bedfb141f600b662d1c17fe1d6ca5409ff64903ac879c9db7b66d4c3e16d",
+  "frozen_implementation": "manifest绑定全部packages代码、API、验收脚本、输入、oracle、模型配置、预算。修改代码/输入/配置后禁止继续此目录。",
+  "limits": {"max_http_requests_including_repairs": 26, "max_input_characters_per_request": 40000, "max_output_tokens_per_request": 8192, "transport_retries": 0},
+  "budget_basis": "3次结构分析，最多按10场估算逐场归属和逐场生成（各10次），余3次供既有有界修正；全流程总上限26，不保证费用金额或任意分场结果都足够。实际生成前再次检查剩余额度。不是给旧停止运行补预算。",
+  "continuation_gate": [
+    "第二单元从第26源段开始，应接续源段21至25的放映间内容；不得声称紧邻上一场是前厅。首场boundary_reason可null或如实说明切片接续。",
+    "第三单元从49开始，应接续48开始的舞台侧门；不得杜撰新的时间/地点转场。",
+    "单元内楼梯/巷口等真实转场可保留，不能为了通过而强制统一分场数。"
+  ],
+  "acceptance": "沿用冻结oracle：完整有序源段、全部15句对白文字/人物/来源/次序、两次先别动独立保留、物品交接与未决事实/动作反应顺序；逐项Agent工程复核，非真人签收。仅有依据的既有显式元数据复核允许，不改原文/输出对白或自动采纳改稿。",
+  "stop": ["runtime/提供商失败、截断或未完成回执", "对白/源段oracle不匹配", "场景解释或内容语义复核失败", "预算不足/耗尽", "冻结输入/实现/模型配置变化"],
+  "historical_evidence": "保留上一轮7/18请求、revision4 WAITING_REVIEW与STOP，以及更早失败/离线候选/导出记录；不更正旧响应，不覆盖旧报告。",
+  "non_claims": ["单一样本，分析单元/场景不算独立小说样本", "非外部小说盲测或完整语义认证", "不替代真人台词量表校准", "不自动发布/采用提案", "Windows Word及远端CI另验"],
+  "method_reference": {"skill": "experimental-design", "authors": "Timothy Kassis, Vinayak Agarwal, Yuhuan He, Darshil Patel, Aubrey M. Brueckner", "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents", "year": 2026, "url": "https://arxiv.org/abs/2609.00065", "use": "预先冻结设计、停止条件与样本推论边界；方法引用不为结果背书。"}
+}

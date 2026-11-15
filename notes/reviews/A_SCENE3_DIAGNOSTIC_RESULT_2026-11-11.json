@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-11",
+  "status": "DIAGNOSED_PROMPT_REVISED_OFFLINE_REAL_RECHECK_PENDING",
+  "plan": "notes/reviews/A_SCENE3_DIAGNOSTIC_PLAN_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/scene3-diagnostic-20261111-01",
+  "scope": "One fixed accepted scene from an original synthetic long chapter; real model, not natural-novel sampling or human signoff",
+  "question": "One fresh structured response under the old prompt/profile: can a concrete normalization failure be reproduced?",
+  "input": {
+    "old_report": "notes/reviews/A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json",
+    "old_revision": 13,
+    "scene_id": "scene:real-segmented:0003",
+    "source_paragraphs": "37..58 inclusive, 22 spans",
+    "dialogues": 2,
+    "accepted_metadata": "第2号档案室 / DAY; retained, not re-guessed by diagnostic",
+    "prompt": "screenplay_generate@v0.1.8",
+    "provider": "Same frozen deepseek-chat profile; an alias is not a guarantee of fixed provider weights or deterministic output",
+    "input_sha256": "ea6a87dd9d5dc54f0f8a4972ee6ce2cf26cd65dc687211db7d70a2d595bbe8c3"
+  },
+  "usage": {"http_requests": 1, "max_http_requests": 2, "logical_calls": 1, "prompt_tokens": 7502, "completion_tokens": 2910, "reported_total_tokens": 10412, "repairs": 0, "transport_retries": 0, "quote_repairs": 0, "finish_reason": "stop"},
+  "stopped": true,
+  "failure": {
+    "raw_blocks": 25,
+    "block_ordinal": 1,
+    "block_type": "SCENE_HEADING",
+    "transformation_type": "PARAPHRASE",
+    "source_span_ids": [],
+    "original_error": "Evidence-free block 1 requires justified ADDITION",
+    "new_safe_error_code": "VS1B_BLOCK_EVIDENCE_REQUIRED",
+    "assessment": "Existing guard correctly rejects unsupported evidence-free PARAPHRASE. This diagnostic is not a token-truncation failure.",
+    "historical_causality": "UNKNOWN: previous failed response was not retained. This newly observed failure cannot establish the exact cause of the historical failure."
+  },
+  "changes": {
+    "prompt": "v0.1.9; clarify that headings also obey evidence rules. With direct current-source support: cite it as PARAPHRASE. With accepted metadata but no direct current-source support: format it as justified ADDITION; never invent or attach irrelevant evidence IDs, import out-of-scope IDs, or guess metadata.",
+    "guard": "Same acceptance boundary. Typed safe evidence error reaches single-scene error.detail.block_ordinal and multi-scene error_code. No automatic relabel, source injection, semantic repair or extra request.",
+    "diagnostic": "Default dry-run; frozen inputs/implementation/profile; new exclusive private directory; one logical call and max two attempted HTTP requests; recording before normalization; read-only offline replay. No continuation of any stopped run.",
+    "compatibility": "No Domain/HTTP schema change; more specific error code for this failure only. Prompt version changes cache identity, not historical artifacts."
+  },
+  "offline_original_replay": {"status": "NORMALIZATION_FAILED", "error_code": "VS1B_BLOCK_EVIDENCE_REQUIRED", "block_ordinal": 1, "model_calls": 0, "published": false},
+  "counterfactual_debug_only": {
+    "kind": "IN_MEMORY_COUNTERFACTUAL_NOT_MODEL_OUTPUT_OR_ARTIFACT",
+    "changed_fields": ["blocks[0].transformation_type", "blocks[0].rationale"],
+    "change": "Deep-copy only: justified ADDITION formatting accepted scene metadata; original captured response unchanged",
+    "normalization_and_verify": "PASS within existing checks",
+    "rolebooks": 2,
+    "dialogue_exact_text_speaker_evidence_confidence_order": "PASS",
+    "warnings_retained": ["SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED"],
+    "stored_or_published": false,
+    "meaning": "Isolates the heading evidence problem in this response; does not certify content, repair the real run, or prove the new prompt works in a fresh model call"
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "1c8680b4fd48213c162028c389ed559132ccc0e510e518bd157af5a95bbf6f98",
+    "capture.json": "6e841954bebbe615d85709ca31550de62aef04e0213106369dec98572fe78119",
+    "inputs.json": "dac9e54f75db7a8f8afb0efe9bd4c6092be2d89e970ec9f06914ef09cde9b798",
+    "plan.json": "e3f5911f839e026fc1ca1a580221043feb92c5acdd963419477f9b7516b72d53",
+    "structured-diagnose-001.json": "18f46c6ce5766c9659a7be35a97d7a7960bb8a1c1bfc5dcb948fc8e147da7f64"
+  },
+  "verification": {
+    "targeted_python": "227 passed before adding 7 replay/safe-detail regressions; diagnostic module then 15 passed",
+    "full_python": "1632 passed, 16 skipped; 84.81 seconds",
+    "web_units": "433 passed across 35 files; 55.94 seconds",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "old_evidence": "Both historical long-chapter runs unchanged: 6 files in 2026-11-11 run; 6 files plus design in 2026-11-07 run",
+    "not_repeated": ["browser E2E", "frontend build", "Windows Word layout", "remote CI"],
+    "existing_warnings": ["Starlette AnyIO alias deprecation", "jsdom getComputedStyle pseudo-element diagnostic", "Node localstorage-file warning"],
+    "initial_diagnostic_checks": "Read-only inspection initially used an incorrect snapshot.state key and treated the old report's design alias as a file; corrected to payload.state and report.design. No writes/model calls in either failed check. Initial lint required a documented safe exception boundary."
+  },
+  "method": "experimental-design skill used to freeze the unit, inputs, budget and stopping rule before collection; one scene is not an efficacy study or independent capacity benchmark",
+  "limitations": ["New prompt not yet verified with a real model", "Full 8632-character chapter remains failed with candidate=null", "No real human proposal confirmation or new rubric calibration", "Guard does not certify all semantic/causal fidelity or metadata correctness"],
+  "git": {"committed": false, "pushed": false, "merged": false},
+  "next": "Freeze a separate small v0.1.9 single-scene validation before attempting whole-chapter acceptance; retain this failure and all old budgets. Do not edit the old plan/ledger or use the counterfactual as a model-generated candidate."
+}

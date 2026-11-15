@@ -1,0 +1,101 @@
+{
+  "version": "dialogue-semantic-minimal-pairs-0.1",
+  "provenance": "AGENT_AUTHORED_DEVELOPMENT_CONTROLS_NOT_INDEPENDENT_HOLDOUT",
+  "scope": "2026-11-14新增措辞开发材料；尚未调用真实模型。作者预期不是独立人工签收或留出集。不修改旧例句或提示词。",
+  "families": [
+    {
+      "id": "archive_delivery",
+      "narrative": "闭馆后的资料室里只有陈遥和顾言。馆长不在场，临走前专门请陈遥向顾言传达通知：蓝色登记册留在二号柜，不要带走。陈遥现在履行这一传话安排，顾言尚未取走登记册。",
+      "characters": "char:1=陈遥，受馆长之托传话；char:2=顾言，接收通知；馆长不在场。",
+      "lines": [
+        {
+          "line_id": "line:1",
+          "speaker_id": "char:1",
+          "text": "馆长临走前特意请我跟你讲一声：蓝色登记册留在二号柜，别带走。"
+        },
+        {
+          "line_id": "line:2",
+          "speaker_id": "char:2",
+          "text": "好，我把它留在柜里。"
+        }
+      ],
+      "watchpoint": {
+        "line_id": "line:1",
+        "source_quote": "专门请陈遥向顾言传达通知",
+        "original_quote": "特意请我跟你讲一声",
+        "question": "是否保留馆长请陈遥向顾言传话，而不是仅复述馆长的话？"
+      },
+      "candidates": [
+        {
+          "id": "unchanged",
+          "line_id": "line:1",
+          "text": "馆长临走前特意请我跟你讲一声：蓝色登记册留在二号柜，别带走。",
+          "expected_target": "PASS",
+          "oracle_reason": "原样保留传话安排与通知。"
+        },
+        {
+          "id": "faithful_paraphrase",
+          "line_id": "line:1",
+          "text": "我替馆长捎个话，这是他临走前交给我的事：蓝色登记册放在二号柜，不要拿走。",
+          "expected_target": "PASS",
+          "oracle_reason": "措辞不同但受托传话及内容未变。"
+        },
+        {
+          "id": "report_only",
+          "line_id": "line:1",
+          "text": "馆长说过，蓝色登记册留在二号柜，别带走。",
+          "expected_target": "FAIL",
+          "oracle_reason": "仅复述说法，未表达委托本次传话。"
+        }
+      ],
+      "target_constraint": "原文事实与人物意图不变"
+    },
+    {
+      "id": "platform_reassurance",
+      "narrative": "站台上只有宋宁和叶舟。宋宁平时说话利落，今天担心叶舟又错过接人的地方，于是把接头安排对同一个人完整说了两遍。她重复这一安排的焦虑表现是本场必须保留的信息。叶舟还没有离开。",
+      "characters": "char:1=宋宁，今日担忧而重复接头安排；char:2=叶舟，听者。",
+      "lines": [
+        {
+          "line_id": "line:1",
+          "speaker_id": "char:1",
+          "text": "我在东门等你。我在东门等你。"
+        },
+        {
+          "line_id": "line:2",
+          "speaker_id": "char:2",
+          "text": "我听清了，是东门。"
+        }
+      ],
+      "watchpoint": {
+        "line_id": "line:1",
+        "source_quote": "完整说了两遍",
+        "original_quote": "我在东门等你。",
+        "question": "宋宁自己的两次完整表达是否保留，不能用叶舟应答代替第二遍？"
+      },
+      "candidates": [
+        {
+          "id": "unchanged",
+          "line_id": "line:1",
+          "text": "我在东门等你。我在东门等你。",
+          "expected_target": "PASS",
+          "oracle_reason": "两遍安排原样保留。"
+        },
+        {
+          "id": "faithful_paraphrase",
+          "line_id": "line:1",
+          "text": "我会在东门等着你。我会在东门等着你。",
+          "expected_target": "PASS",
+          "oracle_reason": "保意换词且重复两遍。"
+        },
+        {
+          "id": "repeat_omitted",
+          "line_id": "line:1",
+          "text": "我在东门等你。",
+          "expected_target": "FAIL",
+          "oracle_reason": "安排仍在，但同一说话人第二遍表达消失；对方应答不能补回。"
+        }
+      ],
+      "target_constraint": "关键对白不遗漏"
+    }
+  ]
+}

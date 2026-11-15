@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-14",
+  "status": "SINGLE_CANDIDATE_READ_ONLY_VIEW_VERIFIED",
+  "source_report": "notes/reviews/A_CHAPTER_OBLIGATION_CLI_SMOKE_RESULT_2026-11-14.json",
+  "private_output": "data/real_acceptance/chapter-diagnostic-view-20261114-02",
+  "superseded_preview": "data/real_acceptance/chapter-diagnostic-view-20261114-01",
+  "files_sha256": {
+    "receipt.json": "e02c5e19230c6f54160e79879f9ffcb2e5a9993b1dab04c91ed8db255b1b5dcd",
+    "review.html": "428f3502e2923df0cacc2b2420e9fc2f6896f76d31631fb125c9e356de2f1e09",
+    "review.json": "98fb442ac55b6d0e53bb1eb9871a110b76bfa0681ab886ab7c73def4221148a1"
+  },
+  "model_calls": 0,
+  "published": false,
+  "applied": false,
+  "quality_certified": false,
+  "verification": {
+    "python": {"passed": 2153, "skipped": 16, "seconds": 112.10},
+    "exporter_targeted": "9 passed, rerun after HTML presentation adjustment",
+    "web": {"passed": 478, "files": 37},
+    "workbench_e2e": {"passed": 2, "provider": "synthetic", "storage_and_http": "real"},
+    "build_lint_ruff_diffcheck": "passed",
+    "static_chromium_widths": [390, 1280],
+    "horizontal_overflow": false,
+    "interactive_action_controls": 0,
+    "windows_remote_ci": "not run"
+  },
+  "limitations": [
+    "Exporter validates current database snapshot; a later database change may stale the exported file.",
+    "Browser importer checks identity and exact dialogue mapping, not authenticity or complete source/rule equivalence.",
+    "No original/proposed comparison is invented for a single-candidate diagnosis.",
+    "Historical content findings unchanged; REVIEW_REQUIRED_NOT_ACCEPTED is not approval.",
+    "Final standalone report was viewed; live real-candidate workbench joint acceptance remains next."
+  ],
+  "commit_push_merge": false
+}

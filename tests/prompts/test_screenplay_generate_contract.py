@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.7`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.11`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -162,7 +162,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1.7"
+    assert asset.PROMPT_VERSION == "v0.1.11"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -170,7 +170,14 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.7"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.11"
+
+
+def test_heading_does_not_require_unconfirmed_interior_exterior_choice():
+    assert "格式：场景 - 地点 - 时间" in asset.SYSTEM_MESSAGE
+    assert "不输出内景/外景/INT./EXT." in asset.SYSTEM_MESSAGE
+    assert "不删除原文正文中的室内外事实" in asset.SYSTEM_MESSAGE
+    assert "地点逐字使用 scene.location" in asset.SYSTEM_MESSAGE
 
 
 def test_inner_voice_linkage_and_quote_instructions_are_explicit() -> None:
@@ -181,6 +188,15 @@ def test_inner_voice_linkage_and_quote_instructions_are_explicit() -> None:
     assert "normalized_text 中的非空连续片段" in asset.SYSTEM_MESSAGE
     assert "不能因每个动作都来自原文就标 QUOTE" in asset.SYSTEM_MESSAGE
     assert "不要将对白后的动作提前到对白前" in asset.SYSTEM_MESSAGE
+
+
+def test_heading_evidence_rules_do_not_invent_anchors_or_facts():
+    assert "SCENE_HEADING 也受此规则约束" in asset.SYSTEM_MESSAGE
+    assert "不得输出 source_span_ids=[] 的 PARAPHRASE" in asset.SYSTEM_MESSAGE
+    assert "随意挂靠无关段落" in asset.SYSTEM_MESSAGE
+    assert "仅格式化已确认场景元数据，当前分段无直接标题依据，不新增地点或时间事实" in asset.SYSTEM_MESSAGE
+    assert "不允许跨段引用输入之外的 ID" in asset.SYSTEM_MESSAGE
+    assert "也不改变未知须写未知的规则" in asset.SYSTEM_MESSAGE
 
 
 def test_action_order_is_required_even_when_labels_are_correct():
@@ -258,6 +274,7 @@ def test_payload_top_level_keys(scene, cast, dialogues, spans) -> None:
         "dialogues",
         "source_spans",
         "source_order_plan",
+        "required_recipient_cues",
     }
     assert payload["target_format"] == "short_drama"
     assert payload["schema_version"] == "0.1"

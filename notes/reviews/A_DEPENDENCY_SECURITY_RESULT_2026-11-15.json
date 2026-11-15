@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-15",
+  "status": "KNOWN_DEPENDENCY_ADVISORIES_CLEARED_LOCAL_REGRESSION_PASS",
+  "before": {"moderate": 8, "high": 0, "critical": 0},
+  "after": {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0},
+  "changes": [
+    "Vitest and its companion packages updated from 4.1.11 to 4.1.12 within existing major",
+    "Scoped @typescript-eslint/typescript-estree > minimatch override pins 11.0.1; this is a cross-major compatibility override",
+    "Other minimatch branches (3.1.5 and 5.1.9) unchanged; parser/plugin remain 8.71.1",
+    "Lockfile includes new minimatch transitive dependency @isaacs/nonrecursive-glob-match 1.1.0 and @types/estree patch 1.0.10",
+    "New explicit Node compatibility test verifies CJS resolution, glob boundaries and actual parser project-service allow/reject behavior",
+    "CI runs compatibility test and audits both development/runtime dependency graphs at moderate threshold"
+  ],
+  "sources": [
+    "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+    "https://github.com/advisories/GHSA-xp26-3454-mjgp",
+    "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+    "npm registry metadata and npm audit JSON retrieved during this run"
+  ],
+  "verification": {
+    "npm_audit_moderate_threshold": "PASS_ZERO_KNOWN_ADVISORIES",
+    "npm_ci_dry_run": "PASS (not a fresh clean installation)",
+    "dependency_compatibility": {"passed": 2},
+    "vitest": {"passed": 478, "files": 37, "seconds": 60.56},
+    "chapter_e2e": {"passed": 7, "seconds": 45.1},
+    "decision_e2e": {"passed": 1, "seconds": 9.4},
+    "regular_e2e": {"passed": 11, "seconds": 30.8},
+    "lint": "PASS", "build": "PASS", "openapi_regeneration": "NO_DIFF", "diff_check": "PASS"
+  },
+  "sha256": {
+    "apps/web/package.json": "ae760c4c55b5142785089b888cb4b0c3d1e8d0122b10624cbac958df465b3d58",
+    "apps/web/package-lock.json": "9136f1e038d05a4a6dc46791cb9fff736d58ac7958843b27e8ea01985e113f5a"
+  },
+  "limits": [
+    "Zero currently known advisories is not a proof of complete security",
+    "Remove scoped override only after upstream supports a patched release and compatibility tests are updated and rerun",
+    "Local Node 25.9.0; remote Node 24 CI and Windows not executed",
+    "No Python changes; full Python suite not repeated this round (prior 2153 pass/16 skip recorded separately)",
+    "Existing jsdom, Ant Design and bundle warnings remain",
+    "Historical content failure and pending semantic review unchanged"
+  ],
+  "real_model_calls": 0,
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

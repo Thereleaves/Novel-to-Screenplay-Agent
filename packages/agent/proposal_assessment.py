@@ -20,6 +20,7 @@ from packages.agent.dialogue_quality import (
     StrictModel,
     assess_dialogue,
 )
+from packages.agent.quality_review_gate import quality_review_gate
 
 PROTOCOL = "SEPARATE_CALLS_ORIGINAL_THEN_PROPOSED_V1"
 
@@ -72,5 +73,7 @@ async def read_proposal_assessment(session, revision, proposal_bundle, assessmen
         raise ValueError("PROPOSAL_ASSESSMENT_BINDING_MISMATCH")
     await validate_saved_quality_report(saved.original_report, original, rubric=rubric)
     await validate_saved_quality_report(saved.proposed_report, proposed, rubric=rubric)
-    response.update(proposed_text_assessment="ASSESSED_MODEL_OPINION", assessment=saved.model_dump())
+    response.update(proposed_text_assessment="ASSESSED_MODEL_OPINION", assessment=saved.model_dump(),
+                    review_gates={"original": quality_review_gate(saved.original_report),
+                                  "proposed": quality_review_gate(saved.proposed_report)})
     return response

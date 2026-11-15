@@ -1,0 +1,30 @@
+{
+  "protocol": "dialogue-v2-human-materials-1",
+  "date": "2026-11-11",
+  "status": "FROZEN_BEFORE_NEW_HUMAN_COLLECTION",
+  "seed": 20261111,
+  "rubric_version": "dialogue-quality-0.2",
+  "inputs": {
+    "trial_report": {"path": "notes/reviews/A_DIALOGUE_QUALITY_V2_RESULT_2026-11-11.json", "sha256": "63353511c94dfb527f01ec29ccc1f162b42b005331bcac97ca311c8c0cb7dc27"},
+    "manifest": {"path": "data/real_acceptance/dialogue-quality-v2-20261111-02/manifest.json", "sha256": "46cb00ef85297de10373f9621d1fb6a4db4051abdbdfbe169880e872488c99c6"},
+    "result": {"path": "data/real_acceptance/dialogue-quality-v2-20261111-02/result.json", "sha256": "b621bb1f29ea73c75b53ad60e138f78a6bf92cc77767b4d52bf9c9a7aa681edd"},
+    "rubric": {"path": "notes/fixtures/dialogue_quality_rubric_v0.2.json", "sha256": "4e9cb769438dd223c27109006bfbd4b6e4278ff83af8eb177bfd03295d494833"},
+    "historical_study": {"path": "data/human_review/dialogue-pilot-three-reviewers-20261107-01/organizer-private.json", "sha256": "2c46dbb1fae9e76aaaa27a7a0cc8d3ae6d3cffbe6288ff6462ece352a988d01b"}
+  },
+  "pair_ids": ["workshop_instruction", "rain_retry", "quoted_reminder", "historical_punctuation_anchor"],
+  "control_ids": ["knowledge", "reported_speech", "meaningful_repeat"],
+  "question": "新版量表的分项依据是否能被组员一致理解；模型评分、约束和理由与独立人工意见有哪些具体分歧。不是证明改稿必胜。",
+  "sample_scope": "三个自编场景的既存真实模型提案、一组历史真实提案重新评分、三组固定合成风险对照。全部纳入，不按高分筛选。不是新外部小说样本或独立裁判。",
+  "unit": "scene_pair",
+  "reviewers": ["reviewer-1", "reviewer-2", "reviewer-3"],
+  "assignment": "每人全部7组、两版各评。沿用固定种子：第二人相对第一人反转顺序并交换A/B，第三人循环移位并近似平衡来源标签。21次呈现中来源为A/B各10或11次，每组2:1；不是完全位置平衡或拉丁方。",
+  "blinding": "只发独立ZIP及公开指南，隐藏模型分数、生成理由、来源标签、对照预期、映射及组织者分析。原文措辞或既往接触仍可能揭示来源，必须自报暴露；不是完全盲评或身份认证。",
+  "model_comparison": "四组真实提案有成对v0.2模型评分。三组对照只有改动版有本轮模型评分，验证并私有留存，不补造原版分数，不纳入成对模型差值；回执到齐后可另作明确单侧约束讨论。",
+  "analysis": "逐场逐维度列明三人分数、null、理由、约束和偏好；新提案/历史锚点/合成对照分别解释。保留少数意见与负差值；不作总体准确率、显著性、加权总分或因果改善结论。7组不能乘三个人或五维度当独立样本。",
+  "receipt_policy": "保留所有旧原始回执；旧2号仍按用户要求不用于旧轮主要解读。新轮三席位从零收集，不继承旧答案，也不擅自剔除新2号。少收一人仍AWAITING_REVIEW，三人收齐仅NEEDS_DISCUSSION；技术完整不等于理由正确。",
+  "stop": "任何冻结文件hash、版本、输入/提案/报告、场景集不符时不出包。不联网、不重跑模型、不写正式数据库、不应用提案、不改历史证据。",
+  "model_calls_max": 0,
+  "automatic_application": false,
+  "automatic_publication": false,
+  "method_reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. arXiv:2609.00065 (current record checked 2026-11-11, revised 2026-09-02). https://doi.org/10.48550/arXiv.2609.00065 ; informs assignment and avoiding pseudoreplication, not evidence that this rubric is validated."
+}

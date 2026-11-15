@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-07",
+  "status": "LOCAL_ACCEPTANCE_PASSED",
+  "base_commit": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "base_pr": 52,
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "scope": "Experimental private per-scene checkpoints and explicit compatible failure resume; includes regression of the earlier uncommitted import-entry changes",
+  "implementation": [
+    "ChapterRuntime uses the existing durable execution claim to append each verified single-scene candidate before starting the next scene. A scene save does not advance the public revision or release the claim.",
+    "Generation identity binds full source/state/accepted structure, target format, generation/quote-repair prompt identity, contract version and an explicit provider profile. DeepSeek identity excludes API credentials and hashes the endpoint. Unknown adapters do not reuse across attempts.",
+    "Before any new provider call, the entire saved prefix is checked for ordering and binding, reconstructed through normalization against current inputs, and revalidated with deterministic rolebooks/reports. Contract semantics changes require a version bump.",
+    "Failed generation exposes no complete candidate or partial download. Final whole-run rolebooks and validation are rebuilt even when all scenes were reused, and complete result plus command receipt commit atomically.",
+    "HTTP generation_progress exposes counts and explicit no-publication/no-automatic-retry flags, not private scene payloads or execution tokens. UI requires current state, cost consent and explicit retry consent.",
+    "Hard process death or unknown commit outcome keeps the RUNNING claim. Existing operator recovery requires stopped-worker and unknown-call-outcome acknowledgements, advances revision and fences stale workers; no automatic claim stealing.",
+    "Server launcher --resume-existing preflights original chapters.sqlite and budget.sqlite read-only, requires the same three budget limits and valid used counter, then reopens without resetting reservations or claims. Default dry-run never starts a server or model. Capacity-tier multi-ledger directories retain their existing CLI.",
+    "Legacy checkpoint versions remain readable; old read-only databases are not migrated. Snapshot durable_recovery_supported=false is retained and does not describe the new opt-in generation_progress capability. Formal single-chapter API recovery semantics are unchanged."
+  ],
+  "acceptance_scenarios": [
+    "Two scenes: fail on scene 2, reopen SQLite, exact request replay calls no model, missing retry consent is blocked, explicit compatible retry generates only scene 2.",
+    "Ten scenes: fail on scene 8, preserve seven verified scenes, reopen and call only scenes 8, 9 and 10; aggregate candidate includes all ten in order.",
+    "A real subprocess exits via os._exit during scene 2. Scene 1 survives; a new worker is blocked until explicit operator reconciliation, then only scene 2 is generated.",
+    "Cancellation, scene-write failure, final-commit failure and late stale worker writes preserve publication/claim boundaries. Fully cached finalization makes zero new model calls after explicit recovery.",
+    "Changed model, target format, prompt, accepted dialogue or source invalidate reuse. A profile mutation during a call stops before saving or beginning another scene.",
+    "Corrupt checksum, noncontiguous position, owner, dialogue text, cast or report are rejected before another model call, including selected corruption with a recomputed checksum.",
+    "BoundedDeepSeekProvider with mocked transport: first two attempts consume two reservations; resumed remaining scene consumes exactly one more of a three-request budget. No refund or hidden extra request.",
+    "Real experimental HTTP/SQLite browser retry shows 1/2 saved, no partial Word, consent still required, calls only scene 2, shows complete 2/2 candidate and preserves it across browser refresh without further calls.",
+    "Malformed progress metadata is rejected by the browser client; older responses without progress remain compatible. Read-only legacy DB inspection preserves bytes.",
+    "Launcher rejects missing databases, malformed schema/counter or altered limits without creating or modifying files; dry-run preserves files; mocked startup retains a consumed reservation and RUNNING claim."
+  ],
+  "checks": {
+    "python": { "command": "env -u PYTHONPATH <project-venv>/bin/python -m pytest", "passed": 1320, "skipped": 16 },
+    "new_scene_resume_suite": { "path": "tests/agent/test_chapter_scene_resume.py", "passed": 21 },
+    "launcher_and_budget_targeted": { "paths": ["tests/test_chapter_server_resume.py", "tests/test_bounded_llm.py"], "passed": 29 },
+    "web_unit": { "command": "npm test", "passed": 378, "files": 30 },
+    "main_browser": { "command": "CI=true npm run e2e", "passed": 11 },
+    "chapter_browser": { "command": "env -u PYTHONPATH PYTHON=<project-venv>/bin/python npm run e2e:chapter", "passed": 5, "retries": 0 },
+    "ruff": "PASS",
+    "web_lint": "PASS",
+    "default_typescript_and_build": "PASS",
+    "experimental_flag_typescript_and_build": "PASS",
+    "diff_check": "PASS"
+  },
+  "known_warnings": [
+    "Existing Starlette/AnyIO deprecation, jsdom pseudo-element getComputedStyle, Node localstorage-file and Ant Design warnings remain.",
+    "Build retains docx buffer externalization and large-chunk warnings.",
+    "A new launcher-test import ordering error was corrected; Ruff and the full Python suite were rerun successfully."
+  ],
+  "limits": {
+    "feature_flag_default_off": true,
+    "experimental_runtime_only": true,
+    "formal_multichapter_publication": false,
+    "automatic_background_resume": false,
+    "exactly_once_external_model_guarantee": false,
+    "private_source_bearing_database_requires_protection": true,
+    "checksum_is_tamper_proof_signature": false,
+    "historical_scenes_without_checkpoints_reusable": false,
+    "real_model_calls_this_turn": 0,
+    "new_real_capacity_or_quality_evidence": false,
+    "human_content_signoff_claimed": false,
+    "remote_ci_checked": false,
+    "windows_checked": false,
+    "commit_or_push_performed": false
+  },
+  "next": "Implement safe oversized-chapter segmentation and capacity verification, then human calibration of dialogue quality; do not treat model scores or explanations as established facts or automatically apply proposals."
+}

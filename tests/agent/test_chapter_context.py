@@ -117,3 +117,95 @@ async def test_continuation_and_retry_use_same_accepted_context():
     assert [call["stage"] for call in provider.calls] == ["ATTRIBUTE_DIALOGUE"]
     assert len({r["context_sha256"] for r in ready["context_receipts"]}) == 1
     assert ready["context_receipts"][-2]["status"] == "FAILED_OR_CANCELLED"
+
+
+@pytest.mark.asyncio
+async def test_unit_context_locates_latest_accepted_scene_without_inventing_continuation():
+    from tests.agent.test_chapter_units import session as unit_session
+    from tests.agent.test_chapter_units import spans as unit_spans
+
+    run = unit_session()
+    for index in range(2):
+        ready = await run.analyze_next(ChapterProvider())
+        run.accept_current({"char:book:0001": "char:book:0001" if index else None},
+                           expected_fingerprint=ready["fingerprint"])
+    story = StoryStructure.model_validate(run.snapshot()["accepted_structure"])
+    story.scenes[-1].summary = "错误总结不要成为事实"
+    story.scenes[-1].boundary_reason = "错误转场不要成为事实"
+    story.scenes[-1].location = "错误地点不要成为事实"
+    context = build_chapter_context(story, unit_spans(), chapter_index=0, before_paragraph_index=2)
+    assert context["version"] == "chapter-context@v0.3-units"
+    assert context["last_scene_source_range"] == {
+        "chapter_index": 0, "start_paragraph_index": 1, "end_paragraph_index": 1,
+        "adjacent_same_chapter": True}
+    assert "错误" not in encode(context)
+    assert len(encode(context)) <= 4000
+    assert [s["span_id"] for s in context["source_excerpts"]] == [s.id for s in unit_spans()[:2]]
+    assert [s["paragraph_index"] for s in context["source_excerpts"]] == [0, 1]
+    provider = ChapterProvider()
+    await run.analyze_next(provider)
+    for call in provider.calls:
+        system = call["messages"][0]["content"]
+        assert "处理单元边界只是容量切片" in system
+        assert "不要误把更早的场景" in system
+        assert "不授权自动继承地点、时间或人物身份" in system
+        assert "chapter-context@v0.3-units" in call["prompt_version"]
+
+
+@pytest.mark.asyncio
+async def test_cross_chapter_tail_is_not_adjacent_same_chapter():
+    run = await first_accepted()
+    story = StoryStructure.model_validate(run.snapshot()["accepted_structure"])
+    context = build_chapter_context(story, spans(), chapter_index=1, before_paragraph_index=1)
+    assert context["last_scene_source_range"]["adjacent_same_chapter"] is False
+    assert context["last_scene_source_range"]["chapter_index"] == 0
+
+
+@pytest.mark.asyncio
+async def test_tiny_unit_context_omits_hint_instead_of_overflow_or_truncation():
+    run = await first_accepted()
+    story = StoryStructure.model_validate(run.snapshot()["accepted_structure"])
+    source = spans()
+    source[0].normalized_text = "长" * 1000
+    context = build_chapter_context(story, source, chapter_index=1, before_paragraph_index=1, max_chars=256)
+    assert len(encode(context)) <= 256
+    assert "last_scene_source_range" not in context
+    assert context["source_excerpts"] == [] and context["omitted_paragraphs"] == 1
+
+
+@pytest.mark.asyncio
+async def test_legacy_unit_context_keeps_its_recorded_policy_and_version():
+    from packages.agent.chapter_context import LEGACY_UNIT_POLICY
+
+    class Recorder:
+        async def generate_json(self, **kwargs):
+            assert kwargs["prompt_version"] == "base+chapter-context@v0.2-units"
+            assert kwargs["messages"][0]["content"] == "original\n\n" + LEGACY_UNIT_POLICY
+            assert "处理单元边界只是容量切片" not in kwargs["messages"][0]["content"]
+            return "ok"
+
+    adapter = ContextualAnalysisProvider(Recorder(), {"version": "chapter-context@v0.2-units"})
+    result = await adapter.generate_json(stage="EXTRACT_STRUCTURE", prompt_version="base",
+        messages=[{"role": "system", "content": "original"}, {"role": "user", "content": "{}"}])
+    assert result == "ok" and adapter.receipts[0]["status"] == "RETURNED"
+
+
+@pytest.mark.asyncio
+async def test_new_unit_background_still_cannot_be_current_evidence():
+    from tests.agent.test_chapter_units import session as unit_session
+
+    run = unit_session()
+    ready = await run.analyze_next(ChapterProvider())
+    run.accept_current({"char:book:0001": None}, expected_fingerprint=ready["fingerprint"])
+    previous = run.snapshot()["accepted_structure"]
+
+    class Leaking(ChapterProvider):
+        async def generate_json(self, **kwargs):
+            result = await super().generate_json(**kwargs)
+            result.scenes[0].start_span_id = previous["scenes"][0]["source_span_ids"][0]
+            return result
+
+    with pytest.raises(VS1AExecutionError, match="NORMALIZATION_FAILED"):
+        await run.analyze_next(Leaking())
+    assert run.snapshot()["candidate"] is None
+    assert run.snapshot()["accepted_structure"] == previous

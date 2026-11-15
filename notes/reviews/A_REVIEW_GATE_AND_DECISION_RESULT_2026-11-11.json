@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-11",
+  "status": "IMPLEMENTED_LOCAL_VERIFICATION_WITH_LONG_CHAPTER_FAILURE_RETAINED",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "plan_progress": {
+    "separate_review_gate": "DONE",
+    "bounded_real_long_chapter_recheck": "EXECUTED_FAILED_AT_SCENE_3",
+    "explicit_operator_decision_and_isolated_version": "DONE_WITH_SYNTHETIC_ACCEPTANCE",
+    "local_integration": "PASS",
+    "real_human_confirmation": "NOT_PERFORMED",
+    "remote_ci_windows": "NOT_VERIFIED"
+  },
+  "gate": {
+    "policy": "quality-review-gate-1",
+    "states": ["BLOCKED", "NEEDS_REVIEW", "AWAITING_HUMAN_CONFIRMATION"],
+    "raw_scores_modified": false,
+    "automatic_semantic_reason_verification": false,
+    "automatic_adoption": false,
+    "explicit_agent_finding": "A_QUALITY_REVIEW_FINDINGS_2026-11-11.json binds the unchanged workshop PASS/reason conflict and blocks adoption",
+    "intermediate_scores": "2/4要求复核锚点，不断言分数必错；缺依据/null与UNCERTAIN不得当PASS"
+  },
+  "decision": {
+    "opt_in_only": true,
+    "default_readback_unchanged": true,
+    "entry": "scripts/serve_proposal_review.py creates private SQLite copy; no Provider",
+    "api": ["GET /experimental/chapters/{project}/{run}/proposal/review-context", "POST /experimental/chapters/{project}/{run}/proposal/decisions"],
+    "confirmation": "逐项人工声明+每条风险理由；绑定revision/source/proposal/assessment/findings，任何BLOCK不允许确认",
+    "rejection": "仅保存终局拒绝记录；不生成候选、不声称复核全部通过",
+    "version": "只改绑定对白并标PARAPHRASE；重规范化、派生角色本、VERIFY后append-only保存reviewed:<hash>",
+    "preservation": "不覆盖原稿检查点、提案或模型评分；不调用模型、不正式发布；重新读回重建验证，哈希不是身份认证",
+    "concurrency": "BEGIN IMMEDIATE下重核revision/source/候选hash并拒绝运行占用；同请求幂等、冲突409；每提案一份终局决定",
+    "browser": "显式读取、空白确认框、风险说明、失败不自动重试；刷新可查已存决定，Word/JSON带版本来源且角色本一致",
+    "human_identity_verified": false,
+    "real_proposal_adopted": false,
+    "test_declarations": "SYNTHETIC only; never count as real human review"
+  },
+  "real_recheck": "A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json: 8632 chars, 4 units, 16 dialogues, 14/22 requests, 90908 tokens, FAILED rev13, candidate=null",
+  "diagnostic_followup": "新增规范化前私有结构响应留存，600权限、拒绝覆盖、无请求消息/headers/key、失败无重试；仅离线测试，不补造失败现场",
+  "verification": {
+    "python": "1611 passed, 16 skipped; full final run 85.52 seconds",
+    "web_units": "433 passed / 35 files; later export provenance guard targeted 21 passed",
+    "browser_normal": "11 passed",
+    "browser_chapter": "7 passed",
+    "browser_decision": "1 passed: real HTTP/SQLite, fake model, synthetic declaration, Word/JSON/readback",
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "default_build": "PASS",
+    "experimental_build": "PASS",
+    "diff_check": "PASS",
+    "historical_preservation": "2026-11-07 failed long-chapter 6 file hashes unchanged; new failed run read-only readback candidate=null and writes403",
+    "initial_failures_disclosed": ["Browser executable version1243 absent; installed matching local headless browser and reran successfully. FFmpeg mirrors retried automatically after network failures, no model calls.", "Copy test initially compared SQLite backup bytes; corrected to full logical iterdump equality (header change counter differs), source byte equality remains required."],
+    "existing_warnings": "Starlette deprecation, jsdom computedStyle, Node localStorage/color, AntD component notices, docx buffer externalization and bundle size remain nonblocking"
+  },
+  "method": "experimental-design技能固定样例、预算、顺序与停止规则；不将单章各段当独立样本，不根据一次重验宣称容量或质量总体提升。",
+  "git": "No commit, push, merge or external messages in this turn. Earlier uncommitted work preserved.",
+  "next": "先制定独立有界的第3场规范化诊断，保留两次长章失败，不刷重试；用新留存证据定位后离线修复。真实人工确认仍由实际阅读者执行，不以模型代签。"
+}

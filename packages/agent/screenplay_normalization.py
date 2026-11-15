@@ -11,6 +11,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from packages.agent.screenplay_content import (
+    ScreenplayContentError,
+    separate_cue_open_quote,
+    validate_generated_text,
+    validate_recipient_cues,
+    validate_scene_heading,
+)
 from packages.agent.state import AgentState, RunLifecycleStatus
 from packages.agent.validation import validate_evidence_integrity, validate_references
 from packages.domain import (
@@ -31,6 +38,7 @@ from packages.domain import (
     make_screenplay_block_id,
 )
 from packages.prompts import screenplay_generate_v0_1
+from packages.prompts.source_order_plan import build_required_recipient_cues
 
 RawBlockType = Literal[
     "SCENE_HEADING", "ACTION", "DIALOGUE", "PARENTHETICAL", "TRANSITION"
@@ -38,6 +46,8 @@ RawBlockType = Literal[
 RawTransformationType = Literal[
     "QUOTE", "PARAPHRASE", "VISUALIZE", "COMPRESS", "ADDITION"
 ]
+
+EVIDENCE_NORMALIZATION_VERSION = "v1"
 
 
 class _RawScreenplayModel(BaseModel):
@@ -62,8 +72,47 @@ class RawScreenplayScene(_RawScreenplayModel):
     blocks: list[RawBlock]
 
 
+class EvidenceIDNormalization(_RawScreenplayModel):
+    """Only counts/positions; never include raw text, secrets or invented IDs."""
+
+    response_call: int = Field(ge=1, le=2)
+    block_ordinal: int = Field(ge=1)
+    removed_count: int = Field(ge=1)
+
+
+def normalize_duplicate_evidence(
+    candidate: RawScreenplayScene, *, response_call: int = 1,
+) -> tuple[RawScreenplayScene, list[EvidenceIDNormalization]]:
+    """Collapse identical citation IDs in a detached copy, not repeated content.
+
+    Stable first-occurrence order; no stripping, fuzzy matching, unknown-ID removal,
+    source invention, line/block deduplication or other field changes. The strict
+    normalizer still validates all surviving references and the entire response.
+    """
+    normalized = RawScreenplayScene.model_validate(candidate.model_dump(mode="python"))
+    receipts = []
+    for ordinal, block in enumerate(normalized.blocks, 1):
+        unique = list(dict.fromkeys(block.source_span_ids))
+        removed = len(block.source_span_ids) - len(unique)
+        if removed:
+            receipts.append(EvidenceIDNormalization(response_call=response_call,
+                block_ordinal=ordinal, removed_count=removed))
+            block.source_span_ids = unique
+    return normalized, receipts
+
+
 class QuoteFidelityError(ValueError):
     """Typed trigger for bounded correction; never includes source or model text."""
+
+
+class BlockEvidenceRequiredError(ValueError):
+    """Safe actionable diagnostic; does not authorize repair or fabricate evidence."""
+
+    code = "VS1B_BLOCK_EVIDENCE_REQUIRED"
+
+    def __init__(self, block_ordinal: int):
+        self.block_ordinal = block_ordinal
+        super().__init__(f"Evidence-free block {block_ordinal} requires justified ADDITION")
 
 
 class AdaptScenePlan(BaseModel):
@@ -214,6 +263,19 @@ def normalize_screenplay_scene(
     cast_ids = set(scene.cast_ids)
     screenplay_scene_id = f"screenplay-scene:{scene.id.removeprefix('scene:')}"
     blocks: list[ScreenplayBlock] = []
+    spans_by_id = {span.id: span for span in spans}
+    # Run content checks on all blocks before QUOTE repair can spend another
+    # request. A later corrupt block must not hide behind an earlier quote error.
+    for ordinal, raw in enumerate(candidate.blocks):
+        validate_generated_text(raw.text,
+            cited_texts=[spans_by_id[sid].normalized_text for sid in raw.source_span_ids if sid in spans_by_id],
+            transformation=raw.transformation_type)
+        if raw.block_type == ScreenplayBlockType.SCENE_HEADING.value:
+            if ordinal:
+                raise ScreenplayContentError("VS1B_SCENE_HEADING_POSITION_INVALID")
+            validate_scene_heading(raw.text, scene)
+    validate_recipient_cues([raw.model_dump() for raw in candidate.blocks],
+                           build_required_recipient_cues(dialogues, spans, cast))
     for ordinal, raw in enumerate(candidate.blocks, start=1):
         block_id = make_screenplay_block_id(screenplay_scene_id, ordinal)
         if len(raw.source_span_ids) != len(set(raw.source_span_ids)):
@@ -227,7 +289,7 @@ def normalize_screenplay_scene(
             or raw.rationale is None
             or not raw.rationale.strip()
         ):
-            raise ValueError(f"Evidence-free block {ordinal} requires justified ADDITION")
+            raise BlockEvidenceRequiredError(ordinal)
         if raw.speaker_id is not None and raw.speaker_id not in cast_ids:
             raise ValueError(f"Speaker outside Scene cast in raw block: {ordinal}")
 
@@ -273,6 +335,17 @@ def normalize_screenplay_scene(
             ):
                 raise ValueError(f"Narrator/inner-voice line must be ACTION: {raw.line_id}")
 
+        text = raw.text
+        if (raw.block_type == "ACTION" and raw.line_id is None and raw.speaker_id is None
+                and raw.transformation_type == "QUOTE" and ordinal < len(candidate.blocks)):
+            following = candidate.blocks[ordinal]
+            line = lines_by_id.get(following.line_id)
+            if (line is not None and following.block_type == "DIALOGUE"
+                    and following.speaker_id == line.speaker_id and following.text == line.text
+                    and len(raw.source_span_ids) == 1
+                    and raw.source_span_ids == line.source_span_ids == following.source_span_ids):
+                text = separate_cue_open_quote(text, line=line,
+                    source_spans=[spans_by_id[sid] for sid in raw.source_span_ids])
         blocks.append(
             ScreenplayBlock(
                 id=block_id,
@@ -280,7 +353,7 @@ def normalize_screenplay_scene(
                 block_type=raw.block_type,
                 line_id=raw.line_id,
                 speaker_id=raw.speaker_id,
-                text=raw.text,
+                text=text,
                 source_span_ids=list(raw.source_span_ids),
                 transformation_type=raw.transformation_type,
                 confidence=raw.confidence,

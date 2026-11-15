@@ -1,0 +1,25 @@
+{
+  "status": "FROZEN_BEFORE_FIRST_FLAT_PROTOCOL_MODEL_CALL",
+  "prompt_version": "dialogue-pairwise-0.2.1",
+  "previous_result_sha256": "1206b5ce2c7ead9428eb2e8c0ba12e12c864fa18d024d3fe81c2532eaa9dfce4",
+  "fixture_sha256": "25dfa0cccb8455554829261f0ccb33fd13eead6e0ca726aa243e7897f274d88f",
+  "rubric_sha256": "4e9cb769438dd223c27109006bfbd4b6e4278ff83af8eb177bfd03295d494833",
+  "question": "降低响应嵌套与重复引文后，固定回归能否按严格格式和原有语义检查完成？格式完成与语义表现分别记录。",
+  "design": "沿用seed20261111及同一固定11对22项日程，不选择有利样例。2来源7个开发版本（4作者预期保意、3破坏）与4旧真实提案分别报告；不是独立留出，镜像方向与家族内版本相关。",
+  "change": "根偏好字段+扁平checks十四行+language两行+共享evidence索引；保留原逐字diff输入与原语义义务，映射必须无损，未知ID/跨版/重复/遗漏/错引文/自相矛盾仍拒绝。绝不自动补括号或补结论。",
+  "planned_logical_calls": 22,
+  "max_http_requests_including_repairs": 24,
+  "max_input_chars_per_request": 40000,
+  "max_output_tokens_per_request": 4096,
+  "format_checks": "响应JSON/模式有效、14组合全且唯一、引文索引属于对应版、无遗漏引用、与精确原文绑定；逐项保留原始/结构化响应及失败。",
+  "semantic_checks": "分别列每个开发版本两个方向的目标约束和语义子项，保意误报/不确定/原稿误报及偏好换位分歧；不把相关调用当独立投票，不根据小样本声称质量提高或通用准确率。",
+  "stop": "网络、格式、绑定、字段自洽错误即停。允许Provider自带最多一次格式修复且计入总HTTP预算；不为语义争议重试。跑完固定日程或失败后停止，不用余额追加调用。",
+  "configuration": "separate未配置则默认不执行；仅在显式existing+allow-same-model下使用已授权的DeepSeek，同模型诊断不等于独立裁判。",
+  "boundaries": "KEEP_ORIGINAL、无自动应用/发布、无正式库写入、无真人签收；旧267证据文件（含上一轮7失败文件）保留，执行只新建私有目录；不提交推送合并。",
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "固定正反对照、镜像顺序和停止条件，按来源家族解释，不把历史格式失败消掉或混成独立对照。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-12, https://arxiv.org/abs/2609.00065, current revision 2026-09-02; methodology guidance, not proof of rubric validity"
+  }
+}

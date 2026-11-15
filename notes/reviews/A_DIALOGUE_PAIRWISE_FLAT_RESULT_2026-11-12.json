@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-12",
+  "owner": "A",
+  "status": "PARTIAL_DIAGNOSTIC_SOURCE_CITATION_REJECTED_NOT_SEMANTIC_ACCEPTANCE",
+  "plan": "notes/reviews/A_DIALOGUE_PAIRWISE_FLAT_PLAN_2026-11-12.json",
+  "plan_sha256": "82ce752960b8f48bf6056e074b42f5ce1e9e7e6a38724642ad3c0404f11d8607",
+  "previous_result": "notes/reviews/A_DIALOGUE_PAIRWISE_V2_RESULT_2026-11-11.json",
+  "previous_result_sha256": "1206b5ce2c7ead9428eb2e8c0ba12e12c864fa18d024d3fe81c2532eaa9dfce4",
+  "evidence_directory": "data/real_acceptance/dialogue-pairwise-flat-20261112-01",
+  "implementation": [
+    "新增dialogue_pairwise_flat.py，prompt=dialogue-pairwise-0.2.1，不改旧0.1/0.2实现及输出。响应由多层动态variants改为根偏好字段、checks十四行、language两行及共享evidence表。",
+    "相同合成内容的JSON最大嵌套深度由7降到4；检查项和语言意见复用引文ID，不反复抄同一引用。该工程结构指标不是模型成功率证明。",
+    "完整且唯一的A/B×七项网格、唯一引文ID、同版本引用、非空引用、禁止闲置引文、五项硬约束不允许NOT_APPLICABLE；转换不得丢失非空源引文字段。",
+    "转换保留模型结论和理由，复用冻结v0.2的原文/台词引文及语义-约束自洽检查；同时绑定原始浅层响应、无损展开意见和实际输入hash，不自动补JSON或伪造评分。",
+    "新check_dialogue_pairwise_flat.py默认0写入0调用，执行前核查旧失败7文件/结果及实际schema输入字符预算；按固定22项日程执行，最多24HTTP，失败即停。",
+    "只读重建同时核对全部保存的原始/结构化/预算/manifest文件hash和清单，包含未通过语义检查的输出；拒绝目录外路径或改动后读回。"
+  ],
+  "judge": {
+    "source": "existing",
+    "model": "deepseek-chat",
+    "explicit_same_model_diagnostic": true,
+    "separate_configuration_ready": false,
+    "independent_judge_verified": false
+  },
+  "execution": {
+    "planned_pairs": 11,
+    "planned_logical_calls": 22,
+    "logical_tasks_attempted": 1,
+    "json_schema_valid_responses": 1,
+    "accepted_reports_after_citation_checks": 0,
+    "completed_mirrored_pairs": 0,
+    "reserved_http_requests": 1,
+    "max_http_requests": 24,
+    "schema_repair_requests": 0,
+    "reported_tokens": 4854,
+    "prompt_tokens": 3727,
+    "completion_tokens": 1127,
+    "transport_retries": 0,
+    "length_truncations": 0,
+    "finish_reason": "stop",
+    "max_input_chars_with_schema_preflight": 22886,
+    "input_chars_limit": 40000,
+    "output_token_limit": 4096,
+    "final_status": "FAILED_STOPPED",
+    "extra_attempts_after_failure": 0
+  },
+  "failure": {
+    "task": {"case_id": "delegated_message/faithful_paraphrase", "first": "proposed"},
+    "type": "ValueError",
+    "reproduced_local_guard_code": "SEMANTIC_SOURCE_CITATION_MISMATCH",
+    "wire_path": "checks[5].source_quotes[0]",
+    "model_quote": "我妈托我告诉你的：备用钥匙别交给陌生人。",
+    "binding": "该片段出自候选A（proposed），不是共同source_context里的原文。原文台词为‘我妈让我转告你：备用钥匙别交给陌生人。’，叙述另有母亲明确委托的依据。",
+    "diagnosis": "本次JSON及浅层模式有效、无需repair，但模型把候选改写当作原文引证，因此不能接纳为有效评审。正常模型结束且输出1127/4096，不是token截断或网络错误。",
+    "report_rejected": true,
+    "automatic_citation_replacement": false,
+    "semantic_result": "NOT_ACCEPTED",
+    "raw_response_preserved": true
+  },
+  "interpretation": [
+    "只观测到一个合法浅层JSON响应，不能宣称22项格式稳定性已验收，也不能因该次格式通过断言浅层格式有因果提升。",
+    "引文检查成功拦截了来源混淆；这证明此保护分支工作，不证明裁判已正确识别委托或重复的语义。",
+    "0完整镜像对、0有效最终报告；不报告语义检出率/误报率/一致率。尚未尝试的21方向不填充为PASS或FAIL。",
+    "新方案与旧方案是不同版本/时间的开发诊断，旧0.2三请求失败仍保留，不与本轮一次请求合并伪装成一轮成功。"
+  ],
+  "verification": {
+    "new_python_tests": 37,
+    "focused_python": {"status": "PASS", "passed": 142},
+    "full_python": {"status": "PASS", "passed": 1960, "skipped": 16, "seconds": 124.18},
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "partial_saved_readback": "PASS; zero model calls, zero writes; includes rejected structured response hash",
+    "preserved_old_evidence_files": 267,
+    "preserved_prior_report_hashes": 14,
+    "old_pairwise_v01_v02_and_current_implementation_hashes": "UNCHANGED_AFTER_FREEZE",
+    "permissions": "new directory700 / five files600; ignored runtime evidence",
+    "failure_regression": "使用公开开发对照重现把候选文本当source_quote：必须拒绝；换为真实原文片段才能通过字面绑定，但仍不等于语义认证。无真实私有输出依赖。",
+    "not_run": ["Web unit suite / application E2E / build (no Web edits)", "Windows Word", "Remote CI"],
+    "known_warnings": ["Starlette/AnyIO deprecation"]
+  },
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "human_responses": 0,
+  "quality_improvement_established": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "next": [
+    "下一独立协议为原文提供程序生成的、带ID的可核验片段，让模型选择原文ID，程序解析回精确原文；原文S编号和候选A/B台词编号严格分离。不要用候选文本替换原文引文或放宽substring校验。",
+    "先离线测试来源编号不可跨域/越界/遗漏，确认不泄露作者预期且不丢原文上下文；再另冻方案和预算使用新目录。当前0.2.1原始输出与失败状态不追改。",
+    "编号绑定只能防复制和来源混淆，不能证明模型选择的片段支持其结论；保留忠实改写/否定/重复对照后继续有界语义验证，不要求组员重填整套评分表。"
+  ],
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "冻结同一开发样例、镜像日程、计数单位和失败停止条件；把JSON格式有效与引用/语义有效分别记录，不补造未执行结果。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-12, current arXiv record revised2026-09-02; method guidance, not project-quality evidence"
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "9ee008b241f328edeb7a06811462f4da35e4683fb38a5112f543cbab1b0373ec",
+    "manifest.json": "862b84a1e82da0eedfff9b3f873f24a02db61bebe4e6ea2d0a0dd0e8793abfdf",
+    "raw-01.json": "32e01c24001a298329948f8aa144ca25a090005a5bb3c9c2d809f9d4b05b4a47",
+    "result.json": "51848d7e94dcd575ee0f1f6f6b280941765c0eadd221fc15f2a866bf1c0b9542",
+    "structured-01.json": "a7084032baec07f426a3fb85881eae6b6a340a9be516432718099732acee75c4"
+  },
+  "implementation_sha256": {
+    "packages/agent/dialogue_pairwise_flat.py": "821908f5ffaaa67790a77da4796055f7a1915a5184694443987470101a6046f3",
+    "scripts/check_dialogue_pairwise_flat.py": "1bb8cd716175109c64164a3f9f8326369d147eaf4f2aad58581135c92f042321"
+  }
+}

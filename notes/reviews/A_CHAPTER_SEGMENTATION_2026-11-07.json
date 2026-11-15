@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-07",
+  "status": "LOCAL_ACCEPTANCE_PASSED",
+  "base_commit": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "scope": "Opt-in paragraph-preserving analysis units within long source chapters, integrated with experimental review, checkpointing, scene resume and browser export",
+  "contracts": {
+    "split_long_chapters_default": false,
+    "planner_version": "paragraph-boundaries-v1",
+    "segmented_checkpoint_version": 4,
+    "legacy_checkpoint_versions": [1, 2, 3],
+    "segmented_context_prompt_version": "chapter-context@v0.2-units",
+    "default_unit_normalized_character_budget": 6000,
+    "api_max_unit_normalized_character_budget": 12000,
+    "total_import_character_limit_unchanged": 200000,
+    "source_span_limit_unchanged": 2000,
+    "context_serialized_character_budget_unchanged": 4000
+  },
+  "implementation": [
+    "Plan deterministic units at original paragraph boundaries, keeping supported paired cross-paragraph quotations together. Account for two newline separators; never truncate or rewrite source text/IDs/chapter indexes.",
+    "Reject an oversized atomic paragraph/quotation group or ambiguous supported quote pairing before initializing the run or calling a model. Support paired Chinese curly/corner quotes, ASCII/fullwidth double quotes and backslash escapes; this is not semantic segmentation or a universal quotation parser.",
+    "Use internal :part:NNNN chapter identities only for split units. Public chapter_count/accepted_chapters retain original chapter semantics; analysis_units separately exposes source ranges and unit progress.",
+    "Every unit requires explicit analysis, applicable structure/dialogue review and identity mapping. Same-name identities are never automatically merged, including within one original chapter.",
+    "Only previously accepted source with coordinates strictly before the current unit may enter bounded background. Current/future unit sources are rejected from background; current normalization still restricts evidence to current source spans.",
+    "New opt-in runs use checkpoint v4 with a pinned segmentation contract and budget. Restore reconstructs the plan and compares state; unknown versions or altered plans fail. Nonsegmented v1/v2/v3 behaviour and historical snapshots remain compatible.",
+    "API initialization and text import accept a strict boolean opt-in. Import is idempotent and cannot reinterpret/overwrite an existing run. Three safe allowlisted errors explain chapter overflow, atomic-group overflow and quote ambiguity without exposing arbitrary server text.",
+    "UI shows original-chapter and unit progress, current chapter/part, source ranges and current-unit original text. Malformed plans, missing/duplicate/reordered source coverage and inconsistent progress are rejected. Changing import policy changes request identity without automatic submission; modal reopening retains the option but not credentials.",
+    "Existing explicit per-scene resume remains compatible after all units are accepted. Failed analysis preserves accepted units; failed generation preserves private verified scenes but exposes no partial whole-run candidate."
+  ],
+  "simulated_capacity_cases": [
+    {
+      "source": "Deterministic synthetic paragraphs constructed in test_chapter_units.py; no external copyrighted novel",
+      "original_chapters": 1,
+      "paragraphs": 33,
+      "normalized_characters_including_separators": 33328,
+      "analysis_units": 7,
+      "maximum_unit_characters": 5048,
+      "result": "PASS: mock analysis/identity acceptance, SQLite save/reopen after every unit, exact source span preservation, full candidate generation"
+    },
+    {
+      "source": "Same deterministic fixture rule with 97 distinct paragraph markers",
+      "original_chapters": 1,
+      "paragraphs": 97,
+      "normalized_characters_including_separators": 97968,
+      "analysis_units": 20,
+      "maximum_unit_characters": 5048,
+      "result": "PASS: mock analysis/identity acceptance, SQLite save/reopen after every unit, exact source span preservation, full candidate generation"
+    }
+  ],
+  "tests": {
+    "new_backend_unit_and_api_cases": 28,
+    "targeted_python": { "passed": 54, "command": "python -m pytest tests/agent/test_chapter_units.py tests/test_chapter_split_api.py tests/agent/test_chapter_context.py tests/test_chapter_experiment_api.py" },
+    "full_python": { "passed": 1348, "skipped": 16, "command": "env -u PYTHONPATH <project-venv>/bin/python -m pytest" },
+    "full_web_unit": { "passed": 395, "files": 31, "command": "npm test" },
+    "chapter_browser": { "passed": 6, "retries": 0, "command": "env -u PYTHONPATH PYTHON=<project-venv>/bin/python npm run e2e:chapter" },
+    "normal_browser": { "passed": 11, "command": "CI=true npm run e2e" },
+    "ruff": "PASS",
+    "web_lint": "PASS",
+    "default_typescript_build": "PASS",
+    "experimental_typescript_build": "PASS",
+    "diff_check": "PASS"
+  },
+  "additional_coverage": [
+    "Explicit opt-in; strict flag types; exact separator budget; sparse original chapter indices; no modification of original spans.",
+    "Supported nested, escaped and cross-paragraph quotes; oversized paragraph/group and unclosed/mismatched quotes rejected.",
+    "Review cannot be bypassed; restore while paused and after dialogue review; same original chapter uses prior-unit source only; first accepted unit does not falsely complete the chapter.",
+    "Later unit analysis failure survives reopen and requires explicit retry without reanalyzing accepted source.",
+    "Three-unit generation fails at scene 2, reopens and generates only scenes 2 and 3, then persists complete rolebook and candidate.",
+    "Recomputed-checksum corruption of segmentation version, budget, plan or progress is rejected.",
+    "Browser uses real HTTP/SQLite and fixed fake model output: default long-chapter rejection, explicit opt-in, two units still one original chapter, structure/attribution review, identity reuse, refresh/rebind and Word download with OOXML text/binding/disclaimer checks."
+  ],
+  "issues_found_and_fixed": [
+    "Checkpoint v4 represents not-yet-attempted generation as null; scene progress now handles this safely instead of dereferencing null.",
+    "Context adapter retains the legacy default version for older in-memory contexts without a version field. The original injection-is-data test passes again.",
+    "Two new-test lint findings were corrected; Ruff and full regressions passed after fixes."
+  ],
+  "known_warnings": [
+    "Existing Starlette/AnyIO deprecation, jsdom pseudo-element getComputedStyle, Node localstorage-file and Ant Design warnings remain.",
+    "Build retains docx buffer externalization and large-chunk warnings."
+  ],
+  "limits": {
+    "real_model_calls_this_turn": 0,
+    "real_large_chapter_generation_verified": false,
+    "all_dialogue_extraction_or_semantic_fidelity_certified": false,
+    "semantic_segmentation_or_cross_unit_scene_merging": false,
+    "oversized_single_paragraph_supported": false,
+    "universal_quote_format_support": false,
+    "formal_multichapter_publication": false,
+    "automatic_identity_mapping_or_review": false,
+    "automatic_background_resume": false,
+    "quality_calibration_or_improvement_claimed": false,
+    "historical_real_evidence_changed": false,
+    "remote_ci_checked": false,
+    "windows_checked": false,
+    "commit_or_push_performed": false
+  },
+  "next": "Freeze a bounded real-model long-chapter acceptance input, budget and stop conditions, then execute explicit acceptance steps without auto-approval or unlimited retries; subsequently calibrate dialogue quality with human review."
+}

@@ -52,9 +52,10 @@ it('only reads on click; constraints precede opinions, text is escaped, no apply
   expect(JSON.stringify(state)).toBe(before)
 })
 
-it.each(['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3'])('displays %s honestly without rewriting or rescoring', async version => {
+it.each(['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3', 'dialogue-quality-0.2.0'])('displays %s honestly without rewriting or rescoring', async version => {
   const { state, data } = fixture()
   data.reports[0].prompt_version = version
+  if (version === 'dialogue-quality-0.2.0') data.reports[0].rubric_version = 'dialogue-quality-0.2'
   data.reports[0].assessment.constraints['遵守用户确认的改编规则'].reason = '历史原始理由：未发生改写。'
   const before = JSON.stringify(data)
   vi.mocked(readChapterQuality).mockResolvedValue(data)
@@ -67,6 +68,17 @@ it.each(['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3'])('displays %s hones
   expect(readChapterQuality).toHaveBeenCalledTimes(1)
   expect(screen.getAllByRole('button')).toHaveLength(1)
   expect(JSON.stringify(data)).toBe(before)
+})
+
+it.each(['legacy_prompt_new_rubric', 'unknown_rubric', 'placeholder'])('rejects incompatible v0.2 report: %s', change => {
+  const { state, data } = fixture()
+  const report = data.reports[0]
+  report.prompt_version = 'dialogue-quality-0.2.0'
+  report.rubric_version = 'dialogue-quality-0.2'
+  if (change === 'legacy_prompt_new_rubric') report.prompt_version = 'dialogue-quality-0.1.3'
+  if (change === 'unknown_rubric') report.rubric_version = 'dialogue-quality-0.9'
+  if (change === 'placeholder') report.assessment.dimensions.naturalness.reason = '无'
+  expect(() => validateChapterQuality(data, state, connection)).toThrow('未展示该报告')
 })
 
 it('shows unassessed truthfully and never initiates scoring', async () => {

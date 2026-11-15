@@ -1,0 +1,28 @@
+{
+  "kind": "BOUNDED_INTEGRATION_SMOKE_PLAN",
+  "date": "2026-11-14",
+  "purpose": "Verify one saved-scene source/candidate extraction pipeline with a real provider; not a semantic-quality study",
+  "project_id": "real-borrowed-light",
+  "run_id": "run:real-borrowed-light:context-v03",
+  "screenplay_scene_id": "screenplay-scene:real-borrowed-light:0001",
+  "saved_input_manifest_sha256": "cce4d737cf424e11db8d7796ea31d7d76824789b05aa1e3171eafb8451eda9a0",
+  "preflight_plan_sha256": "ccc883bd6bec01516ecb07f4d9a64cc3038034ec75092e6fd22c24c84b88381e",
+  "prompt_version": "dialogue-obligations-0.1.2",
+  "input_chars": [18063, 1814],
+  "max_http_attempts_including_repair": 2,
+  "max_output_tokens_per_attempt": 4096,
+  "max_input_chars_per_attempt": 40000,
+  "transport_retries": 0,
+  "output_directory": "data/real_acceptance/chapter-obligation-live-20261114-01",
+  "acceptance": [
+    "No other scene is selected or executed.",
+    "Both isolated extractions must satisfy their schemas and exact source/quotation binding.",
+    "Current saved candidate must remain bound before accepting the complete report.",
+    "Readback must rebuild identical report without any additional model call.",
+    "Database hash remains unchanged; publication and application remain false."
+  ],
+  "stop": "Any failure, truncation, invalid citation, cancellation, stale binding or exhausted budget stops this run; do not automatically retry in a fresh directory",
+  "semantic_expected_labels": null,
+  "quality_claims_allowed": false,
+  "historical_content_findings": "Unchanged; integration success cannot reverse FAIL_HEADING_SETTING"
+}

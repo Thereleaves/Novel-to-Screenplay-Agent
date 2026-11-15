@@ -1,0 +1,32 @@
+{
+  "status": "LOCAL_WORKBENCH_IMPORT_VERIFIED",
+  "date": "2026-11-14",
+  "scope": "Experimental candidate workbench, browser-local JSON display and identity/text comparison",
+  "real_model_calls": 0,
+  "new_api": false,
+  "uploads": false,
+  "persistent_imports": false,
+  "publication_logic_changed": false,
+  "authentication_of_imported_report": false,
+  "source_and_rules_binding": false,
+  "matching_fields": ["run_id", "artifact_id", "scene_id", "ordered_anonymous_dialogue_lines"],
+  "limits": {"bytes": 2000000, "cases": 100},
+  "verification": {
+    "web_tests": {"passed": 473, "files": 37, "new_tests": 16},
+    "workbench_e2e": {"passed": 2, "provider": "synthetic", "transport": "real HTTP and SQLite", "import_additional_requests": 0},
+    "lint": "passed",
+    "build": "passed",
+    "diff_check": "passed",
+    "frozen_source_readback": "VERIFIED_NO_WRITE, 4 complete cases",
+    "full_python_windows_remote_ci": "not run this turn"
+  },
+  "warnings": ["jsdom getComputedStyle pseudo-element limitation", "docx buffer externalization", "bundle size above 500 kB"],
+  "limitations": [
+    "Untrusted file statements are displayed as such, never as an accepted diagnosis.",
+    "Identity and exact anonymous text matching does not verify source/rules or real speaker identity.",
+    "Independent pilot cases are not evidence for unrelated workbench candidates.",
+    "No approve/apply/publish action or automatic quality certification is added."
+  ],
+  "next_step": "Explicit same-source mapping from workbench candidates to diagnostic input before trusted association.",
+  "commit_push_merge": false
+}

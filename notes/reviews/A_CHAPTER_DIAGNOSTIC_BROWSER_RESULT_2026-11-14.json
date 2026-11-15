@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-14",
+  "status": "REAL_CANDIDATE_LOCAL_DIAGNOSTIC_BROWSER_PASS",
+  "script": "apps/web/scripts/check-saved-diagnostic.mjs",
+  "private_output": "data/real_acceptance/chapter-browser-joint-1794663299229",
+  "receipt_sha256": "ad2af3f9ce014dad48fab2b144759c7f93e505b52f7077b06bb4b96e3579c27e",
+  "candidate_revision": 8,
+  "candidate_scenes": 6,
+  "diagnostic_scope": "one saved scene, not all six scenes",
+  "checks": [
+    "Actual read-only SQLite state loaded through HTTP into the workbench",
+    "Frozen real review.json matches saved candidate identity and dialogue",
+    "In-memory changed speaker identity does not match",
+    "Restoring original report matches again",
+    "Changing run removes imported result",
+    "No network requests during local report import",
+    "No browser write requests or page errors",
+    "Database, review.json and five live evidence files unchanged",
+    "Screenshots captured at 1280 and 390 viewport widths",
+    "Temporary servers stopped after acceptance",
+    "Exporter independently returns VERIFIED_NO_WRITE",
+    "Script ESLint and git diff --check pass"
+  ],
+  "model_calls": 0,
+  "applied": false,
+  "published": false,
+  "quality_accepted": false,
+  "historical_content_result": "FAIL_HEADING_SETTING",
+  "limitations": [
+    "Automated Chromium acceptance, not human content approval or Windows Word layout acceptance",
+    "Browser identity matching does not certify imported file authenticity, source text or rules",
+    "Full Python/Web suites were not rerun this round; prior results remain separately recorded",
+    "No commit, push, merge or remote CI performed"
+  ],
+  "harness_correction": "Initial no-buttons assertion also counted native details summary; corrected to prohibit action buttons/links/submits while allowing evidence expansion, then reran successfully."
+}

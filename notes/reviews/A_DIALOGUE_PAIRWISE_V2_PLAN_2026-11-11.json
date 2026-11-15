@@ -1,0 +1,27 @@
+{
+  "status": "FROZEN_BEFORE_FIRST_V02_MODEL_CALL",
+  "prompt_version": "dialogue-pairwise-0.2.0",
+  "fixture_sha256": "25dfa0cccb8455554829261f0ccb33fd13eead6e0ca726aa243e7897f274d88f",
+  "rubric_sha256": "4e9cb769438dd223c27109006bfbd4b6e4278ff83af8eb177bfd03295d494833",
+  "question": "确定性逐字diff和结构化语义义务能否帮助发现委托关系与叙事性重复损失，同时不拒绝忠实换词？仅开发诊断，不认证艺术质量。",
+  "design": "固定2来源7版本开发回归（4作者预期保意、3破坏）和4既有真实提案/历史锚点，每对AB/BA各一次。seed20261111按对打乱并交换方向；来源/标签/旧意见不传模型。无独立留出，无跨模型独立性证明。",
+  "scheduled_logical_calls": 22,
+  "max_http_requests_including_schema_repairs": 24,
+  "max_input_chars_per_request": 40000,
+  "max_output_tokens_per_request": 4096,
+  "control_analysis": "按2来源分别列7版本指定硬约束和语义子项的两个方向结果；保意对照误报、UNCERTAIN、相同版本非TIE单列，不将方向/约束/版本当独立小说样本。",
+  "saved_analysis": "4既有提案单列语义/约束/语言偏好稳定性，阅读理由；与旧结果只作描述性对照，不声称新版本因果提升或通用准确率。",
+  "stop": "HTTP/格式/绑定/结构化自相矛盾即停。保留原始及部分结果，不改提示后接着刷本轮；语义分歧本身留在报告。预算剩余不用于追加投票或挑选高分。",
+  "configuration": "优先核查明确配置；默认separate缺配置拒绝。若只有既有DeepSeek，则显式existing与allow-same-model，声明同模型诊断。不得私自新增供应商账号。",
+  "boundaries": "只读提案评审；KEEP_ORIGINAL，不写正式数据库、不自动改稿/发布、不代替真人签收、不覆盖旧实现及报告，不提交推送合并。无需完整三人评分表作为开发前提。",
+  "artifact_policy": "执行前私有manifest冻结全文输入、日程、配置摘要、实现和设计hash；新建700目录/600文件。verify-dir只读重建。旧260证据文件保持不变。",
+  "method_reference": {
+    "authors": "Timothy Kassis; Vinayak Agarwal; Yuhuan He; Darshil Patel; Aubrey M. Brueckner",
+    "year": 2026,
+    "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+    "url": "https://doi.org/10.48550/arXiv.2609.00065",
+    "verified_record": "https://arxiv.org/abs/2609.00065",
+    "record_checked": "2026-11-11; current record revised 2026-09-02",
+    "use": "experimental-design技能帮助固定正反对照、镜像日程与避免伪重复，不是项目量表或模型质量有效性的证据。"
+  }
+}
