@@ -22,6 +22,37 @@ const string = (value: unknown): string => {
 /** Presentation boundary only; the server independently revalidates canonical data. */
 export function readCandidate(state: ChapterState): ChapterCandidate {
   const snapshot = state.snapshot
+  const replay = state.replay_source
+  const generated = state.generation_source
+  if (generated !== undefined || snapshot.status === 'SAVED_GENERATION') {
+    if (!generated || replay !== undefined || snapshot.status !== 'SAVED_GENERATION'
+      || state.revision !== 1 || state.reviewed_version || state.proposal_decisions_enabled
+      || generated.kind !== 'ONLINE_GENERATION_FILE' || generated.read_only !== true || generated.model_calls !== 0
+      || generated.checkpoint_persisted !== false || generated.human_signoff !== false
+      || generated.generation_outcome !== 'READY_CANDIDATE' || generated.generation_run_id !== snapshot.run_id
+      || typeof generated.parent_run_id !== 'string' || !generated.parent_run_id.trim() || generated.parent_run_id === snapshot.run_id
+      || ![generated.report_sha256, generated.result_sha256, generated.inputs_sha256].every(h => typeof h === 'string' && /^[a-f0-9]{64}$/.test(h))
+      || !Number.isSafeInteger(generated.response_count) || generated.response_count < 1
+      || !Number.isSafeInteger(generated.original_http_requests) || generated.original_http_requests < generated.response_count) {
+      throw new Error('在线生成文件来源不完整，禁止展示或导出')
+    }
+  }
+  if (replay !== undefined || snapshot.status === 'OFFLINE_REPLAY') {
+    if (!replay || snapshot.status !== 'OFFLINE_REPLAY' || state.revision !== 1 || state.reviewed_version
+      || replay.kind !== 'OFFLINE_REAL_RESPONSE_REPLAY' || replay.read_only !== true || replay.model_calls !== 0
+      || replay.checkpoint_persisted !== false || replay.human_signoff !== false || replay.original_online_outcome !== 'FAILED'
+      || typeof replay.original_run_id !== 'string' || !replay.original_run_id.trim() || replay.original_run_id === snapshot.run_id
+      || ![replay.report_sha256, replay.result_sha256, replay.inputs_sha256].every(h => typeof h === 'string' && /^[a-f0-9]{64}$/.test(h))
+      || !Number.isInteger(replay.response_count) || replay.response_count < 1) {
+      throw new Error('离线重放来源不完整，禁止展示或导出')
+    }
+  }
+  const version = state.reviewed_version
+  if (version && (!/^reviewed:[a-f0-9]{64}$/.test(version.version_id)
+    || !/^[a-f0-9]{64}$/.test(version.decision_id) || !/^[a-f0-9]{64}$/.test(version.context_sha256)
+    || version.parent_revision !== state.revision || version.human_identity_verified !== false
+    || typeof version.reviewer !== 'string' || !version.reviewer.trim()
+    || typeof version.reason !== 'string' || !version.reason.trim())) throw new Error('复核版本来源不完整，禁止导出')
   if (snapshot.generation_outcome !== 'READY_CANDIDATE' || state.generation_result?.outcome !== 'READY_CANDIDATE'
     || snapshot.error || snapshot.candidate || snapshot.accepted_chapters !== snapshot.chapter_count
     || snapshot.publication_allowed !== false) throw new Error('完整候选尚未就绪')
@@ -36,6 +67,8 @@ export function readCandidate(state: ChapterState): ChapterCandidate {
   const speakers = new Set<string>()
   const scenes = list(screenplay.scenes)
   if (!scenes.length) throw new Error('候选没有场景')
+  if (replay && replay.response_count !== scenes.length) throw new Error('重放场景数量不一致')
+  if (generated && generated.response_count !== scenes.length) throw new Error('生成文件场景数量不一致')
   for (const value of scenes) {
     const scene = object(value)
     const id = string(scene.id)
@@ -95,6 +128,8 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
   const add = (text: string, heading?: CandidateParagraph['heading'], appendix = false) => paragraphs.push({ text, heading, appendix })
   add(characterId ? `${name(characterId)} 角色本（实验候选）` : '改编剧本（实验候选）', 'title')
   add('未正式发布；自动校验通过不代表完整语义保真。')
+  if (state.replay_source) add('来源：真实模型响应的离线重放；不是一次新的在线生成成功，未获真人内容签收。')
+  if (state.generation_source) add('来源：真实在线生成的保存文件；复用已接受结构，未获真人内容签收。读取不调用模型。')
   if (characterId) {
     const book = candidate.rolebooks.find(b => b.character_id === characterId)
     if (!book) throw new Error('未找到所选角色本')
@@ -124,7 +159,33 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
   add('附录：候选来源与校验报告', 'section', true)
   add('本文件是实验候选的本地阅读副本，不是正式发布产物；下载不会更改服务器状态。')
   add(`项目：${state.snapshot.project_id}`); add(`运行：${state.snapshot.run_id}`)
-  add(`检查点版本：${state.revision}`); add(`原文 SHA256：${state.snapshot.source_sha256}`)
+  add(`${state.replay_source || state.generation_source ? '只读展示格式版本（非数据库检查点）' : '检查点版本'}：${state.revision}`)
+  add(`原文 SHA256：${state.snapshot.source_sha256}`)
+  if (state.replay_source) {
+    const r = state.replay_source
+    add(`原在线运行：${r.original_run_id}；原结果：FAILED（失败记录未改写）`)
+    add(`重放响应数：${r.response_count}；新增模型调用：0；未写入正式检查点或发布。`)
+    add(`重放验收报告 SHA256：${r.report_sha256}`)
+    add(`重放结果文件 SHA256：${r.result_sha256}`)
+    add(`重放输入文件 SHA256：${r.inputs_sha256}`)
+  }
+  if (state.generation_source) {
+    const g = state.generation_source
+    add(`在线生成运行：${g.generation_run_id}；结果：READY_CANDIDATE（未发布）`)
+    add(`结构来源运行：${g.parent_run_id}；本次仅重新生成，不是重新分析原文。`)
+    add(`生成响应数：${g.response_count}；原在线HTTP请求：${g.original_http_requests}；本次读取模型调用：0。`)
+    add('产物保存于独立文件；没有新建数据库检查点，不代表正式发布或真人签收。')
+    add(`生成验收报告 SHA256：${g.report_sha256}`)
+    add(`生成结果文件 SHA256：${g.result_sha256}`)
+    add(`生成输入文件 SHA256：${g.inputs_sha256}`)
+  }
+  if (state.reviewed_version) {
+    const v = state.reviewed_version
+    add(`独立候选版本：${v.version_id}`)
+    add(`复核记录：${v.decision_id}；原稿检查点：${v.parent_revision}`)
+    add(`提交者声明：${v.reviewer}；说明：${v.reason}`)
+    add('人工确认由操作者声明，未做身份认证；不代表完整语义认证。原稿未覆盖，模型评分未自动重跑。')
+  }
   add(`源产物：${candidate.source_artifact_id}`); add(`格式：${candidate.target_format}`)
   if (!candidate.validation.issues?.length) add('自动校验未报告问题，仍需人工核对内容。')
   for (const issue of candidate.validation.issues ?? []) {
@@ -137,8 +198,12 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
 
 export function candidateJson(state: ChapterState): string {
   const candidate = readCandidate(state)
-  return JSON.stringify({ kind: 'EXPERIMENTAL_CANDIDATE_READING_COPY', published: false,
+  return JSON.stringify({ kind: state.generation_source ? 'ONLINE_GENERATION_FILE_READING_COPY'
+    : state.replay_source ? 'OFFLINE_REPLAY_CANDIDATE_READING_COPY' : 'EXPERIMENTAL_CANDIDATE_READING_COPY', published: false,
     project_id: state.snapshot.project_id, run_id: state.snapshot.run_id,
-    source_sha256: state.snapshot.source_sha256, checkpoint_revision: state.revision,
-    characters: state.snapshot.accepted_structure.characters, candidate }, null, 2)
+    source_sha256: state.snapshot.source_sha256,
+    ...(state.generation_source ? { reading_view_version: state.revision, generation_source: state.generation_source }
+      : state.replay_source ? { reading_view_version: state.revision, replay_source: state.replay_source } : { checkpoint_revision: state.revision }),
+    characters: state.snapshot.accepted_structure.characters,
+    ...(state.reviewed_version ? { reviewed_version: state.reviewed_version } : {}), candidate }, null, 2)
 }

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import {
   Card,
   Row,
@@ -25,14 +25,20 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@/store/useStore'
 import { getDemoNovelText, uploadSource } from '@/services/runService'
 import twoSceneSample from '@/assets/archive_courtyard.txt?raw'
+import ChapterImportEntry from '@/components/ChapterImportEntry'
 
 const { TextArea } = Input
 const { Text } = Typography
 const { Dragger } = Upload
 
 export default function ImportPage() {
-  const navigate = useNavigate()
   const { projectId } = useParams() as { projectId: string }
+  // A route switch must not carry another project's draft, token or experiment session.
+  return <ProjectImport key={projectId} projectId={projectId} />
+}
+
+function ProjectImport({ projectId }: { projectId: string }) {
+  const navigate = useNavigate()
   const { currentProject, startRun, loadProject, projectLoading } = useStore()
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState<string>('pasted.txt')
@@ -40,6 +46,14 @@ export default function ImportPage() {
   const [analyzing, setAnalyzing] = useState(false)
   const [demoLoading, setDemoLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [readingFile, setReadingFile] = useState(false)
+  const fileReader = useRef<FileReader | null>(null)
+  useEffect(() => () => {
+    fileReader.current?.abort(); fileReader.current = null
+  }, [])
+  const cancelFileRead = () => {
+    fileReader.current?.abort(); fileReader.current = null; setReadingFile(false)
+  }
 
   // Load project if not already set (handles page refresh)
   useEffect(() => {
@@ -62,6 +76,7 @@ export default function ImportPage() {
   const isDocx = uploadedFile?.name.toLowerCase().endsWith('.docx') ?? false
 
   const handlePasteDemo = async () => {
+    cancelFileRead()
     setDemoLoading(true)
     try {
       const demo = await getDemoNovelText()
@@ -77,6 +92,7 @@ export default function ImportPage() {
   }
 
   const handleFileUpload = (file: File) => {
+    cancelFileRead()
     setUploadedFile(file)
     setFileName(file.name)
 
@@ -87,8 +103,17 @@ export default function ImportPage() {
       setText('')
     } else {
       const reader = new FileReader()
+      fileReader.current = reader
+      setText(''); setReadingFile(true)
       reader.onload = (e) => {
+        if (fileReader.current !== reader) return
         setText(e.target?.result as string)
+        fileReader.current = null; setReadingFile(false)
+      }
+      reader.onerror = () => {
+        if (fileReader.current !== reader) return
+        fileReader.current = null; setReadingFile(false)
+        setUploadedFile(null); message.error('TXT 读取失败，请重新选择文件或粘贴正文')
       }
       reader.readAsText(file)
     }
@@ -179,6 +204,8 @@ export default function ImportPage() {
   return (
     <div className="page-container">
       <h1 className="page-title">导入小说文本</h1>
+      <ChapterImportEntry projectId={projectId} text={text} isDocx={isDocx}
+        disabled={analyzing || uploading || readingFile || demoLoading} />
 
       <Row gutter={24}>
         <Col xs={24} lg={16}>
@@ -197,6 +224,7 @@ export default function ImportPage() {
                 style={{ background: '#151821', borderColor: '#2d3142' }}
                 fileList={uploadedFile ? [{ uid: '1', name: uploadedFile.name, status: 'done' as const }] : []}
                 onRemove={() => {
+                  cancelFileRead()
                   setUploadedFile(null)
                   setText('')
                   setFileName('pasted.txt')
@@ -214,6 +242,7 @@ export default function ImportPage() {
               <TextArea
                 value={text}
                 onChange={(e) => {
+                  cancelFileRead()
                   setText(e.target.value)
                   // If user edits text manually, clear the file upload state
                   if (uploadedFile) {
@@ -230,6 +259,7 @@ export default function ImportPage() {
                   粘贴演示文本
                 </Button>
                 <Button onClick={() => {
+                  cancelFileRead()
                   setText(twoSceneSample)
                   setFileName('archive_courtyard_20261103.txt')
                   setUploadedFile(null)
@@ -241,7 +271,7 @@ export default function ImportPage() {
                   size="large"
                   loading={analyzing}
                   onClick={handleAnalyze}
-                  disabled={!isDocx && charCount.chinese < 1}
+                  disabled={readingFile || demoLoading || (!isDocx && charCount.chinese < 1)}
                 >
                   {uploading ? '上传源文档…' : '开始解析'}
                 </Button>

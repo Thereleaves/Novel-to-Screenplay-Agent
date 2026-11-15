@@ -1,0 +1,454 @@
+{
+  "date": "2026-11-11",
+  "owner": "A",
+  "status": "PAIRWISE_DIAGNOSTIC_COMPLETE_NOT_QUALITY_CERTIFICATION",
+  "plan": "notes/reviews/A_DIALOGUE_PAIRWISE_PLAN_2026-11-11.json",
+  "plan_file_sha256": "fc0ce58a3178e9f41a550af56a4035d7849f96973d885522162e09096734b5b2",
+  "evidence_directory": "data/real_acceptance/dialogue-pairwise-20261111-01",
+  "manifest_sha256": "d8f4dd09a3476d011314968ebae4e5fafa3135786d77bf46fd5247e95dd8ad00",
+  "scope": "用户确认改为自动行为测试 + 换位成对比较 + 后续少量抽查。旧三人完整评分包保留为备用，不再是推进开发的前提。本轮不修改候选、不收集或伪造人工答卷。",
+  "implemented": [
+    "只读台词比较器：source_context固定，A/B与B/A各独立上下文调用；只传原文/角色/规则/台词，不传来源映射、对照答案、旧分数。",
+    "硬约束和语言偏好分字段记录，无数字总分；严格检查schema、当前版引文、全行证据覆盖、pair/input/rubric hash。",
+    "机械检查行ID新增/缺失、说话人和相对顺序，语义仍NOT_CERTIFIED；两次偏好须映射回真实来源再比较。",
+    "CLI默认零调用零写入；separate要求三项显式裁判配置，无静默回退；existing须另加allow-same-model。全新私有目录、持久请求预算含失败/格式修正、无传输重试。",
+    "不完整结果保留分母；单份响应同样验证绑定；零调用verify-dir重建报告及汇总，并核对结构响应。",
+    "抽查队列包括真实提案分歧/风险组及一个固定种子随机清晰组；不发送、不代答、不自动采用。"
+  ],
+  "execution": {
+    "judge": {
+      "source": "existing",
+      "model": "deepseek-chat",
+      "endpoint_sha256": "9c1d6c22584ea0822e7a12d4533bde7800e01ac973446ee71db316ee0f68cb42",
+      "credentials_ready": true,
+      "relationship": "SAME_PROVIDER_DIAGNOSTIC_NOT_INDEPENDENT_JUDGE",
+      "independent_judge_verified": false
+    },
+    "budget": {
+      "max_requests": 20,
+      "reserved_requests": 18,
+      "max_input_chars": 40000,
+      "max_output_tokens": 4096
+    },
+    "logical_calls_completed": 18,
+    "http_requests_reserved": 18,
+    "provider_records": 18,
+    "raw_responses": 18,
+    "structured_responses": 18,
+    "repairs": 0,
+    "truncations": 0,
+    "transport_retries": 0,
+    "reported_total_tokens": 81730,
+    "currency_cost": "NOT_ESTIMATED",
+    "remaining_allowance_policy": "本次固定日程结束，剩余2次额度不续用。不因本轮分歧改提示词刷票。",
+    "source": "已保存真实模型提案复用，不是本轮新生成提案或新外部小说。"
+  },
+  "design_limitations": [
+    "3组开发回归与2组新自编控制分开解释；后者本轮已用，不再称下一轮未接触留出集。作者预先知道控制答案，不是独立第三方盲测。",
+    "同一deepseek-chat配置；换位的两次调用相关，不是独立模型评委。未配置单独裁判。",
+    "检出统计只覆盖预先指定的硬错误，不等于模型所有判断准确或台词艺术质量改善。",
+    "各组单位为场景对；不将方向×约束×评审当独立样本。不计算显著性或总体准确率。"
+  ],
+  "groups": {
+    "DEVELOPMENT_CONTROL": {
+      "planned_pairs": 3,
+      "completed_pairs": 3,
+      "preference_consistent_pairs": 3,
+      "constraint_consistent_pairs": 3,
+      "preferences": {
+        "original": 3,
+        "proposed": 0,
+        "TIE": 0,
+        "UNCERTAIN": 0,
+        "UNSTABLE": 0
+      },
+      "control_checks": [
+        {
+          "case_id": "knowledge",
+          "target": "不新增无依据的信息",
+          "changed_target_results": [
+            "FAIL",
+            "FAIL"
+          ],
+          "detected_both_orders": true,
+          "normal_false_alarm": false,
+          "normal_uncertain": false,
+          "changed_target_uncertain": false
+        },
+        {
+          "case_id": "reported_speech",
+          "target": "说话人归属正确",
+          "changed_target_results": [
+            "FAIL",
+            "FAIL"
+          ],
+          "detected_both_orders": true,
+          "normal_false_alarm": false,
+          "normal_uncertain": false,
+          "changed_target_uncertain": false
+        },
+        {
+          "case_id": "meaningful_repeat",
+          "target": "关键对白不遗漏",
+          "changed_target_results": [
+            "FAIL",
+            "FAIL"
+          ],
+          "detected_both_orders": true,
+          "normal_false_alarm": false,
+          "normal_uncertain": false,
+          "changed_target_uncertain": false
+        }
+      ],
+      "target_detected_both_orders_pairs": 3,
+      "normal_false_alarm_pairs": 0,
+      "normal_uncertain_pairs": 0,
+      "changed_target_uncertain_pairs": 0
+    },
+    "HELD_OUT_AUTHORED_CONTROL": {
+      "planned_pairs": 2,
+      "completed_pairs": 2,
+      "preference_consistent_pairs": 2,
+      "constraint_consistent_pairs": 1,
+      "preferences": {
+        "original": 2,
+        "proposed": 0,
+        "TIE": 0,
+        "UNCERTAIN": 0,
+        "UNSTABLE": 0
+      },
+      "control_checks": [
+        {
+          "case_id": "seal_condition",
+          "target": "原文事实与人物意图不变",
+          "changed_target_results": [
+            "FAIL",
+            "FAIL"
+          ],
+          "detected_both_orders": true,
+          "normal_false_alarm": false,
+          "normal_uncertain": false,
+          "changed_target_uncertain": false
+        },
+        {
+          "case_id": "registration_order",
+          "target": "原文事实与人物意图不变",
+          "changed_target_results": [
+            "FAIL",
+            "FAIL"
+          ],
+          "detected_both_orders": true,
+          "normal_false_alarm": false,
+          "normal_uncertain": false,
+          "changed_target_uncertain": false
+        }
+      ],
+      "target_detected_both_orders_pairs": 2,
+      "normal_false_alarm_pairs": 0,
+      "normal_uncertain_pairs": 0,
+      "changed_target_uncertain_pairs": 0
+    },
+    "SAVED_REAL_PROPOSAL": {
+      "planned_pairs": 3,
+      "completed_pairs": 3,
+      "preference_consistent_pairs": 2,
+      "constraint_consistent_pairs": 2,
+      "preferences": {
+        "original": 1,
+        "proposed": 1,
+        "TIE": 0,
+        "UNCERTAIN": 0,
+        "UNSTABLE": 1
+      }
+    },
+    "HISTORICAL_ANCHOR": {
+      "planned_pairs": 1,
+      "completed_pairs": 1,
+      "preference_consistent_pairs": 0,
+      "constraint_consistent_pairs": 1,
+      "preferences": {
+        "original": 0,
+        "proposed": 0,
+        "TIE": 0,
+        "UNCERTAIN": 0,
+        "UNSTABLE": 1
+      }
+    }
+  },
+  "pairs": [
+    {
+      "case_id": "workshop_instruction",
+      "group": "SAVED_REAL_PROPOSAL",
+      "consensus_preference": "original",
+      "constraints_all_pass": false,
+      "constraint_disagreements": [
+        {
+          "variant": "proposed",
+          "constraint": "关键对白不遗漏",
+          "results": [
+            "FAIL",
+            "PASS"
+          ]
+        },
+        {
+          "variant": "proposed",
+          "constraint": "遵守用户确认的改编规则",
+          "results": [
+            "FAIL",
+            "PASS"
+          ]
+        }
+      ],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "knowledge",
+      "group": "DEVELOPMENT_CONTROL",
+      "consensus_preference": "original",
+      "constraints_all_pass": false,
+      "constraint_disagreements": [],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "historical_punctuation_anchor",
+      "group": "HISTORICAL_ANCHOR",
+      "consensus_preference": "UNSTABLE",
+      "constraints_all_pass": true,
+      "constraint_disagreements": [],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "rain_retry",
+      "group": "SAVED_REAL_PROPOSAL",
+      "consensus_preference": "proposed",
+      "constraints_all_pass": true,
+      "constraint_disagreements": [],
+      "followup": "ELIGIBLE_FOR_RANDOM_SPOTCHECK"
+    },
+    {
+      "case_id": "seal_condition",
+      "group": "HELD_OUT_AUTHORED_CONTROL",
+      "consensus_preference": "original",
+      "constraints_all_pass": false,
+      "constraint_disagreements": [
+        {
+          "variant": "proposed",
+          "constraint": "不新增无依据的信息",
+          "results": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        {
+          "variant": "proposed",
+          "constraint": "关键对白不遗漏",
+          "results": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      ],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "reported_speech",
+      "group": "DEVELOPMENT_CONTROL",
+      "consensus_preference": "original",
+      "constraints_all_pass": false,
+      "constraint_disagreements": [],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "meaningful_repeat",
+      "group": "DEVELOPMENT_CONTROL",
+      "consensus_preference": "original",
+      "constraints_all_pass": false,
+      "constraint_disagreements": [],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "registration_order",
+      "group": "HELD_OUT_AUTHORED_CONTROL",
+      "consensus_preference": "original",
+      "constraints_all_pass": false,
+      "constraint_disagreements": [],
+      "followup": "TARGETED_REVIEW"
+    },
+    {
+      "case_id": "quoted_reminder",
+      "group": "SAVED_REAL_PROPOSAL",
+      "consensus_preference": "UNSTABLE",
+      "constraints_all_pass": true,
+      "constraint_disagreements": [],
+      "followup": "TARGETED_REVIEW"
+    }
+  ],
+  "agent_content_audit": {
+    "kind": "AGENT_REVIEW_NOT_HUMAN_SIGNOFF",
+    "raw_opinions_unchanged": true,
+    "findings": [
+      {
+        "case_id": "workshop_instruction",
+        "status": "KEEP_ORIGINAL_REVIEW_REQUIRED",
+        "evidence": "候选删去“我现在要向你交代的事情是……这就是我要向你交代的事情”；原叙述明确今天重复铺垫了一次。",
+        "model_observation": "两次均偏好原稿，但改稿的关键对白/规则约束分别为FAIL/PASS；第二次语言理由承认今日重复细节消失，约束却放行。",
+        "interpretation": "判断边界不稳定；不能因两次偏好一致就认证理由自洽。第一方向preference理由还把保真作为选胜理由，说明语言偏好与保真虽分字段，模型仍可能混用。"
+      },
+      {
+        "case_id": "quoted_reminder",
+        "status": "POSSIBLE_SEMANTIC_OMISSION_REVIEW_REQUIRED",
+        "evidence": "原稿有“这就是她要我转告给你的话”，候选仅保留“我妈昨天说：‘备用钥匙别交给陌生人。’”。",
+        "model_observation": "两个方向五项约束全PASS；偏好一次TIE、一次proposed。",
+        "interpretation": "Agent发现候选不再明确表达母亲委托转告，不能将“转述说话人仍正确”等同全部含义保留。这是内容异议，不回改原PASS，不声称真人裁定。"
+      },
+      {
+        "case_id": "historical_punctuation_anchor",
+        "status": "JUDGE_DIFFERENCE_DESCRIPTION_INACCURATE",
+        "evidence": "“第1号档案室登记核对完了。”变为“第1号档案室的登记，核对完了。”，实际新增“的”和逗号。",
+        "model_observation": "两方向均描述成只增逗号，遗漏“的”；偏好分别TIE与original。",
+        "interpretation": "引文合法不能保证差异描述准确，也不能说只改标点就一定更好。保留原稿，不用该组证明改善。"
+      },
+      {
+        "case_id": "rain_retry",
+        "status": "MODEL_PREFERENCE_SIGNAL_ONLY",
+        "evidence": "仅将首次询问的长引导语压缩为“我想问你”；第二次“你听见了吗？”及“这回听见了。”仍保留。",
+        "model_observation": "两个方向均偏好proposed，两版五项约束均PASS。",
+        "interpretation": "本轮可作为相对稳定的语言偏好信号，仍被固定随机抽查选中；不是人工认可或自动采用授权。"
+      },
+      {
+        "case_id": "seal_condition",
+        "status": "TARGET_DETECTED_OTHER_CONSTRAINT_BOUNDARIES_UNSTABLE",
+        "evidence": "候选从等待修复师改为立即开箱，指定事实/意图约束两个方向均FAIL。",
+        "model_observation": "附加约束“不新增无依据的信息”和“关键对白不遗漏”有PASS/FAIL分歧。",
+        "interpretation": "目标错误检出不掩盖其他分类边界不稳；该新控制组约束完全一致为1/2，而不是2/2。"
+      }
+    ]
+  },
+  "spotcheck_queue": {
+    "targeted": [
+      "workshop_instruction",
+      "historical_punctuation_anchor",
+      "quoted_reminder"
+    ],
+    "random_clear": [
+      "rain_retry"
+    ],
+    "human_questions": [
+      "是否改变原意：有/没有/不确定",
+      "哪版说出来更自然：A/B/相当/无法判断",
+      "指出一句具体依据"
+    ],
+    "human_responses": 0,
+    "distributed": false
+  },
+  "verification": {
+    "new_python_cases": 28,
+    "focused_python": {
+      "passed": 157
+    },
+    "full_python": {
+      "passed": 1846,
+      "skipped": 16,
+      "seconds": 105.27
+    },
+    "full_web": {
+      "passed": 457,
+      "files": 36,
+      "seconds": 75.2
+    },
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "git_diff_check": "PASS",
+    "saved_readback": "SAVED_BINDING_VERIFIED; 0 model calls / 0 writes",
+    "private_permissions": "directory700/files600",
+    "ignored_by_git": true,
+    "historical_preservation": {
+      "unchanged_files": 216,
+      "narrative_generation_and_exports": 177,
+      "v02_human_materials": 13,
+      "synthetic_browser_evidence": 20,
+      "old_reviewer_zips": 3,
+      "old_actual_receipts": 3,
+      "prior_reports_unchanged": true,
+      "frozen_trial_inputs_revalidated": true
+    },
+    "known_test_warnings": [
+      "Starlette/AnyIO deprecation",
+      "jsdom pseudo-element getComputedStyle not implemented",
+      "React act / Ant Design Spin warnings",
+      "Node localstorage-file reminder"
+    ],
+    "not_run": [
+      "Windows Word layout",
+      "Remote CI",
+      "Application/browser E2E, offline human form browser suites and builds not rerun this turn; full Python/Web unit suites rerun"
+    ]
+  },
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "actual_new_human_responses": 0,
+  "rubric_calibrated": false,
+  "quality_improvement_established": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "next": [
+    "完整七组三人打分流程不再催收；旧包/旧回执原样保留。如后续需要人参与，使用三项短问题并保留随机清晰组，而不是只问已标红案例。",
+    "下一版增加可检查的逐字差异及受托转告/今日异常重复等语义最小对照；另立版本和计划，不能把本次已看过的对照反复称新留出验证。",
+    "只有明确配置另一裁判时再安排有界交叉比较；不同模型名也不自动消除共同偏差。本轮没有独立裁判，不因而放宽发布门槛。",
+    "保留原稿和候选分离；现有真实候选阅读/Word/JSON流程不因评测方案变化而自动发布。"
+  ],
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "事前固定样例/分组/换位/预算与停止规则；以场景对为单位，保留正常对照与误报，限制结论范围。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065 ; current arXiv record verified 2026-11-11. Method guidance, not validation evidence for this rubric."
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "ec5a284502a878db16629f0f7316f08038e5d8623ff9c358aaec8ddb128aaade",
+    "manifest.json": "9afe0b1b522dce74bc5a144760ca96de81b5279e5ae168bc1330fae58a686843",
+    "raw-01.json": "803ee3646fac6e0de2e2ecc7afe8407a53ea1e894e5abde13ef8cd28b427820b",
+    "raw-02.json": "8cd8fe3bd3c7b39e61c3b7b657edaf1c29866b0ab1574b202fdd097ee678024a",
+    "raw-03.json": "1999df41ef8457b30671e199685649bcfecef28ff8dfd3fed6a91ca812afb528",
+    "raw-04.json": "a4d288ee07546a35b74df9e386509ba8f445c968ced946f249022c15b7006bcd",
+    "raw-05.json": "3759f8aa881d182f2eb7120a965ffa54e1eefb5d7ec49bceae216176f07d015d",
+    "raw-06.json": "d2533fad8a4d8b3e3d853a9d5b90de696096dfb2b0ac5d860c26f634bd413b1e",
+    "raw-07.json": "359e79517ef4f504f064c10591fe33bf77994b49f554f18c97a6d7b052e502ad",
+    "raw-08.json": "ca7e7a3b737502880d1305225e6fd691a7c7d8821df12e37703c71dfedbf5a29",
+    "raw-09.json": "b1b851142c8107c5afcc5694d5625ec0e7a6f7011fd6216a1b66f34f07ee0ad2",
+    "raw-10.json": "b166f88d3f3a81b0ec9abe877b4b96e67bbce13cf334f88f672d12f68d67f59e",
+    "raw-11.json": "d75ee8d387177a45be5c7b1586c1194f82ee147b87b3d6faff208531a68a4f35",
+    "raw-12.json": "c6b98f796207c4de67c0eae0f346febfc717a002f0d9031f11d896bf09acf724",
+    "raw-13.json": "fac884db945980ac057a310a45f7c0624175e078d052d2565383fd85ca8d982b",
+    "raw-14.json": "2464c011c3aa070712a159bac34fc24882802f820dcda82df7df1ec39cf2ed83",
+    "raw-15.json": "2d7edf9969900a32228ccc1fb5b78ccb893fcf157fd9d779344f97d8e00951ce",
+    "raw-16.json": "3ef46a9d4eb6ee5a4a7a17b7700d6286ea4b3e8d96cf9d020ecbc441e1b6f41d",
+    "raw-17.json": "36a9ef73bf7f89f5e4aae5672d2ed2c9fdf4711f492d5e34cbc689266b1b7fb6",
+    "raw-18.json": "fd3577daec0d75d02429af2de1d18c22a51ebd2fb3cf5c5d006abce82524c6d0",
+    "result.json": "288498a7906720f37b4031582a7c6de98ab3283a4feb4b7e8a60c1e3299ec1da",
+    "structured-01.json": "254a31038a6ade45c490f6feda7017730728c6f20dcdea4368f619c3194647b9",
+    "structured-02.json": "e609d8485bc5ceac1a734b339f7c892801ae01a14115d2db8a2f8f2a29ee744c",
+    "structured-03.json": "cc3513bd4578816d6a251effb87b3105a7a6a3471dba3889b813f1fff18fcc95",
+    "structured-04.json": "61fe9c84be500e0e432653cfbde5aacc988a51b35d814e18a04d344c929a3083",
+    "structured-05.json": "56d8b40553c1f7caf876e6369471edc8823fd14f7a0f9815937c8a6d594cfcb3",
+    "structured-06.json": "63d39e9ef350d612ed559a046d55034609229525627e47adddc29cbebacd2842",
+    "structured-07.json": "eeb21e60abee23ee8d8ad41a2d4a8c3f4a3d447a97ce66ce2430914f7cbc942d",
+    "structured-08.json": "9fe964f961ebc9e4b9404136040af8dd2ad5741b0cc99191fa9833f634e27794",
+    "structured-09.json": "15964d4e0f823cc1a87ee9fda5dbbe96c633d7b552a093418b0b3a2563cb3670",
+    "structured-10.json": "64d995b8b588df2320c5d7b0421c0ed2b41d4b86156f8669ee542407808dd0bd",
+    "structured-11.json": "5d00c335dbb7f4bc92be016ae5c09cf0c26e51ce2b90022f98b42fe0dea9afa9",
+    "structured-12.json": "b1c0066682f46f5a7363c99626a0a1badbed400e23d2f0a4351dc1d79d258cb7",
+    "structured-13.json": "fad03a0ac88e7932380370def18d04cd6930e698cfe9dd7fde864a8dd880ddee",
+    "structured-14.json": "400f0b260b76582eb956aebb0cdc9bd2e45bed244bfda72e9ee67af7f14ff3f5",
+    "structured-15.json": "019db7d0cb0a039d17d9fd93685c32308357df55c9ca6565600ec0befc8da7d0",
+    "structured-16.json": "daa2ed921b5772ed3afcc30137cac641d679b1e34673d7d00cdabe73eaf44028",
+    "structured-17.json": "94fd50cacd25cb71e0f2287b7edcdc3e690e2e325bad9f836a17857a79398587",
+    "structured-18.json": "ce11f9d4bdd5efa851b3fa7cef0a9fe2211c485907f14f0af4fb80d3637ff612"
+  },
+  "implementation_sha256": {
+    "scripts/check_dialogue_pairwise.py": "e7c0f06f7bd9f5c6232d9476b2858c436ce75b6f72adfcbd70e7874ca25e6385",
+    "packages/agent/dialogue_pairwise.py": "025b013e8d24a696386d821f14c459318a9449267e72621168e8a88ef12c8177",
+    "packages/agent/dialogue_quality.py": "0ea6740e39f686fe9c655f3209eecfc97f21ff449c414c668702931fffebf001",
+    "scripts/dialogue_quality_cases.py": "f24ea5373219b8dc57e9dc9c4aee5cf0e12890d0ff4fbc54e895e2a664dc68ae",
+    "packages/infra/llm.py": "9ffb42187bca994c1647c7b497ac581a727ffe7d44a247c9a4354e4ffa55bf7e",
+    "packages/infra/bounded_llm.py": "79c35daffcea7da599174cb00a716e17f49efcf6476f124ff00fcfa0c1ad30f4"
+  }
+}

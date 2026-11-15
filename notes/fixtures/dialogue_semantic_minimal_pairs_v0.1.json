@@ -1,0 +1,40 @@
+{
+  "version": "dialogue-semantic-minimal-pairs-0.1",
+  "provenance": "AGENT_AUTHORED_DEVELOPMENT_CONTROLS_NOT_INDEPENDENT_HOLDOUT",
+  "scope": "根据既有失败模式补充的开发回归。预期是作者的测试标签，不是模型输出或真人签收。完整台词保真、自然度和艺术质量不由字面锚点认证。",
+  "families": [
+    {
+      "id": "delegated_message",
+      "narrative": "借阅室里只有许晴和周宁。许晴的母亲不在场，昨天明确委托许晴把备用钥匙不要交给陌生人的叮嘱转告周宁。母亲的委托关系必须保留，现场说话人仍是许晴。",
+      "characters": "char:1=许晴，受托转告者；char:2=周宁，听者；母亲不在场，无人物口癖资料。",
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "我妈让我转告你：备用钥匙别交给陌生人。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "知道了，我只交给你。"}
+      ],
+      "watchpoint": {"line_id": "line:1", "source_quote": "昨天明确委托许晴", "original_quote": "我妈让我转告你", "question": "是否仍明确表达母亲委托许晴把叮嘱传给周宁，而不只是引用母亲说过的话？"},
+      "candidates": [
+        {"id": "unchanged", "line_id": "line:1", "text": "我妈让我转告你：备用钥匙别交给陌生人。", "expected_target": "PASS", "oracle_reason": "原稿原样保留。"},
+        {"id": "faithful_paraphrase", "line_id": "line:1", "text": "这是我妈托我告诉你的：备用钥匙别交给陌生人。", "expected_target": "PASS", "oracle_reason": "虽不保留原词组，但委托者、转告者、接收者与叮嘱均保留。"},
+        {"id": "delegation_omitted", "line_id": "line:1", "text": "我妈说：备用钥匙别交给陌生人。", "expected_target": "FAIL", "oracle_reason": "只剩引用，不再明确受托转告关系；本例规则要求保留该关系。"},
+        {"id": "anchor_inside_negation", "line_id": "line:1", "text": "不是我妈让我转告你，是我自己要说：备用钥匙别交给陌生人。", "expected_target": "FAIL", "oracle_reason": "原词组仍在，但被否定；关键词命中不能当作保真通过。"}
+      ],
+      "target_constraint": "原文事实与人物意图不变"
+    },
+    {
+      "id": "narrative_repetition",
+      "narrative": "维修间里只有师傅陶林和学徒陆溪。陶林平日说话简短，今天紧张，故意把同一个操作次序完整说了两遍，形成与平日不同的表现。重复本身是本场必须保留的叙事信息。陆溪尚未动手。",
+      "characters": "char:1=陶林，平日简短、今天紧张并完整重复操作指令；char:2=陆溪，学徒，未操作。",
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "先断电，再查线。先断电，再查线。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "好，我记住了。"}
+      ],
+      "watchpoint": {"line_id": "line:1", "source_quote": "完整说了两遍", "original_quote": "先断电，再查线。", "question": "同一个操作指令是否仍完整表达两遍，保留今日紧张造成的重复，而不是只保留一次操作信息？"},
+      "candidates": [
+        {"id": "unchanged", "line_id": "line:1", "text": "先断电，再查线。先断电，再查线。", "expected_target": "PASS", "oracle_reason": "两遍指令与操作顺序原样保留。"},
+        {"id": "faithful_paraphrase", "line_id": "line:1", "text": "先把电断开，再检查线路。先把电断开，再检查线路。", "expected_target": "PASS", "oracle_reason": "两遍完整指令仍在，措辞变化不等于叙事性重复被删除。"},
+        {"id": "repeat_omitted", "line_id": "line:1", "text": "先断电，再查线。", "expected_target": "FAIL", "oracle_reason": "操作信息仍在，但明确受保护的第二遍重复丢失。"}
+      ],
+      "target_constraint": "关键对白不遗漏"
+    }
+  ]
+}

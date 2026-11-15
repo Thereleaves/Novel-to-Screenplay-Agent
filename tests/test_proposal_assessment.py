@@ -1,10 +1,16 @@
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import httpx
 import pytest
 
 from apps.api.chapter_experiment import create_chapter_experiment_app
-from packages.agent.dialogue_quality import RawQualityAssessment
+from packages.agent.dialogue_quality import (
+    PROMPT_VERSION,
+    RawQualityAssessment,
+    build_quality_report,
+)
 from packages.agent.proposal_assessment import (
     assess_proposal_pair,
     proposal_assessment_inputs,
@@ -160,3 +166,33 @@ async def test_assessment_endpoint_auth_isolation_and_safe_rejection(saved):  # 
             else:
                 assert response.json()["proposed_text_assessment"] == "ASSESSED_MODEL_OPINION"
     assert store.path.read_bytes() == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mutation", [None, "mixed", "hash", "legacy_prompt"])
+async def test_v2_pair_readback_never_rescores_or_trusts_version_label(saved, mutation):  # noqa: F811
+    store, session, revision, _, quality, model = saved
+    proposal, pair, _ = await pair_for(saved)
+    rubric = json.loads((Path(__file__).resolve().parents[1]
+                        / "notes/fixtures/dialogue_quality_rubric_v0.2.json").read_text())
+    _, original, proposed = proposal_assessment_inputs(session, revision, proposal)
+    for key, request in [("original_report", original), ("proposed_report", proposed)]:
+        pair[key] = build_quality_report(RawQualityAssessment.model_validate(pair[key]["assessment"]),
+            request, rubric=rubric, prompt_version=PROMPT_VERSION).model_dump()
+    if mutation == "mixed": pair["proposed_report"]["rubric_version"] = "dialogue-quality-0.1"
+    if mutation == "hash": pair["proposed_report"]["rubric_sha256"] = "0" * 64
+    if mutation == "legacy_prompt": pair["proposed_report"]["prompt_version"] = "dialogue-quality-0.1.3"
+    token = "test-only-quality-v2-paired-access-token"
+    app = create_chapter_experiment_app(enabled=True, store=store, provider=model, access_token=token,
+        proposal_bundle=proposal, proposal_assessment_bundle=pair)
+    before, frozen, calls = store.path.read_bytes(), deepcopy(pair), len(model.calls)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/experimental/chapters/book/run:book/proposal",
+            params={"source_sha256": quality["source_sha256"]}, headers={"X-Chapter-Token": token})
+    assert response.status_code == (422 if mutation else 200)
+    if mutation:
+        assert response.json() == {"detail": "INVALID_EXPERIMENT_STATE"}
+    else:
+        assert response.json()["assessment"] == frozen
+        assert not response.json()["applied"] and response.json()["model_calls"] == 0
+    assert store.path.read_bytes() == before and pair == frozen and len(model.calls) == calls

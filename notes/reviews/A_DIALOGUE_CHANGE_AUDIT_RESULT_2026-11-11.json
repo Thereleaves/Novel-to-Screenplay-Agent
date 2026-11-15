@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-11",
+  "owner": "A",
+  "status": "OFFLINE_CHANGE_AUDIT_ACCEPTED_NOT_MODEL_SEMANTIC_VALIDATION",
+  "plan": "notes/reviews/A_DIALOGUE_CHANGE_AUDIT_PLAN_2026-11-11.json",
+  "plan_sha256": "eccd2d8b52b471ffd48e84b460b99e52ac4d271a3727d04f40ef0ccbab833c00",
+  "evidence_directory": "data/real_acceptance/dialogue-change-audit-20261111-01",
+  "browser_directory": "data/real_acceptance/dialogue-change-audit-browser-20261111-01",
+  "scope": "独立离线诊断层，不修改旧pairwise协议/提示词/模型输出，不接正式发布API。当前新增Provider调用0；开发预期不是模型实测。",
+  "source_binding": {
+    "report_path": "notes/reviews/A_DIALOGUE_PAIRWISE_RESULT_2026-11-11.json",
+    "report_sha256": "b6071352f746af58e39c6d68a91ac6420f21f7c765a62e0995c29a4eacac30fa",
+    "directory": "data/real_acceptance/dialogue-pairwise-20261111-01",
+    "frozen_file_count": 39,
+    "manifest_sha256": "9afe0b1b522dce74bc5a144760ca96de81b5279e5ae168bc1330fae58a686843",
+    "result_sha256": "288498a7906720f37b4031582a7c6de98ab3283a4feb4b7e8a60c1e3299ec1da"
+  },
+  "implementation": [
+    "同line_id的Unicode代码点精确diff，保留空白、标点、增删片段与可逆偏移；单列新增/缺失行、说话人及顺序变化。",
+    "纯标点、纯空白、标点加空白、字词变化分别标注；不把纯标点视作语义无害。重复文本对齐不是语义对应或最少编辑保证。",
+    "Agent显式语义观察点绑定pair hash、原文引文和台词ID。精确计数只提示复查；缺锚点不判语义FAIL，命中也不判PASS。",
+    "Agent显式定位的模型‘只改标点’断言绑定report hash、first方向及具体理由路径/引文；字面矛盾独立提示，不回改原模型评分或自动审查全部自由文本。",
+    "默认dry-run零写入；include-saved先验证39冻结文件及旧报告汇总/结构响应；execute写全新私有JSON/HTML；verify-dir零调用重建两文件。",
+    "静态HTML展示完整前后文及红删/绿增，没有脚本、表单、自动采用或外部资源；标明组织者审计，不能冒充盲评包。"
+  ],
+  "observed_literal_claims": [
+    {
+      "case_id": "historical_punctuation_anchor",
+      "first": "proposed",
+      "quote": "仅第三句加入停顿逗号",
+      "outcome": "CONTRADICTED_BY_LITERAL_DIFF"
+    },
+    {
+      "case_id": "historical_punctuation_anchor",
+      "first": "original",
+      "quote": "仅第三句增加逗号",
+      "outcome": "CONTRADICTED_BY_LITERAL_DIFF"
+    }
+  ],
+  "observed_saved_watchpoints": [
+    {
+      "case_id": "workshop_instruction",
+      "status": "ANCHOR_CHANGED_REVIEW_REQUIRED",
+      "quote": "这就是我要向你交代的事情。",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "case_id": "quoted_reminder",
+      "status": "ANCHOR_CHANGED_REVIEW_REQUIRED",
+      "quote": "这就是她要我转告给你的话。",
+      "before": 1,
+      "after": 0
+    }
+  ],
+  "interpretation": {
+    "historical_anchor": "明确新增‘的’与‘，’，两个已绑定的‘只加逗号’断言均与字面差异冲突。这是确定的字面核对，不是整个语义正确性认证。",
+    "workshop_and_quoted": "两个已标注原句片段从1次变为0次，提醒复查今日重复/母亲委托关系；程序不擅自宣称任何同义改写一定失真。",
+    "coverage": "上述观察点和断言由Agent根据前轮发现显式登记，不是模型/程序自动从任意小说发现的全部语义约束。其他未配置观察点明确NOT_CONFIGURED。",
+    "semantic_result": "NOT_ASSESSED",
+    "model_reports_modified": false
+  },
+  "development_controls": {
+    "fixture": "notes/fixtures/dialogue_semantic_minimal_pairs_v0.1.json",
+    "fixture_sha256": "25dfa0cccb8455554829261f0ccb33fd13eead6e0ca726aa243e7897f274d88f",
+    "source_families": 2,
+    "candidate_versions": 7,
+    "author_expected_preserved": 4,
+    "author_expected_broken": 3,
+    "model_validation": "NOT_RUN",
+    "human_validation": "NOT_RUN",
+    "positive_paraphrases": "两个保意换词版均会使精确锚点变化，工具只标复查而不把作者预期PASS篡改成语义FAIL。",
+    "negated_anchor": "‘不是我妈让我转告你’仍含原关键词，工具显示锚点存在但不认证语义；作者预期FAIL原样保留。",
+    "repetition": "精确句子2次变1次被记录；换词保留两遍但原锚点0次也只要求复查。",
+    "limits": "依据已知失效模式编写的开发回归，不是独立留出、第三方金标准、七个独立故事或已测模型准确率。"
+  },
+  "verification": {
+    "new_python_cases": 44,
+    "focused_python": {
+      "passed": 72
+    },
+    "full_python": {
+      "passed": 1890,
+      "skipped": 16,
+      "seconds": 91.76
+    },
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "git_diff_check": "PASS",
+    "old_saved_pairwise_readback": "PASS; 0 calls / 0 writes",
+    "new_sidecar_readback": "PASS; JSON and staticHTML exact reconstruction; 0 calls / 0 writes",
+    "browser": {
+      "status": "PASS",
+      "cases": 16,
+      "exact_line_pairs": 36,
+      "insertions_deletions_match_json": true,
+      "desktop_and_mobile": true,
+      "external_requests": 0,
+      "javascript_errors": 0,
+      "model_calls": 0,
+      "human_answers": 0,
+      "html_has_no_forms_or_scripts": true,
+      "source_audit_sha256": "d180e5eb59ed0d962c012dde8d5ea2672190bdc899df0654e4e3964c4bdafe0e"
+    },
+    "visual_inspection": "Agent查看实际桌面1280×900及390×844截图，新增‘的’和逗号绿色/下划线可见，窄屏转纵排、无横向溢出；不是Windows或真人排版签收。",
+    "historical_preservation": {
+      "unchanged_files": 255,
+      "narrative_generation_exports": 177,
+      "v02_human_materials": 13,
+      "synthetic_browser_evidence": 20,
+      "old_reviewer_zips": 3,
+      "old_actual_receipts": 3,
+      "previous_pairwise_files": 39,
+      "previous_pairwise_implementation_hashes_unchanged": true
+    },
+    "permissions": "directories700/files600; both new evidence directories gitignored",
+    "not_run": [
+      "New model/API evaluation on seven development variants",
+      "Full Web unit suite not rerun this turn (no app component changes); new real Chromium static-page test and eslint were run",
+      "Application E2E/build",
+      "Windows Word layout",
+      "Remote CI"
+    ],
+    "known_warnings": [
+      "Starlette/AnyIO deprecation"
+    ]
+  },
+  "model_calls": 0,
+  "actual_new_human_responses": 0,
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "quality_improvement_established": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "next": [
+    "在下一独立提示版本中考虑传入程序生成的字面diff，避免让裁判凭记忆描述差异；需先冻结新协议，不追改旧0.1提示或旧输出。",
+    "让语义裁判分别处理委托关系和叙事性重复，并保留忠实改写正对照；未来有界验证时才记录实际PASS/FAIL，本轮不把预期填成实测。",
+    "独立裁判仍需明确配置；缺少配置不退回要求三位组员重填七组五维打分表。必要时只对具体争议句作短问抽查。"
+  ],
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "增加并列正常/保意换词/定向破坏对照，特别防止只认关键词与只认字面相同；以来源家族区分相关版本，明确离线工程检查与未来模型结果的边界。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065 ; latest record checked2026-11-11 (revised2026-09-02). Method guidance, not rubric validation evidence."
+  },
+  "frozen_sha256": {
+    "audit.json": "d180e5eb59ed0d962c012dde8d5ea2672190bdc899df0654e4e3964c4bdafe0e",
+    "inspection.html": "6f2cb6482ab5f68be3c92bfc1126f52cf88f64fccb7b88f34f7fffcf286d7bdb"
+  },
+  "browser_sha256": {
+    "desktop.png": "bed67d879422250db2bf5b285c803fa01ea1b4aa29136e2463fdc93ea3c9d83d",
+    "mobile.png": "00283c7fbee7023851ed4dc0603111fc85bc423a87a48b475992dc47cf8414d2",
+    "result.json": "b541ed87c95afcad0c7a0c3819816b0e41db1508fdab6a71b1ac65ce91c1b9ee"
+  },
+  "implementation_sha256": {
+    "packages/agent/dialogue_change_audit.py": "df8174296da14a377e2b90362c26e58231bea162df57790ac46d761105e42037",
+    "scripts/inspect_dialogue_changes.py": "436a459f08716f88afbf6a249af9e134c6e64152f807518b0229dc411aef6b0f",
+    "apps/web/scripts/check-dialogue-change-audit.mjs": "8536eca1e4b878e32e4f68cf1307d638d1cfdbd0125a18850b72b3f57537e8d1"
+  }
+}

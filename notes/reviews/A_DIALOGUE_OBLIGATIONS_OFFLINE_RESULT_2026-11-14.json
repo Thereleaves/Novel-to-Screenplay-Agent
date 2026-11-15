@@ -1,0 +1,260 @@
+{
+  "date": "2026-11-14",
+  "owner": "A",
+  "status": "OFFLINE_ISOLATION_AND_BINDING_VERIFIED_REAL_MODEL_NOT_RUN",
+  "protocol": "dialogue-obligations-isolated-1",
+  "prompt_version": "dialogue-obligations-0.1.0",
+  "scope": "独立诊断协议，不改变正式生成/评分/API/UI/数据库，也不改旧裁判提示词或结论。",
+  "changes": [
+    "新增dialogue_obligations.py：原文义务提取与两版台词观察使用三个独立请求，每个只有system/user，不携带其他请求历史。",
+    "原文请求仅含完整原文S分段、改编规则、范围；候选请求仅含本版台词及范围，不含原文、人物背景、规则、另一版本、原文义务或旧评分。原line_id/speaker_id映射为L/P局部编号，保持顺序和同一说话人关系。",
+    "受托观察区分明确受托、仅转述、否定受托、未观察到和不确定；重复观察区分实际重复、单次、未观察到和不确定。不用关键词硬编码认证含义。",
+    "所有候选证据绑定精确Unicode代码点位置；重复必须两个以上不重叠位置，不能重复使用同一处引文冒充两次发言。",
+    "源义务REQUIRED而候选仅转述/否定委托/缺失或单次时产生独立BLOCKED诊断，原始观察不改。节选缺失不能推断整场遗漏；源义务未确认或候选不确定时保留复核。",
+    "观察到支持也不输出语义通过，只给REVIEW_REQUIRED_NOT_ACCEPTED：人物是否对应、传话内容和否定范围是否一致仍未自动认证。",
+    "observe_pair可由调用方提供受预算约束的Provider，错误即停，原始模式有效响应在绑定检查前交给记录器；本轮仅使用合成Provider，未接通真实调用CLI。",
+    "inspect_dialogue_obligations.py默认0调用0写入，不接受--execute；include-saved只读核验旧45文件/固定公开报告/任务顺序，并重现旧失败，不把旧共同上下文输出转成新独立观察。"
+  ],
+  "verification": {
+    "new_python_tests": 50,
+    "focused_python": {
+      "passed": 226,
+      "status": "PASS"
+    },
+    "full_python": {
+      "passed": 2044,
+      "skipped": 16,
+      "seconds": 99.61,
+      "status": "PASS"
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "public_development_preflight": {
+      "cases": 7,
+      "input_profiles_per_case": 3,
+      "max_input_chars_including_schema": 2277,
+      "scope": "仅公开开发对照的请求大小，不代表真实长篇样例或模型可靠性"
+    },
+    "source_candidate_isolation": "PASS via synthetic sentinel mutations; no actual source/context/identity metadata in candidate requests",
+    "prior_readback": {
+      "responses": 21,
+      "valid_under_previous_protocol": 20,
+      "rejected": 1,
+      "guard": "SEMANTIC_CONSTRAINT_CONTRADICTION",
+      "failed_task": {
+        "case_id": "workshop_instruction",
+        "first": "proposed"
+      },
+      "unattempted_tasks": [
+        {
+          "case_id": "workshop_instruction",
+          "first": "original"
+        }
+      ],
+      "isolated_observations": "NOT_RUN; no relabeling of prior outputs",
+      "repeated_readback": "IDENTICAL; prior files unchanged"
+    },
+    "preserved_old_evidence_files": 317,
+    "preserved_prior_public_reports": 14,
+    "preserved_frozen_implementation_files": 17,
+    "not_run": [
+      "Real model validation of isolated observations",
+      "Web unit / E2E / build (no Web edits)",
+      "Windows Word",
+      "Remote CI"
+    ],
+    "known_warnings": [
+      "Existing Starlette/AnyIO deprecation"
+    ]
+  },
+  "model_calls": 0,
+  "quality_improvement_established": false,
+  "independent_judge_verified": false,
+  "human_responses": 0,
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "limitations": [
+    "移除原文上下文可从工程上避免它被直接发送给候选观察请求，但不能保证模型不凭常识脑补关系；需要下一轮真实验证。",
+    "关系/重复分类与claim仍是模型意见。准确位置只证明文本存在，不保证支持结论；两处不同引文也不自动证明语义重复。",
+    "尚未实现跨提取结果的人物/受话人/传话内容实体对齐；因此观察到支持仍不认证保真，不自动采用改稿。",
+    "没有新真实模型成绩，本轮测试全部合成，不以2044工程测试通过冒充台词语义或艺术质量提升。"
+  ],
+  "next": [
+    "另冻小规模真实验证方案、输入、代码和总HTTP预算，优先覆盖受托关系省略/忠实换词/否定受托、重复删除及workshop已知冲突，不沿用旧预算刷结果。",
+    "真实执行保持原文提取与候选观察请求隔离，记录source/candidate所有原始输出；模型观点矛盾或不确定显式报告，不自动补FAIL或根据偏好放宽约束。",
+    "核对人物与传话内容是否对应后，再考虑接入既有裁判的只读风险展示；不急于接自动改稿/发布，不要求组三人重填完整评分表。"
+  ],
+  "previous_report": "notes/reviews/A_DIALOGUE_PAIRWISE_SOURCE_RESULT_2026-11-13.json",
+  "previous_report_sha256": "6ad86d1d4ab5422a2ada3651df331e55a7b3168f136a1a1f6805e19ec11e87b4",
+  "prior_inspection_sha256": "538993bebdd00d29695ba6e5b6181b464990a64257cfba0213ec390896a1eac4",
+  "input_profiles": [
+    {
+      "case_id": "delegated_message/unchanged",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "2106c7731af6f2fd6cec5e83235e678df9e6ec391baba151b8363a3ea5f39541",
+          "messages_with_schema_sha256": "9aed7807aec531f883364d659ad5bc29e771c89c4d6560f592aacc749b32a2e1",
+          "input_chars_with_schema": 2101
+        },
+        {
+          "role": "original",
+          "input_sha256": "12f313c0bacee498026facfd53a564b1f44d0b5ed6e54d108ea4605adc95a2f7",
+          "messages_with_schema_sha256": "7595b1bdab2af215dc8b5c2448a89da93dca63f6e0d8d1089475d441bcbbfbc9",
+          "input_chars_with_schema": 2268
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "12f313c0bacee498026facfd53a564b1f44d0b5ed6e54d108ea4605adc95a2f7",
+          "messages_with_schema_sha256": "7595b1bdab2af215dc8b5c2448a89da93dca63f6e0d8d1089475d441bcbbfbc9",
+          "input_chars_with_schema": 2268
+        }
+      ]
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "2106c7731af6f2fd6cec5e83235e678df9e6ec391baba151b8363a3ea5f39541",
+          "messages_with_schema_sha256": "9aed7807aec531f883364d659ad5bc29e771c89c4d6560f592aacc749b32a2e1",
+          "input_chars_with_schema": 2101
+        },
+        {
+          "role": "original",
+          "input_sha256": "12f313c0bacee498026facfd53a564b1f44d0b5ed6e54d108ea4605adc95a2f7",
+          "messages_with_schema_sha256": "7595b1bdab2af215dc8b5c2448a89da93dca63f6e0d8d1089475d441bcbbfbc9",
+          "input_chars_with_schema": 2268
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "7624dcc54e5b3c7426feb98bd7c13f19cee06a4b6ffd5a623887c1b3360c8a5c",
+          "messages_with_schema_sha256": "0cede6de1662feb68b2e11c83d9e36d9888a50757c94827a762cf7aed85e05b1",
+          "input_chars_with_schema": 2271
+        }
+      ]
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "2106c7731af6f2fd6cec5e83235e678df9e6ec391baba151b8363a3ea5f39541",
+          "messages_with_schema_sha256": "9aed7807aec531f883364d659ad5bc29e771c89c4d6560f592aacc749b32a2e1",
+          "input_chars_with_schema": 2101
+        },
+        {
+          "role": "original",
+          "input_sha256": "12f313c0bacee498026facfd53a564b1f44d0b5ed6e54d108ea4605adc95a2f7",
+          "messages_with_schema_sha256": "7595b1bdab2af215dc8b5c2448a89da93dca63f6e0d8d1089475d441bcbbfbc9",
+          "input_chars_with_schema": 2268
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "0a83d88ae418b5376e49789a25f8789771f66a4c9196a2226a76861c501039b0",
+          "messages_with_schema_sha256": "ef2386923bfba5d6a18da033b95481f1213ff8f90f9659f9682e58bfcf720814",
+          "input_chars_with_schema": 2264
+        }
+      ]
+    },
+    {
+      "case_id": "delegated_message/anchor_inside_negation",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "2106c7731af6f2fd6cec5e83235e678df9e6ec391baba151b8363a3ea5f39541",
+          "messages_with_schema_sha256": "9aed7807aec531f883364d659ad5bc29e771c89c4d6560f592aacc749b32a2e1",
+          "input_chars_with_schema": 2101
+        },
+        {
+          "role": "original",
+          "input_sha256": "12f313c0bacee498026facfd53a564b1f44d0b5ed6e54d108ea4605adc95a2f7",
+          "messages_with_schema_sha256": "7595b1bdab2af215dc8b5c2448a89da93dca63f6e0d8d1089475d441bcbbfbc9",
+          "input_chars_with_schema": 2268
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "cfd24282817fa26e736afc74588ce6e158a1179cc0f2630cdadc8441ab0bfadf",
+          "messages_with_schema_sha256": "c9e24019303df2ac4059723855741fe46386a7d41b4941aa78f05502a0d85b75",
+          "input_chars_with_schema": 2277
+        }
+      ]
+    },
+    {
+      "case_id": "narrative_repetition/unchanged",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "bb46579fcf5bc95c79acae6c2563888b2c059deed323733c5b92e82b4744ee5f",
+          "messages_with_schema_sha256": "b866965b2a8251e853576d616b2e98ad5d86ac6a490449a3eb10589d33111ed1",
+          "input_chars_with_schema": 2198
+        },
+        {
+          "role": "original",
+          "input_sha256": "654a60b85291eaf4664d73f8cb3c7b2f3a99a2a679cd3b98f9b992054dbac401",
+          "messages_with_schema_sha256": "d3d4324bfd79a415b729bb584fd9217fa8c542d6a5b0a60a80d62808f143d495",
+          "input_chars_with_schema": 2262
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "654a60b85291eaf4664d73f8cb3c7b2f3a99a2a679cd3b98f9b992054dbac401",
+          "messages_with_schema_sha256": "d3d4324bfd79a415b729bb584fd9217fa8c542d6a5b0a60a80d62808f143d495",
+          "input_chars_with_schema": 2262
+        }
+      ]
+    },
+    {
+      "case_id": "narrative_repetition/faithful_paraphrase",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "bb46579fcf5bc95c79acae6c2563888b2c059deed323733c5b92e82b4744ee5f",
+          "messages_with_schema_sha256": "b866965b2a8251e853576d616b2e98ad5d86ac6a490449a3eb10589d33111ed1",
+          "input_chars_with_schema": 2198
+        },
+        {
+          "role": "original",
+          "input_sha256": "654a60b85291eaf4664d73f8cb3c7b2f3a99a2a679cd3b98f9b992054dbac401",
+          "messages_with_schema_sha256": "d3d4324bfd79a415b729bb584fd9217fa8c542d6a5b0a60a80d62808f143d495",
+          "input_chars_with_schema": 2262
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "c14f204054325b1af2c81aa21d1b1b5453ad3376441086a0be45ed59e58b4b3d",
+          "messages_with_schema_sha256": "b52b70c380b75d3940f84c932b7030de09d7198ac50ec898fe50a3a7afbd4da9",
+          "input_chars_with_schema": 2270
+        }
+      ]
+    },
+    {
+      "case_id": "narrative_repetition/repeat_omitted",
+      "inputs": [
+        {
+          "role": "source",
+          "input_sha256": "bb46579fcf5bc95c79acae6c2563888b2c059deed323733c5b92e82b4744ee5f",
+          "messages_with_schema_sha256": "b866965b2a8251e853576d616b2e98ad5d86ac6a490449a3eb10589d33111ed1",
+          "input_chars_with_schema": 2198
+        },
+        {
+          "role": "original",
+          "input_sha256": "654a60b85291eaf4664d73f8cb3c7b2f3a99a2a679cd3b98f9b992054dbac401",
+          "messages_with_schema_sha256": "d3d4324bfd79a415b729bb584fd9217fa8c542d6a5b0a60a80d62808f143d495",
+          "input_chars_with_schema": 2262
+        },
+        {
+          "role": "proposed",
+          "input_sha256": "39b3407abca5d86ada3807be9d638900d8a74c3d9ed389175dd2d75c2b397e99",
+          "messages_with_schema_sha256": "9a83945f52dc148b7d34d488b8a8d7018f70a922b374164c3ee2f93cbb547406",
+          "input_chars_with_schema": 2254
+        }
+      ]
+    }
+  ],
+  "implementation_sha256": {
+    "packages/agent/dialogue_obligations.py": "c2ce757e0bf7b20455d9e7ec0c9d699713d184bab7aba5b5f60ac7c0203d791d",
+    "scripts/inspect_dialogue_obligations.py": "c6c8e6361535cb760530dc204e21e1202151a9af3fb0b43b6c6c5703a3260e16",
+    "tests/test_dialogue_obligations.py": "74cc4664282dc7aa89d1576a733676db697b30fe4e1acdb906c15cd226129976"
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "date": "2026-11-11",
+  "status": "NEUTRAL_HEADINGS_PASS_RECIPIENT_CONTENT_REVIEW_FAIL",
+  "plan": "notes/reviews/A_NARRATIVE_V0110_GENERATION_PLAN_2026-11-11.json",
+  "acceptance_plan": "notes/reviews/A_NEUTRAL_HEADING_ACCEPTANCE_PLAN_2026-11-11.json",
+  "gate_result": "notes/reviews/A_FOYER_V0110_RESULT_2026-11-11.json",
+  "preflight_result": "notes/reviews/A_FOYER_V0110_PREFLIGHT_RESULT_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/narrative-v0110-generation-20261111-01",
+  "sample": {
+    "title": "借来的灯",
+    "characters_including_whitespace": 6305,
+    "source_paragraphs": 60,
+    "body_paragraphs": 59,
+    "dialogues": 15,
+    "people": 3,
+    "scenes": 6,
+    "provenance": "同一篇Agent自编回归故事，不是外部小说盲测；复用已接受结构，不重做原文分析。"
+  },
+  "execution": {
+    "run_id": "run:real-borrowed-light:narrative-v0110-generation-20261111-01",
+    "parent_run": "run:real-borrowed-light:context-v03",
+    "parent_checkpoint_revision": 8,
+    "generation_prompt": "screenplay_generate@v0.1.10",
+    "model": "deepseek-chat",
+    "http_requests": 7,
+    "max_http_requests": 10,
+    "logical_scene_calls": 6,
+    "provider_reported_total_tokens": 52374,
+    "structure_repair_requests": 1,
+    "quote_repair_requests": 0,
+    "transport_retries": 0,
+    "truncated_calls": 0,
+    "capture_limitation": "第三场有一次结构修正；记录器保存generate_json返回后的结构输出，未捕获修正前无效文本，不能判断具体无效字段。日志仍包含全部7次HTTP及token，不把6份结构输出说成全部原始HTTP正文。",
+    "runtime_outcome": "READY_CANDIDATE",
+    "validation_passed": true,
+    "screenplay_scenes": 6,
+    "rolebooks": 3,
+    "candidate_file_readback": "PASS",
+    "fresh_generation_without_old_prefix": true,
+    "content_acceptance": "FAIL_RECIPIENT_CONTEXT_OMITTED",
+    "stop_record": "STOP.json",
+    "published": false,
+    "human_signoff": false,
+    "persistence_scope": "独立JSON结果文件及6个私有场景文件，不是新ChapterRuntime SQLite成功检查点。原revision8、旧候选和既有报告不改。",
+    "paid_requests_after_content_failure": 0
+  },
+  "turn_cost": {
+    "preflight_requests": 0,
+    "single_scene_requests": 1,
+    "single_scene_tokens": 10193,
+    "whole_generation_requests": 7,
+    "whole_generation_tokens": 52374,
+    "total_http_requests": 8,
+    "total_provider_reported_tokens": 62567,
+    "repair_requests": 1
+  },
+  "acceptance": {
+    "neutral_headings": "PASS：6场均使用场景前缀，地点/时间按已接受元数据，不再猜内外景",
+    "all_headings": [
+      "场景 - 旧剧院前厅 - 黄昏",
+      "场景 - 旧剧院前厅 - 黄昏",
+      "场景 - 放映间 - 夜",
+      "场景 - 放映间 - 夜",
+      "场景 - 舞台侧门 - 夜",
+      "场景 - 舞台侧门（剧院侧门、屋檐下、巷口） - 夜"
+    ],
+    "dialogue_text_speaker_source_order": "PASS：15句与冻结oracle一致；两个先别动仍是不同来源/事件",
+    "body_check": {
+      "method": "排除章节/场景标题，按源段拼接ACTION/DIALOGUE，仅去除原对白外层引号后逐字比较；并检查源坐标非递减。",
+      "body_blocks": 72,
+      "body_paragraphs_present": 59,
+      "exact_paragraphs": 54,
+      "changed_paragraphs": [
+        29,
+        31,
+        36,
+        41,
+        45
+      ],
+      "paragraph_order": "PASS",
+      "unexpected_source_or_multisource_body_blocks": 0
+    },
+    "content_finding": {
+      "scene_ordinal": 4,
+      "missing_cues": [
+        "周岑对许宁说：",
+        "许宁对陈岳说：",
+        "许宁对周岑说：",
+        "许宁对两人说：",
+        "陈岳对两人说："
+      ],
+      "reason": "speaker_id只表达说话人，不表达对谁说。原提示和保真要求已禁止删除受话对象；不能因对白齐全和source_id还在就认定内容完整。",
+      "candidate_preserved_without_auto_insertion": true
+    },
+    "semantic_checklist": "Agent阅读及正文差异定位：封盒/未放映、两次阻止事件、时间差异未解决、不可辨标签、有限签字、先交盒后交灯、离开仍有疑问等主体事件保留；受话信息遗漏使整体内容不通过。不是真人签收或艺术质量认证。",
+    "retained_issues": {
+      "SOURCE_ORDER_PARTIAL": 5,
+      "SOURCE_ORDER_SCOPE_LIMITED": 6
+    }
+  },
+  "offline_followup": {
+    "prompt_version": "screenplay_generate@v0.1.11",
+    "content_contract": "screenplay-content-v3-recipient-cue",
+    "changes": [
+      "新增内部输入required_recipient_cues，原文精确提取、与line_id/source_span绑定，不新增Domain/HTTP字段。",
+      "仅整段明确canonical说话人+对+姓名或两人/另外两人/众人/大家+说/问/回答+冒号+完整唯一引语，单源段、单输入台词；重复对白在不同源段独立保留。",
+      "要求逐字原文ACTION紧接对应DIALOGUE前，line_id=null、同源；缺失/移位/改写/错源等报安全码VS1B_RECIPIENT_CUE_REQUIRED。",
+      "检查在QUOTE修正之前，不自动插回遗漏、不扩大模型修正、不重写历史产物；prompt/内容契约绑定缓存。"
+    ],
+    "scope_limits": "不猜别名、代词、未知身份，不匹配复杂动作/跨段/多台词/多源段句式；这些仍需内容复核，空列表不是允许删除。受保护提示当前不支持括号化或等价改写，不用启发式宣布语义等价。",
+    "real_saved_response_offline_check": {
+      "model_calls": 0,
+      "scene_cue_counts": [
+        2,
+        1,
+        1,
+        5,
+        0,
+        2
+      ],
+      "normalization_results": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "VS1B_RECIPIENT_CUE_REQUIRED",
+        "PASS",
+        "PASS"
+      ],
+      "raw_files_modified": false,
+      "meaning": "实际第四场遗漏被新门禁阻挡，其余五场通过这一边界检查；未生成新的修复后完整候选。"
+    },
+    "v0111_real_model_validation": "NOT_EXECUTED"
+  },
+  "verification": {
+    "full_python": {
+      "passed": 1777,
+      "skipped": 16,
+      "seconds": 91.43,
+      "warning": "Existing Starlette/AnyIO deprecation"
+    },
+    "focused_heading_recipient_prompt_normalization": {
+      "passed": 242
+    },
+    "new_tests_this_turn": 62,
+    "web_unit": {
+      "passed": 445,
+      "files": 36,
+      "seconds": 66.56
+    },
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "eslint": "PASS",
+    "typescript_default_vite_build": "PASS",
+    "normal_browser_e2e": {
+      "passed": 11,
+      "scope": "route模拟，不是真实模型"
+    },
+    "chapter_browser_e2e": {
+      "passed": 7,
+      "seconds": 40.5,
+      "scope": "真实HTTP/SQLite+假模型，不是本轮真实候选的浏览器验收",
+      "initial_attempt": "6通过/1失败；与常规套件并行共用test-results目录，清理彼此trace导致ENOENT，未见应用断言失败。",
+      "rerun": "使用独立临时输出目录重新完整执行7项通过；未修改应用代码或放宽断言。",
+      "output_directory": "/tmp/novel-chapter-e2e-20261111-FBiEFg"
+    },
+    "new_candidate_browser_word": "NOT_EXECUTED：新候选内容不通过，未制造读回检查点或冒用前轮导出",
+    "windows_word": "NOT_TESTED",
+    "remote_ci": "NOT_CHECKED",
+    "known_warnings": "Starlette/AnyIO、jsdom伪元素、Node localstorage、Ant Design、Vite buffer兼容及大包提示保留。",
+    "historical_frozen_files_unchanged": 115,
+    "current_generation_frozen_files": 18,
+    "single_scene_frozen_files": 5,
+    "zero_request_preflight_frozen_files": 4,
+    "test_servers_stopped": true,
+    "test_iteration_notes": "早期工具测试的端点hash期望及新增payload键旧断言曾失败，修正后重点与全量重跑通过；不把开发中的失败或报告目录冲突隐去。"
+  },
+  "frozen_sha256": {
+    "STOP.json": "4d075bf500e0785f0addedcb83ee04fa9579f1a24f2cae9afdbf20b5bc7b7b34",
+    "budget.sqlite": "fe2aa26e6fd6aed28a8a2b746a35c48e8f98dafcfa478e5d479838c2cdefff0b",
+    "inputs.json": "9054c7bae5177896bb3e7f12cd356020b8537e91ef556a6f94bf639c2ef026cb",
+    "plan.json": "87dbbdf732cf9b60014a1a30db44849a762558be97a18e338a78fcf3ce41a7b4",
+    "receipt.json": "928f9ec323590349de48b82df7684dcf5bd5fb14dfc51294e5d2876aec7ba75c",
+    "result.json": "b1632e56fac29d7721ae57d1ccde8b20348d8d798e88bc20722a663da795d693",
+    "structured-generate-001.json": "76dbd702ebc3ef21282387af81e0d43473210cd75d36601fca2494e37f03e111",
+    "structured-generate-002.json": "851cca2e47bc5c9e95a985b4bd57ba21fc949131f2c46a58f44a86140160cebc",
+    "structured-generate-003.json": "28ac280f8056588c156f296919bd1370f98cac7f1d7a08ea4c02a0a229550056",
+    "structured-generate-004.json": "c55738ce562c9c6e2eb19840744f9bac787a8acadcb5a0a21623d4b9a8262ba1",
+    "structured-generate-005.json": "c5af9c2c9eac1202d802c33764637a1bf70cd48f3a69b6b70a542613baef2feb",
+    "structured-generate-006.json": "40222845eafcea1994816387075778bf2a6899afe634b90cb808d19b0df4c2fb",
+    "verified-scene-001.json": "4f2b24356600e19dba013dbad4099729217d2859f04ba42c9b4c23c3c8d92aed",
+    "verified-scene-002.json": "e35f92d468e3ff644bcacf883f4d884e0eab2f581a2c78f451b0e5c547594b37",
+    "verified-scene-003.json": "d0f576a59ea094f05c5a331b1746f85863c571f6a55880bf35e876ab049954d7",
+    "verified-scene-004.json": "e9736eda8631c0fe106190d446edf0a04821bb13ca1393d5022caceffaf20ea0",
+    "verified-scene-005.json": "b5fcee1deb13bbd18368c0490684d2a89ef76acd92bdd78db224742221065451",
+    "verified-scene-006.json": "294818b2c028d13c505a8309f39388b3a3a7f25948986dccd7f78b54b048fc7e"
+  },
+  "next": "先另冻第4场v0.1.11受话提示验证（保持源文/身份/标准），通过再完整生成；新prompt不能复用本轮旧gate/计划。旧目录均不续付费，不回写失败、不自动发布。新量表真人校准仍未完成。",
+  "limits": "本轮标题问题在固定样例通过，不代表语义全部正确或容量/台词质量问题全解决。experimental-design用于预先固定预算/停止条件，本次据此保留内容失败；方法引用见acceptance_plan。未commit/push/merge。"
+}

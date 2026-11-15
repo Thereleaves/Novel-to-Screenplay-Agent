@@ -50,7 +50,10 @@ def test_golden_scene_fake_provider_normalizes_all_lines(tmp_path: Path) -> None
     blocks = [
         {
             "block_type": "SCENE_HEADING",
-            "text": "INT. ROOM - DAY",
+            "text": (
+                f"INT. {context.scene.location or '地点未知'} - "
+                f"{context.scene.time_of_day.value if context.scene.time_of_day else 'UNKNOWN'}"
+            ),
             "source_span_ids": [context.source_spans[0].id],
             "transformation_type": "PARAPHRASE",
         }

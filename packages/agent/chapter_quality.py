@@ -17,6 +17,7 @@ from packages.agent.dialogue_quality import (
     prepare_scene_quality_input,
     serialized,
 )
+from packages.agent.quality_review_gate import quality_review_gate
 from packages.domain import CanonicalScreenplay, SourceSpan, StoryStructure
 
 # Keep saved input identity stable. Prompt 0.1.3 disambiguates this exact legacy
@@ -83,6 +84,7 @@ async def read_candidate_quality(session, revision: int, bundle, *, rubric: dict
     assessed = {report["scene_id"] for report in reports}
     return {**binding, "status": "ASSESSED" if len(assessed) == len(requests) else (
         "PARTIALLY_ASSESSED" if assessed else "NOT_ASSESSED"),
-        "reports": reports, "unassessed_scene_ids": [r.scene_id for r in requests if r.scene_id not in assessed],
+        "reports": reports, "review_gates": [quality_review_gate(r) for r in reports],
+        "unassessed_scene_ids": [r.scene_id for r in requests if r.scene_id not in assessed],
         "model_calls": 0, "automatic_publication_allowed": False,
         "suggestions_actionable": False}

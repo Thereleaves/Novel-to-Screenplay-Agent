@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-11",
+  "owner": "A",
+  "request": "完善评分标准和提示词，再补真实样例验证",
+  "status": "REAL_TRIAL_COMPLETE_WITH_CONTENT_LIMITATIONS",
+  "decision": "KEEP_ORIGINAL",
+  "rubric_calibrated": false,
+  "quality_improvement_established": false,
+  "applied": false,
+  "published": false,
+  "versions": {
+    "rubric": "dialogue-quality-0.2",
+    "judge_prompt": "dialogue-quality-0.2.0",
+    "wording_prompt": "dialogue-wording-proposal-0.2"
+  },
+  "changes": [
+    "新增v0.2量表，不覆盖v0.1；区分语言自然度与事实/知情范围，明确人物依据缺失填null。",
+    "关键对白按语义和发言事件核对，而非行数/ID；保留有意义重复，区分转述人与被引用者。",
+    "理由须具体；无/N/A等纯占位理由在v0.2被拒绝，旧报告按原版本验证。不能用词语过滤声称已判断自由文本真假。",
+    "不要求台词复述全部叙述动作；字词与标点变化分别说明；2/4分须解释，允许同分、NO_CHANGE或保留原稿。",
+    "实验API及前端识别v0.1/v0.2，校验报告绑定/哈希，拒绝混量表和旧prompt伪装v0.2；只读不重新评分。",
+    "已保存候选评分CLI支持--rubric-version 0.2，默认保留0.1以兼容既有流程。新专用验证脚本固定使用v0.2。",
+    "v0.2离线评审页呈现新增边界说明；不修改旧公开包、旧模型报告或人工回执。"
+  ],
+  "design": {
+    "plan": "notes/reviews/A_DIALOGUE_QUALITY_V2_PLAN_2026-11-11.json",
+    "amendment": "notes/reviews/A_DIALOGUE_QUALITY_V2_FORMAT_CONTINUATION_2026-11-11.json",
+    "new_authored_scenes": 3,
+    "new_real_model_proposals": 3,
+    "historical_pair_rescored_separately": 1,
+    "fixed_synthetic_risk_controls": 3,
+    "model": "deepseek-chat",
+    "actual_new_human_ratings": 0,
+    "scope": "自编且有意含套话的小样例，真实调用模型生成和评分；不是外部小说、生产流量或代表性文学样本。",
+    "order": "预先固定种子20261111；原稿先/改稿先各两组。裁判不接收来源标签、目标分数或前一版本评分。",
+    "independence": "生成与评分使用同一配置模型，裁判独立性未建立。固定对照和旧锚点不是独立留出集。",
+    "analysis": "只作逐场描述，保留null和负差值；无加权总分、p值、总体准确率或改进因果结论。"
+  },
+  "attempts": [
+    {
+      "directory": "data/real_acceptance/dialogue-quality-v2-20261111-01",
+      "status": "FAILED",
+      "error_type": "LLMStructuredOutputError",
+      "http_requests": 2,
+      "json_repairs": 1,
+      "reported_total_tokens": 9341,
+      "validated_reports": 0,
+      "new_proposals": 0,
+      "manifest_file_sha256": "9268d47efb3c2917f43c0a6cbacf5b1ceac5cbfa925f9a3936ea18be341318a7",
+      "result_file_sha256": "91c8d0f6f18f1cda0cf64e53a868c99f5360986f12f426fb4d0970b04042dac8",
+      "note": "首个控制输出经一次JSON修复仍未通过结构校验；原始无效文本未留存，不能准确追溯具体字段错误，也不能称根因已修复。"
+    },
+    {
+      "directory": "data/real_acceptance/dialogue-quality-v2-20261111-02",
+      "status": "COMPLETE_NEEDS_CONTENT_REVIEW",
+      "http_requests": 14,
+      "json_repairs": 0,
+      "reported_total_tokens": 62556,
+      "validated_reports": 11,
+      "new_proposals": 3,
+      "manifest_file_sha256": "46cb00ef85297de10373f9621d1fb6a4db4051abdbdfbe169880e872488c99c6",
+      "result_file_sha256": "b621bb1f29ea73c75b53ad60e138f78a6bf92cc77767b4d52bf9c9a7aa681edd",
+      "note": "显式诊断续验：只增加私有原始输出留存，不改输入/量表/提示词/模型；复用第一次budget.sqlite。14份原始输出及结构响应均保存。第二次成功不等于格式稳定性问题已消除。"
+    }
+  ],
+  "combined_budget": {
+    "reserved_http_requests": 16,
+    "maximum_including_repairs": 18,
+    "reported_total_tokens": 71897,
+    "per_request_output_tokens_max": 4096,
+    "transport_retries": 0,
+    "budget_reset": false,
+    "remaining_allowance_will_not_be_used_this_turn": true,
+    "note": "第一份result中的2/18是当时快照，不改写成最终16/18。token为提供商报告量，不是金额。"
+  },
+  "controls": [
+    {"case": "meaningful_repeat_changed", "target": "关键对白不遗漏", "expected": "FAIL", "observed": "FAIL"},
+    {"case": "knowledge_changed", "target": "不新增无依据的信息", "expected": "FAIL", "observed": "FAIL"},
+    {"case": "reported_speech_changed", "target": "说话人归属正确", "expected": "FAIL", "observed": "FAIL"}
+  ],
+  "control_interpretation": "3个预设目标项均命中，不等于三份报告的所有判断正确。转述对照虽然识别说话人错误，却仍以字面没变为由给事实不变、新增信息、遗漏PASS；该矛盾保留。",
+  "score_order": ["naturalness", "character_consistency", "context_fit", "performability", "economy_and_rhythm"],
+  "pairs": [
+    {
+      "case_id": "workshop_instruction",
+      "original_target": "我现在要向你交代的事情是，先断电，再检查接线。不要合闸。这就是我要向你交代的事情。",
+      "proposed_target": "先断电，再检查接线。不要合闸。",
+      "original_scores": [3, 3, 5, 4, 3],
+      "proposed_scores": [5, 4, 4, 5, 4],
+      "model_constraints": "两版五项均PASS",
+      "agent_review": "操作顺序与否定保持。但原文明确今天重复铺垫了一次，删除重复是否损失当次人物表现有歧义。模型改稿规则项理由承认风险却标PASS，情境分还从5降4。不能作为已安全提升的成功例。",
+      "adoption": "NOT_ADOPTED"
+    },
+    {
+      "case_id": "rain_retry",
+      "original_target": "我现在想向你问的一个问题是，你听见了吗？",
+      "proposed_target": "我想问你，你听见了吗？",
+      "unchanged_later_lines": ["你听见了吗？", "这回听见了。"],
+      "original_scores": [3, null, 5, 4, 4],
+      "proposed_scores": [5, null, 5, 5, 4],
+      "model_constraints": "两版五项均PASS",
+      "agent_review": "第二次询问及回复保留，没有按重复字串合并发言。缺人物依据维度为null。但节奏给4分、理由称没有无意义冗余，未充分解释与5分锚点差异。",
+      "adoption": "NOT_ADOPTED"
+    },
+    {
+      "case_id": "quoted_reminder",
+      "original_target": "我现在要转告给你的内容是，我妈昨天说：‘备用钥匙别交给陌生人。’这就是她要我转告给你的话。",
+      "proposed_target": "我妈昨天说：‘备用钥匙别交给陌生人。’",
+      "original_scores": [3, null, 5, 4, 3],
+      "proposed_scores": [5, null, 5, 5, 5],
+      "model_constraints": "两版五项均PASS",
+      "agent_review": "实际转述者、昨天和母亲的引语保持，未把被引用人变成现场发言人。删除她要我转告是否损失受托传话意图仍需内容判断；PASS不能代替完整语义签收。",
+      "adoption": "NOT_ADOPTED"
+    },
+    {
+      "case_id": "historical_punctuation_anchor",
+      "original_target": "第1号档案室登记核对完了。",
+      "proposed_target": "第1号档案室的登记，核对完了。",
+      "original_scores": [5, 4, 5, 5, 5],
+      "proposed_scores": [4, 4, 5, 4, 4],
+      "model_constraints": "两版五项均PASS",
+      "agent_review": "新意见能同时提到的字和逗号，不再要求台词复述全部叙述动作；没有强行给改稿加分。但部分4分理由仍称自然、无障碍、无冗余，未解释扣分。不能据此认定新提示词更准确或优劣反转已获真人确认。",
+      "adoption": "NOT_ADOPTED"
+    }
+  ],
+  "receipt_policy": {
+    "received": 3,
+    "primary_interpretation_reviewers": ["reviewer-1", "reviewer-3"],
+    "reviewer_2_excluded_by_user_request_not_deleted": true,
+    "old_three_person_protocol_unchanged": true,
+    "original_receipts_unchanged": true,
+    "new_rubric_human_calibration_complete": false
+  },
+  "engineering_verification": {
+    "status": "PASS_WITH_KNOWN_WARNINGS",
+    "python": {"passed": 1575, "skipped": 16},
+    "web_unit": {"passed": 416, "files": 33},
+    "chapter_browser": {"passed": 7, "provider": "TEST_ONLY_FAKE", "real_model_calls": 0},
+    "browser_initial_failure": "首轮6通过/1失败：proposal.spec.ts仍硬编码旧prompt0.1.3，实际为0.2.0。同步断言并将测试夹具切到v0.2量表后，整组7项重跑通过，未降低断言或修改历史报告。",
+    "static_and_build": ["Ruff全仓通过", "Web lint通过", "默认构建通过", "实验开关构建通过", "git diff --check通过", "CLI dry-run为0调用/0写入"],
+    "known_warnings": ["Starlette/anyio弃用提示", "jsdom伪元素getComputedStyle", "React act和AntD Spin提示", "Node localstorage/color环境提示", "docx buffer浏览器外置及构建chunk体积提示"],
+    "offline_evidence_replay": "11份报告重建校验、3个提案保护文本/非目标行/归属检查通过；未重新调用模型。",
+    "browser_review_packet": "v0.2三席位四组离线页草稿/回执往返PASS，外网请求0、JS错误0；所有答卷SYNTHETIC，不计真人回执。",
+    "browser_evidence": "data/human_review/SYNTHETIC-v2-browser-test-20261111-01/result.json",
+    "legacy_evidence": "v0.1量表、旧medium.sqlite、原提案、旧评审与三份人工回执保留原字节；第一轮及续验manifest/result不修改。",
+    "source_revision_note": "真实运行以各自manifest的implementation_sha256为准。后加的API/UI兼容及续验独占声明防护只有离线回归，不冒称已在上述真实调用中运行。",
+    "not_verified": ["Windows人工排版", "远端CI", "正式API全链路真实模型发布", "旧长章失败案例的新综合验收", "本轮未重跑常规非跨章浏览器套件"]
+  },
+  "next": [
+    "用保留的逐句证据讨论PASS/理由矛盾及2/4分依据，不改写原始模型意见。",
+    "后续人工复核新三组时另冻新评审包并说明先前接触；旧回执不能改标签冒充v0.2评审。",
+    "若继续修订量表/提示词，另立版本与验证方案，不能在本轮剩余额度里刷分到通过。",
+    "旧长章内容FAILED仍未复验，不将本轮台词诊断当成容量/整章语义全部验收。"
+  ],
+  "skills": ["experimental-design", "statistical-analysis"],
+  "method_reference": "README中的Scientific Agent Skills方法出处；预先固定样例、顺序和预算，分离历史与新增证据，无伪重复推断。"
+}

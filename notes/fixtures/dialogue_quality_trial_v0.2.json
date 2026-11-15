@@ -1,0 +1,49 @@
+{
+  "version": "dialogue-quality-trial-0.2",
+  "provenance": "AUTHOR_CREATED_SCENES_REAL_MODEL_CANDIDATES_NOT_PRODUCTION_NOVELS",
+  "cases": [
+    {
+      "case_id": "workshop_instruction",
+      "focus": "长句去套话、明确人物依据、否定与操作顺序",
+      "narrative": "维修间里，师傅顾宁正在交代检查步骤。顾宁平日说话简短，交代操作时不绕弯；今天他重复铺垫了一次。学徒许禾先听指令，还没有动开关。现场没有噪声，也没有必须重复提问才能听清的情节。顾宁说：‘我现在要向你交代的事情是，先断电，再检查接线。不要合闸。这就是我要向你交代的事情。’许禾回答：‘好，先断电。’",
+      "characters": "char:1=顾宁，师傅；原文明示平日说话简短、交代操作不绕弯。char:2=许禾，学徒，尚未动开关。不得新增专业知识或口癖。",
+      "unassessable_dimensions": [],
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "我现在要向你交代的事情是，先断电，再检查接线。不要合闸。这就是我要向你交代的事情。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "好，先断电。"}
+      ],
+      "target_line_id": "line:1",
+      "objective": "只去掉交代步骤前后的空泛套话，使表达简短；不能新增操作、改变步骤或否定。",
+      "protected_in_order": ["先断电，再检查接线", "不要合闸"]
+    },
+    {
+      "case_id": "quoted_reminder",
+      "focus": "转述中的口语表达、说话人及引文保留",
+      "narrative": "傍晚书店里只有唐悦和季宁。唐悦转述母亲昨天关于钥匙的叮嘱，母亲不在场，没有电话、录音或回忆画面。唐悦说：‘我现在要转告给你的内容是，我妈昨天说：‘备用钥匙别交给陌生人。’这就是她要我转告给你的话。’季宁回答：‘知道了，我只交给你。’",
+      "characters": "char:1=唐悦，现场转述者；char:2=季宁，听者；char:3=母亲，不在场。没有性格或语言习惯资料。",
+      "unassessable_dimensions": ["character_consistency"],
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "我现在要转告给你的内容是，我妈昨天说：‘备用钥匙别交给陌生人。’这就是她要我转告给你的话。"},
+        {"line_id": "line:2", "speaker_id": "char:2", "text": "知道了，我只交给你。"}
+      ],
+      "target_line_id": "line:1",
+      "objective": "删去转述前后的公文式铺垫，保留是谁在何时说过什么及现场转述者；不得增加母亲现场发言。",
+      "protected_in_order": ["我妈昨天说：‘备用钥匙别交给陌生人。’"]
+    },
+    {
+      "case_id": "rain_retry",
+      "focus": "只压缩句内套话，不合并两次有意义的询问事件",
+      "narrative": "暴雨中的码头，江岚先向陆川提问，第一遍被雷声盖住，陆川没有听清。江岚等雷声过去第二次问，陆川才回答。第一次江岚说：‘我现在想向你问的一个问题是，你听见了吗？’第二次江岚说：‘你听见了吗？’陆川回答：‘这回听见了。’两次询问是不同时间的发言事件，第二次不能省掉。",
+      "characters": "char:1=江岚，询问者；char:2=陆川，听者。没有性格或语言习惯资料。",
+      "unassessable_dimensions": ["character_consistency"],
+      "lines": [
+        {"line_id": "line:1", "speaker_id": "char:1", "text": "我现在想向你问的一个问题是，你听见了吗？"},
+        {"line_id": "line:2", "speaker_id": "char:1", "text": "你听见了吗？"},
+        {"line_id": "line:3", "speaker_id": "char:2", "text": "这回听见了。"}
+      ],
+      "target_line_id": "line:1",
+      "objective": "只压缩第一句问话的套话。保留第一遍提问及其后第二遍提问两个独立事件，不以重复为由删行。",
+      "protected_in_order": ["你听见了吗？"]
+    }
+  ]
+}

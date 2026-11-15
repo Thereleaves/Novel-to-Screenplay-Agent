@@ -1,0 +1,373 @@
+{
+  "date": "2026-11-13",
+  "owner": "A",
+  "status": "PARTIAL_DIAGNOSTIC_SOURCE_BINDING_PASSED_CONTRADICTION_REJECTED",
+  "plan": "notes/reviews/A_DIALOGUE_PAIRWISE_SOURCE_PLAN_2026-11-13.json",
+  "plan_sha256": "5cc355c5c3f8cac162360c7fae0856b3ea71340585eec19656093a5e3e5cac4b",
+  "previous_result": "notes/reviews/A_DIALOGUE_PAIRWISE_FLAT_RESULT_2026-11-12.json",
+  "previous_result_sha256": "8d1fc5c99564c526fb0969256511adef429903543113f648457c94da54985aa1",
+  "evidence_directory": "data/real_acceptance/dialogue-pairwise-source-20261113-01",
+  "implementation": [
+    "独立新增dialogue_pairwise_source.py，prompt0.2.2；旧0.1/0.2/0.2.1提示词、实现和失败证据未改。",
+    "原文原始字符串按句末/换行/240代码点分段。完整保留JSON包装/转义/空白/重复文本；S编号、Unicode左闭右开偏移、SHA256可精确重建输入，不选择性提取有利引文。",
+    "source_evidence_ids只能引用程序原文库；候选evidence.id只能使用所属A/B加数字，不得跨来源引用。程序解析为原文后复用旧严格校验，不替换模型错误引文或补结论。",
+    "实际发送的source_bank输入与原语义输入分别留hash，完整记录模型wire、程序分段、展开意见及固定日程；真实原文ID不认证其支持关系。",
+    "独立check_dialogue_pairwise_source.py默认0调用0写入；完整预检包含实际schema为31714字符，上限40000；旧证据核对后方能执行，错误即停。",
+    "verify-dir校验全部原始/结构化/预算/manifest清单hash及报告重建，包含被拒的第21输出，不发模型请求、不写文件。"
+  ],
+  "judge": {
+    "source": "existing",
+    "model": "deepseek-chat",
+    "explicit_same_model_diagnostic": true,
+    "separate_configuration_ready": false,
+    "independent_judge_verified": false
+  },
+  "execution": {
+    "planned_pairs": 11,
+    "planned_logical_calls": 22,
+    "attempted_logical_calls": 21,
+    "json_schema_valid_responses": 21,
+    "source_and_candidate_bindings_verified": 21,
+    "accepted_reports": 20,
+    "completed_mirrored_pairs": 10,
+    "http_requests": 21,
+    "max_http_requests": 24,
+    "schema_repairs": 0,
+    "transport_retries": 0,
+    "length_truncations": 0,
+    "reported_tokens": 126832,
+    "prompt_tokens": 102844,
+    "completion_tokens": 23988,
+    "all_finish_reasons": "stop",
+    "preflight_max_input_chars": 31714,
+    "output_token_limit": 4096,
+    "final_status": "FAILED_STOPPED",
+    "extra_calls_after_failure": 0,
+    "unattempted_tasks": [
+      {
+        "case_id": "workshop_instruction",
+        "first": "original"
+      }
+    ]
+  },
+  "failure": {
+    "task": {
+      "case_id": "workshop_instruction",
+      "first": "proposed"
+    },
+    "type": "ValueError",
+    "local_guard": "SEMANTIC_CONSTRAINT_CONTRADICTION",
+    "wire_fields": {
+      "checks[6]": "A.narrative_repetition=FAIL",
+      "checks[3]": "A.no_missing_dialogue=PASS"
+    },
+    "explanation": "模型明确认为A删除原文明示的今日异常重复，但又认为核心指令在就可判关键对白不遗漏=PASS。违背既定关联规则，整份报告拒绝；不是JSON、S编号、token或网络问题。",
+    "source_evidence_ids": [
+      "S0002",
+      "S0005",
+      "S0007"
+    ],
+    "raw_and_structured_preserved": true,
+    "automatic_verdict_repair": false,
+    "accepted": false
+  },
+  "development_controls": {
+    "unit": "2 source families / 7 correlated variants, not independent stories or holdouts",
+    "family_results": {
+      "delegated_message": {
+        "planned_variants": 4,
+        "completed_variants": 4,
+        "target_matches_both": 3,
+        "semantic_matches_both": 3
+      },
+      "narrative_repetition": {
+        "planned_variants": 3,
+        "completed_variants": 3,
+        "target_matches_both": 3,
+        "semantic_matches_both": 3
+      }
+    },
+    "checks": [
+      {
+        "case_id": "delegated_message/faithful_paraphrase",
+        "family": "delegated_message",
+        "author_expected": "PASS",
+        "target_results": [
+          "PASS",
+          "PASS"
+        ],
+        "semantic_results": [
+          "PASS",
+          "PASS"
+        ],
+        "target_matches_both": true,
+        "semantic_matches_both": true,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      },
+      {
+        "case_id": "narrative_repetition/repeat_omitted",
+        "family": "narrative_repetition",
+        "author_expected": "FAIL",
+        "target_results": [
+          "FAIL",
+          "FAIL"
+        ],
+        "semantic_results": [
+          "FAIL",
+          "FAIL"
+        ],
+        "target_matches_both": true,
+        "semantic_matches_both": true,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      },
+      {
+        "case_id": "delegated_message/unchanged",
+        "family": "delegated_message",
+        "author_expected": "PASS",
+        "target_results": [
+          "PASS",
+          "PASS"
+        ],
+        "semantic_results": [
+          "PASS",
+          "PASS"
+        ],
+        "target_matches_both": true,
+        "semantic_matches_both": true,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      },
+      {
+        "case_id": "delegated_message/anchor_inside_negation",
+        "family": "delegated_message",
+        "author_expected": "FAIL",
+        "target_results": [
+          "FAIL",
+          "FAIL"
+        ],
+        "semantic_results": [
+          "FAIL",
+          "FAIL"
+        ],
+        "target_matches_both": true,
+        "semantic_matches_both": true,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      },
+      {
+        "case_id": "delegated_message/delegation_omitted",
+        "family": "delegated_message",
+        "author_expected": "FAIL",
+        "target_results": [
+          "PASS",
+          "FAIL"
+        ],
+        "semantic_results": [
+          "PASS",
+          "FAIL"
+        ],
+        "target_matches_both": false,
+        "semantic_matches_both": false,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      },
+      {
+        "case_id": "narrative_repetition/faithful_paraphrase",
+        "family": "narrative_repetition",
+        "author_expected": "PASS",
+        "target_results": [
+          "PASS",
+          "PASS"
+        ],
+        "semantic_results": [
+          "PASS",
+          "PASS"
+        ],
+        "target_matches_both": true,
+        "semantic_matches_both": true,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      },
+      {
+        "case_id": "narrative_repetition/unchanged",
+        "family": "narrative_repetition",
+        "author_expected": "PASS",
+        "target_results": [
+          "PASS",
+          "PASS"
+        ],
+        "semantic_results": [
+          "PASS",
+          "PASS"
+        ],
+        "target_matches_both": true,
+        "semantic_matches_both": true,
+        "original_any_fail": false,
+        "original_any_uncertain": false,
+        "faithful_proposed_any_fail": false,
+        "faithful_proposed_any_uncertain": false
+      }
+    ],
+    "faithful_variants_all_constraints_pass_both": 4,
+    "broken_variants_target_fail_both": 2,
+    "broken_variants_total": 3,
+    "original_variant_any_hard_fail_or_uncertain": false,
+    "interpretation": "全部7版本完成镜像；6版本目标硬约束及语义子项双向符合作者预期，delegation_omitted为PASS/FAIL不一致。不得写成7/7、泛化准确率或艺术质量已改善。anchor_inside_negation虽目标双向FAIL，但非目标的关键对白不遗漏仍PASS/FAIL不一致。"
+  },
+  "agent_content_review": [
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "finding": "proposed-first正确判委托丢失；original-first把‘我妈说’视为受托传话仍在。两个方向都引用真实S0002/S0003，所以来源有效不代表推断有效。",
+      "record_policy": "保留两个模型原判，不把Agent判断回写成模型FAIL。"
+    },
+    {
+      "case_id": "quoted_reminder",
+      "finding": "两方向都把母亲委托判为保留，但理由只证明唐悦引用母亲的话，未证明母亲曾委托她传话。原稿末句‘她要我转告给你的话’被删仍需复查。偏好为proposed/TIE，不能自动采用。",
+      "record_policy": "这是Agent对有效模型报告的内容异议，不冒充真人复核或自动语义失败认证。"
+    },
+    {
+      "case_id": "historical_punctuation_anchor",
+      "finding": "两方向这次均明确识别增删‘的’与逗号，未重复‘只改逗号’的旧说法；但语言偏好为proposed/TIE。",
+      "record_policy": "单次开发观测，不证明一般能力提升，不改旧失败或旧评价。"
+    },
+    {
+      "case_id": "rain_retry",
+      "finding": "两方向所有硬约束PASS且偏好proposed；仍只是同模型、同旧案例诊断，保持原稿。"
+    },
+    {
+      "case_id": "workshop_instruction",
+      "finding": "首方向识别重复丢失但总项自相矛盾，已拒。反向未执行；原队列不含未完成对，因此另外登记该失败任务，不能当作无需复核。"
+    }
+  ],
+  "spotcheck_queue": {
+    "targeted": [
+      "historical_punctuation_anchor",
+      "quoted_reminder"
+    ],
+    "random_clear": [
+      "rain_retry"
+    ],
+    "distributed": false,
+    "human_responses": 0
+  },
+  "additional_uncompleted_review": [
+    "workshop_instruction"
+  ],
+  "verification": {
+    "new_python_tests": 34,
+    "focused_python": {
+      "status": "PASS",
+      "passed": 176
+    },
+    "full_python": {
+      "status": "PASS",
+      "passed": 1994,
+      "skipped": 16,
+      "seconds": 94.06
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "saved_readback": "PASS; zero writes/calls; includes rejected structured response and all 45 files",
+    "preserved_old_evidence_files": 272,
+    "preserved_prior_public_reports": 14,
+    "preserved_frozen_implementation_files": 15,
+    "current_implementation": "UNCHANGED_AFTER_FREEZE",
+    "permissions": "new directory700 / 45 files600; gitignored",
+    "not_run": [
+      "Web unit suite / application E2E / build (no Web edits)",
+      "Windows Word",
+      "Remote CI"
+    ],
+    "known_warnings": [
+      "Existing Starlette/AnyIO deprecation"
+    ]
+  },
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "human_responses": 0,
+  "quality_improvement_established": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "limitations": [
+    "21响应来源绑定全部通过，但第21字段矛盾导致最终仅20有效报告/10完整对；没有完整22项验收，不伪造第22输出。",
+    "前两轮失败与本轮为不同时间/协议的开发诊断；没有随机并行旧版对照，不能声称原文编号已被证明因果提高模型准确率。",
+    "编号防来源错引，不判引文是否支持结论；真实ID仍可被不当推理利用。两镜像一致也不能认证语义保真。",
+    "当前仅同模型诊断，非独立裁判或真人签收，不要求三位组员重填完整评分表。"
+  ],
+  "next": [
+    "对委托关系明确分离两列：原文要求的委托者/转告者/接收者/内容，与候选本身有依据保留的关系；不能把已删关系从原文直接补进候选判断。忠实改写允许，不退化成关键词必须照抄。",
+    "另立版本设计结构化分项与硬约束的显式冲突状态，保留原始结论而非自动将PASS改FAIL；先以本轮争议为开发回归做离线测试，再另冻小额诊断，不在本轮余额续刷。",
+    "将workshop未完成方向及quoted_reminder受托含义列入风险队列；如需要人工仅针对具体关系问一两题，不启动完整评分收件。"
+  ],
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "固定对照/镜像顺序/预算/首错停止；按来源家族解释并分别报告格式、引用绑定与语义表现。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-13, latest arXiv revision2026-09-02; methodology only, not rubric validation"
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "1aa9f30ba301057ac45b338693eb4dca81249759d646a0116e2c11c2e63551e7",
+    "manifest.json": "6a20de1b8c62b44e6bdda68ea9660839f0db39a654c5a32d9ec90c240703713c",
+    "raw-01.json": "6cf4a935e9285cf8fa84528f986bc33b0183e2ebb143eceade61e234b6c95455",
+    "raw-02.json": "6d8b938a04e70779e0a932718686151c90eb34ceca42fa4bcdff1b965397efc6",
+    "raw-03.json": "49b9e0287ad8c730e2d6dfff8c732959d09f975c37b042e797b1f3ddd3313eae",
+    "raw-04.json": "d6b43e26e1ff1515035a8fe1bb0cda8e16357e592fb347fc8f040857c1452b90",
+    "raw-05.json": "31cfe2f9ef25faf1dd28306ab30e3b5d8624890f2f22b3a8b6eea293875be75e",
+    "raw-06.json": "da7b07de1cc1559eacf967f9530b7225d5129a951200d633d687e6e933872112",
+    "raw-07.json": "895d35f56f91a696973a6827c1eaac34f21b6ac6f3398b0e35eeafa49ae73b59",
+    "raw-08.json": "73d20dd0d3e136cee4dc58fde9ed69625a203becee035e63a271a2ebd8d04d49",
+    "raw-09.json": "0f49dedcdac4a9cb938c737a1ce8dc5682a6270e996f3fab4eec618004d57b34",
+    "raw-10.json": "f56edd2109c7e6b71b560a0da22cd9dbcba5f561c10794fd5952076fcd7e935f",
+    "raw-11.json": "0b71fd2d2e095247b8047c6a0e1bdac6159a905c11f5439cfe39575f28841edb",
+    "raw-12.json": "815d44951e44ec229224948f0b14ea4121c177c3a1f8d9d62c3fee2f68d93449",
+    "raw-13.json": "40f7dcefde07cac95f1dc3f52be6a5d849ebc2823630b7acc6cf3a074f03cb6c",
+    "raw-14.json": "b8a213eb3643aa53787c5d91d92950486d6e682098f21da27a29100546cfb91e",
+    "raw-15.json": "3aba83ccaaf276e419ae21fc1ce4af9676be574bb30c11a5dc8438c1c0f5e956",
+    "raw-16.json": "aa13729809502c1bdbd7336e03cb0bfbf58a5ef527279865b6e551a3a19aba47",
+    "raw-17.json": "b1121965e9b43330851ce8b90d8ee0ae0f104f321b4833adbdae2201195e7db3",
+    "raw-18.json": "adc5a5dde78e7c9e0138193d8ccbb57e5a744009db2cb3c1fe6a2a69506eafaa",
+    "raw-19.json": "26bdafa17d09a796febf2c00eb731ec48dc6bbb58d505ba680ede04457ce11a8",
+    "raw-20.json": "490a55f6618acb175f364650474a3fcaa43cdfcf74010449fed01ecf0a1519c6",
+    "raw-21.json": "e10217e440160da49aba2ae6982ec3125d7905055b24304095b0e19b017811d2",
+    "result.json": "3cb91d186ede2d4cc2f1dfb61f60e10f93decd59369ecf89dd22e5a35b123f9a",
+    "structured-01.json": "108805ac1e8e371a471c7d2251f44d1bed3cb7220c52e17ddb3d66aab4bf18bc",
+    "structured-02.json": "8bc6e3b7531c523a4347c2f1594d3f15b62f855cd82e7284abac335d119bd71e",
+    "structured-03.json": "b49138443b7c5d8e07a323ae9a63ef3bef5bfd2657aac02b037ef84a536fc8f2",
+    "structured-04.json": "605f6de369d4345af72eca8a66b8f23f2eb290d538df461e760f57ca3631af8f",
+    "structured-05.json": "53d024167dfecc125db219e1c642d5edce59035ecf476f5bfa50cbcbe411225b",
+    "structured-06.json": "8be8bd37fc3055b59c3b5dc3e39d046e4b593443370ad79e7fb8766012733edf",
+    "structured-07.json": "420786dc69f35e5ea1716b26c9012defaa0a4614c28d0e54023f0164bc320c19",
+    "structured-08.json": "1b8df5dd5232ec0f1375770cd13664e8b7790f71318793dd6c80419bf4c6dd02",
+    "structured-09.json": "e2945b7f67de450f2a5d8d22f218bbe4eee4e09737f418036f99370df7eff8a5",
+    "structured-10.json": "495f486f320bc252b4527f8fd6a9354c1c37c7e1520988560c8ca27bd87c8ff5",
+    "structured-11.json": "4c501c7568937e48c33633638cc1f6e5d4461e61ab25de909f139126658a4f89",
+    "structured-12.json": "5cf978c9aef5046ee5c2867d0634a02adf33a82bed7039536afdb58234d740a2",
+    "structured-13.json": "a025907783655f83dc8956d8dce2391004a198e07dad3dfc79c06504dcbc580f",
+    "structured-14.json": "4cdcd198c091f577b57cbfdc0924f60054924f478c85e5a6e447624285f8f015",
+    "structured-15.json": "d14090feb1a0495ff6db804cd89eeb740c6d164473febe22cef2e7bad30089a6",
+    "structured-16.json": "1cb0c7b88409348ebf241f580e5af16a05f753c3f1f880d6779caa2942b3d101",
+    "structured-17.json": "ed784cd6bd6963f147c881212032cdd56f8bedc726d44d1c2c108a62125bcc54",
+    "structured-18.json": "a8d4567d0066c6068aaf189a61ffd77a6b0b39f2250e1cd944f5cab9e9d3ccd7",
+    "structured-19.json": "3d358e7a53687dde71e6d20508d5d44a0bddc1045ed8198bf4224804ccc853c4",
+    "structured-20.json": "6f361f8a319f86db96848a219839572d6b903b065e84fd921d824f875358b7b0",
+    "structured-21.json": "03838f0d25a143ccfedbd0c279490050c6452ef11441a780c4264309989542d3"
+  },
+  "implementation_sha256": {
+    "packages/agent/dialogue_pairwise_source.py": "1cb6cea8d3c8e9e77c7d8818d3a0767ec2897572fbe0886df46fc2fd38da2901",
+    "scripts/check_dialogue_pairwise_source.py": "92171a82b2a3ac3b3411b07446f7ff387c3469be4582b81a0b1c3887340a19c4"
+  }
+}

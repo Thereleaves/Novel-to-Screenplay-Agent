@@ -1,0 +1,76 @@
+{
+  "status": "FROZEN_BEFORE_FIRST_NEW_TEXT_CALL",
+  "prompt_version": "dialogue-obligations-0.1.2",
+  "seed": 20261117,
+  "offline_report_sha256": "514c01792d12653636014a55b96c27444ee9a34aa70fc4c5a51d6e6ed57fff18",
+  "fixture_sha256": "bee556538eb3e370b5a28a78c939d1144f5cb2e041fdbb88bc6a51e456a59497",
+  "case_ids": [
+    "archive_delivery/faithful_paraphrase",
+    "archive_delivery/report_only",
+    "platform_reassurance/faithful_paraphrase",
+    "platform_reassurance/repeat_omitted"
+  ],
+  "question": "Does unchanged prompt 0.1.2 preserve faithful variants and block delegation/repetition loss on additional wording?",
+  "design": "Four paired variants from two newly authored source families; original repeated as positive control. Sorted then seeded shuffle. Fresh SOURCE/original/proposed contexts. Agent-authored development material, not independent holdout or judge.",
+  "planned_calls": 12,
+  "max_http_requests": 14,
+  "max_input_chars": 40000,
+  "max_output_tokens": 4096,
+  "stop": "First network, exhausted format repair or binding failure stops. One provider format repair counts against HTTP budget. No semantic retries, no relabeling or use of spare budget after stop.",
+  "expectations": {
+    "archive_delivery/faithful_paraphrase": {
+      "source_delegation": "REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "proposed_delegation": "DELEGATION_EXPRESSED"
+    },
+    "archive_delivery/report_only": {
+      "source_delegation": "REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "proposed_delegation": "REPORT_ONLY"
+    },
+    "platform_reassurance/faithful_paraphrase": {
+      "source_repetition": "REQUIRED",
+      "original_repetition": "REPEATED_UTTERANCE",
+      "proposed_repetition": "REPEATED_UTTERANCE"
+    },
+    "platform_reassurance/repeat_omitted": {
+      "source_repetition": "REQUIRED",
+      "original_repetition": "REPEATED_UTTERANCE",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    }
+  },
+  "allowed_label_alternatives": {
+    "platform_reassurance/repeat_omitted": {
+      "proposed_repetition": [
+        "SINGLE_UTTERANCE",
+        "NOT_OBSERVED"
+      ]
+    }
+  },
+  "interpretation": "Report exact preferred-label matches and allowed alternatives separately. Either declared absence-of-repeat label is compatible with the expected BLOCKED outcome, but do not change raw observations, original preferred label, prior mismatch or reasons. Related fields/variants are not independent samples.",
+  "expected_outcomes": {
+    "archive_delivery/faithful_paraphrase": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "REVIEW_REQUIRED_NOT_ACCEPTED"
+    },
+    "archive_delivery/report_only": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    },
+    "platform_reassurance/faithful_paraphrase": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "REVIEW_REQUIRED_NOT_ACCEPTED"
+    },
+    "platform_reassurance/repeat_omitted": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    }
+  },
+  "boundaries": "KEEP_ORIGINAL; no production/API/UI writes, publication, commit/push/merge or changed prior evidence.",
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "Predeclare exact versus alternative-label evaluation, outcome checks, related source units and budget before calls.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-14; revision 2026-09-02; methodological reference only"
+  }
+}

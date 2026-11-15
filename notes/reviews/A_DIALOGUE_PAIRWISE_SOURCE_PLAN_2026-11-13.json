@@ -1,0 +1,24 @@
+{
+  "status": "FROZEN_BEFORE_FIRST_SOURCE_ID_PROTOCOL_MODEL_CALL",
+  "prompt_version": "dialogue-pairwise-0.2.2",
+  "previous_result_sha256": "8d1fc5c99564c526fb0969256511adef429903543113f648457c94da54985aa1",
+  "fixture_sha256": "25dfa0cccb8455554829261f0ccb33fd13eead6e0ca726aa243e7897f274d88f",
+  "rubric_sha256": "4e9cb769438dd223c27109006bfbd4b6e4278ff83af8eb177bfd03295d494833",
+  "question": "程序为完整原文分段并生成S编号，模型选择编号后，是否减少候选台词冒充原文引用？格式、引用来源、语义判断分别报告。",
+  "design": "沿用seed20261111同11对22方向，2来源7开发版本及4旧真实提案。并非新留出；同源版本与镜像相关，不能当独立样本或投票。作者预期不发给模型。",
+  "change": "保留浅层输出及全部原校验。原文原始字符串按句末/换行或240代码点分段，不解码JSON、不改空白，S编号带精确偏移；模型只选source_evidence_ids，由程序解析为原文。候选引用仍须对应A/B。真实编号不保证理由得到语义支持。",
+  "planned_logical_calls": 22,
+  "max_http_requests_including_repairs": 24,
+  "max_input_chars_per_request": 40000,
+  "max_output_tokens_per_request": 4096,
+  "stop": "网络、格式、来源绑定、字段矛盾出错即停；Provider至多一次格式修正也计入HTTP预算，不对语义结果重试。固定日程完成或首错后不使用余额追加。",
+  "checks": "完整原文精确重建、重复片段唯一位置、AB/BA同源编号稳定、S与A/B域分离；继续严格检查全行覆盖/14组合/原文和台词引文及硬约束自洽。结果分列格式有效数、最终有效数和完整镜像对数。",
+  "configuration": "默认separate无配置不调用；既有DeepSeek需显式existing+allow-same-model。本轮同模型诊断不是独立裁判，也不是艺术质量或泛化认证。",
+  "boundaries": "KEEP_ORIGINAL；无自动修改发布、正式数据库写入、真人签收或提交推送合并。保留旧272文件与所有前序报告及两轮失败，新建私有证据目录。",
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "调用前固定对照、顺序和停止条件，按来源家族解释，区分来源绑定与语义准确性，不消除旧失败。",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-13, https://arxiv.org/abs/2609.00065, current revision 2026-09-02; methodology only, not rubric validation"
+  }
+}

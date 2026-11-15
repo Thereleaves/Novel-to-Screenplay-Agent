@@ -1,0 +1,1296 @@
+{
+  "date": "2026-11-15",
+  "purpose": "Explicit submission inventory, not permission to stage or commit",
+  "self_excluded": "notes/reviews/A_SUBMISSION_MANIFEST_2026-11-15.json",
+  "base": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "modified": 62,
+  "untracked": 195,
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "modified",
+      "sha256": "52d82327034cb388f93f04ef95bb2a8fc9a9e7c8c029e333196c51fcfed1ee02"
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "sha256": "b65449aa87b8bd8f60918c3b9137c4bb5fefe6d68dded6cbd69fd3cbb729cc53"
+    },
+    {
+      "path": "apps/api/chapter_experiment.py",
+      "status": "modified",
+      "sha256": "1194e673a3548c15d2720fd448185389da236391a1d70185cea92391a5f3e311"
+    },
+    {
+      "path": "apps/web/package-lock.json",
+      "status": "modified",
+      "sha256": "9136f1e038d05a4a6dc46791cb9fff736d58ac7958843b27e8ea01985e113f5a"
+    },
+    {
+      "path": "apps/web/package.json",
+      "status": "modified",
+      "sha256": "ae760c4c55b5142785089b888cb4b0c3d1e8d0122b10624cbac958df465b3d58"
+    },
+    {
+      "path": "apps/web/playwright.chapter.config.ts",
+      "status": "modified",
+      "sha256": "4d80c3b9921c7fac250c6a180cf91a788018be7910c980177a0f215cc01ac7c0"
+    },
+    {
+      "path": "apps/web/playwright.config.ts",
+      "status": "modified",
+      "sha256": "bd89bfd0b0e83a26ac66198d476da97401ffbaf53225a569da8829b4aa60e647"
+    },
+    {
+      "path": "apps/web/playwright.decision.config.ts",
+      "status": "untracked",
+      "sha256": "e8149e2bf4b7a191378c267af318d7418e5379bcd5144cae0cca6c2c56b81fb4"
+    },
+    {
+      "path": "apps/web/scripts/check-chapter-readback.mjs",
+      "status": "modified",
+      "sha256": "13442085455e633f325492c47410cfeeb47afcc64252b051d5ede6cc75f7da8f"
+    },
+    {
+      "path": "apps/web/scripts/check-dependency-compat.mjs",
+      "status": "untracked",
+      "sha256": "1bbd7c030e201db0ffa211c744a9bde0fb5847151b0a7284b4f35b0556b6e246"
+    },
+    {
+      "path": "apps/web/scripts/check-dialogue-change-audit.mjs",
+      "status": "untracked",
+      "sha256": "8536eca1e4b878e32e4f68cf1307d638d1cfdbd0125a18850b72b3f57537e8d1"
+    },
+    {
+      "path": "apps/web/scripts/check-human-review.mjs",
+      "status": "untracked",
+      "sha256": "215c8fd720ebddf4594e5f90773e849e23ee133335de494588f82062c75658cc"
+    },
+    {
+      "path": "apps/web/scripts/check-replay-readback.mjs",
+      "status": "untracked",
+      "sha256": "64e11e05aeac6e120432631d749daf436664f3e3087a6de7c33a096ad728a3da"
+    },
+    {
+      "path": "apps/web/scripts/check-saved-diagnostic.mjs",
+      "status": "untracked",
+      "sha256": "57c848fb88d78654b528c32db53fd06384fe563f7e13fbb01e2c75f32578aaf1"
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "status": "modified",
+      "sha256": "d113a28c400959d1d041e29c758cd493d6371b41ba076581cca5357cf9dfa928"
+    },
+    {
+      "path": "apps/web/src/components/ChapterCandidateView.tsx",
+      "status": "modified",
+      "sha256": "68da83ae6fa128b6c5cd5ab8b8e546397355e93b22cd5449ad48c93af055f685"
+    },
+    {
+      "path": "apps/web/src/components/ChapterImportEntry.tsx",
+      "status": "untracked",
+      "sha256": "3ca4149de453dca07ca5c0eea9b7c93479079525c905ed6bb96bb3d3a8f1e604"
+    },
+    {
+      "path": "apps/web/src/components/ChapterProposalDecision.tsx",
+      "status": "untracked",
+      "sha256": "7378defb201da90290980ed756b978330e873cfb63dda5e63f50097b9c7f29ef"
+    },
+    {
+      "path": "apps/web/src/components/ChapterProposalView.tsx",
+      "status": "modified",
+      "sha256": "72e02abe508ff5d55005834697beff27db1b71bccf8aa19c9f8056d06250585a"
+    },
+    {
+      "path": "apps/web/src/components/ChapterSceneMetadataReview.tsx",
+      "status": "untracked",
+      "sha256": "9c80180c8197db08699d7b5d4f20cebc7b94eead56b054aaac6ace523f5baa23"
+    },
+    {
+      "path": "apps/web/src/components/ChapterWorkbench.tsx",
+      "status": "modified",
+      "sha256": "bd03691653e600b6992476ce8ae4ca1900e45d39b3ec0e3ae7a6e455c3c5cca1"
+    },
+    {
+      "path": "apps/web/src/components/DialogueReviewImport.tsx",
+      "status": "untracked",
+      "sha256": "dd7f8e9102d882ca10ae59c7b7787e561a70f86806a8ec38fbd642836459c021"
+    },
+    {
+      "path": "apps/web/src/components/QualityReportDetails.tsx",
+      "status": "modified",
+      "sha256": "9fc69974c369405cd32d036d9738836264a4a9a35302e98a4e59afddb13f7686"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/ChapterImportEntry.test.tsx",
+      "status": "untracked",
+      "sha256": "06bbf224b05187034a7670de4f027fb79dc0bf546d047c9342d4ea382d8167c7"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/ChapterProposalDecision.test.tsx",
+      "status": "untracked",
+      "sha256": "494e86d91131c11944d865d3fe82d7c796118381711e44245c530d525ff29ec1"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/ChapterProposalView.test.tsx",
+      "status": "modified",
+      "sha256": "73fc1960543f12c488f18650ce391a661f6f2c39f66190e848bf1498da32a5d8"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/ChapterQualityView.test.tsx",
+      "status": "modified",
+      "sha256": "378ee6abc6aac727117bc6715d4d0fb082c010b4ddb4dd7edbd825028e976450"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/ChapterSceneMetadataReview.test.tsx",
+      "status": "untracked",
+      "sha256": "da2ad06f07841bdba4946b9c6045807cc34ed0eac69f89dca3355f8bf02ce7bb"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/ChapterWorkbench.test.tsx",
+      "status": "modified",
+      "sha256": "95a14ae3067f9de9a3aa6fcc60889fc310a2836f76c9ab0b49bdd28a8092d87d"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/DialogueReviewImport.test.tsx",
+      "status": "untracked",
+      "sha256": "67b274c6b2043b016a55b90d219af3b02f6c9ad5a9d245fd64e26190f7230c23"
+    },
+    {
+      "path": "apps/web/src/components/__tests__/QualityReviewGate.test.tsx",
+      "status": "untracked",
+      "sha256": "61c0ed9ba2615fe2030bc72f0fc9adaa910247055442f54d4dc393f771475e69"
+    },
+    {
+      "path": "apps/web/src/pages/ChapterExperiment.tsx",
+      "status": "modified",
+      "sha256": "95f1d2566f2a0cc123a9275b94dc2788e25787f4ac4192433fd6049a721b7d35"
+    },
+    {
+      "path": "apps/web/src/pages/ImportPage.tsx",
+      "status": "modified",
+      "sha256": "96f31329b5410a8927a31881878e9f8cf965834826a65fcfe231cba8817753f7"
+    },
+    {
+      "path": "apps/web/src/pages/ReplayCandidate.tsx",
+      "status": "untracked",
+      "sha256": "f0fe4df93940df09a84070eefa98d5a6b8ac64630f3a4701bb8736ccd95e97df"
+    },
+    {
+      "path": "apps/web/src/pages/__tests__/ChapterExperiment.test.tsx",
+      "status": "modified",
+      "sha256": "dc4f0883271ed4d04a16bf105b8680f69f3bc7c4af2f365ebcb298d561eedaed"
+    },
+    {
+      "path": "apps/web/src/pages/__tests__/ImportPage.test.tsx",
+      "status": "modified",
+      "sha256": "c07142d3010c0f39e07c33ee7d8897d277276b5e4ca698e5494f61b3b734c0bf"
+    },
+    {
+      "path": "apps/web/src/pages/__tests__/ReplayCandidate.test.tsx",
+      "status": "untracked",
+      "sha256": "049edc9e649bfe1aff525b301dacc0a7ca6e12edc68725a1fcac79909367b8a6"
+    },
+    {
+      "path": "apps/web/src/services/__tests__/chapterMetadataReview.test.ts",
+      "status": "untracked",
+      "sha256": "590053ec1928030656e608be720216ba6989e6d7d1948878aff29c55e580574b"
+    },
+    {
+      "path": "apps/web/src/services/__tests__/chapterResumeProgress.test.ts",
+      "status": "untracked",
+      "sha256": "9805cdc7bd4ac5fb779bac5279627598aada15f31aa9c04a7a92f10f3ffdfe3e"
+    },
+    {
+      "path": "apps/web/src/services/__tests__/chapterUnits.test.ts",
+      "status": "untracked",
+      "sha256": "8be96d22504c686ab233d1349ae4e911f320c33657a4f1ddbbbe0917e0b9886c"
+    },
+    {
+      "path": "apps/web/src/services/chapterExperimentService.ts",
+      "status": "modified",
+      "sha256": "c71ae9e6da6fa2ae1eef8e25476d7c8d75f3954f9b968602f30f7864a4bc351c"
+    },
+    {
+      "path": "apps/web/src/utils/__tests__/chapterCandidate.test.ts",
+      "status": "modified",
+      "sha256": "4ee2ac91aae7750055d9d757bc8900b7e6b129a27c714f73691b381bef520b27"
+    },
+    {
+      "path": "apps/web/src/utils/chapterCandidate.ts",
+      "status": "modified",
+      "sha256": "4e4e27efd1a8ddb18284b657a3c17edd23e8feb2d4f640706f79eedc46512e13"
+    },
+    {
+      "path": "apps/web/src/utils/chapterProposal.ts",
+      "status": "modified",
+      "sha256": "b13e8d55c7c7e0d587480b742f73c5b21c58b7b6d37a667fd1d0e05ba24d5e58"
+    },
+    {
+      "path": "apps/web/src/utils/chapterQuality.ts",
+      "status": "modified",
+      "sha256": "51216d57aa82e2e811565a697789cc2f38f9931fc7f4a15a7ffa4209a59d43e7"
+    },
+    {
+      "path": "apps/web/src/utils/dialogueReviewImport.ts",
+      "status": "untracked",
+      "sha256": "1b8a0515c841aac99fa032f71e69af387a31e6046aee5a26601ccd06d851d60f"
+    },
+    {
+      "path": "apps/web/src/utils/proposalDecision.ts",
+      "status": "untracked",
+      "sha256": "5cdb80c0bb31476c2e0bd5d51b26b3ba1811ebb2c1241e244e272d474003796a"
+    },
+    {
+      "path": "apps/web/src/utils/qualityReviewGate.ts",
+      "status": "untracked",
+      "sha256": "bd760e8f0cdfed78eee3599547c08bf5b6afc26847a5fbb8b5cea70c5e8e9c36"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/decision.spec.ts",
+      "status": "untracked",
+      "sha256": "0f7e03699916d3feeedab20263d1254ff7d38a1f27178036f176837f0931f55d"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/import-entry.spec.ts",
+      "status": "untracked",
+      "sha256": "9170ad47eb3158d1208cb62a7df765720f8065f935a56f6db25a1a2f937c950b"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/metadata.spec.ts",
+      "status": "untracked",
+      "sha256": "e41a7c57f899a8d10a06d3e80de7ebfd3bca62aaa605ca192e380732199ccc8f"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/proposal.spec.ts",
+      "status": "modified",
+      "sha256": "5ce4402ca6d92060761cada677ef8263aec334860f97c1313e6bfabe4b30bc2c"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/resume.spec.ts",
+      "status": "untracked",
+      "sha256": "7ee70ae3712b2ed0a50fe13eaecdb181ef568fe9057ab2353a9990b18f198199"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/split.spec.ts",
+      "status": "untracked",
+      "sha256": "c71b03b5fc073d56c2ab22d378d2b8d6cf771c7948da539fa59ec32a391903d9"
+    },
+    {
+      "path": "apps/web/tests/e2e-chapter-experiment/workbench.spec.ts",
+      "status": "modified",
+      "sha256": "21a07ac4282287533546cec0a88c78a4d018722d3cd14603a480bdd02d01a6fb"
+    },
+    {
+      "path": "apps/web/tests/e2e/smoke.spec.ts",
+      "status": "modified",
+      "sha256": "42f59fff8d6897afca8787651d5741025c51a4fbda51e59a190470b82b6776b7"
+    },
+    {
+      "path": "notes/AI_HANDOFF.md",
+      "status": "modified",
+      "sha256": "e854f339de94c92ec4952c879ed5e8d6a087efebce4c2e5afb106f8d39c0cd0a"
+    },
+    {
+      "path": "notes/eval/vs1b_scene_acceptance_v0.1.md",
+      "status": "modified",
+      "sha256": "c539012391c9440a8791670464810118be833fd9b082454de3af14a8cae96ad2"
+    },
+    {
+      "path": "notes/fixtures/dialogue_obligation_new_texts_v0.1.json",
+      "status": "untracked",
+      "sha256": "bee556538eb3e370b5a28a78c939d1144f5cb2e041fdbb88bc6a51e456a59497"
+    },
+    {
+      "path": "notes/fixtures/dialogue_pairwise_holdout_v0.1.json",
+      "status": "untracked",
+      "sha256": "59fecb95ab2b8f3350744e5ae59eccb168d0fd72174d52f3742523d5f90373b3"
+    },
+    {
+      "path": "notes/fixtures/dialogue_quality_rubric_v0.2.json",
+      "status": "untracked",
+      "sha256": "4e9cb769438dd223c27109006bfbd4b6e4278ff83af8eb177bfd03295d494833"
+    },
+    {
+      "path": "notes/fixtures/dialogue_quality_trial_v0.2.json",
+      "status": "untracked",
+      "sha256": "cfd7a3b6e8efd201f7f5ff4a7f06290a2099f201a1a466a6c68085ee3aae7cb3"
+    },
+    {
+      "path": "notes/fixtures/dialogue_semantic_minimal_pairs_v0.1.json",
+      "status": "untracked",
+      "sha256": "25dfa0cccb8455554829261f0ccb33fd13eead6e0ca726aa243e7897f274d88f"
+    },
+    {
+      "path": "notes/fixtures/original/borrowed_light_20261111.expected.json",
+      "status": "untracked",
+      "sha256": "88975beb0ae0b91158831d722cc803f447f9566406f7fd3bb2a7f246c7fc413f"
+    },
+    {
+      "path": "notes/fixtures/original/borrowed_light_20261111.txt",
+      "status": "untracked",
+      "sha256": "18ca596b387a58c50f3f514cd8e850b5af998cb5e89ae35a5201202589b199f6"
+    },
+    {
+      "path": "notes/handoffs/TEAM_DIALOGUE_HUMAN_REVIEW_GUIDE_2026-11-07.md",
+      "status": "untracked",
+      "sha256": "f0028e69a5852dc075805ba8883b6fe5ce3e9381fc775f43e9b24966e5c0b259"
+    },
+    {
+      "path": "notes/handoffs/TEAM_DIALOGUE_V2_REVIEW_GUIDE_2026-11-11.md",
+      "status": "untracked",
+      "sha256": "2075badce775a53475ae8843b8422c741f557ddd348b539db3dfd83767ea09d3"
+    },
+    {
+      "path": "notes/project_state.md",
+      "status": "modified",
+      "sha256": "19f71c12fb0b546331bfd8917c90d4c1bb88bf61dfaba76aebf62b439d0e7188"
+    },
+    {
+      "path": "notes/prompts/screenplay_generate_v0.1.md",
+      "status": "modified",
+      "sha256": "c9e4da7810a0ac681e7d1fd69a9b074cebb223b152ce48a88a22293ef07a1c34"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_DIAGNOSTIC_BROWSER_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "ed837847d9b1ed380eb224e22908e7dc6fcf0dcc394056e823402ee06f95405f"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_DIAGNOSTIC_VIEW_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "4dbc4df58aaeb5f2ee678487d46eb2b7964ce736f21564518a3f1d08074c56dc"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_IMPORT_ENTRY_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "27b5a106c3e6c1db0b39fa9921de44e1a1545ca780c5326f1a9b77daae87757f"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_OBLIGATION_BINDING_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "d52986e6f63fc7c059d4d316857e56f80ca03ab22d65133899e3e91aabaef54b"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_OBLIGATION_CLI_SMOKE_PLAN_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "df335329a0b6085b5b2b5bcdcc5343e804ce21df572769d3ca605763c2a96963"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_OBLIGATION_CLI_SMOKE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "d615fb93837c1fb72e9e3d2c543cfc40abfc2ccecbca22cf45e473867281d4e4"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_OBLIGATION_RUNNER_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "e203f8e4bfbf77dfbc184e011b115ede20ed4513de96505a3cab23e4af429f7e"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_REPLAY_READBACK_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "9fd84d7417294d545b6c8019094b410894a4fa27c22cbe76c616b75fa1015bff"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_SCENE_RESUME_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "28adb830cbb82374862660ac898fbcfd71e48e3e62d84069847eb1cde9248915"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_SEGMENTATION_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "24e2fb2f0b49d03afd3e1ea6eb3696823165a39949f70763ba902e9897492f10"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_V019_GENERATION_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "b5582fdf1ff02fef4fcbd2f1a31bcc406bf0fa94b13885010d4021161735ffbf"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_V019_GENERATION_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "e9ed2f0982952289f942bcfa8b95deaea1aec05c25387280363401c8c2eaf692"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_V019_REPLAY_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "fb7fcb489bf1c8226b7bc2426499a887027aa2dcc91493e4c032a5325cf9c05e"
+    },
+    {
+      "path": "notes/reviews/A_CHAPTER_V019_REPLAY_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b"
+    },
+    {
+      "path": "notes/reviews/A_DEPENDENCY_SECURITY_RESULT_2026-11-15.json",
+      "status": "untracked",
+      "sha256": "7cb11cedf978c79fcf8a1ba0fc4763917b0391261ddd3bb385ccb611b21d7582"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_BOUNDARIES_LIVE_PLAN_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "efbae1b649c029659398a4d61364dc82bfdbede4f51c006786be8d16ecc3ecea"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_BOUNDARIES_LIVE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "514c01792d12653636014a55b96c27444ee9a34aa70fc4c5a51d6e6ed57fff18"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_CHANGE_AUDIT_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "eccd2d8b52b471ffd48e84b460b99e52ac4d271a3727d04f40ef0ccbab833c00"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_CHANGE_AUDIT_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "e8a3534c1e0afda6c89307ce5ba4c366a754bd02a89c7de820ea4b12fc93edd4"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_DEFINITIONS_LIVE_PLAN_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "d2f215b9fa4b77caa52a64e248a5bfaf00bc0868c585bc649a8bf10e46450b78"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_DEFINITIONS_LIVE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "712c68cfb19e5fce7af8c3d50804c0ab93dbb4e809f367e9cda320590e487efb"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_NEWTEXT_LIVE_PLAN_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "4f5f122afeb939786c0f51a18b189c9275a7dcd4c423e544266bca70cfc96a66"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_NEWTEXT_LIVE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "31845064e05c33d5e49793bbd3185e2b8156c8b6d9f923f89b4e3fa6240793af"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_OBLIGATIONS_LIVE_PLAN_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "8f3b7d5e05adcc18e9463cecb92be3e40f2da2476ae3647ab9a7aff6a2489d69"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_OBLIGATIONS_LIVE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "07592a4a7ea05987938c3d5b2c292cc708669e8b762728d02b75c1ffbbf2d304"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_OBLIGATIONS_OFFLINE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "035648c0c5e1f7290cf4f1c8442ef956c1a7fa49682c7089daf59f163c9df2b7"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_FLAT_PLAN_2026-11-12.json",
+      "status": "untracked",
+      "sha256": "82ce752960b8f48bf6056e074b42f5ce1e9e7e6a38724642ad3c0404f11d8607"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_FLAT_RESULT_2026-11-12.json",
+      "status": "untracked",
+      "sha256": "8d1fc5c99564c526fb0969256511adef429903543113f648457c94da54985aa1"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "fc0ce58a3178e9f41a550af56a4035d7849f96973d885522162e09096734b5b2"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "b6071352f746af58e39c6d68a91ac6420f21f7c765a62e0995c29a4eacac30fa"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_SOURCE_PLAN_2026-11-13.json",
+      "status": "untracked",
+      "sha256": "5cc355c5c3f8cac162360c7fae0856b3ea71340585eec19656093a5e3e5cac4b"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_SOURCE_RESULT_2026-11-13.json",
+      "status": "untracked",
+      "sha256": "6ad86d1d4ab5422a2ada3651df331e55a7b3168f136a1a1f6805e19ec11e87b4"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_V2_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "f87d34096bd084ed2396281fc3a3cddb396a732b097c15876b2155bfcd409649"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_PAIRWISE_V2_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "1206b5ce2c7ead9428eb2e8c0ba12e12c864fa18d024d3fe81c2532eaa9dfce4"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_QUALITY_V2_FORMAT_CONTINUATION_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "a5dd8b6caf111cb55da84e1355ab22bce24796e99861ab995225759dd9d23ba9"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_QUALITY_V2_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "9ec3995c232c4a435d7b20143e8d0b25a698582d2a83c2027cffaad7b0843428"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_QUALITY_V2_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "63353511c94dfb527f01ec29ccc1f162b42b005331bcac97ca311c8c0cb7dc27"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_QUOTES_LIVE_PLAN_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "c16d9c341c54b784e3351b114fe0350cc832e412383470d191cc72c2a1343605"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_QUOTES_LIVE_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "485e848cd5187698672dbf30c644337ed97b53eb37cf317a783be7ddf87e7432"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_READONLY_REVIEW_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "c4dad99df514540ca2607c90d130362df4a2e618b828e5f4620cb597cf3f3297"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_V2_HUMAN_MATERIALS_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "9bfed4dbce1cadebeddfd96f98d86cb720deee38eb93c45715180e90a5b9a320"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_V2_HUMAN_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "a8849c70af867497cf13fecf66dac96249665f738b1bd4fe6ceb023e32e0b53c"
+    },
+    {
+      "path": "notes/reviews/A_DIALOGUE_WORKBENCH_IMPORT_RESULT_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "5e4a2dd4d14ddc3ca1d31b92a2457e003f9f5b3b7e3ec35fdf936f7c5cc3b16d"
+    },
+    {
+      "path": "notes/reviews/A_FOYER_V0110_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "0bed9c542bf27610605dc3f19ed681acfc5a99857df2865ed9e5f081426a53da"
+    },
+    {
+      "path": "notes/reviews/A_FOYER_V0110_PREFLIGHT_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "7b2882b80507a0b80e156a4a86ebbcb9e994031bdb29bf53b9b79f41385d0a1f"
+    },
+    {
+      "path": "notes/reviews/A_FOYER_V0110_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "d7ba39c4564f131e55c9f3b3ba319349fa4329336ec8cb15c70c6600f5bb99d9"
+    },
+    {
+      "path": "notes/reviews/A_FOYER_V0110_VALIDATION_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "775d1a9e5f3133da33465876e0196687c1a99a609e96edcf970b02450032e9d9"
+    },
+    {
+      "path": "notes/reviews/A_HUMAN_DIALOGUE_REVIEW_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "5b03ec94c509b6da73750b4a5fb11e219b507989bb64a3c56345e8a6a73c8705"
+    },
+    {
+      "path": "notes/reviews/A_LONG_CHAPTER_RECHECK_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "a9c5b34e0db3ae6c6823480cee1daa50dbb7945e1f76ea603ce2c1f408711a89"
+    },
+    {
+      "path": "notes/reviews/A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "18e6c99d28513fb9f5bb17a77975b4314e615db9115dee27195a02e4c4261c4d"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_CHAPTER_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "3182a92a137f83a078d51718241f9ee12217f8e348cde243de1d5e0deb0ff512"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_CHAPTER_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "6de5ca8e9b50b5108aec81cb67ce9f542837c46bb660c5aedee651e993e701b3"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V0110_GENERATION_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "0e5d665ba23ae21e3af155fe1ae7adc740fec7a3061d86475c2664706cd10bad"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V0110_GENERATION_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "72b38305b937068d22bde5e9087d4f51e3a42ce6c58e98765cdd750e71e15265"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V0111_GENERATION_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "0bc4b768470ac5ee2f84d8543b7035251d0a74dbfa833e896297246f5dae4681"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V0111_GENERATION_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "ac3456aa7bb77d52799f85e3207c1b681dc8d7ab1dcb514de175618dc6a8c0ba"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V0111_READBACK_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "9353ec4900591eb54efcfb73e396a2f28893c7073f1197264da840c97ae79176"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V03_RECHECK_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "e44ff947427a513b70940b1a1d23e33a68c06b7ab5061eda582560eecd30c8c9"
+    },
+    {
+      "path": "notes/reviews/A_NARRATIVE_V03_RECHECK_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "be2a0833e04941aff7599407592377db90daa4520a161e3477146a9ac79b6338"
+    },
+    {
+      "path": "notes/reviews/A_NEUTRAL_HEADING_ACCEPTANCE_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "40ce32618d6f33c9e25b070d6524ebeecd606b0eb1a06e279597c5f9b6e9949f"
+    },
+    {
+      "path": "notes/reviews/A_NEUTRAL_HEADING_PREFLIGHT_CONTINUATION_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "aa0cff5ccb39b164ed9b8017d111417dce3561055fca6d088fac9f0909492a84"
+    },
+    {
+      "path": "notes/reviews/A_PRE_SUBMISSION_REGRESSION_2026-11-14.json",
+      "status": "untracked",
+      "sha256": "3be0b7fd426058ac03f68407c4b9d8a5bcafece767fffe3b1f44f7a7794e1787"
+    },
+    {
+      "path": "notes/reviews/A_QUALITY_REVIEW_FINDINGS_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "7eecf2509ced72ce4b130bbab6c124393d98858a6e203c86a5c6220e4653120c"
+    },
+    {
+      "path": "notes/reviews/A_RECIPIENT_CUE_ACCEPTANCE_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "ad13abe0597a31c8ea7fa40b861b885a6a692145fb32b5a252aec83691b13e0d"
+    },
+    {
+      "path": "notes/reviews/A_REVIEW_GATE_AND_DECISION_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "b1ebd04ba70ab8261c0d608891f53166de83c6cb507576e581baeaab8244c818"
+    },
+    {
+      "path": "notes/reviews/A_SCENE3_DIAGNOSTIC_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "5581691fe1690a9f1aae5d528ccd01aad2a303a7b70509b0b789f89498e1a81e"
+    },
+    {
+      "path": "notes/reviews/A_SCENE3_DIAGNOSTIC_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "a03ac34dde78e83062a5b490f2291355e4d0f97e27296a5a592b6622295e5fac"
+    },
+    {
+      "path": "notes/reviews/A_SCENE3_V019_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "77f5a218871cc2315150a21e603d395a6b9df52714e15b05dfc762183741074e"
+    },
+    {
+      "path": "notes/reviews/A_SCENE3_V019_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "488b6189b7372d9dfaa904db59da7861aa17558a360fbc2ff165e6030275582f"
+    },
+    {
+      "path": "notes/reviews/A_SCENE4_V0111_PLAN_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "badcfc350e1d0c900ca13d99b0062beb02bd7b90187450cf54461a71c7c27063"
+    },
+    {
+      "path": "notes/reviews/A_SCENE4_V0111_RESULT_2026-11-11.json",
+      "status": "untracked",
+      "sha256": "a0699e12b62b4c6776b7f044d58c14956d34aefd94a50190f9c1e30c11e3ffb4"
+    },
+    {
+      "path": "notes/reviews/A_SCENE_METADATA_REVIEW_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "48d4daf19fbba4c8e681759faa38cdd6cb3d943219e42a1f067d8874950d8da0"
+    },
+    {
+      "path": "notes/reviews/A_SCREENPLAY_CONTENT_GUARDS_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "9ec52f2023ebdfed5f6bfa5e990bc9c268661ec836b10afb999b175cef71c021"
+    },
+    {
+      "path": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_PLAN_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "64f9440741f930681594de3290066e4fe2306aa38ced9e2d6d6b4e1c5911de6d"
+    },
+    {
+      "path": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_RESULT_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "4691d64b833dca08c976844f9ee398b6d80b318dd62123b4befadb5843a808bf"
+    },
+    {
+      "path": "notes/reviews/A_SUBMISSION_READINESS_2026-11-15.json",
+      "status": "untracked",
+      "sha256": "1d00b397055db58242195e7f872b6d48d78c9600b448a4c758f2a8bd6df4761d"
+    },
+    {
+      "path": "notes/reviews/A_THREE_REVIEWER_PACKAGES_2026-11-07.json",
+      "status": "untracked",
+      "sha256": "5561afd9e7eaedd4dad64cc20fd8ac89ddc92cc8c3571ce95668e1f09dd86b60"
+    },
+    {
+      "path": "packages/agent/chapter_analysis.py",
+      "status": "modified",
+      "sha256": "e58099fa2372858aec5dc785df0bd8dade09c56ab30a755074802301d1217227"
+    },
+    {
+      "path": "packages/agent/chapter_context.py",
+      "status": "modified",
+      "sha256": "5efce844aa21b24b10625308d15aa3d501e1248b47b08cf372f1cc3730cc55c2"
+    },
+    {
+      "path": "packages/agent/chapter_obligation_binding.py",
+      "status": "untracked",
+      "sha256": "8b70f0a99eb08fcb33a59187b56d0792ce4ed974844b61d28baa84c47c891de3"
+    },
+    {
+      "path": "packages/agent/chapter_obligation_diagnostic.py",
+      "status": "untracked",
+      "sha256": "8b082b24b7a0cdbd65af6172abe891b11c448bbeb4a805762d7cb1e84522dd22"
+    },
+    {
+      "path": "packages/agent/chapter_quality.py",
+      "status": "modified",
+      "sha256": "b38cd8c40a06b0704c72519e41815848625c14c4eeb3ea247f09e76e7fbfdc56"
+    },
+    {
+      "path": "packages/agent/chapter_runtime.py",
+      "status": "modified",
+      "sha256": "9c0404eef73c0b774e5c5007b5d2ce638fbd9b3a202e01b5a6dcd709e062b315"
+    },
+    {
+      "path": "packages/agent/chapter_units.py",
+      "status": "untracked",
+      "sha256": "468e8934d521dbf14458fefa9b0ab4bfa4b13be03ef14f15ba21aeefec6ce2f7"
+    },
+    {
+      "path": "packages/agent/dialogue_change_audit.py",
+      "status": "untracked",
+      "sha256": "df8174296da14a377e2b90362c26e58231bea162df57790ac46d761105e42037"
+    },
+    {
+      "path": "packages/agent/dialogue_obligation_definitions.py",
+      "status": "untracked",
+      "sha256": "dd27f77e290e9cafa7a2604362edcb3e5e4d67fd2b160291946bb0ade65d20aa"
+    },
+    {
+      "path": "packages/agent/dialogue_obligations.py",
+      "status": "untracked",
+      "sha256": "c2ce757e0bf7b20455d9e7ec0c9d699713d184bab7aba5b5f60ac7c0203d791d"
+    },
+    {
+      "path": "packages/agent/dialogue_obligations_quotes.py",
+      "status": "untracked",
+      "sha256": "12110685a7015a36478e181d99460396af760454e82da9642c25273703a9f46c"
+    },
+    {
+      "path": "packages/agent/dialogue_pairwise.py",
+      "status": "untracked",
+      "sha256": "025b013e8d24a696386d821f14c459318a9449267e72621168e8a88ef12c8177"
+    },
+    {
+      "path": "packages/agent/dialogue_pairwise_flat.py",
+      "status": "untracked",
+      "sha256": "821908f5ffaaa67790a77da4796055f7a1915a5184694443987470101a6046f3"
+    },
+    {
+      "path": "packages/agent/dialogue_pairwise_source.py",
+      "status": "untracked",
+      "sha256": "1cb6cea8d3c8e9e77c7d8818d3a0767ec2897572fbe0886df46fc2fd38da2901"
+    },
+    {
+      "path": "packages/agent/dialogue_pairwise_v2.py",
+      "status": "untracked",
+      "sha256": "db59d6be677c651acba41cb969d223c41ddd8c815b80e9b67c5c5427a70a5b00"
+    },
+    {
+      "path": "packages/agent/dialogue_quality.py",
+      "status": "modified",
+      "sha256": "0ea6740e39f686fe9c655f3209eecfc97f21ff449c414c668702931fffebf001"
+    },
+    {
+      "path": "packages/agent/human_dialogue_review.py",
+      "status": "untracked",
+      "sha256": "0814fdd703a23dc57f86dcec19298e78930b3319b26becf0c0635046a4420d5f"
+    },
+    {
+      "path": "packages/agent/multi_scene_execution.py",
+      "status": "modified",
+      "sha256": "75830e69fca858727656e8165eb132fe50bc65228d86afdfe00b41bb67d125ce"
+    },
+    {
+      "path": "packages/agent/proposal_assessment.py",
+      "status": "modified",
+      "sha256": "62744ee59a668ab8e5101a65f8ea150ea29e81775e1f9e1ec023fd8a65165b25"
+    },
+    {
+      "path": "packages/agent/proposal_decision.py",
+      "status": "untracked",
+      "sha256": "cc49fad17dbd90fbf3e92dc4caff04669709e47c4a80be4919392af071a39d07"
+    },
+    {
+      "path": "packages/agent/quality_review_gate.py",
+      "status": "untracked",
+      "sha256": "61fa0fccabc709b95b1eed8c6d27bb1b6f5c1c962bf2bd1725ca0557ac1a6f85"
+    },
+    {
+      "path": "packages/agent/scene_metadata_review.py",
+      "status": "untracked",
+      "sha256": "44347a244826d2b191a2901b33b6172356adea51b9c22d7fdfd1e4ba21762397"
+    },
+    {
+      "path": "packages/agent/screenplay_content.py",
+      "status": "untracked",
+      "sha256": "5442a81cf5bf2b73509a6830b0553aa50d8971149592b407d1299826ff22ab18"
+    },
+    {
+      "path": "packages/agent/screenplay_normalization.py",
+      "status": "modified",
+      "sha256": "636a346577a461403b6bbf9cf45226bbbf48f46fd2fac7d0cc780d7f5f89aa60"
+    },
+    {
+      "path": "packages/agent/single_scene_execution.py",
+      "status": "modified",
+      "sha256": "5113522e151b1127af5d1027a87a84e627d1c08d1a07038c0e42afadc8334711"
+    },
+    {
+      "path": "packages/agent/vs1b.py",
+      "status": "modified",
+      "sha256": "2a7c7f533d862b51c7999ec941e22c61b94f411892bafab030df3a082a131855"
+    },
+    {
+      "path": "packages/infra/llm.py",
+      "status": "modified",
+      "sha256": "9ffb42187bca994c1647c7b497ac581a727ffe7d44a247c9a4354e4ffa55bf7e"
+    },
+    {
+      "path": "packages/prompts/screenplay_generate_v0_1.py",
+      "status": "modified",
+      "sha256": "cf226c774a761180aa5ac7b4bfd81e9d3724a426a9218588bc12a5b318506d96"
+    },
+    {
+      "path": "packages/prompts/source_order_plan.py",
+      "status": "modified",
+      "sha256": "c6f960eca98138c02427ad42859d2cf5ff846f15ec2bd407c7a067168d0bc9ff"
+    },
+    {
+      "path": "packages/storage/chapter_checkpoints.py",
+      "status": "modified",
+      "sha256": "c6bf9f876f19db71bb30d716d8f595adfb9d58adebb80b25174c5f26ccb288fc"
+    },
+    {
+      "path": "packages/storage/proposal_decisions.py",
+      "status": "untracked",
+      "sha256": "0052b7ac79c9c3075c640ad1ebe5943f77e993d959091f6a5b5ee84fd3fa362f"
+    },
+    {
+      "path": "scripts/check_dialogue_boundaries.py",
+      "status": "untracked",
+      "sha256": "105d54437e364ca3953a0791cf57217f336c0a06734789817d838c8c056c2dfa"
+    },
+    {
+      "path": "scripts/check_dialogue_definitions.py",
+      "status": "untracked",
+      "sha256": "c3cbf9512edbedcb9427ea8c3b5bc3165267d8ec6c53dc26a9a4edd0f3b9278e"
+    },
+    {
+      "path": "scripts/check_dialogue_newtext.py",
+      "status": "untracked",
+      "sha256": "025aa9f44a9c86c8d41349f743c8db804abc451df5a98b0f238423b330d8bf17"
+    },
+    {
+      "path": "scripts/check_dialogue_obligations.py",
+      "status": "untracked",
+      "sha256": "32ffeffc378c14dc6c9c8cd321faa29eb00aa6b70bfc8f88f22c1d84081a5a70"
+    },
+    {
+      "path": "scripts/check_dialogue_pairwise.py",
+      "status": "untracked",
+      "sha256": "e7c0f06f7bd9f5c6232d9476b2858c436ce75b6f72adfcbd70e7874ca25e6385"
+    },
+    {
+      "path": "scripts/check_dialogue_pairwise_flat.py",
+      "status": "untracked",
+      "sha256": "1bb8cd716175109c64164a3f9f8326369d147eaf4f2aad58581135c92f042321"
+    },
+    {
+      "path": "scripts/check_dialogue_pairwise_source.py",
+      "status": "untracked",
+      "sha256": "749e416c9595839bda410861b85c9fab86d694a74e755b6982f455794c71208e"
+    },
+    {
+      "path": "scripts/check_dialogue_pairwise_v2.py",
+      "status": "untracked",
+      "sha256": "c1a61d6a8b352a1c77b811cdd355ef28e8e6c63e0bd482bb3c7a7e0cb536c8d4"
+    },
+    {
+      "path": "scripts/check_dialogue_quality_v2.py",
+      "status": "untracked",
+      "sha256": "73ae486f81be9dddcb99f0d3327314ef7c844f5b85f4342e382897f1700ec313"
+    },
+    {
+      "path": "scripts/check_dialogue_quotes.py",
+      "status": "untracked",
+      "sha256": "64a27a0bff1c7c5809db0a2d00af2e2a36be2160b8c552666d0b0b7687bbba37"
+    },
+    {
+      "path": "scripts/check_narrative_chapter.py",
+      "status": "untracked",
+      "sha256": "5edc304c5e4ef69a7ce0586bbebe22e639453495321618a86b9346921db6f6f0"
+    },
+    {
+      "path": "scripts/check_saved_chapter_generation.py",
+      "status": "untracked",
+      "sha256": "231108399b2a91a03875e8d58bb33e92919802965e3fecb16595630d335f1df2"
+    },
+    {
+      "path": "scripts/check_segmented_chapter.py",
+      "status": "untracked",
+      "sha256": "3cf7f41baf3ac6e063432be78eccb06a40389cf646fe06f56ea8f1a223d7a59d"
+    },
+    {
+      "path": "scripts/diagnose_chapter_obligations.py",
+      "status": "untracked",
+      "sha256": "4d75cf4e713fdc442413ed64e46da6d4b96bc8635254cba9002a0503a53f5cb2"
+    },
+    {
+      "path": "scripts/diagnose_saved_scene.py",
+      "status": "untracked",
+      "sha256": "33e2c90d713312d132a0409f10753e77b926e4ea7ae292eaf94aa8370a95de49"
+    },
+    {
+      "path": "scripts/dialogue_human_review.py",
+      "status": "untracked",
+      "sha256": "c97a318b3a01394993d5b8cb1693843870d32ff74a1d952b93831fcdcb26496a"
+    },
+    {
+      "path": "scripts/export_chapter_diagnostic.py",
+      "status": "untracked",
+      "sha256": "e7fa8ab39e34cd6713d66c2c2e877e7a4d2d4c6a2495a24b111b9fc5501d2be4"
+    },
+    {
+      "path": "scripts/export_dialogue_review.py",
+      "status": "untracked",
+      "sha256": "6055bf2c3eb65a1dfcc0bdfffef93349398a3a01e19418a1a46c48c5e1312904"
+    },
+    {
+      "path": "scripts/inspect_dialogue_changes.py",
+      "status": "untracked",
+      "sha256": "436a459f08716f88afbf6a249af9e134c6e64152f807518b0229dc411aef6b0f"
+    },
+    {
+      "path": "scripts/inspect_dialogue_obligations.py",
+      "status": "untracked",
+      "sha256": "c6c8e6361535cb760530dc204e21e1202151a9af3fb0b43b6c6c5703a3260e16"
+    },
+    {
+      "path": "scripts/prepare_chapter_obligations.py",
+      "status": "untracked",
+      "sha256": "8f439f2ccdf1e03702b401b65b25f69be6a1fbc944a746a962e7f62db9819b6c"
+    },
+    {
+      "path": "scripts/prepare_dialogue_v2_review.py",
+      "status": "untracked",
+      "sha256": "3d1d51cb9f1b5271246fe330f94cd288cf78918f4d518fba7d004154bd04e454"
+    },
+    {
+      "path": "scripts/score_saved_chapter.py",
+      "status": "modified",
+      "sha256": "37dcf36d8bf7b08fa02c7fc9ab42b792e95568340780ac63b04cc67319938601"
+    },
+    {
+      "path": "scripts/score_saved_proposal.py",
+      "status": "modified",
+      "sha256": "a59621b73f5fcdabada0d1b9bd106f6b10799632423af5931539127e33131610"
+    },
+    {
+      "path": "scripts/serve_chapter_experiment.py",
+      "status": "modified",
+      "sha256": "918f0bc9b66347caaac008fd56e7127bc099aadea935bb8d936437d178e7bbaf"
+    },
+    {
+      "path": "scripts/serve_generation_readback.py",
+      "status": "untracked",
+      "sha256": "2c9e8f3335da129e30736297966c31249f1ea38a1472c22785ed59691f446785"
+    },
+    {
+      "path": "scripts/serve_proposal_review.py",
+      "status": "untracked",
+      "sha256": "f38b27b6252339fb7255845f62951d4e84e341966d8e5e061c2663804fd1470e"
+    },
+    {
+      "path": "scripts/serve_replay_readback.py",
+      "status": "untracked",
+      "sha256": "20614af4b34973d1dd45fb134676a697917ca3c2d4d751eca9c836319945b3a3"
+    },
+    {
+      "path": "scripts/templates/dialogue_human_review.html",
+      "status": "untracked",
+      "sha256": "a45b991f3c59a68dd2454d2c6ddde64fc0ad32ac93f8a2c0a81bd947a7af110b"
+    },
+    {
+      "path": "tests/acceptance/chapter_experiment_server.py",
+      "status": "modified",
+      "sha256": "a424e772be46ef231a4facad81e7bffa37d1947258fdd89a229581443ab54093"
+    },
+    {
+      "path": "tests/agent/test_chapter_context.py",
+      "status": "modified",
+      "sha256": "5c4afc4ba9971f4476bfbde2a374868cde8a44bb607183be259bbf1624ee2ea1"
+    },
+    {
+      "path": "tests/agent/test_chapter_scene_resume.py",
+      "status": "untracked",
+      "sha256": "22f8fadc22b659bd1950e047b89005f6dfa6214a632e738b0f0f6046cbdad34e"
+    },
+    {
+      "path": "tests/agent/test_chapter_units.py",
+      "status": "untracked",
+      "sha256": "c7a19c315b412bbdf0b585f9aef43178121387728458c36c8f81fe513fb582b2"
+    },
+    {
+      "path": "tests/agent/test_dialogue_quality.py",
+      "status": "modified",
+      "sha256": "275af1d9f692c9af5a2dc299d144caf026bc28d90d4fd6907a69f11bda68605e"
+    },
+    {
+      "path": "tests/agent/test_evidence_id_normalization.py",
+      "status": "untracked",
+      "sha256": "3090ab71818ffce42a55557e9f46fbb5246ea4c4a10d349833c897f47a73f7b6"
+    },
+    {
+      "path": "tests/agent/test_multi_scene_execution.py",
+      "status": "modified",
+      "sha256": "60bc08063f8b814f0485e3753525da5f8a6bbc437cee9bafceffd7a1c92676f2"
+    },
+    {
+      "path": "tests/agent/test_recipient_cues.py",
+      "status": "untracked",
+      "sha256": "35f2cc12b9533fee205a7c93326d34b633069530718f195cc3656d5e91067a43"
+    },
+    {
+      "path": "tests/agent/test_scene_metadata_review.py",
+      "status": "untracked",
+      "sha256": "dd40c5db356a49a61797c59f5eb74758a82a04eb36e076c3b074aaf8dad1e34f"
+    },
+    {
+      "path": "tests/agent/test_screenplay_content.py",
+      "status": "untracked",
+      "sha256": "8d09b14cffb74385c2d62712a2e74d7561a53268efcf1555bd9fcd69d7b38b18"
+    },
+    {
+      "path": "tests/agent/test_screenplay_normalization.py",
+      "status": "modified",
+      "sha256": "87dfa7e65f66089f53fa1903d07078430aa0358caf05cbaa54cfc3e623c79fc6"
+    },
+    {
+      "path": "tests/agent/test_vs1b.py",
+      "status": "modified",
+      "sha256": "536a07e007a84459d9587cec7ce9a796b146502edcdb589d93396e3cdd3967b5"
+    },
+    {
+      "path": "tests/integration/test_review_acceptance_persistence.py",
+      "status": "modified",
+      "sha256": "0398c8254c2f09503ca86e9ab015590260d2e87b94328f857946a540428b2808"
+    },
+    {
+      "path": "tests/integration/test_single_scene_runtime_chain.py",
+      "status": "modified",
+      "sha256": "48f16961d24d00be2ac7f87b54ba5d565901b383c4e7d932d09d3f3f85411840"
+    },
+    {
+      "path": "tests/prompts/test_prompt_doc_sync.py",
+      "status": "modified",
+      "sha256": "daf1f7bf6f22b7fc3f8d925728af9634df62f24e5118ec24aac37223a9c893cc"
+    },
+    {
+      "path": "tests/prompts/test_screenplay_generate_contract.py",
+      "status": "modified",
+      "sha256": "57dcdee2c450ae15b794a2d42758ea21ee3494cfb85c8083958a13e49684549a"
+    },
+    {
+      "path": "tests/test_chapter_obligation_binding.py",
+      "status": "untracked",
+      "sha256": "23ce478c5cdb73b61339dfb106050cc1ec896a39c84fcaac45616650e3a48ad4"
+    },
+    {
+      "path": "tests/test_chapter_obligation_diagnostic.py",
+      "status": "untracked",
+      "sha256": "6f6fb94cba5bfc0b68f376f080cc4886707a8026c58bf0b358fb2406ef06e26b"
+    },
+    {
+      "path": "tests/test_chapter_quality.py",
+      "status": "modified",
+      "sha256": "75d8c064a5d46a7e6aef976b0c4fe0c0bca5a9aef501da84de7900657cb29773"
+    },
+    {
+      "path": "tests/test_chapter_server_resume.py",
+      "status": "untracked",
+      "sha256": "bdacbd8e90c68bba90cca3397a1971fbab014515a250d4ad26e68d74e2930a10"
+    },
+    {
+      "path": "tests/test_chapter_split_api.py",
+      "status": "untracked",
+      "sha256": "719b83eb7889e257c49a9442d631793c7792748fba318004fe7d1a335a58b182"
+    },
+    {
+      "path": "tests/test_check_dialogue_boundaries.py",
+      "status": "untracked",
+      "sha256": "9ceac9435b6cdbff989aaeef816d26f1dd2f1c21624b8a170e01fa5e280f5d3c"
+    },
+    {
+      "path": "tests/test_check_dialogue_definitions.py",
+      "status": "untracked",
+      "sha256": "de6f4e554efdf32b2bd5019c4676c43d41fef211c00bf234bdef810825d12495"
+    },
+    {
+      "path": "tests/test_check_dialogue_newtext.py",
+      "status": "untracked",
+      "sha256": "a38ab14d1846d500cf89cb5a141db26360aa1f80e729c86f1bfdebcae901ccca"
+    },
+    {
+      "path": "tests/test_check_dialogue_obligations.py",
+      "status": "untracked",
+      "sha256": "045b4ec79766c8378cada3080317f817d0541b58d1913b13ab975e8c91e96c5b"
+    },
+    {
+      "path": "tests/test_check_dialogue_quotes.py",
+      "status": "untracked",
+      "sha256": "ac603f473cca2dfa7edda47b302dc47f0ba5189564f21fb7cc68379922608d29"
+    },
+    {
+      "path": "tests/test_diagnose_chapter_obligations.py",
+      "status": "untracked",
+      "sha256": "2e87e19672cba7da17c0d21798d6a19bfae52d0369e716d1afeca8e2603dc4e3"
+    },
+    {
+      "path": "tests/test_dialogue_change_audit.py",
+      "status": "untracked",
+      "sha256": "bd27e3df6475187a8184a01bb734d2f67cc29a28d7f940bc5947ab0caf265ef2"
+    },
+    {
+      "path": "tests/test_dialogue_obligation_definitions.py",
+      "status": "untracked",
+      "sha256": "f557b81cbf02f194bcc4fe7765bba9551f1e26e9e399e731114f35c2c50ba443"
+    },
+    {
+      "path": "tests/test_dialogue_obligations.py",
+      "status": "untracked",
+      "sha256": "74cc4664282dc7aa89d1576a733676db697b30fe4e1acdb906c15cd226129976"
+    },
+    {
+      "path": "tests/test_dialogue_obligations_quotes.py",
+      "status": "untracked",
+      "sha256": "8b252628747c41a9f8500b61d7c05cf69e629d2d6d85144ded0058c434ca876a"
+    },
+    {
+      "path": "tests/test_dialogue_pairwise.py",
+      "status": "untracked",
+      "sha256": "d9d216cc606b79c888ee7d9e8dc8a6a94a6d95bea5bc3698eb303376ca0fb2bd"
+    },
+    {
+      "path": "tests/test_dialogue_pairwise_flat.py",
+      "status": "untracked",
+      "sha256": "869a4aedbb1cad2491464dad15a64a1044de49e017f4ce047785e4b812898f7d"
+    },
+    {
+      "path": "tests/test_dialogue_pairwise_source.py",
+      "status": "untracked",
+      "sha256": "f22d34fb8e3eb13ff481c41be229bc820cf7eaefd4d45ba58ec96bca33e33fe1"
+    },
+    {
+      "path": "tests/test_dialogue_pairwise_v2.py",
+      "status": "untracked",
+      "sha256": "6664e1f84be1f2234367be0894d4a066bcf00d95e7a18b51684eff0d1d1c56ca"
+    },
+    {
+      "path": "tests/test_dialogue_quality_v2.py",
+      "status": "untracked",
+      "sha256": "db7b75cd70db5a916efec63d4485316b55009cec0194d44369b31b037fd5c22d"
+    },
+    {
+      "path": "tests/test_export_chapter_diagnostic.py",
+      "status": "untracked",
+      "sha256": "4da204d04b0ea6eae7429f31bd3a96c9dbfe7637a5496713a60716d73da525c3"
+    },
+    {
+      "path": "tests/test_export_dialogue_review.py",
+      "status": "untracked",
+      "sha256": "5960871e50dbfdb59708bf230d6aac3742025059a67999677fea5aee27dce141"
+    },
+    {
+      "path": "tests/test_generation_readback.py",
+      "status": "untracked",
+      "sha256": "6df2dc10799f9fd57b2f42870af38ba1bce681195e57babd94794611d129f3b6"
+    },
+    {
+      "path": "tests/test_human_dialogue_review.py",
+      "status": "untracked",
+      "sha256": "5ea86a30fbfc078f04853124c53e50c170d7b1cbce7563504541cedceb083c4a"
+    },
+    {
+      "path": "tests/test_narrative_chapter_acceptance.py",
+      "status": "untracked",
+      "sha256": "34861c652ebef0a7f891486aaff7bb708f63ff951e3e45a9b40ba3bf75ebcab6"
+    },
+    {
+      "path": "tests/test_prepare_dialogue_v2_review.py",
+      "status": "untracked",
+      "sha256": "a45066bdac801809a8a78ab489d882fad4c4a28d676d1008aa011f93545fa53c"
+    },
+    {
+      "path": "tests/test_proposal_assessment.py",
+      "status": "modified",
+      "sha256": "f002ae57ab11ed39971933174d5a5730a67f181ad349c43c93242a839c362727"
+    },
+    {
+      "path": "tests/test_proposal_decision.py",
+      "status": "untracked",
+      "sha256": "b19c9764a160e45280f0aaf62cb01452beec397e8a3ace2859948ba963974cee"
+    },
+    {
+      "path": "tests/test_proposal_review_server.py",
+      "status": "untracked",
+      "sha256": "cd02f7d1797e2c72e2e3d4a6ab6c32f4a370c7c8d36471bc65c0031e8ab92a9d"
+    },
+    {
+      "path": "tests/test_quality_review_gate.py",
+      "status": "untracked",
+      "sha256": "f46485f20d97d5e98b47b3324cb3e20f2b969e9ddbb941fd6ccdf430579066e8"
+    },
+    {
+      "path": "tests/test_replay_readback.py",
+      "status": "untracked",
+      "sha256": "a0fdf3018b05b6a06aae9f1c5d89e8c0fac0295f0539cda970fa3ce02affd64c"
+    },
+    {
+      "path": "tests/test_saved_chapter_generation.py",
+      "status": "untracked",
+      "sha256": "63d2a656f8f6496e108f769eb1e2489280ff177ef483ef4455cbae4b78ac3b6d"
+    },
+    {
+      "path": "tests/test_scene_diagnostic.py",
+      "status": "untracked",
+      "sha256": "5d3178f5f41b5dd04d719db0585ffeb00623932890fe72e213255c6a593105dd"
+    },
+    {
+      "path": "tests/test_segmented_chapter_acceptance.py",
+      "status": "untracked",
+      "sha256": "562a2b9deac6458ae242756efbb433e127b6e3ce8ce8d007c71d2f1968e92c56"
+    },
+    {
+      "path": "tests/test_vs1b_runner.py",
+      "status": "modified",
+      "sha256": "a9c79aa53ec1b9579ec8c80cc3c5c44afd08d8febf70dac0456971a5d8749905"
+    }
+  ]
+}

@@ -8,12 +8,17 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from packages.agent import quote_repair
+from packages.agent.screenplay_content import ScreenplayContentError
 from packages.agent.screenplay_normalization import (
+    EVIDENCE_NORMALIZATION_VERSION,
+    BlockEvidenceRequiredError,
+    EvidenceIDNormalization,
     QuoteFidelityError,
     RawScreenplayScene,
+    normalize_duplicate_evidence,
     normalize_screenplay_scene,
     prepare_adapt_scene,
 )
@@ -38,6 +43,7 @@ class VS1BExecutionError(RuntimeError):
         self.scene_id = scene_id
         self.logical_calls = logical_calls
         self.cause_type = type(cause).__name__
+        self.block_ordinal = cause.block_ordinal if isinstance(cause, BlockEvidenceRequiredError) else None
         super().__init__(
             f"{code} (task={Task.ADAPT_SCENE.value}, scene={scene_id}, "
             f"logical_calls={logical_calls}, cause={self.cause_type})"
@@ -53,6 +59,7 @@ class VS1BResult(BaseModel):
     state: AgentState
     screenplay_scene: ScreenplayScene | None = None
     logical_calls: Literal[0, 1, 2]
+    normalization_repairs: list[EvidenceIDNormalization] = Field(default_factory=list)
 
 
 def _selected_scene(structure: StoryStructure, scene_id: str) -> Scene:
@@ -99,6 +106,7 @@ async def run_vs1b_one_scene(
     messages = plan.messages
     original = None
     issues = []
+    normalization_repairs = []
     for calls in (1, 2):
         try:
             response = await provider.generate_json(
@@ -136,6 +144,8 @@ async def run_vs1b_one_scene(
         try:
             if original is not None:
                 quote_repair.validate_repair_scope(original, candidate, issues)
+            candidate, repairs = normalize_duplicate_evidence(candidate, response_call=calls)
+            normalization_repairs.extend(repairs)
             screenplay_scene = normalize_screenplay_scene(
                 candidate, scene=scene, structure=structure, source_spans=source_spans,
                 project_id=state.project_id, target_format=target_format,
@@ -152,7 +162,9 @@ async def run_vs1b_one_scene(
                     messages = quote_repair.repair_messages(plan.messages, original, issues)
                     continue
             raise VS1BExecutionError(
-                "VS1B_NORMALIZATION_FAILED", scene_id=scene_id, logical_calls=calls, cause=exc
+                exc.code if isinstance(exc, (ScreenplayContentError, BlockEvidenceRequiredError))
+                else "VS1B_NORMALIZATION_FAILED",
+                scene_id=scene_id, logical_calls=calls, cause=exc
             ) from exc
         break
 
@@ -162,9 +174,13 @@ async def run_vs1b_one_scene(
             **data["prompt_versions"], quote_repair.PROMPT_ID: quote_repair.PROMPT_VERSION,
         }
     data["task"] = None
+    if normalization_repairs:
+        data["prompt_versions"] = {**data["prompt_versions"],
+            "screenplay_evidence_normalization": EVIDENCE_NORMALIZATION_VERSION}
     return VS1BResult(
         task_status="SUCCEEDED",
         state=AgentState.model_validate(data),
         screenplay_scene=screenplay_scene,
         logical_calls=calls,
+        normalization_repairs=normalization_repairs,
     )

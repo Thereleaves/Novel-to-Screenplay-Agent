@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-11",
+  "status": "OFFLINE_ONLY_PLAN",
+  "policy": "dialogue-change-audit-1",
+  "purpose": "独立程序差异层补查历史模型漏看字词；新增受托转告/叙事性重复的开发对照，防止只认关键词或只追求缩短。不是继续刷同模型分数。",
+  "model_calls_max": 0,
+  "source_report": "notes/reviews/A_DIALOGUE_PAIRWISE_RESULT_2026-11-11.json",
+  "source_report_sha256": "b6071352f746af58e39c6d68a91ac6420f21f7c765a62e0995c29a4eacac30fa",
+  "fixture": "notes/fixtures/dialogue_semantic_minimal_pairs_v0.1.json",
+  "fixture_sha256": "25dfa0cccb8455554829261f0ccb33fd13eead6e0ca726aa243e7897f274d88f",
+  "development_design": {
+    "families": 2,
+    "candidates": 7,
+    "author_expected_preserved": 4,
+    "author_expected_broken": 3,
+    "unit": "two_authored_source_families_not_seven_independent_stories",
+    "controls": "每个家族包含原样、保意换词和定向破坏；转告另含原关键词仍在却被否定的反例。预期标签只供将来有界模型验证，本轮不得记作模型PASS/FAIL。",
+    "provenance": "依据已经观察到的失败模式编写，是开发回归，不是独立留出集、第三方金标准或真人评分。"
+  },
+  "literal_contract": "按同一line_id比较，精确保留全部空白/标点/Unicode；end-exclusive代码点偏移，可重建前后全文。SequenceMatcher对齐不是语义对齐或全局最少编辑证明。程序区分字词、纯标点和空白变化，不把标点变化认作语义无害。",
+  "annotation_contract": "观察点与模型断言由Agent显式标注，绑定pair/report hash与原文/理由引文。只核验特定断言，不做自由文本自动语义推理。锚点变化只要求复查，锚点还在也不代表保真。旧模型意见原样保留。",
+  "acceptance": [
+    "历史九组读回先验证39冻结文件及原汇总/结构响应，不调用Provider。",
+    "历史锚点精确标出新增的‘的’与逗号；两个‘只加逗号’断言产生独立矛盾提示，原模型PASS不回写。",
+    "受托转告和今日重复观察点定位丢失片段；不将换词保意对照误判为语义FAIL，也不将否定内关键词命中判为PASS。",
+    "新JSON与无脚本离线HTML只写全新私有目录，禁止覆盖、自动应用、发布。",
+    "浏览器核对全部文本与增删标记、桌面/窄屏布局、外网0；页面标明组织者审计而非盲评材料，未答人工题。",
+    "旧模型结果/人工回执/生成导出文件hash不变；工程测试不冒充新的模型语义验收。"
+  ],
+  "stop": "冻结hash、引文、ID或报告绑定错误时停止出包。不开新模型预算，不写正式数据库。",
+  "method_reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065 ; current arXiv record checked 2026-11-11, revised 2026-09-02. Experimental-design skill informed positive/negative controls and non-pseudoreplicated scope; not validation evidence for this rubric."
+}

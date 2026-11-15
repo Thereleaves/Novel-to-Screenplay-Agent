@@ -354,7 +354,8 @@ def test_bad_quote_does_not_publish_through_production_chain(joint_env, unbound)
     raw = _raw_scene(env["structure"])
     if unbound:
         raw["blocks"][0]["transformation_type"] = "QUOTE"
-        raw["blocks"][0]["text"] = "不在原文中的场景标题。"
+        # A structurally valid heading is still not a verbatim source QUOTE.
+        # A malformed heading now fails before any paid quote-repair attempt.
     else:
         raw["blocks"][1]["text"] = "伪造的台词。"
     provider = CountingFakeProvider(raw)
@@ -379,6 +380,36 @@ def test_bad_quote_does_not_publish_through_production_chain(joint_env, unbound)
     assert body["screenplay"] is None
     assert body["rolebooks"] == []
     assert body["validation"] is None
+
+
+@pytest.mark.parametrize("defect,code", [
+    ("replacement", "VS1B_GENERATED_REPLACEMENT_CHARACTER"),
+    ("time", "VS1B_SCENE_HEADING_TIME_MISMATCH"),
+    ("location", "VS1B_SCENE_HEADING_LOCATION_MISMATCH"),
+])
+def test_content_guard_failure_never_publishes_and_does_not_repair(joint_env, defect, code):  # noqa: F811
+    env = joint_env
+    raw = _raw_scene(env["structure"])
+    if defect == "replacement":
+        raw["blocks"].append({"block_type": "ACTION", "text": "PRIVATE_CONTENT_MARKER \ufffd",
+                              "transformation_type": "ADDITION", "rationale": "test only"})
+    elif defect == "time":
+        raw["blocks"][0]["text"] = "EXT. 巷口 - DAY"
+    else:
+        raw["blocks"][0]["text"] = "EXT. PRIVATE_CONTENT_MARKER - NIGHT"
+    provider = CountingFakeProvider(raw)
+    with TestClient(app) as client:
+        _accept_review(env, client, "CONFIRM")
+        assert _resume_via_http(client, provider).status_code == 202
+        final = _wait_for_job_settled(env)
+        assert final.lifecycle_status.value == "FAILED" and final.errors[-1].code == code
+        body = client.get(f"/api/runs/{RUN_ID}/results").json()
+        assert "PRIVATE_CONTENT_MARKER" not in json.dumps(body)
+        assert body["screenplay"] is None and body["rolebooks"] == [] and body["validation"] is None
+    with Session(env["engine"]) as session:
+        assert session.scalars(select(Artifact).where(Artifact.project_id == "proj_demo",
+            Artifact.type.in_(["screenplay", "rolebook", "validation"]))).all() == []
+    assert provider.calls == 1
 
 
 @pytest.mark.parametrize("during_repair", ["success", "provider_error", "stale_review"])

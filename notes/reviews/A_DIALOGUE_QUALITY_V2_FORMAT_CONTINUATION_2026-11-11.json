@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-11",
+  "status": "EXPLICIT_DIAGNOSTIC_PLAN_AMENDMENT_BEFORE_CONTINUATION",
+  "first_attempt": "data/real_acceptance/dialogue-quality-v2-20261111-01",
+  "observed": "首个控制样例在一次schema修复后仍LLMStructuredOutputError；已停止，2次请求，尚无有效评分或候选。原始manifest/result保留。",
+  "gap": "原适配器未留存schema校验前的模型文本，因此无法仅凭已有日志确定具体字段错误，不能声称已定位或修复。",
+  "change": "仅实验脚本补本地私有raw响应留存，不改变本轮量表、提示词、模型、样例、顺序或保护约束。",
+  "plan_deviation": "初始方案停止后，追加一次显式诊断性续验。不是初始单次运行成功；全部尝试都计入结果。",
+  "continuation": "data/real_acceptance/dialogue-quality-v2-20261111-02",
+  "budget": "共用首次18请求账本，不退款已用2次、不重置；剩余至多16次。若再失败，本轮不第三次续验。",
+  "interpretation": "即使续验成功，也不能认定代码消除了模型格式故障，更不能据此宣称质量提升。",
+  "network_authorization": "用户本轮明确要求补真实样例验证；本项为同范围有界诊断，未增大总请求额度。"
+}

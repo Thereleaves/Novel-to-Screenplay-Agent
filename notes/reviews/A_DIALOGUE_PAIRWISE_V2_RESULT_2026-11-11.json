@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-11",
+  "owner": "A",
+  "status": "PARTIAL_DIAGNOSTIC_FORMAT_FAILURE_NOT_SEMANTIC_ACCEPTANCE",
+  "plan": "notes/reviews/A_DIALOGUE_PAIRWISE_V2_PLAN_2026-11-11.json",
+  "plan_sha256": "f87d34096bd084ed2396281fc3a3cddb396a732b097c15876b2155bfcd409649",
+  "evidence_directory": "data/real_acceptance/dialogue-pairwise-v2-20261111-01",
+  "implementation": [
+    "新增dialogue_pairwise_v2.py，不改旧0.1协议、模型输出或逐字审计实现。新prompt=dialogue-pairwise-0.2.0。",
+    "程序把同ID精确差异按本次A/B方向映射，包含Unicode代码点偏移、完整增删段及行/说话人/顺序变化；仅发送公共原文、规则与两版台词，不发送来源映射、作者标签、旧评分或Agent观察点。",
+    "新增delegated_message与narrative_repetition两个结构化语义子项，分别要求结果、具体理由、原文连续引文与当前版本台词引文。允许保意换词、NOT_APPLICABLE和UNCERTAIN，不按关键词直接判语义。",
+    "子项FAIL但对应硬约束非FAIL、子项UNCERTAIN但对应约束PASS会被拒绝。程序只检查显式字段自洽和引文绑定，不保证自由文本理由或语义判断正确。",
+    "语义与语言偏好分字段；镜像结果映射回真实来源，分歧保留不投票，不自动采用。两个开发来源七版本与四个既有真实候选分别报告，不把22方向当22独立小说。",
+    "新脚本默认0调用0写入；execute前重建配置/实现/输入/日程，限额且仅新建私有目录；verify-dir重建完整或部分结果。格式/引用/自洽错误按固定方案停止。"
+  ],
+  "judge": {
+    "source": "existing",
+    "model": "deepseek-chat",
+    "separate_configuration_ready": false,
+    "independent_judge_verified": false,
+    "relationship": "SAME_PROVIDER_DIAGNOSTIC_NOT_INDEPENDENT_JUDGE",
+    "explicit_allow_same_model": true
+  },
+  "execution": {
+    "planned_pairs": 11,
+    "planned_logical_calls": 22,
+    "logical_tasks_attempted": 2,
+    "validated_reports": 1,
+    "completed_mirrored_pairs": 0,
+    "reserved_http_requests": 3,
+    "max_http_requests": 24,
+    "schema_repair_requests": 1,
+    "reported_tokens": 15996,
+    "transport_retries": 0,
+    "length_truncations": 0,
+    "max_input_chars_with_schema_preflight": 22574,
+    "input_chars_limit": 40000,
+    "output_token_limit": 4096,
+    "final_status": "FAILED_STOPPED",
+    "remaining_allowance_used_for_extra_attempts": false
+  },
+  "failure": {
+    "task": {"case_id": "delegated_message/faithful_paraphrase", "first": "original"},
+    "type": "LLMStructuredOutputError",
+    "raw_files": ["raw-02.json", "raw-03.json"],
+    "syntax_error": {"message": "Expecting ',' delimiter", "line": 1, "column": 3120, "position": 3119, "text_length": 3119},
+    "repair_content_identical_to_original": true,
+    "all_http_finish_reasons": "stop",
+    "diagnosis": "第2方向的JSON缺少闭合层级；一次repair原样返回同一错误内容，无法构造严格响应模型。HTTP正常结束、未达到4096输出限制，不能归因为token截断或网络失败。",
+    "offline_probe_not_adopted": "只在内存追加一个右花括号可解析为JSON，但根只有variants，preference与preference_reason错误地进入variants；这说明不能简单补尾括号就当作有效模型结果。探针未写回任何文件或评分。",
+    "response_repaired_by_agent": false,
+    "failure_evidence_overwritten": false
+  },
+  "single_valid_observation": {
+    "case_id": "delegated_message/faithful_paraphrase",
+    "first": "proposed",
+    "mapping": {"A": "proposed", "B": "original"},
+    "all_five_constraints_both_versions": "PASS",
+    "delegated_message_both_versions": "PASS",
+    "narrative_repetition_both_versions": "NOT_APPLICABLE",
+    "language_preference": "original",
+    "interpretation": "该单次意见识别忠实换词保留委托关系，同时语言偏好更简洁的原稿。它只是一个方向，不能据此称换位稳定、7版本验收通过或台词质量已经改善。"
+  },
+  "not_observed": [
+    "本轮0个完整镜像对；不填充目标检出率或一致率",
+    "7开发版本未完成有界语义验收；3个破坏版本尚未调用",
+    "4既有真实提案/历史锚点在本轮均尚未调用",
+    "没有新增真人意见、跨模型验证或Windows排版验收"
+  ],
+  "verification": {
+    "new_python_tests": 33,
+    "focused_python_passed": 105,
+    "full_python": {"status": "PASS", "passed": 1923, "skipped": 16, "seconds": 94.24},
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "partial_result_readback": "PASS; zero calls, zero writes",
+    "preserved_previous_evidence_files": 260,
+    "preserved_previous_report_hashes": 14,
+    "previous_pairwise_and_literal_audit_implementation_hashes": "UNCHANGED",
+    "new_evidence_permissions": "directory700/files600; gitignored",
+    "failure_regressions": "合成JSON缺括号→一次修复仍失败即停、修复合法才允许读回、无正式应用；不使用真实私有输出作为单测依赖。",
+    "not_run": ["Web suite / application E2E / build (no Web changes)", "Remote CI", "Windows Word"],
+    "known_warnings": ["Starlette/AnyIO deprecation"]
+  },
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "human_responses": 0,
+  "quality_improvement_established": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "next": [
+    "优先解决裁判输出格式稳定性：下一独立协议考虑减少响应嵌套与重复引文，以合成输出测试语法/模式/字段位置；不得宽松解析后默认为已评审。",
+    "任何后续真实验证须另冻提示/实现/输入及预算并使用新目录。保留本轮3请求/失败和有效单方向，不假装续跑原轮或重新称已看样例为盲留出。",
+    "格式门槛过后才完成同一开发回归范围，再看真实提案；不因本次失败催组三人重填全量评分表。"
+  ],
+  "method_reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065 ; current record checked 2026-11-11 (revised 2026-09-02).",
+  "skill_effect": "experimental-design用于固定正反对照、镜像日程、解释单位和失败即停；本次严格保留失败、不补假结果。方法出处不是本项目质量有效性的证据。",
+  "frozen_sha256": {
+    "budget.sqlite": "38d9b5d8d2728afebcf5640c3571206a21c8058695b4af3a8723eecf0c759670",
+    "manifest.json": "0f5e97e1433496562818e937eacc17f0a9e1eb5cd5631860c3632ddba164dbec",
+    "raw-01.json": "ac16acc427a9b197f0cbf16afa953a57fb40eb50811003224244ac0c72fb9197",
+    "raw-02.json": "31cca85c7fd26d748af013ff9fa64c7155b4d4320514a707f680e5f23d302ff7",
+    "raw-03.json": "3273438103c73671c7e9871313f3c73895e8d442d4287b5d293ed429ca03a4e8",
+    "result.json": "d995ce16eea5fa326dcb0c79be5f0ff30ff7e339e9d5222a941d56384b7219da",
+    "structured-01.json": "d9c3757b1626d545f63293a1173f240b32f8ecaa8527b0ba20be19ac9e544f77"
+  },
+  "implementation_sha256": {
+    "scripts/check_dialogue_pairwise_v2.py": "c1a61d6a8b352a1c77b811cdd355ef28e8e6c63e0bd482bb3c7a7e0cb536c8d4",
+    "packages/agent/dialogue_pairwise_v2.py": "db59d6be677c651acba41cb969d223c41ddd8c815b80e9b67c5c5427a70a5b00"
+  }
+}

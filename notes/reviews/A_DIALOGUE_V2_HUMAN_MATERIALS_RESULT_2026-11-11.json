@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-11",
+  "owner": "A",
+  "status": "V02_HUMAN_MATERIALS_ENGINEERING_ACCEPTED_AWAITING_NEW_RESPONSES",
+  "plan": "notes/reviews/A_DIALOGUE_V2_HUMAN_PLAN_2026-11-11.json",
+  "plan_file_sha256": "a8849c70af867497cf13fecf66dac96249665f738b1bd4fe6ceb023e32e0b53c",
+  "guide": "notes/handoffs/TEAM_DIALOGUE_V2_REVIEW_GUIDE_2026-11-11.md",
+  "guide_file_sha256": "2075badce775a53475ae8843b8422c741f557ddd348b539db3dfd83767ea09d3",
+  "evidence_directory": "data/human_review/dialogue-v02-seven-pairs-20261111-01",
+  "study_sha256": "73e1fc1ed19dbbdb63bb69b4df40081a7bce638d12c9dd790e0ad29d7be7cf1b",
+  "packet_sha256": {
+    "reviewer-1": "6eff5224f86ddff6288c0a1e30f581f1f3d8a98c1ab937bddfea800e47873811",
+    "reviewer-2": "7cb88e4e579cea711364e2fbe66da08ee2447a6031b55a16887c3b9ed45bd829",
+    "reviewer-3": "8dcb6d901f09c21c578260c6b086f33b0ac74d511f50c5f80fccae0d138be5f9"
+  },
+  "scope": {
+    "rubric_version": "dialogue-quality-0.2",
+    "review_protocol": "human-dialogue-pilot-v2-three-reviewers",
+    "scene_pairs": 7,
+    "reviewers": 3,
+    "new_authored_real_proposal_pairs": 3,
+    "historical_real_pair_rescored": 1,
+    "synthetic_control_pairs": 3,
+    "model_paired_report_pairs": 4,
+    "control_reports": "Only changed-side v0.2 control reports exist. Bound and validated, retained in original trial; no invented baseline model scores or paired control deltas.",
+    "assignment": "Seed20261111; second reverses first order and exchanges A/B; third rotates and uses near-balanced assignments. Across21presentations original A/B10vs11, within each scene2:1; not full positional balance or a Latin square.",
+    "limitations": [
+      "Fixed diagnostic convenience samples, not external novel blind validation",
+      "Same prior configured model generated/scored; no independent model judge",
+      "Raters/dimensions/versions are not independent story sample size",
+      "Prior exposure declared, not verified; original wording may reveal origin",
+      "Hashes bind files/versions, not author identity or semantic correctness"
+    ]
+  },
+  "delivered": {
+    "files": [
+      "reviewer-1.zip",
+      "reviewer-2.zip",
+      "reviewer-3.zip"
+    ],
+    "zip_members": [
+      "review.html",
+      "packet.json",
+      "操作指南.md"
+    ],
+    "distributable_packets_initially_blank": true,
+    "zip_html_and_packet_match_validated_study": true,
+    "guide_identical_to_repo_source": true,
+    "organizer_data_excluded": true,
+    "private_files_mode": "600; directories700",
+    "ignored_by_git": true,
+    "externally_sent": false
+  },
+  "verification": {
+    "focused_python": {
+      "passed": 100,
+      "seconds": 4.14
+    },
+    "new_python_cases": 21,
+    "full_python": {
+      "passed": 1818,
+      "skipped": 16,
+      "seconds": 91.04
+    },
+    "full_web": {
+      "passed": 457,
+      "files": 36,
+      "seconds": 55.26
+    },
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "node_syntax": "PASS",
+    "git_diff_check": "PASS",
+    "new_browser": {
+      "directory": "data/human_review/SYNTHETIC-v02-seven-browser-20261111-01",
+      "status": "PASS",
+      "reviewers_tested": 3,
+      "cases_each": 7,
+      "blank_defaults": true,
+      "initial_unchecked_human_declaration": true,
+      "draft_roundtrip": true,
+      "complete_receipt_roundtrip": true,
+      "stale_and_wrong_slot_rejected": true,
+      "non_integer_score_import_rejected": true,
+      "invalid_literal_citation_export_rejected": true,
+      "rejected_import_does_not_replace_existing_answers": true,
+      "external_requests": 0,
+      "javascript_errors": 0,
+      "actual_human_responses": 0,
+      "screenshot_review": "Agent inspected blank first reviewer page: correct7cases/three-reviewer/rubric0.2 identity, readable Chinese instructions."
+    },
+    "legacy_browser": {
+      "directory": "data/human_review/SYNTHETIC-legacy-review-regression-20261111-01",
+      "status": "PASS",
+      "reviewers_tested": 3,
+      "cases_each": 4,
+      "external_requests": 0,
+      "javascript_errors": 0,
+      "actual_human_responses": 0
+    },
+    "synthetic_summary": {
+      "received": 3,
+      "status": "PILOT_COMPLETE_NEEDS_DISCUSSION",
+      "comparable_score_rows": 108,
+      "uncomparable_score_rows": 12,
+      "explanation": "Synthetic form roundtrip only.120 dimension rows from4paired model scenes×2variants×5dimensions×3raters, not120independent observations.",
+      "one_and_three_only_status": "AWAITING_REVIEW",
+      "missing": [
+        "reviewer-2"
+      ],
+      "rubric_calibrated": false,
+      "decision": "KEEP_ORIGINAL",
+      "automatic_publication_allowed": false
+    },
+    "original_three_human_receipts_rejected_by_new_packet_binding": true,
+    "historical_preservation": {
+      "narrative_frozen_files": 177,
+      "prior_report": "notes/reviews/A_NARRATIVE_V0111_READBACK_RESULT_2026-11-11.json",
+      "prior_report_sha256": "9353ec4900591eb54efcfb73e396a2f28893c7073f1197264da840c97ae79176",
+      "old_reviewer_zips": 3,
+      "old_actual_receipts": 3,
+      "receipt_hash_reference": "data/human_review/dialogue-pilot-receipts-20261111-01/audit.json",
+      "receipt_hash_reference_sha256": "3e3caeac0263842116a3cab840bac8f16913a525e96385750a49b5db6cbaf8cd",
+      "frozen_trial_inputs_revalidated": true,
+      "source_outputs_or_scores_modified": false,
+      "old_reviewer_2_user_exclusion_preserved": true
+    },
+    "not_run": [
+      "Windows hands-on browser/Word layout",
+      "Remote CI",
+      "Application normal/chapter/decision E2E and Vite build not rerun this turn; offline form browser tests and full Python/Web units were rerun"
+    ],
+    "known_warnings": [
+      "Starlette/AnyIO deprecation",
+      "jsdom pseudo-element getComputedStyle not implemented",
+      "Node localstorage-file reminder"
+    ]
+  },
+  "actual_new_human_responses": 0,
+  "model_calls": 0,
+  "applied": false,
+  "published": false,
+  "rubric_calibrated": false,
+  "quality_improvement_established": false,
+  "decision": "KEEP_ORIGINAL",
+  "commit_push_merge": "NOT_EXECUTED",
+  "changes": [
+    "New zero-model frozen-trial-to-study CLI verifies file hashes, trial/result/report binding, exact cases, proposal reconstruction, saved score reports, and historical anchor/controls before any writes.",
+    "Existing packet generator accepts an explicit new guide and writes private files with600permissions; v0.1 study/packet fingerprints and existing ZIPbytes are unchanged.",
+    "Newly rendered page identifies rubric version; browser test supports explicit7case count while keeping legacy4default. No old published HTML was modified."
+  ],
+  "next": [
+    "Send exactly oneZIPto each teammate plus the public guide. Do not send this report, organizer files, mapping, model opinions or SYNTHETICanswers before independent responses.",
+    "Keep actual original returns intact. Bind to thisnewstudy; missing returns stayAWAITING_REVIEW. Newreviewer2starts fresh; old exclusion is not silently applied to new responses.",
+    "After collection inspect per-item reasons/constraints/score differences, preserve null and minority opinions, separate newcases/history/controls; no automatic adoption. Further rubric revision requires new version and separately frozen materials."
+  ],
+  "methods": {
+    "skill": "experimental-design",
+    "effect": "Pre-fixed full sample inclusion, seeded order/label counterbalancing, independent collection and non-pseudoreplicated descriptive interpretation.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065 ; current arXiv record verified, not rubric validation evidence."
+  },
+  "frozen_sha256": {
+    "organizer-private.json": "9ae7d5f57fe88ef31f013b08d3815c2caf879fc54086b9102f8186fe0810bb0f",
+    "plan-private.json": "8992b6aeaa09aaada663e68a349906615d6e96753ebe795ec820cadacedb5d30",
+    "provenance-private.json": "500f5bbbdbd1de6f2b48f9b1425c65fa69f1c35b5412f21a932468535e067ab7",
+    "reviewer-1/review.html": "6dc69240ca0b3589a751c3d5f33379f80f3b33790ca1a496cdd301989ef74019",
+    "reviewer-1/操作指南.md": "2075badce775a53475ae8843b8422c741f557ddd348b539db3dfd83767ea09d3",
+    "reviewer-1.zip": "7c001d23826afd40a2faa97e3ec90152f4d8e6d4161b50921888894a445d2542",
+    "reviewer-2/review.html": "f9b17d07dc568e07481b04bf7d8be721e37b05d323ddfee0ffe5186ebf592b9b",
+    "reviewer-2/操作指南.md": "2075badce775a53475ae8843b8422c741f557ddd348b539db3dfd83767ea09d3",
+    "reviewer-2.zip": "9f2a53dca06c7b841d832c99408a546b038a7f6c7a5778f36697998afe39804a",
+    "reviewer-3/review.html": "36aa0610a7ddd4968d548d5f9e622414e57bb7523844cf05417b991c648f1878",
+    "reviewer-3/操作指南.md": "2075badce775a53475ae8843b8422c741f557ddd348b539db3dfd83767ea09d3",
+    "reviewer-3.zip": "532245a69afc2362e0a20d351a36baf6d8d0983babd229dfd20520b0ac75ef40",
+    "status.json": "a1e1a0cd3187ac085142dc7e9cea2328fbc36e327e2456cfa089a395619dc622"
+  },
+  "synthetic_evidence_sha256": {
+    "data/human_review/SYNTHETIC-v02-seven-browser-20261111-01": {
+      "result.json": "b0c93a2dccab3448ac08f5e7460bb09c9881e8ba1e2857d45356e0ca81e190ed",
+      "reviewer-1-SYNTHETIC-TEST.json": "a1e05b80fd5e78a804e01be9c3137b700cd45893f76c55fa142ba15eb2b638af",
+      "reviewer-1-blank.png": "337a6cc09fabe42d3f1d839313d23928d52c0eb2e8a44af13dc3d6804d0f31e3",
+      "reviewer-1.png": "d0b2d4f23f9d8648033439e2ffa79d66b8120ad1f6862d9c6c7c728f2833b755",
+      "reviewer-2-SYNTHETIC-TEST.json": "96b45b53398b4548878165f0868f5a959e94db625a5d4ff0e4222f678e53031d",
+      "reviewer-2-blank.png": "c427836bd63907e3e9dfe3efe57b5f9613c2960a0f8656c53b44019dbbb18e5e",
+      "reviewer-2.png": "5a59b234b6f3349041fb008b4b4b6d30ff7a13debd4e96c402f236fbb13f115f",
+      "reviewer-3-SYNTHETIC-TEST.json": "0daf21cc3fc1e48e0d4381da7ba5e51e490584b84a6aa6ca83138446461be009",
+      "reviewer-3-blank.png": "20a05d3ea3cef645314c12d48b4242fb7376e5d40c5c8f3147b1b61de2d88c3b",
+      "reviewer-3.png": "1528c7ff18cba5199d79758501f8410e050c0872227150a5b6da8921f2494ead"
+    },
+    "data/human_review/SYNTHETIC-legacy-review-regression-20261111-01": {
+      "result.json": "dacc67ad9be21d7a90e65bb23291105618e548f4ec4b8e811a05ca449067977a",
+      "reviewer-1-SYNTHETIC-TEST.json": "6f278ce2f28935e9a8ad7d5a047f8629c76b794344dc295aa419396038300d65",
+      "reviewer-1-blank.png": "8e47f0a22e74c64dbe6419334289ceef3fbda8358d986be518e49f0b25ce4dc2",
+      "reviewer-1.png": "d0b2d4f23f9d8648033439e2ffa79d66b8120ad1f6862d9c6c7c728f2833b755",
+      "reviewer-2-SYNTHETIC-TEST.json": "e8d3aef28803252e606c04d6cb84c720aafc6845ff61bafb9802d292d759a563",
+      "reviewer-2-blank.png": "7b2bcb8fa301889269bde1a44cfee56e212db25a5530cea7a02c92ef3badf0db",
+      "reviewer-2.png": "5a59b234b6f3349041fb008b4b4b6d30ff7a13debd4e96c402f236fbb13f115f",
+      "reviewer-3-SYNTHETIC-TEST.json": "ba64bb497fd7b6d032fbdaecb5d7f89a3335fbe548e651c440211febae228d17",
+      "reviewer-3-blank.png": "82e11e926d35dae53533f0c5265a4fc643e8ae502f8ceb69fe33afb2e8be58e3",
+      "reviewer-3.png": "1528c7ff18cba5199d79758501f8410e050c0872227150a5b6da8921f2494ead"
+    }
+  },
+  "implementation_sha256": {
+    "scripts/prepare_dialogue_v2_review.py": "3d1d51cb9f1b5271246fe330f94cd288cf78918f4d518fba7d004154bd04e454",
+    "scripts/dialogue_human_review.py": "c97a318b3a01394993d5b8cb1693843870d32ff74a1d952b93831fcdcb26496a",
+    "scripts/templates/dialogue_human_review.html": "a45b991f3c59a68dd2454d2c6ddde64fc0ad32ac93f8a2c0a81bd947a7af110b",
+    "apps/web/scripts/check-human-review.mjs": "215c8fd720ebddf4594e5f90773e849e23ee133335de494588f82062c75658cc",
+    "tests/test_prepare_dialogue_v2_review.py": "a45066bdac801809a8a78ab489d882fad4c4a28d676d1008aa011f93545fa53c",
+    "packages/agent/human_dialogue_review.py": "0814fdd703a23dc57f86dcec19298e78930b3319b26becf0c0635046a4420d5f"
+  }
+}

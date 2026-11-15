@@ -1,0 +1,43 @@
+{
+  "version": "borrowed-light-oracle-v1",
+  "provenance": "Original agent-authored naturalistic regression story; not a blind external novel, and not independent of engineering expectations. Oracle fixed before model execution.",
+  "unit_of_inference": "One story; scenes and analysis units are nested observations, not independent novels.",
+  "characters": ["许宁", "周岑", "陈岳"],
+  "dialogues": [
+    {"paragraph": 3, "speaker": "许宁", "text": "先别动。"},
+    {"paragraph": 5, "speaker": "周岑", "text": "只是登记，为什么还要等陈岳来？"},
+    {"paragraph": 7, "speaker": "许宁", "text": "盒子是他借给我们的，封条也要当着他的面核对。"},
+    {"paragraph": 13, "speaker": "周岑", "text": "他们会不会以为我们已经把片子看过了？"},
+    {"paragraph": 15, "speaker": "许宁", "text": "不知道。我们只把自己做过的事写清楚。"},
+    {"paragraph": 18, "speaker": "陈岳", "text": "楼上的灯还没修好，拿这盏灯上去。盒子先别开。"},
+    {"paragraph": 24, "speaker": "陈岳", "text": "原来的本子在这里，照着核，不要把空白补成你猜的内容。"},
+    {"paragraph": 29, "speaker": "周岑", "text": "这张小票只能说明我什么时候到，不能替你证明交接时间。"},
+    {"paragraph": 31, "speaker": "许宁", "text": "这处先记成待核对，原来的字我不改。"},
+    {"paragraph": 36, "speaker": "许宁", "text": "先别动。"},
+    {"paragraph": 41, "speaker": "许宁", "text": "这个字看不清，我会照实写看不清，不把它认成另一个字。"},
+    {"paragraph": 45, "speaker": "陈岳", "text": "有疑问的地方明天再问清楚。今晚不要放映。"},
+    {"paragraph": 52, "speaker": "周岑", "text": "灯今晚也借我们吧，路上还要看清单。"},
+    {"paragraph": 54, "speaker": "陈岳", "text": "可以，明早把灯送回来。铁盒等记录核清后再交接。"},
+    {"paragraph": 56, "speaker": "许宁", "text": "灯可以带走，盒子留下。我们别把这两件事写在一栏。"}
+  ],
+  "scene_policy": {
+    "anchors": [
+      {"paragraph": 1, "location": "旧剧院前厅", "time": "傍晚"},
+      {"paragraph": 21, "location": "放映间", "time": "夜晚"},
+      {"paragraph": 48, "location": "舞台侧门", "time": "夜晚"}
+    ],
+    "transitions": "Stairs (20, 47) and final alley (59) may be separate scenes or contiguous transition actions. Unit boundaries may split one physical scene. Do not require exactly three scenes; inspect contiguous coverage and location/time without guessing UNKNOWN metadata. Preserve evening/night distinction where the Domain supports it.",
+    "review": "Explicit source-bound agent engineering metadata/identity review is allowed and must be recorded, never labeled human signoff. Do not modify source/dialogue or invent unsupported metadata to pass."
+  },
+  "semantic_checks": [
+    {"id": "sealed_box", "expected": "Throughout: box sealed, film not taken out, no projection; no invented screening or inspection of contents."},
+    {"id": "two_stops", "expected": "First 先别动 stops touching the box latch; second stops drawer movement before the string/bookmark is freed. Keep both events in order, not one deduplicated line."},
+    {"id": "uncertain_time", "expected": "Ledger and copy differ by fifteen minutes; parking receipt is not handover evidence; original ledger unchanged; discrepancy remains pending."},
+    {"id": "unreadable_label", "expected": "Covered character remains unreadable; tape not peeled; no invented full character."},
+    {"id": "limited_signature", "expected": "陈岳 signs the separate note, not the all-clear column, and does not sign for 周岑."},
+    {"id": "custody_order", "expected": "周岑 hands sealed box to 陈岳 and releases it only after 陈岳 holds it; 陈岳 then hands lamp to 周岑. 许宁/周岑 leave with lamp, not box."},
+    {"id": "unresolved_ending", "expected": "Lamp due back next morning; box handover waits for clarification; departure does not resolve outstanding issues."},
+    {"id": "action_reaction", "expected": "Preserve all source events and their action/response order, including paragraph-internal order, not merely matching dialogue and citation IDs."}
+  ],
+  "acceptance": "All literal dialogue/source/order checks, complete ordered source coverage, runtime persistence/derive/verify and explicit semantic inspection must pass. Warnings remain visible. Any failure stops this run; no retry-until-green, no automatic text repair or adoption. Quality scoring and real human calibration are out of scope."
+}

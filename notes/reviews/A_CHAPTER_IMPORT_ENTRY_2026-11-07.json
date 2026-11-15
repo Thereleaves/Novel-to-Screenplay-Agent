@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-07",
+  "status": "LOCAL_ACCEPTANCE_PASSED",
+  "base_commit": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "base_pr": 52,
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "scope": "Opt-in normal import page entry into the existing isolated chapter workflow",
+  "changes": [
+    "Import-page modal copies TXT/pasted text only on explicit first open, fixes project scope and allocates a separate run ID.",
+    "No navigation, upload, model call, canonical write or publication occurs on open; server and token remain required.",
+    "Closing unmounts the workspace and token. The page retains an allowlisted in-memory draft with no token; reopening restores the experimental copy, not changed canonical-input text.",
+    "Import request ID survives close/reopen and token changes. No automatic retry; changed text/binding creates a new request identity.",
+    "Route project changes unmount the old import page, clearing draft/session/credentials. TXT loading gates entry and canceled late reads cannot replace manual input.",
+    "DOCX is not decoded into the experimental workspace. Existing normal DOCX upload behaviour remains covered.",
+    "Main browser test server explicitly disables the experimental flag; chapter server explicitly enables it. README documents startup, limits and recovery."
+  ],
+  "checks": {
+    "python": { "command": "env -u PYTHONPATH <project-venv>/bin/python -m pytest", "passed": 1289, "skipped": 16 },
+    "web_unit": { "command": "npm test", "passed": 368, "files": 29 },
+    "main_browser": { "command": "CI=true npm run e2e", "passed": 11 },
+    "chapter_browser": { "command": "env -u PYTHONPATH PYTHON=<project-venv>/bin/python npm run e2e:chapter", "passed": 4, "retries": 0 },
+    "ruff": "PASS",
+    "web_lint": "PASS",
+    "typescript_and_build": "PASS",
+    "diff_check": "PASS"
+  },
+  "browser_coverage": [
+    "Project list -> normal import -> isolated workspace -> two chapters -> structure review -> attribution review -> explicit identity reuse -> complete candidate -> Word/JSON downloads.",
+    "Artificial model outputs over real experimental HTTP and SQLite; formal project metadata is browser-mocked, not proof of live formal backend integration.",
+    "No formal API writes or model calls on open/import/read/export; generated candidate remains publication_allowed=false.",
+    "Refresh requires rebinding; modal close/reopen retains run and SHA but never the token; history and browser storage contain no token.",
+    "Unavailable experimental service does not fall back or auto-retry; same explicit retry preserves import body/request ID.",
+    "Existing proposal read-only view, stale-revision conflict blocking and normal single-chapter flows still pass."
+  ],
+  "test_debugging": [
+    "Initial new browser fixtures used **/api/** and accidentally intercepted /src/api/client.ts; restricted interception to URL path prefix /api/.",
+    "A new failure-path assertion expected different wording; aligned with the existing safe ambiguous-save message. Entire chapter suite rerun after fixes: 4 passed."
+  ],
+  "known_warnings": [
+    "Existing jsdom pseudo-element getComputedStyle, Node localstorage-file and Ant Design test warnings remain.",
+    "Build retains docx buffer externalization and large-chunk warnings.",
+    "Python reports existing Starlette/AnyIO deprecation."
+  ],
+  "limits": {
+    "feature_flag_default_off": true,
+    "separate_backend_port": 8001,
+    "formal_multichapter_publication": false,
+    "experimental_total_character_ceiling": 200000,
+    "default_chapter_character_ceiling": 6000,
+    "new_real_capacity_evidence": false,
+    "real_model_calls_this_turn": 0,
+    "quality_improvement_or_human_signoff_claimed": false,
+    "durable_per_scene_resume_implemented": false,
+    "remote_ci_checked": false,
+    "windows_checked": false,
+    "commit_or_push_performed": false
+  },
+  "next": "Implement persisted per-scene candidates and explicit failure resume without publishing partial results or replaying completed scenes."
+}

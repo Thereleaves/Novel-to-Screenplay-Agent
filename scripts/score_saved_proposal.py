@@ -58,7 +58,10 @@ async def execute(args):
     key = os.environ.get("DEEPSEEK_API_KEY")
     if not key:
         raise ValueError("MODEL_KEY_REQUIRED")
-    rubric = json.loads((ROOT / "notes/fixtures/dialogue_quality_rubric_v0.1.json").read_text(encoding="utf-8"))
+    version = getattr(args, "rubric_version", "0.1")
+    if version not in {"0.1", "0.2"}:
+        raise ValueError("UNSUPPORTED_RUBRIC_VERSION")
+    rubric = json.loads((ROOT / f"notes/fixtures/dialogue_quality_rubric_v{version}.json").read_text(encoding="utf-8"))
     manifest = {"proposal_bundle": bundle, "original_input": original.model_dump(),
                 "proposed_input": proposed.model_dump(), "rubric": rubric, "prompt_version": PROMPT_VERSION,
                 "protocol": PROTOCOL, "evaluator_independence": "NOT_ESTABLISHED", "max_requests": 4}
@@ -101,6 +104,7 @@ async def execute(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--rubric-version", choices=["0.1", "0.2"], default="0.1")
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--proposal-bundle", type=Path, required=True)
     parser.add_argument("--workdir", type=Path)

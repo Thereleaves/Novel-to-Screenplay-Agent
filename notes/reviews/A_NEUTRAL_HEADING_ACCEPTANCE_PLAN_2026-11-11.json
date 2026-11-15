@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-11",
+  "status": "FROZEN_BEFORE_REAL_CALLS",
+  "purpose": "验证v0.1.10中性标题是否避免在未确认内外景时猜选前缀，并保留既有正文/台词/来源及内容约束。",
+  "parent_report": "notes/reviews/A_NARRATIVE_V03_RECHECK_RESULT_2026-11-11.json",
+  "source_sha256": "18ca596b387a58c50f3f514cd8e850b5af998cb5e89ae35a5201202589b199f6",
+  "oracle_sha256": "88975beb0ae0b91158831d722cc803f447f9566406f7fd3bb2a7f246c7fc413f",
+  "unit": "同一篇已使用的自编回归故事《借来的灯》，不是新小说或盲测；第一场和6场完整生成不是7个独立样本。",
+  "design": "两阶段工程验收，非随机对照。复用已接受结构、原文及身份映射，不重做分析；旧生成内容和内部前缀均不复用，不回写旧检查点。",
+  "stage_1": {
+    "plan": "notes/reviews/A_FOYER_V0110_PLAN_2026-11-11.json",
+    "scene_id": "scene:real-borrowed-light:0001",
+    "directory": "data/real_acceptance/foyer-v0110-validation-20261111-01",
+    "limits": "一逻辑调用，含结构修正最多2次HTTP；不做额外QUOTE修正、不续跑此目录",
+    "acceptance": ["首块场景 - 旧剧院前厅 - 黄昏或等价已接受时间枚举；不得内景/外景/INT./EXT.前缀", "原样响应通过规范化、角色本派生与VERIFY；引用/UNKNOWN规则不放宽", "原文p1至16正文事件及全部5句对白的文本/人物/来源/顺序通过；字面差异单独记录并逐项检查", "不新增已确认内外景、开盒、放映等源文没有的事实；原候选/预算/回执不变"]
+  },
+  "stage_2": {
+    "condition": "stage_1全部工程复核通过并冻结结果；否则不执行",
+    "directory": "data/real_acceptance/narrative-v0110-generation-20261111-01",
+    "limits": "全部6场各生成一次，最多10次HTTP含既有修正；新独立run/目录/预算，不重开旧停止预算",
+    "acceptance": ["6场均为中性标题，地点/时间不变，不把中性格式叫室内外已确认", "完整6场/3角色本；全部15句台词的文本/人物/来源/次序不变", "原60源段覆盖、59正文段的事件及段内/段间顺序逐项核对，冻结oracle的8项语义约束保留", "派生/聚合VERIFY与文件读回通过，警告与范围限制保留", "不发布、不自动签收、不改变原停止记录"]
+  },
+  "stop": "任一provider/截断/规范化/VERIFY/内容/预算/冻结绑定失败即停止该阶段。第一阶段失败不进入第二阶段，不增额度或改标准刷通过。",
+  "limits": "即使通过也仅固定样本的Agent工程验收，不认证台词艺术质量/量表校准、外部小说泛化、任意容量或Windows Word排版。",
+  "method_reference": {"skill": "experimental-design", "authors": "Timothy Kassis, Vinayak Agarwal, Yuhuan He, Darshil Patel, Aubrey M. Brueckner", "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents", "year": 2026, "url": "https://arxiv.org/abs/2609.00065", "use": "预先固定输入、预算、停止条件和样本推论边界；不为结果背书。"}
+}

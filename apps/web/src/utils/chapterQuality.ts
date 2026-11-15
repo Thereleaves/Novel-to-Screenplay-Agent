@@ -4,7 +4,7 @@ import { readCandidate } from './chapterCandidate'
 export const dimensions: Record<string, string> = { naturalness: '自然度', character_consistency: '人物一致性',
   context_fit: '情境适配', performability: '可表演性', economy_and_rhythm: '简洁与节奏' }
 export const constraints = ['原文事实与人物意图不变', '说话人归属正确', '不新增无依据的信息', '关键对白不遗漏', '遵守用户确认的改编规则']
-export const readableQualityPrompts = ['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3']
+export const readableQualityPrompts = ['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3', 'dialogue-quality-0.2.0']
 interface Evidence { line_id: string; quote: string }
 interface Opinion { reason: string; evidence: Evidence[] }
 export interface ChapterQualityReport {
@@ -28,7 +28,9 @@ export function validateQualityReport(report: ChapterQualityReport, expected: {
   runId: string; artifactId: string; sceneId: string; lines: { line_id: string; text: string }[]
 }): void {
   if (report.scene_id !== expected.sceneId || report.artifact_id !== expected.artifactId || report.run_id !== expected.runId
-    || !readableQualityPrompts.includes(report.prompt_version) || report.rubric_version !== 'dialogue-quality-0.1'
+    || !readableQualityPrompts.includes(report.prompt_version)
+    || !['dialogue-quality-0.1', 'dialogue-quality-0.2'].includes(report.rubric_version)
+    || (report.rubric_version === 'dialogue-quality-0.2' && report.prompt_version !== 'dialogue-quality-0.2.0')
     || !hash(report.input_sha256) || !hash(report.rubric_sha256) || report.evaluation_scope !== 'FULL_SCENE'
     || report.scope !== 'MODEL_OPINION_NOT_SEMANTIC_CERTIFICATION' || typeof report.requires_human_review !== 'boolean'
     || report.suggestions_actionable !== false || report.automatic_publication_allowed !== false
@@ -41,6 +43,8 @@ export function validateQualityReport(report: ChapterQualityReport, expected: {
   if (!lines.size || lines.size !== expected.lines.length) throw Error('INVALID_QUALITY_LINES')
   for (const item of [...Object.values(report.assessment.dimensions), ...Object.values(report.assessment.constraints)]) {
     if (!text(item.reason) || !Array.isArray(item.evidence) || !item.evidence.length) throw Error('INVALID_QUALITY_OPINION')
+    if (report.rubric_version === 'dialogue-quality-0.2'
+      && ['无', '无。', '无理由', 'n/a', '暂无', '-'].includes(item.reason.trim().toLowerCase())) throw Error('INVALID_QUALITY_OPINION')
     for (const evidence of item.evidence) {
       if (!text(evidence.line_id) || !text(evidence.quote) || !lines.get(evidence.line_id)?.includes(evidence.quote)) throw Error('INVALID_QUALITY_EVIDENCE')
       covered.add(evidence.line_id)
@@ -66,6 +70,7 @@ export function validateChapterQuality(raw: unknown, state: ChapterState, connec
       || data.revision !== state.revision || !hash(data.candidate_sha256) || data.model_calls !== 0
       || data.suggestions_actionable !== false || data.automatic_publication_allowed !== false
       || !Array.isArray(data.reports) || !Array.isArray(data.unassessed_scene_ids)) throw Error()
+    if (new Set(data.reports.map(report => report.rubric_version)).size > 1) throw Error()
     const scenes = new Map((candidate.screenplay.scenes ?? []).map(scene => [scene.source_scene_id, scene]))
     if (scenes.size !== candidate.screenplay.scenes?.length) throw Error()
     const seen = new Set<string>()

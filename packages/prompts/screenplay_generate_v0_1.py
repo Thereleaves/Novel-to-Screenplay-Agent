@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.7`` runtime asset（B-owned，A 集成修订）。
+"""``screenplay_generate@v0.1.11`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -33,10 +33,13 @@ from packages.domain import (
     Task,
     make_dialogue_line_id,
 )
-from packages.prompts.source_order_plan import build_source_order_plan
+from packages.prompts.source_order_plan import (
+    build_required_recipient_cues,
+    build_source_order_plan,
+)
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1.7"
+PROMPT_VERSION = "v0.1.11"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -66,17 +69,35 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
 
 输出结构硬规则：
 4. block_type ∈ {SCENE_HEADING, ACTION, DIALOGUE, PARENTHETICAL, TRANSITION}，
-   首块必须是 SCENE_HEADING（格式：内景/外景 - 地点 - 时间）。
+   首块必须是 SCENE_HEADING（格式：场景 - 地点 - 时间）。
+   本接口没有已确认的内外景字段，标题统一使用中性前缀“场景”；
+   不输出内景/外景/INT./EXT.，不从地点词、天气、门窗或经验猜选前缀。
+   这不删除原文正文中的室内外事实，也不把中性标题当作内外景已确认。
+   全场仅首块可为标题。地点逐字使用 scene.location；空地点写“地点未知”。
+   时间只使用 scene.time_of_day：DAWN=清晨，DAY=白天，DUSK=黄昏，NIGHT=夜，
+   UNKNOWN/null=未知。未知不得按短剧惯例、光线猜测或 ADDITION 理由补成夜/白天。
+   即使原文有其他线索，也不能在生成时静默改已接受元数据；应另行复核输入。
+   输出文本不得新增 U+FFFD 替换字符、孤立代理项或不可导出的控制字符；不得猜字修补。
+   原文确实讨论替换字符时，仅允许从所引源段逐字 QUOTE，不得借此在其他段落新增乱码。
+   ACTION 提示语与下一 DIALOGUE 分开输出时，不保留包住该整句对白的外层开引号；
+   保留提示语正文、受话人、动作、否定及台词内部嵌套引号，不全局删除引号。
 5. 每块必须带 source_span_ids（只能引用输入 source_spans 中出现过的 span id，
    不得编造任何 ID）；确实无来源的块必须 transformation_type="ADDITION" 且
    rationale 非空。
+   SCENE_HEADING 也受此规则约束，不得输出 source_span_ids=[] 的 PARAPHRASE。
+   标题有当前原文直接依据时，引用相应段落 ID，标 PARAPHRASE；不得为填满引用而
+   随意挂靠无关段落。续场的当前分段可能不再写出地点/时间，此时只格式化已确认的
+   scene 元数据，可用 ADDITION + source_span_ids=[]，rationale 须明确说明
+   “仅格式化已确认场景元数据，当前分段无直接标题依据，不新增地点或时间事实”。
+   这不允许编造场景元数据、不允许跨段引用输入之外的 ID，也不改变未知须写未知的规则。
 6. transformation_type ∈ {QUOTE, PARAPHRASE, VISUALIZE, COMPRESS, ADDITION}：
    关键原句用 QUOTE，改写用 PARAPHRASE，心理/描写转动作用 VISUALIZE，
    背景压缩用 COMPRESS，新增桥接用 ADDITION。
    对绑定 line_id 的 QUOTE，text 必须逐字保留对应 dialogues.text（含标点），
    不得拼入 cue_before、角色名、“某人心想”、括号或引号。改写正文必须如实标注
    PARAPHRASE 或 VISUALIZE，同时保留原 line_id，不得用改写标签掩盖遗漏台词。
-   场景标题由地点/时间组合生成时用 PARAPHRASE，不要误标为逐字引用 QUOTE。
+   场景标题不要误标为逐字引用 QUOTE；有当前原文依据时用 PARAPHRASE，
+   仅格式化已确认元数据且无当前原文依据时按第5条使用有理由的 ADDITION。
    对 line_id=null 的 QUOTE，text 去除空白后必须是所引某一个 source_span 的
    normalized_text 中的非空连续片段；不能跨段拼接、删去中间内容、改主语或标点。
    删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
@@ -87,6 +108,12 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
    此约束。无法保序地合并时拆成多个 ACTION，台词仍恰好引用一次。
 
 按源文顺序分块：
+required_recipient_cues 是从明确整段原文精确截取的受话提示语，不是新增剧情。
+对其中每条，在对应 line_id 的 DIALOGUE 紧前输出一个 ACTION：text 逐字照抄
+该项 text，line_id=null，source_span_ids=[该项 source_span_id]，标 QUOTE。
+不得追加外层引号、改为括号提示、并入台词、放到对白后或只留下 speaker_id。
+例如“甲对乙说：”中的“对乙”不会被说话人字段表达，不能作为冗余删除。
+这是有限明确格式的保留要求；列表为空不表示其他受话人/动作/环境提示可删。
 source_order_plan 是从原文精确切片得到的辅助材料，不是已经生成的剧本。
 按 paragraphs、segments 的先后处理：遇到 INPUT_LINE 就在当前位置输出该 line_id
 对应的一个块，再处理它后面的 SOURCE_TEXT；不要把它前后的动作合并到同一个块。
@@ -121,6 +148,8 @@ ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标
 声称完成视觉化。无可靠外部行为依据时保留原句及对应 line_id，不虚构新动作。
 
 输出前自检（不要输出自检过程）：
+先检查每块（包括首个标题）的 source_span_ids；空数组只允许 ADDITION 且 rationale 非空，
+不得通过伪造或挂靠无关 ID 来消除空引用；标题仍须逐字使用已确认地点及对应时间标签。
 逐一核对 dialogues 的所有 line_id（包括 INNER_VOICE / NARRATOR），每个在 blocks
 中出现恰好一次；输出非空 line_id 的集合必须与输入完全一致。再核对每个绑定台词的
 QUOTE.text 与对应 dialogues.text 完全相同，不能把 cue_before 拼进去。
@@ -366,6 +395,7 @@ def build_payload(
         "dialogues": [_dialogue_payload(line) for line in ordered_dialogues],
         "source_spans": [_span_payload(span) for span in ordered_spans],
         "source_order_plan": build_source_order_plan(ordered_dialogues, ordered_spans),
+        "required_recipient_cues": build_required_recipient_cues(ordered_dialogues, ordered_spans, ordered_cast),
     }
 
 

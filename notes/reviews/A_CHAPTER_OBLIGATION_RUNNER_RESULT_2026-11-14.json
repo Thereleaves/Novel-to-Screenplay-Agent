@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-14",
+  "status": "ISOLATED_SINGLE_SCENE_RUNNER_SYNTHETIC_VALIDATION",
+  "real_model_calls": 0,
+  "new_real_diagnostic_results": 0,
+  "implementation_sha256": {
+    "packages/agent/chapter_obligation_diagnostic.py": "8b082b24b7a0cdbd65af6172abe891b11c448bbeb4a805762d7cb1e84522dd22",
+    "tests/test_chapter_obligation_diagnostic.py": "6f6fb94cba5bfc0b68f376f080cc4886707a8026c58bf0b358fb2406ef06e26b"
+  },
+  "logical_request_limit": 2,
+  "provider_http_budget_owner": "caller-supplied bounded provider; no live provider constructed by kernel",
+  "request_isolation": ["source bank, adaptation rules and scope", "anonymous candidate lines and scope"],
+  "failure_behavior": "Stop and propagate; no retry, no accepted partial report; raw schema-valid responses may be recorded before binding checks",
+  "current_binding_checks": "Before and after each provider call and before returning a rebuilt report",
+  "scope": "One saved candidate, not a proposed rewrite comparison",
+  "targeted_tests_passed": 17,
+  "full_python_tests": {"passed": 2133, "skipped": 16, "warnings": 1, "seconds": 103.88},
+  "ruff_and_diff_check": "passed",
+  "existing_report_readback": "4 cases VERIFIED_NO_WRITE",
+  "existing_inputs_readback": "6 scenes: 5 prepared, 1 not applicable; same-source binding unchanged",
+  "published": false,
+  "applied": false,
+  "automatic_publication_allowed": false,
+  "quality_improvement_established": false,
+  "semantic_fidelity_certified": false,
+  "limitations": [
+    "Synthetic tests validate control flow, not real model quality.",
+    "No real-call CLI, frozen live budget or browser-compatible same-source report yet.",
+    "Hash and quote binding is not external authenticity or semantic certification.",
+    "Historical saved candidate content findings are unchanged."
+  ],
+  "commit_push_merge": false
+}

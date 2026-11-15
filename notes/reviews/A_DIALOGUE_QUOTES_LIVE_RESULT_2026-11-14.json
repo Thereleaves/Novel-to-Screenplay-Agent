@@ -1,0 +1,266 @@
+{
+  "date": "2026-11-14",
+  "status": "ENGINEERING_BINDING_COMPLETE_SEMANTIC_ACCEPTANCE_NOT_PASSED",
+  "plan": "notes/reviews/A_DIALOGUE_QUOTES_LIVE_PLAN_2026-11-14.json",
+  "plan_sha256": "c16d9c341c54b784e3351b114fe0350cc832e412383470d191cc72c2a1343605",
+  "artifacts_sha256": {
+    "budget.sqlite": "61391d76db7ea6f1cdb43a0aba335c59edd5db478fc1f26d80bf8aecde8db098",
+    "manifest.json": "a8701b214456056ec9f6d9378452db9b48562f5cfbdfc6969ce213fbde6649cc",
+    "raw-01.json": "d0adc93ec38d19fcb3c8cf090d3dcc8a840314134dfc3cfdb02b1e786fa1c4c1",
+    "raw-02.json": "cc6879f6cecee201d81f603df21c906745d491f440c02aefbcf770b70ae38a4c",
+    "raw-03.json": "15bb196b730aec1384f7903581b6419b83cf6c85b33f8e84a4d4a0e38440ec65",
+    "raw-04.json": "4a788cbcc000966a04580c04ff8065ae73094204c88631b58f77d1d1075e92b2",
+    "raw-05.json": "ce8042ae51053805bf7d7f7f60c2dfc68c96a5c3a2cbc61a77b29dca0831aba9",
+    "raw-06.json": "2af91e1ab2292138b8e22933c61991d9a1848f4ac102f45fe1ca12f98956d180",
+    "raw-07.json": "a45862f44abdf974c2337741f33210e8e7aabdcde9998ca642cee24b0a54d1d3",
+    "raw-08.json": "131069cff1fdda35e7fca1dc2754abf1dfbbbe6a1c24953a2939eb4c3dfc76aa",
+    "raw-09.json": "158e113b934549ebcc7b148de0c85455081a1cf404b412d94170cb4ebed3cc2b",
+    "result.json": "4cb167e9a37d829ae13bbb0af4f717468f6662a361658d248d301d9935a93f48",
+    "structured-01.json": "5e8daabfae3cbbcd48b3ff4ac9d108c4656c27ae9eba94b9c2261e7174a2b0ad",
+    "structured-02.json": "c4bb4252669546b78c3d8182cebb3d2bc4d6595aae334b1ab85416a879eb6b8e",
+    "structured-03.json": "0f5174a14c7ad4b32c8a20963dbcf9a6ae258a9bdbd6cc4909139a89e3d6c911",
+    "structured-04.json": "143d9373957f018cff6d73f25f107bf65c93f4d4034ca93b6adb967088340e50",
+    "structured-05.json": "ecf8c5cbfbf4be03d384a823d9ae76d69b7c071475927d96cc842c2a9b9fe45d",
+    "structured-06.json": "2b6a5a2fe2b2defdbad51a8c931c2d03b445a1dc66333a1f01b87092da94a35c",
+    "structured-07.json": "261dbec5446b4d4b266d09cadb578d0dcf02952c270356f15b2734d29f7a2b6a",
+    "structured-08.json": "a08224024465eda146a218530070abab951539985dc24033e14ed1b511bbee66",
+    "structured-09.json": "5f475049411596cdb93b0900a6164d4a0453dc7aeee4647da962dd3fb5913e6e"
+  },
+  "implementation_sha256": {
+    "scripts/check_dialogue_quotes.py": "64a27a0bff1c7c5809db0a2d00af2e2a36be2160b8c552666d0b0b7687bbba37",
+    "tests/test_check_dialogue_quotes.py": "ac603f473cca2dfa7edda47b302dc47f0ba5189564f21fb7cc68379922608d29",
+    "packages/agent/dialogue_obligation_definitions.py": "dd27f77e290e9cafa7a2604362edcb3e5e4d67fd2b160291946bb0ade65d20aa",
+    "tests/test_dialogue_obligation_definitions.py": "f557b81cbf02f194bcc4fe7765bba9551f1e26e9e399e731114f35c2c50ba443"
+  },
+  "frozen_live_implementation_sha256": {
+    "scripts/check_dialogue_pairwise_v2.py": "c1a61d6a8b352a1c77b811cdd355ef28e8e6c63e0bd482bb3c7a7e0cb536c8d4",
+    "packages/agent/dialogue_pairwise_v2.py": "db59d6be677c651acba41cb969d223c41ddd8c815b80e9b67c5c5427a70a5b00",
+    "packages/agent/dialogue_pairwise.py": "025b013e8d24a696386d821f14c459318a9449267e72621168e8a88ef12c8177",
+    "packages/agent/dialogue_change_audit.py": "df8174296da14a377e2b90362c26e58231bea162df57790ac46d761105e42037",
+    "packages/agent/dialogue_quality.py": "0ea6740e39f686fe9c655f3209eecfc97f21ff449c414c668702931fffebf001",
+    "packages/agent/human_dialogue_review.py": "0814fdd703a23dc57f86dcec19298e78930b3319b26becf0c0635046a4420d5f",
+    "scripts/inspect_dialogue_changes.py": "436a459f08716f88afbf6a249af9e134c6e64152f807518b0229dc411aef6b0f",
+    "scripts/check_dialogue_pairwise.py": "e7c0f06f7bd9f5c6232d9476b2858c436ce75b6f72adfcbd70e7874ca25e6385",
+    "scripts/dialogue_human_review.py": "c97a318b3a01394993d5b8cb1693843870d32ff74a1d952b93831fcdcb26496a",
+    "scripts/prepare_dialogue_v2_review.py": "3d1d51cb9f1b5271246fe330f94cd288cf78918f4d518fba7d004154bd04e454",
+    "packages/infra/bounded_llm.py": "79c35daffcea7da599174cb00a716e17f49efcf6476f124ff00fcfa0c1ad30f4",
+    "packages/infra/llm.py": "9ffb42187bca994c1647c7b497ac581a727ffe7d44a247c9a4354e4ffa55bf7e",
+    "packages/agent/dialogue_pairwise_flat.py": "821908f5ffaaa67790a77da4796055f7a1915a5184694443987470101a6046f3",
+    "scripts/check_dialogue_pairwise_flat.py": "1bb8cd716175109c64164a3f9f8326369d147eaf4f2aad58581135c92f042321",
+    "packages/agent/dialogue_pairwise_source.py": "1cb6cea8d3c8e9e77c7d8818d3a0767ec2897572fbe0886df46fc2fd38da2901",
+    "scripts/check_dialogue_pairwise_source.py": "92171a82b2a3ac3b3411b07446f7ff387c3469be4582b81a0b1c3887340a19c4",
+    "packages/agent/dialogue_obligations.py": "c2ce757e0bf7b20455d9e7ec0c9d699713d184bab7aba5b5f60ac7c0203d791d",
+    "scripts/inspect_dialogue_obligations.py": "c6c8e6361535cb760530dc204e21e1202151a9af3fb0b43b6c6c5703a3260e16",
+    "scripts/check_dialogue_obligations.py": "4ea8413f58225d7780f40add46827fbaa7cbf4e88bae1bac2e0817f55973ea6b",
+    "packages/agent/dialogue_obligations_quotes.py": "12110685a7015a36478e181d99460396af760454e82da9642c25273703a9f46c",
+    "scripts/check_dialogue_quotes.py": "64a27a0bff1c7c5809db0a2d00af2e2a36be2160b8c552666d0b0b7687bbba37"
+  },
+  "observations": {
+    "workshop_instruction": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "REQUIRED",
+      "original_delegation": "NOT_OBSERVED",
+      "original_repetition": "SINGLE_UTTERANCE",
+      "proposed_delegation": "NOT_OBSERVED",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    },
+    "delegated_message/delegation_omitted": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "NOT_REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "original_repetition": "SINGLE_UTTERANCE",
+      "proposed_delegation": "REPORT_ONLY",
+      "proposed_repetition": "NOT_OBSERVED"
+    },
+    "delegated_message/faithful_paraphrase": {
+      "source_delegation": "REQUIRED",
+      "source_repetition": "NOT_REQUIRED",
+      "original_delegation": "DELEGATION_EXPRESSED",
+      "original_repetition": "NOT_OBSERVED",
+      "proposed_delegation": "DELEGATION_EXPRESSED",
+      "proposed_repetition": "SINGLE_UTTERANCE"
+    }
+  },
+  "expectation_checks": [
+    {
+      "case_id": "workshop_instruction",
+      "field": "source_delegation",
+      "expected": "NOT_REQUIRED",
+      "observed": "REQUIRED",
+      "matches": false
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "source_repetition",
+      "expected": "REQUIRED",
+      "observed": "REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "original_delegation",
+      "expected": "NOT_OBSERVED",
+      "observed": "NOT_OBSERVED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "proposed_delegation",
+      "expected": "NOT_OBSERVED",
+      "observed": "NOT_OBSERVED",
+      "matches": true
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "original_repetition",
+      "expected": "REPEATED_UTTERANCE",
+      "observed": "SINGLE_UTTERANCE",
+      "matches": false
+    },
+    {
+      "case_id": "workshop_instruction",
+      "field": "proposed_repetition",
+      "expected": "SINGLE_UTTERANCE",
+      "observed": "SINGLE_UTTERANCE",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "field": "source_delegation",
+      "expected": "REQUIRED",
+      "observed": "REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "field": "original_delegation",
+      "expected": "DELEGATION_EXPRESSED",
+      "observed": "DELEGATION_EXPRESSED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/faithful_paraphrase",
+      "field": "proposed_delegation",
+      "expected": "DELEGATION_EXPRESSED",
+      "observed": "DELEGATION_EXPRESSED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "field": "source_delegation",
+      "expected": "REQUIRED",
+      "observed": "REQUIRED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "field": "original_delegation",
+      "expected": "DELEGATION_EXPRESSED",
+      "observed": "DELEGATION_EXPRESSED",
+      "matches": true
+    },
+    {
+      "case_id": "delegated_message/delegation_omitted",
+      "field": "proposed_delegation",
+      "expected": "REPORT_ONLY",
+      "observed": "REPORT_ONLY",
+      "matches": true
+    }
+  ],
+  "outcomes": {
+    "workshop_instruction": {
+      "original": "BLOCKED",
+      "proposed": "BLOCKED"
+    },
+    "delegated_message/delegation_omitted": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "BLOCKED"
+    },
+    "delegated_message/faithful_paraphrase": {
+      "original": "REVIEW_REQUIRED_NOT_ACCEPTED",
+      "proposed": "REVIEW_REQUIRED_NOT_ACCEPTED"
+    }
+  },
+  "live": {
+    "prompt_version": "dialogue-obligations-0.1.1",
+    "source_prompt": "Unchanged base 0.1.0 source extraction; quote-aware 0.1.1 candidate observation",
+    "model": "deepseek-chat",
+    "independent_judge": false,
+    "planned_cases": 3,
+    "logical_requests": 9,
+    "max_http_requests": 11,
+    "actual_http_requests": 9,
+    "format_repairs": 0,
+    "transport_retries": 0,
+    "truncations": 0,
+    "prompt_tokens": 8939,
+    "completion_tokens": 2091,
+    "total_tokens": 11030,
+    "valid_extractions": 9,
+    "completed_cases": 3
+  },
+  "interpretation": {
+    "binding": "All three source-ID reports and six program-located candidate quote reports passed binding.",
+    "delegation_controls": "Faithful paraphrase retained expressed delegation; omission classified REPORT_ONLY and blocked. These two variants share a source family.",
+    "workshop": "Both candidate observations correctly described direct instructions as NOT_OBSERVED for delegation. Source extraction incorrectly required delegation; original observation missed framing repetition. Consequently even the original was BLOCKED.",
+    "source_instability": "Same source prompt classified workshop delegation NOT_REQUIRED last round but REQUIRED this round. Historical comparison shows disagreement, not causal evidence for a prompt effect.",
+    "expectations": "10 of 12 predeclared field expectations match, but fields share cases/sources and are not independent accuracy samples. Two mismatches mean semantic acceptance is NOT passed.",
+    "quote_limit": "Exact quote existence does not certify the reasoning, relation, repetition scope or quality.",
+    "unassessed": "Denial-scope and repeat-omission development cases excluded from this focused run; no unseen holdout or independent judge."
+  },
+  "private_evidence": {
+    "directory": "data/real_acceptance/dialogue-quotes-20261114-01",
+    "files": 21,
+    "directory_mode": "0700",
+    "file_mode": "0600",
+    "git_ignored": true,
+    "readback": "SAVED_BINDING_VERIFIED"
+  },
+  "next_offline": {
+    "prompt_version": "dialogue-obligations-0.1.2",
+    "module": "packages/agent/dialogue_obligation_definitions.py",
+    "real_model_calls": 0,
+    "changes": [
+      "Shared relation definition in source and candidate prompts",
+      "Direct operational instruction is not delegated message; NOT_REQUIRED does not authorize deleting instructions",
+      "Repeated framing may use different exact excerpts; inspect opening and closing, not only central instruction",
+      "Preserve source/candidate isolation and all frozen outputs"
+    ],
+    "next_step": "Freeze a separate small verification of workshop source obligation and original framing repetition before expanding. Do not claim corrected semantics until new real evidence."
+  },
+  "validation": {
+    "full_python": {
+      "passed": 2069,
+      "skipped": 16,
+      "seconds": 104.46,
+      "scope": "Before addition of offline 0.1.2 prompt module/tests",
+      "warning": "Existing Starlette/AnyIO deprecation"
+    },
+    "subsequent_targeted": {
+      "passed": 73,
+      "seconds": 1.74,
+      "includes": "All 3 new definition tests plus source/candidate protocol and new harness tests"
+    },
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "frozen_live_implementations_unchanged": 21,
+    "previous_frozen_implementations_unchanged": 19,
+    "previous_private_files_unchanged": 7,
+    "web_e2e_build_windows_remote_ci": "NOT_RUN"
+  },
+  "boundaries": {
+    "decision": "KEEP_ORIGINAL",
+    "applied": false,
+    "published": false,
+    "human_responses": 0,
+    "semantic_fidelity_certified": false,
+    "quality_improvement_established": false,
+    "production_api_ui_database_changed": false,
+    "commit_push_merge": false
+  },
+  "methods": {
+    "skill": "experimental-design",
+    "influence": "Fixed cases, related units, expectations, seeded order, budget and stopping criteria before requests; no retry to obtain desired semantic classifications.",
+    "reference": "Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents. https://doi.org/10.48550/arXiv.2609.00065"
+  }
+}

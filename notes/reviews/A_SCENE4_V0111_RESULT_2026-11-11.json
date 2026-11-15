@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-11",
+  "status": "PASSED_FIXED_SCENE_ENGINEERING_REVIEW_NOT_HUMAN_SIGNOFF",
+  "plan": "notes/reviews/A_SCENE4_V0111_PLAN_2026-11-11.json",
+  "acceptance_plan": "notes/reviews/A_RECIPIENT_CUE_ACCEPTANCE_PLAN_2026-11-11.json",
+  "evidence_directory": "data/real_acceptance/scene4-v0111-validation-20261111-01",
+  "scope": "已接受结构的第四场限定回归；不是重新分析、完整章节、独立小说盲测或人工签收。",
+  "execution": {
+    "prompt_version": "screenplay_generate@v0.1.11",
+    "http_requests": 1,
+    "max_http_requests": 2,
+    "provider_reported_total_tokens": 13630,
+    "structure_repair_requests": 0,
+    "quote_repair_requests": 0,
+    "transport_retries": 0,
+    "truncated_calls": 0,
+    "published": false
+  },
+  "checks": {
+    "normalization_derive_verify": {
+      "scene_id": "scene:real-borrowed-light:0004",
+      "raw_sha256": "fc59548c582724539bd04dce525d1446aaf332c6ad8571ae1202f5bf1eec7c94",
+      "normalizer_sha256": "636a346577a461403b6bbf9cf45226bbbf48f46fd2fac7d0cc780d7f5f89aa60",
+      "model_calls": 0,
+      "published": false,
+      "complete_chapter_candidate": null,
+      "status": "LOCAL_VERIFY_PASSED",
+      "validation": {
+        "issues": [
+          {
+            "issue_code": "SOURCE_ORDER_PARTIAL",
+            "severity": "WARNING",
+            "message": "Some narrative text could not be uniquely aligned; its order is unchecked.",
+            "affected_ids": [
+              "block:screenplay-scene:real-borrowed-light:0004:0005",
+              "block:screenplay-scene:real-borrowed-light:0004:0008",
+              "block:screenplay-scene:real-borrowed-light:0004:0014",
+              "block:screenplay-scene:real-borrowed-light:0004:0016",
+              "block:screenplay-scene:real-borrowed-light:0004:0020",
+              "block:screenplay-scene:real-borrowed-light:0004:0023",
+              "block:screenplay-scene:real-borrowed-light:0004:0025"
+            ],
+            "repairable": false
+          },
+          {
+            "issue_code": "SOURCE_ORDER_SCOPE_LIMITED",
+            "severity": "INFO",
+            "message": "Compared 86 exact source anchors for disjoint inversions only; headings/parentheticals/transitions, overlapping excerpts and semantic/causal fidelity are not certified. A passed report is not full narrative approval.",
+            "affected_ids": [
+              "screenplay-scene:real-borrowed-light:0004"
+            ],
+            "repairable": false
+          }
+        ],
+        "passed": true,
+        "schema_version": "0.1"
+      }
+    },
+    "heading": "场景 - 放映间 - 夜",
+    "recipient_cues": "PASS：5个原文精确提示，各为紧邻对应DIALOGUE之前的同源ACTION，未自动插回或改写。",
+    "dialogue_text_speaker_source_order": {
+      "status": "PASS",
+      "count": 5,
+      "method": "冻结原文oracle全量提取后限定当前场景，逐项比较文本、canonical说话人、源段和顺序"
+    },
+    "body": {
+      "body_paragraphs": 22,
+      "exact_paragraphs": 22,
+      "body_blocks": 27,
+      "heading_blocks": 1,
+      "changed_paragraphs": [],
+      "unexpected_blocks": 0,
+      "source_order": "PASS",
+      "method": "仅去除原对白外层引号后，按源段拼接ACTION/DIALOGUE与原文逐字比较，源段坐标非递减。"
+    },
+    "semantic": "Agent阅读确认：时间差异仍待核对、停车票不是交接证明、抽屉细绳先处理后关闭、遮挡标签不猜字、有限签字、铁盒未开且没有放映、原有上下楼动作顺序保持。",
+    "retained_issues": {
+      "SOURCE_ORDER_PARTIAL": 1,
+      "SOURCE_ORDER_SCOPE_LIMITED": 1
+    },
+    "human_signoff": false
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "1c8680b4fd48213c162028c389ed559132ccc0e510e518bd157af5a95bbf6f98",
+    "capture.json": "e0059f3fc68039d72b658800c37e0f94b16c730b90972622940887365b653054",
+    "inputs.json": "649a409fbe5b25eb0f673309bbfc4be3b682c5adddafd36fcdb616682fb92753",
+    "plan.json": "59103a1df7805fa804d6e2eee3f6552fb5e8185a257b9b8f8cedcd004708fdfa",
+    "structured-diagnose-001.json": "fc59548c582724539bd04dce525d1446aaf332c6ad8571ae1202f5bf1eec7c94"
+  },
+  "decision": "单场门槛通过，允许按已冻结总计划启动一次全6场新生成；不复用本响应、不重置预算、不自动发布。"
+}

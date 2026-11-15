@@ -75,7 +75,7 @@ it('shows separately bound reports with FAIL ahead of high scores, never an appl
   expect(screen.getAllByRole('button')).toHaveLength(1)
 })
 
-it.each(['revision', 'proposal_hash', 'reuse_original', 'swap', 'quote', 'rubric', 'mixed_prompt', 'scope', 'protocol', 'independence', 'hidden', 'missing'])('rejects paired report %s', field => {
+it.each(['revision', 'proposal_hash', 'reuse_original', 'swap', 'quote', 'rubric', 'mixed_prompt', 'mixed_rubric', 'scope', 'protocol', 'independence', 'hidden', 'missing'])('rejects paired report %s', field => {
   const value = assessed(), pair = value.assessment!
   if (field === 'revision') pair.binding.revision++
   if (field === 'proposal_hash') pair.proposal_sha256 = '0'.repeat(64)
@@ -84,6 +84,10 @@ it.each(['revision', 'proposal_hash', 'reuse_original', 'swap', 'quote', 'rubric
   if (field === 'quote') pair.proposed_report.assessment.dimensions.naturalness.evidence[0].quote = '无关引用'
   if (field === 'rubric') pair.proposed_report.rubric_sha256 = '0'.repeat(64)
   if (field === 'mixed_prompt') pair.proposed_report.prompt_version = 'dialogue-quality-0.1.3'
+  if (field === 'mixed_rubric') {
+    pair.original_report.prompt_version = pair.proposed_report.prompt_version = 'dialogue-quality-0.2.0'
+    pair.proposed_report.rubric_version = 'dialogue-quality-0.2'
+  }
   if (field === 'scope') pair.proposed_report.evaluation_scope = 'EXCERPT'
   if (field === 'protocol') Object.assign(pair, { protocol: 'BLINDED' })
   if (field === 'independence') Object.assign(pair, { evaluator_independence: 'INDEPENDENT' })
@@ -92,9 +96,10 @@ it.each(['revision', 'proposal_hash', 'reuse_original', 'swap', 'quote', 'rubric
   expect(() => validateChapterProposal(value, state, connection)).toThrow('未展示')
 })
 
-it.each(['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3'])('shows actual edits beside inaccurate %s opinions without hiding either', async version => {
+it.each(['dialogue-quality-0.1.2', 'dialogue-quality-0.1.3', 'dialogue-quality-0.2.0'])('shows actual edits beside inaccurate %s opinions without hiding either', async version => {
   const value = assessed(), pair = value.assessment!
   pair.original_report.prompt_version = pair.proposed_report.prompt_version = version
+  if (version === 'dialogue-quality-0.2.0') pair.original_report.rubric_version = pair.proposed_report.rubric_version = 'dialogue-quality-0.2'
   pair.proposed_report.assessment.constraints['遵守用户确认的改编规则'].reason = '待评台词未发生改写。'
   const before = JSON.stringify(value)
   vi.mocked(readChapterProposal).mockResolvedValue(value)

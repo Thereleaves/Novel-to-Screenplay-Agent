@@ -89,6 +89,7 @@ def _inputs() -> tuple[AgentState, StoryStructure, list[SourceSpan]]:
         source_span_ids=[SPAN_ID],
         cast_ids=[CHAR_ID],
         summary="One scene",
+        location="ROOM", time_of_day="DAY",
         confidence=0.9,
     )
     structure = StoryStructure(
@@ -174,7 +175,7 @@ def test_one_scene_success_uses_exactly_one_quality_call() -> None:
     assert call.stage == "ADAPT_SCENE"
     assert call.response_model is RawScreenplayScene
     assert call.model_tier == "quality"
-    assert call.prompt_version == "screenplay_generate@v0.1.7"
+    assert call.prompt_version == "screenplay_generate@v0.1.11"
     assert [message["role"] for message in call.messages] == ["system", "user"]
     assert state.model_dump(mode="json") == before_state
     assert structure.model_dump(mode="json") == before_structure
@@ -237,6 +238,42 @@ def test_non_raw_provider_model_fails_strict_response_validation() -> None:
         _run(provider, state, structure, spans)
     assert excinfo.value.code == "VS1B_RAW_VALIDATION_FAILED"
     assert len(provider.calls) == 1
+
+
+@pytest.mark.parametrize("block_index", [0, 1])
+def test_missing_block_evidence_has_safe_diagnostic_and_never_calls_repair(block_index):
+    state, structure, spans = _inputs()
+    raw = _raw()
+    raw.blocks[block_index].source_span_ids = []
+    provider = RecordingFakeProvider(raw)
+    with pytest.raises(VS1BExecutionError) as failure:
+        _run(provider, state, structure, spans)
+    assert failure.value.code == "VS1B_BLOCK_EVIDENCE_REQUIRED"
+    assert failure.value.block_ordinal == block_index + 1
+    assert len(provider.calls) == 1 and "private" not in str(failure.value)
+
+
+@pytest.mark.parametrize("time", ["DAY", "UNKNOWN"])
+def test_continuation_title_can_format_accepted_metadata_with_justified_addition(time):
+    from packages.domain import TimeOfDay
+    state, structure, spans = _inputs()
+    structure.scenes[0].time_of_day = TimeOfDay(time)
+    raw = _raw()
+    heading = raw.blocks[0]
+    heading.text = f"内景 - ROOM - {time}"
+    heading.source_span_ids = []
+    heading.transformation_type = "ADDITION"
+    heading.rationale = "仅格式化已确认场景元数据，当前分段无直接标题依据，不新增地点或时间事实"
+    provider = RecordingFakeProvider(raw)
+    result = _run(provider, state, structure, spans)
+    assert result.task_status == "SUCCEEDED" and len(provider.calls) == 1
+    assert result.screenplay_scene.blocks[0].source_span_ids == []
+    assert result.screenplay_scene.blocks[0].transformation_type.value == "ADDITION"
+    assert spans[0].normalized_text == "private source"
+    heading.text = "内景 - ROOM - NIGHT"
+    with pytest.raises(VS1BExecutionError) as failure:
+        _run(RecordingFakeProvider(raw), state, structure, spans)
+    assert failure.value.code == "VS1B_SCENE_HEADING_TIME_MISMATCH"
 
 
 def test_invalid_context_fails_before_provider() -> None:

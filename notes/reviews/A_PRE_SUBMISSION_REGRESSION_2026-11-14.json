@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-14",
+  "status": "LOCAL_FUNCTIONAL_REGRESSION_PASS_WITH_RECORDED_DEPENDENCY_RISKS",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "environment": {"python": "3.13.5", "node": "25.9.0", "ci_node": "24"},
+  "results": {
+    "pytest": {"passed": 2153, "skipped": 16, "warnings": 1, "seconds": 112.60},
+    "vitest": {"passed": 478, "files": 37},
+    "chapter_browser": {"passed": 7, "seconds": 44.0},
+    "decision_browser": {"passed": 1, "seconds": 9.9},
+    "regular_browser": {"passed": 11, "seconds": 33.7, "CI_environment_flag": true},
+    "ruff": "PASS", "eslint": "PASS", "production_build": "PASS",
+    "compileall": "PASS", "pip_check": "PASS", "openapi_regeneration": "NO_DIFF",
+    "diff_check": "PASS",
+    "npm_audit_high_threshold": {"exit_code": 0, "moderate": 8, "high": 0, "critical": 0}
+  },
+  "change_this_round": [
+    "Expose existing isolated decision browser test as npm run e2e:decision",
+    "Add separate CI decision test step after chapter browser tests",
+    "Document actual acceptance results and remaining risks"
+  ],
+  "remaining_risks": [
+    "Moderate advisories on Vitest/mocker and minimatch development dependency chains; no force fix or dependency downgrade performed",
+    "Existing AnyIO deprecation, jsdom computed-style, Ant Design usage, docx buffer externalization and bundle-size warnings",
+    "No remote CI run or Windows/Word verification this round",
+    "Historical FAIL_HEADING_SETTING retained; diagnostic does not certify whole-scene quality",
+    "Many untracked implementation/test/report files must be included deliberately in a future commit; private databases/evidence stay ignored"
+  ],
+  "real_model_calls": 0,
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

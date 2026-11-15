@@ -75,3 +75,85 @@ it.each([undefined, 'c'])('builds real Word OOXML for scope %s with complete tex
   expect(text).toContain('原文 SHA256：' + 'a'.repeat(64))
   expect(text).toContain('不是正式发布产物')
 })
+
+function replayState(): ChapterState {
+  const value = state()
+  value.revision = 1; value.snapshot.status = 'OFFLINE_REPLAY'
+  value.replay_source = { kind: 'OFFLINE_REAL_RESPONSE_REPLAY', read_only: true, model_calls: 0,
+    checkpoint_persisted: false, human_signoff: false, original_online_outcome: 'FAILED', original_run_id: 'old-run',
+    report_sha256: 'b'.repeat(64), result_sha256: 'c'.repeat(64), inputs_sha256: 'd'.repeat(64), response_count: 1 }
+  return value
+}
+
+it('retains replay provenance in both reading scopes and JSON without inventing a checkpoint', () => {
+  const value = replayState()
+  for (const role of [undefined, 'c']) {
+    const text = candidateParagraphs(value, role).map(p => p.text).join('\n')
+    expect(text).toContain('真实模型响应的离线重放')
+    expect(text).toContain('原结果：FAILED（失败记录未改写）')
+    expect(text).toContain('非数据库检查点')
+    expect(text).toContain(value.replay_source!.result_sha256)
+  }
+  const json = JSON.parse(candidateJson(value))
+  expect(json.kind).toBe('OFFLINE_REPLAY_CANDIDATE_READING_COPY')
+  expect(json.checkpoint_revision).toBeUndefined()
+  expect(json.reading_view_version).toBe(1)
+  expect(json.replay_source).toEqual(value.replay_source)
+})
+
+it.each(['missing', 'hash', 'count', 'status', 'run', 'checkpoint'])('rejects broken replay provenance: %s', damage => {
+  const value = replayState()
+  if (damage === 'missing') delete value.replay_source
+  if (damage === 'hash') value.replay_source!.result_sha256 = 'invalid'
+  if (damage === 'count') value.replay_source!.response_count = 2
+  if (damage === 'status') value.snapshot.status = 'COMPLETE_ANALYSIS'
+  if (damage === 'run') value.replay_source!.original_run_id = value.snapshot.run_id
+  if (damage === 'checkpoint') value.revision = 2
+  expect(() => candidateJson(value)).toThrow()
+})
+
+function generatedState(): ChapterState {
+  const value = state()
+  value.revision = 1; value.snapshot.status = 'SAVED_GENERATION'
+  value.generation_source = { kind: 'ONLINE_GENERATION_FILE', read_only: true, model_calls: 0,
+    checkpoint_persisted: false, human_signoff: false, generation_outcome: 'READY_CANDIDATE',
+    generation_run_id: 'r', parent_run_id: 'old-run', original_http_requests: 1,
+    report_sha256: 'b'.repeat(64), result_sha256: 'c'.repeat(64), inputs_sha256: 'd'.repeat(64), response_count: 1 }
+  return value
+}
+
+it('retains online file provenance without claiming replay, checkpoint or human approval', () => {
+  const value = generatedState(), before = JSON.stringify(value)
+  for (const role of [undefined, 'c']) {
+    const text = candidateParagraphs(value, role).map(p => p.text).join('\n')
+    expect(text).toContain('真实在线生成的保存文件')
+    expect(text).toContain('没有新建数据库检查点')
+    expect(text).toContain('未获真人内容签收')
+    expect(text).toContain('原在线HTTP请求：1；本次读取模型调用：0')
+    expect(text).toContain(value.generation_source!.result_sha256)
+    expect(text).not.toContain('原结果：FAILED')
+    expect(text).toContain('SOURCE_ORDER_PARTIAL')
+  }
+  const json = JSON.parse(candidateJson(value))
+  expect(json.kind).toBe('ONLINE_GENERATION_FILE_READING_COPY')
+  expect(json.checkpoint_revision).toBeUndefined()
+  expect(json.replay_source).toBeUndefined()
+  expect(json.reading_view_version).toBe(1)
+  expect(json.generation_source).toEqual(value.generation_source)
+  expect(JSON.stringify(value)).toBe(before)
+})
+
+it.each(['missing', 'hash', 'count', 'status', 'run', 'parent', 'checkpoint', 'mixed', 'requests', 'writes'])('rejects broken generation provenance: %s', damage => {
+  const value = generatedState()
+  if (damage === 'missing') delete value.generation_source
+  if (damage === 'hash') value.generation_source!.inputs_sha256 = 'invalid'
+  if (damage === 'count') value.generation_source!.response_count = 2
+  if (damage === 'status') value.snapshot.status = 'OFFLINE_REPLAY'
+  if (damage === 'run') value.generation_source!.generation_run_id = 'other'
+  if (damage === 'parent') value.generation_source!.parent_run_id = value.snapshot.run_id
+  if (damage === 'checkpoint') value.revision = 8
+  if (damage === 'mixed') value.replay_source = replayState().replay_source
+  if (damage === 'requests') value.generation_source!.original_http_requests = 0
+  if (damage === 'writes') value.proposal_decisions_enabled = true
+  expect(() => candidateJson(value)).toThrow()
+})

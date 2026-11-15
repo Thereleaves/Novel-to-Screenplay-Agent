@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-07",
+  "owner": "A",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "baseline": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "status": "OFFLINE_GUARDS_AND_REGRESSIONS_PASS_NOT_REAL_CONTENT_SIGNOFF",
+  "prior_failed_evidence": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_RESULT_2026-11-07.json",
+  "real_model_calls_this_turn": 0,
+  "contracts": {
+    "content": "screenplay-content-v1",
+    "generation_prompt": "screenplay_generate@v0.1.8",
+    "private_scene_resume_key": "chapter-scene-resume-v2",
+    "canonical_schema_changed": false
+  },
+  "changes": [
+    "Validate all generated block texts before any QUOTE repair: reject newly introduced replacement characters, lone surrogates, XML-invalid C0 controls, U+FFFE and U+FFFF. Allow TAB/LF/CR and ordinary Unicode.",
+    "A source U+FFFD is allowed only in a complete exact cited QUOTE; unrelated occurrences and paraphrases cannot license corrupted generated text. No guessed replacement Chinese text.",
+    "Require only the first block to be a scene heading and bind its parsed location/time to accepted Scene metadata. Empty location remains unknown. UNKNOWN/null time must not become night/day; known time cannot become unknown either.",
+    "Preserve bounded existing QUOTE repair, but new content errors fail with safe constant codes, without an extra repair call or raw source/provider text in public errors.",
+    "Narrowly remove a proven outer opening quote from a separate ACTION cue immediately before its exact DIALOGUE: same single source, exact cue_before, matching speaker/text, complete quoted line uniquely at source start. Preserve nested or ambiguous cues and dialogue text.",
+    "Version the prompt and its synchronized specification; bind scene-cache reuse to the new content contract. Recheck all reused scenes before further calls. Historical complete artifacts are readable without rewriting or retroactive approval.",
+    "Update mock headings to accepted fixture metadata rather than unrelated hardcoded ROOM/day values. Existing QUOTE-failure assertions remain, using a well-formed but non-source heading to test that specific guard."
+  ],
+  "new_tests": {
+    "dedicated_content_cases": 68,
+    "production_http_no_publication_cases": 3,
+    "total": 71,
+    "coverage": [
+      "All five block types, invalid character classes, literal source exception and source-isolation negatives",
+      "Known/unknown time, supported Chinese/English labels, dashed locations, malformed or extra headings, wrong locations",
+      "Five quote-pair styles, nested dialogue, ambiguous cues, exact source proof, input immutability and idempotence",
+      "Content failure wins over a separate QUOTE error and makes exactly one provider call",
+      "Real HTTP/background runner/SQLite: failed result exposes no screenplay, rolebooks or validation; no such artifacts persisted",
+      "Two-scene failure preserves only a valid private prefix; retry requires explicit consent and generates only the remainder",
+      "Tampered cached text/time, even with recomputed checksum, is rejected before another model call",
+      "Content contract changes invalidate reuse rather than silently trusting an older prefix"
+    ]
+  },
+  "frozen_output_read_only_replay": {
+    "directory": "data/real_acceptance/segmented-long-chapter-20261107-01",
+    "method": "Open ChapterCheckpointStore(read_only=True); reconstruct RawScreenplayScene from each saved canonical scene and accepted structure/source; apply the current normalizer in memory. Compare six original evidence hashes and the frozen plan before and after. No model, checkpoint save, receipt edit or export regeneration.",
+    "revision": 10,
+    "historical_runtime_outcome_unchanged": "READY_CANDIDATE",
+    "historical_content_review_unchanged": "FAILED",
+    "scene_results": [
+      {"scene": 1, "result": "REJECTED", "code": "VS1B_GENERATED_REPLACEMENT_CHARACTER"},
+      {"scene": 2, "result": "NORMALIZED", "text_changes": 0},
+      {"scene": 3, "result": "REJECTED", "code": "VS1B_SCENE_HEADING_TIME_MISMATCH"},
+      {"scene": 4, "result": "NORMALIZED_IN_MEMORY_ONLY", "text_changes": 2, "changes": [
+        {"block_suffix": "0003", "before": "林澈对苏晚说：“", "after": "林澈对苏晚说："},
+        {"block_suffix": "0005", "before": "苏晚回答：“", "after": "苏晚回答："}
+      ]},
+      {"scene": 5, "result": "NORMALIZED", "text_changes": 0},
+      {"scene": 6, "result": "NORMALIZED", "text_changes": 0},
+      {"scene": 7, "result": "NORMALIZED", "text_changes": 0}
+    ],
+    "all_seven_frozen_hashes_unchanged": true,
+    "historical_candidate_or_word_files_repaired": false,
+    "normalization_pass_is_semantic_signoff": false
+  },
+  "verification": {
+    "python_full": {"passed": 1446, "skipped": 16, "total": 1462},
+    "python_command": "python -m pytest -q -o addopts=''",
+    "frontend_unit": {"passed": 395, "files": 31},
+    "normal_mock_browser": {"passed": 11, "workers": 2},
+    "chapter_http_sqlite_fake_model_browser": {"passed": 6},
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "typescript_and_default_build": "PASS",
+    "known_warnings": [
+      "Starlette AnyIO BlockingPortal alias deprecation",
+      "jsdom getComputedStyle pseudo-element diagnostic",
+      "AntD Spin/static message context warnings",
+      "Node localstorage-file/color environment warnings",
+      "Vite docx buffer externalization and large chunk advisory"
+    ],
+    "remote_ci": "NOT_CHECKED",
+    "windows_word_layout": "NOT_TESTED"
+  },
+  "limitations": [
+    "No new real-model generation under prompt v0.1.8. These results prove rejection/normalization behavior, not better model success rate or whole-story quality.",
+    "Accepted metadata itself may be incomplete or wrong. UNKNOWN is preserved, not inferred from adjacent same-location scenes. Explicit continuation metadata review remains next work.",
+    "The Scene schema has no canonical interior/exterior field; heading prefix semantics are not certified.",
+    "Ambiguous cue delimiters are intentionally retained for review. No global quote stripping.",
+    "Existing source-order warnings and limited-scope reports are unchanged. Full narrative, causal fidelity and dialogue-quality calibration remain outside these deterministic guards.",
+    "Older saved complete outputs remain historical readbacks, not newly approved artifacts. The stopped acceptance run must not be overwritten or resumed with a changed implementation."
+  ],
+  "git_actions": {"committed": false, "pushed": false, "merged": false},
+  "next": "Add explicit continuation metadata review and complete dialogue-quality human calibration. Any further real acceptance uses a separate newly frozen bounded plan/directory and preserves the stopped experiment."
+}

@@ -8,7 +8,13 @@ import pytest
 
 from apps.api.chapter_experiment import create_chapter_experiment_app
 from packages.agent.chapter_quality import candidate_quality_inputs, read_candidate_quality
-from packages.agent.dialogue_quality import assess_dialogue, serialized
+from packages.agent.dialogue_quality import (
+    PROMPT_VERSION,
+    RawQualityAssessment,
+    assess_dialogue,
+    build_quality_report,
+    serialized,
+)
 from packages.infra.llm import MockProvider
 from tests.agent.test_chapter_generation_storage import setup
 from tests.agent.test_multi_scene_execution import Provider
@@ -131,3 +137,35 @@ async def test_http_auth_isolation_and_no_provider_calls(saved):
         stale = await client.get(url, params={"source_sha256": "0" * 64}, headers={"X-Chapter-Token": token})
         assert stale.status_code == 409
     assert store.path.read_bytes() == before and len(provider.calls) == calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mutation", [None, "mixed", "unknown", "hash", "legacy_prompt", "placeholder"])
+async def test_http_versioned_rubric_readback_and_rejection(saved, mutation):
+    store, session, _, _, bundle, provider = saved
+    rubric = json.loads((Path(__file__).resolve().parents[1]
+                        / "notes/fixtures/dialogue_quality_rubric_v0.2.json").read_text())
+    requests = candidate_quality_inputs(session)[1]
+    bundle["reports"] = [build_quality_report(RawQualityAssessment.model_validate(report["assessment"]),
+                         request, rubric=rubric, prompt_version=PROMPT_VERSION).model_dump()
+                         for report, request in zip(bundle["reports"], requests, strict=True)]
+    report = bundle["reports"][0]
+    if mutation == "mixed": bundle["reports"][-1]["rubric_version"] = "dialogue-quality-0.1"
+    if mutation == "unknown": report["rubric_version"] = "untrusted"
+    if mutation == "hash": report["rubric_sha256"] = "0" * 64
+    if mutation == "legacy_prompt": report["prompt_version"] = "dialogue-quality-0.1.3"
+    if mutation == "placeholder": report["assessment"]["dimensions"]["naturalness"]["reason"] = "无"
+    token = "test-only-quality-v2-access-token-32-characters"
+    app = create_chapter_experiment_app(enabled=True, store=store, provider=provider,
+                                       access_token=token, quality_bundle=bundle)
+    before, frozen, calls = store.path.read_bytes(), deepcopy(bundle), len(provider.calls)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/experimental/chapters/book/run:book/quality",
+            params={"source_sha256": bundle["source_sha256"]}, headers={"X-Chapter-Token": token})
+    assert response.status_code == (422 if mutation else 200)
+    if mutation:
+        assert response.json() == {"detail": "INVALID_EXPERIMENT_STATE"}
+    else:
+        assert response.json()["reports"] == frozen["reports"]
+        assert response.json()["model_calls"] == 0
+    assert store.path.read_bytes() == before and bundle == frozen and len(provider.calls) == calls

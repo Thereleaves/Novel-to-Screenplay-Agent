@@ -12,7 +12,7 @@ import json
 
 from packages.agent.vs1a import VS1AExecutionError
 from packages.domain import ReassignSpeakerCorrectionRule
-from packages.infra.llm import LLMProvider
+from packages.infra.llm import LLMProvider, scene_resume_profile
 from packages.storage.chapter_checkpoints import ChapterCheckpointStore
 
 
@@ -27,6 +27,7 @@ class ChapterRuntime:
             "analyze": {"retry"}, "continue": {"retry"},
             "review_structure": {"review_id", "alias", "target_character_id"},
             "review_dialogue": {"review_id", "decision_id", "expected_speaker_id", "correction"},
+            "review_scene_metadata": {"decision"},
             "accept": {"decisions"},
             "generate": {"target_format", "retry"},
         }
@@ -66,8 +67,32 @@ class ChapterRuntime:
                 if args.get("correction") is not None:
                     args["correction"] = ReassignSpeakerCorrectionRule.model_validate(args["correction"])
                 session.review_dialogue(expected_fingerprint=expected, **args)
+            elif action == "review_scene_metadata":
+                session.review_scene_metadata(expected_fingerprint=expected, **args)
             elif action == "generate":
-                result = await session.generate_candidate(provider, expected_fingerprint=expected, **args)
+                # Opaque adapters get a per-attempt key: never reuse across unknown
+                # model configurations. Explicit profiles contain no credentials.
+                profile = scene_resume_profile(provider)
+                key = session.generation_key(args["target_format"], profile or {"unidentified_attempt": token})
+                claim = {"project_id": project_id, "run_id": run_id, "source_sha256": source_sha256,
+                         "expected_revision": revision, "request_id": request_id, "token": token}
+                cached = self.store.scene_candidates(generation_key=key, **claim)
+                position = len(cached)
+
+                async def save_scene(candidate):
+                    nonlocal position
+                    if scene_resume_profile(provider) != profile:
+                        raise ValueError("GENERATION_PROFILE_CHANGED")
+                    self.store.save_scene(candidate, generation_key=key, position=position, **claim)
+                    position += 1
+
+                async def fence(_scene_id):
+                    if scene_resume_profile(provider) != profile:
+                        raise ValueError("GENERATION_PROFILE_CHANGED")
+                    self.store.fence_execution(**claim)
+
+                result = await session.generate_candidate(provider, expected_fingerprint=expected,
+                    generation_key=key, resume_candidates=cached, save_scene=save_scene, before_scene=fence, **args)
                 if result.outcome != "READY_CANDIDATE":
                     status = "FAILED"
             else:

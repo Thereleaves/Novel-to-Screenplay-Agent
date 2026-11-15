@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-11",
+  "owner": "A",
+  "status": "FROZEN_BEFORE_REAL_MODEL_CALLS",
+  "request": "完善评分标准和提示词，再补真实样例验证",
+  "baseline": {
+    "human_receipts_received": 3,
+    "user_requested_reviewer_2_not_used_for_primary_interpretation": true,
+    "original_receipts_preserved": true,
+    "reviewer_1_3_saved_candidate_preference": ["proposed", "TIE"],
+    "not_a_completed_three_person_calibration": true
+  },
+  "versions": {"rubric": "dialogue-quality-0.2", "judge_prompt": "dialogue-quality-0.2.0", "proposal_prompt": "dialogue-wording-proposal-0.2"},
+  "design": {
+    "question": "新量表能否在固定风险对照中识别约束问题，以及真实生成的新措辞候选有哪些逐项变化和仍需人工判断的问题？",
+    "purpose": "工程与内容诊断，非总体优化效果或人工审美认证；不做旧新提示词效果因果比较。",
+    "new_cases": ["workshop_instruction", "quoted_reminder", "rain_retry"],
+    "source": "三段自编短场景，含有意设置的套话。模型真实生成候选；不是外部小说、生产数据库产物或代表性文学抽样。",
+    "historical_anchor": "已保存 medium 标点/的字改稿，使用新版本重新评分；独立列出，不算新增场景。",
+    "controls": ["knowledge_changed", "reported_speech_changed", "meaningful_repeat_changed"],
+    "control_labels_hidden": true,
+    "seed": 20261111,
+    "order": "控制样例先执行；场景顺序固定种子打乱，四组成对评分顺序原稿先/改稿先各两组；评分请求不携带前一评分或来源标签。",
+    "judge_independence": "未建立，生成和评分使用同一配置模型。",
+    "human_ratings_in_this_run": 0,
+    "analysis": "仅逐场记录原句/改句、分项分数差异、约束、理由和未受影响维度变化；null不填补，无加权总分或显著性检验。"
+  },
+  "budget": {"logical_calls_max": 14, "http_requests_max_including_repair": 18, "per_request_input_chars_max": 40000, "per_request_output_tokens_max": 4096, "transport_retries": 0},
+  "stopping_rules": [
+    "任一控制样例预期约束未命中或对明示缺依据维度给数字分，立即停止后续调用。",
+    "输出格式/绑定/机械保护不合格、提供商异常或预算耗尽即停止，不换目录刷同一轮。",
+    "每个新场景仅提案一次，NO_CHANGE如实保留且不继续评分，不尝试反复改写直到升分。",
+    "候选硬约束失败不采用；保留原意见继续其余预定独立场景，不挑选或删除低分。",
+    "即使控制命中、评分提高，也不自动应用或发布候选。"
+  ],
+  "output": "data/real_acceptance/dialogue-quality-v2-20261111-01",
+  "legacy_policy": "不修改v0.1量表、旧数据库、提案、评分或回执；v0.1.2/0.1.3历史报告继续按原版本重建校验。",
+  "limitations": ["固定小样本和合成风险对照，不认证完整语义", "同模型自评可能偏好自身输出", "未完成新版本人工独立评审", "不涉及前次长章生成失败复验"],
+  "skills": ["experimental-design", "statistical-analysis"],
+  "method_reference": "README已列Scientific Agent Skills；用于预先固定顺序、预算、停止条件及避免伪重复，不是量表有效性证据。"
+}

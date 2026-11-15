@@ -56,7 +56,10 @@ async def execute(args):
     store = ChapterCheckpointStore(args.database, read_only=True)
     kwargs = {key: getattr(args, key) for key in ("project_id", "run_id", "source_sha256", "scene_id")}
     session, binding, request = prepare(store, **kwargs)
-    rubric = json.loads((ROOT / "notes/fixtures/dialogue_quality_rubric_v0.1.json").read_text(encoding="utf-8"))
+    version = getattr(args, "rubric_version", "0.1")
+    if version not in {"0.1", "0.2"}:
+        raise ValueError("UNSUPPORTED_RUBRIC_VERSION")
+    rubric = json.loads((ROOT / f"notes/fixtures/dialogue_quality_rubric_v{version}.json").read_text(encoding="utf-8"))
     if not args.execute:
         return {"status": "DRY_RUN", "binding": binding, "scene_id": request.scene_id,
                 "lines": len(request.lines), "input_chars": len(serialized(request.model_dump())),
@@ -100,6 +103,7 @@ async def execute(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--rubric-version", choices=["0.1", "0.2"], default="0.1")
     parser.add_argument("--database", type=Path, required=True)
     for name in ("project-id", "run-id", "source-sha256", "scene-id"):
         parser.add_argument("--" + name, required=True)

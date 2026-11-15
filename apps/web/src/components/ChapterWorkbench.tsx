@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ChapterCandidateView from './ChapterCandidateView'
 import ChapterQualityView from './ChapterQualityView'
 import ChapterProposalView from './ChapterProposalView'
+import ChapterSceneMetadataReview from './ChapterSceneMetadataReview'
 import { readChapterDiagnostic, readChapterState, sendChapterCommand,
   type ChapterAction, type ChapterConnection, type ChapterState } from '@/services/chapterExperimentService'
 
@@ -68,6 +69,8 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
   }
 
   const snapshot = view?.snapshot
+  const units = snapshot?.analysis_units
+  const currentUnit = units?.current_unit_index != null ? units.units[units.current_unit_index] : null
   const candidate = snapshot?.candidate
   const story = candidate?.story_structure
   const core = candidate?.structure_core
@@ -81,18 +84,31 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
 
   return <section aria-label="章节操作工作台">
     <h2>分析与复核（实验）</h2>
-    <p>读取操作状态后才可推进。模型分析可能计费；每次仅执行一章或当前归属阶段，不自动连续生成。</p>
+    <p>读取操作状态后才可推进。模型分析可能计费；每次仅执行一章/一个处理单元或当前归属阶段，不自动连续生成。</p>
     <button disabled={disabled} onClick={() => { void perform() }}>读取操作状态</button>
     {message && <p role="status">{message}</p>}
     {snapshot && <>
       <p>操作版本：{view?.revision}；已接受 {snapshot.accepted_chapters} / {snapshot.chapter_count} 章</p>
+      {units && <section aria-label="章内分段计划">
+        <p>已接受处理单元 {units.accepted_units} / {units.units.length}；原始章节数不因分段增加。</p>
+        {currentUnit && <p>当前：原第 {currentUnit.chapter_index + 1} 章，第 {currentUnit.part_index + 1} / {currentUnit.part_count} 段</p>}
+        <p>段落批次不等于语义场景；本单元仍须独立复核和明确人物对应，不能把前文背景当作本段证据。</p>
+        <details><summary>查看分段范围</summary>{units.units.map(unit => <p key={unit.chapter_id}>
+          原第 {unit.chapter_index + 1} 章 · 第 {unit.part_index + 1}/{unit.part_count} 段 · {unit.normalized_chars} 字符：
+          {unit.source_span_ids.join('，')}
+        </p>)}</details>
+        {currentUnit && <details><summary>核对当前处理单元原文</summary>
+          {view?.source_spans?.filter(span => currentUnit.source_span_ids.includes(span.id)).map(span =>
+            <p key={span.id} style={{ whiteSpace: 'pre-wrap' }}>{span.id}：{span.original_text}</p>)}
+        </details>}
+      </section>}
       {snapshot.error && <p role="alert">失败记录：{snapshot.error}。模型重试须重新确认。</p>}
       <label><input type="checkbox" checked={consent} disabled={disabled}
         onChange={event => setConsent(event.target.checked)} />我同意本次模型分析可能产生费用</label>
       {snapshot.error && <label><input type="checkbox" checked={retry} disabled={disabled}
         onChange={event => setRetry(event.target.checked)} />明确重试失败阶段</label>}
       {!candidate && snapshot.accepted_chapters < snapshot.chapter_count &&
-        <button disabled={!modelEnabled} onClick={() => { void perform('analyze') }}>分析下一章</button>}
+        <button disabled={!modelEnabled} onClick={() => { void perform('analyze') }}>{units ? '分析下一单元' : '分析下一章'}</button>}
       {structurePaused && <>
         <h3>结构复核</h3>
         {core?.unresolved.map((item, index) => <p key={index}>未解决：{item.kind} · {item.mention}</p>)}
@@ -136,8 +152,10 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
             }}>确认改派 {line.id}</button>
             {line.speaker_type === 'UNKNOWN' && <p>归属未知，不能直接确认；必须显式改派。本场人物范围仍由服务端校验。</p>}
           </div>)}
+        {view && <ChapterSceneMetadataReview key={view.revision} state={view} disabled={disabled || blocked}
+          submit={args => { void perform('review_scene_metadata', args) }} />}
         <h3>跨章人物对应</h3>
-        <p>每个人物必须明确选择新建或复用；不按同名自动合并，不允许多个本章人物复用同一人物。</p>
+        <p>每个人物必须明确选择新建或复用；不按同名自动合并，不允许多个当前候选人物复用同一人物。</p>
         {characters.map(c => <label key={c.id} style={{ display: 'block' }}>{c.canonical_name} ({c.id})
           <select aria-label={`人物映射 ${c.id}`} disabled={disabled} value={decisions[c.id] ?? ''}
             onChange={e => setDecisions({ ...decisions, [c.id]: e.target.value })}>
@@ -149,18 +167,33 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
         <button disabled={disabled || blocked || !mappingReady} onClick={() => {
           void perform('accept', { decisions: Object.fromEntries(characters.map(c =>
             [c.id, decisions[c.id] === '__NEW__' ? null : decisions[c.id]])) })
-        }}>接受本章及人物映射</button>
-        {blocked && <p>仍有未完成复核，禁止接受本章。</p>}
+        }}>{units ? '接受本单元及人物映射' : '接受本章及人物映射'}</button>
+        {blocked && <p>{units ? '仍有未完成复核，禁止接受本单元。' : '仍有未完成复核，禁止接受本章。'}</p>}
       </>}
-      {candidate && <details><summary>查看本章候选与结构复核原始信息</summary>
+      {candidate && <details><summary>{units ? '查看本单元候选与结构复核原始信息' : '查看本章候选与结构复核原始信息'}</summary>
         <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(candidate, null, 2)}</pre>
       </details>}
       <details><summary>核对已保存原文</summary>{view?.source_spans?.map(span =>
         <p key={span.id} style={{ whiteSpace: 'pre-wrap' }}>{span.id}：{span.original_text}</p>)}</details>
+      {!!snapshot.scene_metadata_reviews?.length && <details><summary>场景信息复核记录</summary>
+        {snapshot.scene_metadata_reviews.map((item, index) => <p key={index}>
+          单元 {item.unit_index + 1} · {item.decision.scene_id} · {item.decision.field}：
+          {item.before_value ?? '未知'} → {item.decision.value ?? '未知'}；理由：{item.decision.reason}；
+          {item.decision.continuation_scene_id ? `续场依据：${item.decision.continuation_scene_id}；` : ''}
+          {item.decision.citations.map(c => `${c.span_id}「${c.quote}」`).join('；')}
+        </p>)}
+      </details>}
       {snapshot.accepted_chapters === snapshot.chapter_count && <>
         <h3>多章剧本候选</h3>
         {!snapshot.generation_outcome && <p>全部章节已接受；尚未生成或发布剧本。</p>}
-        <p>生成会逐场调用模型；失败不保留半成品，重试将重新生成全部场景。保存结果不等于正式发布。</p>
+        <p>生成会逐场调用模型；内部场景保存不等于完整候选或正式发布。输入、格式和模型配置相同时，
+          显式重试先重新校验并复用已保存场景；配置变化或旧版本没有检查点时可能全部重做。</p>
+        {view?.generation_progress && <p role="status">
+          {view.generation_progress.profile_known
+            ? `匹配当前配置的内部场景：${view.generation_progress.cached_scene_count} / ${view.generation_progress.total_scene_count}；续跑前仍须重新校验。`
+            : '无法确认模型配置身份，不复用历史场景。'}
+          {' '}失败时不开放半套新剧本下载；进程占用不明时须先由操作者核对，不自动解除或重试。
+        </p>}
         {snapshot.generation_outcome !== 'READY_CANDIDATE' && <button disabled={!modelEnabled || !!candidate}
           onClick={() => { void perform('generate', { target_format: 'short_drama' }) }}>生成全部场景候选（短剧）</button>}
         {snapshot.generation_outcome === 'READY_CANDIDATE' && <>

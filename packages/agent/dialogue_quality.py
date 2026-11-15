@@ -16,9 +16,10 @@ from packages.infra.llm import LLMProvider
 
 DIMENSIONS = {"naturalness", "character_consistency", "context_fit",
               "performability", "economy_and_rhythm"}
-VERSION = "dialogue-quality-0.1"
-PROMPT_VERSION = "dialogue-quality-0.1.3"
-READABLE_PROMPT_VERSIONS = frozenset({"dialogue-quality-0.1.2", PROMPT_VERSION})
+VERSION = "dialogue-quality-0.2"
+READABLE_RUBRIC_VERSIONS = frozenset({"dialogue-quality-0.1", VERSION})
+PROMPT_VERSION = "dialogue-quality-0.2.0"
+READABLE_PROMPT_VERSIONS = frozenset({"dialogue-quality-0.1.2", "dialogue-quality-0.1.3", PROMPT_VERSION})
 # Frozen legacy input: changing this string would invalidate saved proposal/plan hashes.
 SAVED_CANDIDATE_RULES = "只评分，不改写。保留原文事实、人物意图、台词归属和关键对白；不得新增无依据的信息。"
 
@@ -174,7 +175,7 @@ def _validated_context(request: QualityInput, rubric: dict):
     request = QualityInput.model_validate(request.model_dump())
     rubric_text = serialized(rubric)
     rubric = json.loads(rubric_text)  # Isolate caller mutation across await.
-    if (rubric.get("version") != VERSION
+    if (rubric.get("version") not in READABLE_RUBRIC_VERSIONS
             or rubric.get("mode") != "SCORE_ONLY_NO_REWRITE"
             or set(rubric.get("dimensions", {})) != DIMENSIONS):
         raise ValueError("Unsupported rubric")
@@ -183,6 +184,16 @@ def _validated_context(request: QualityInput, rubric: dict):
             or any(not isinstance(x, str) or not x.strip() for x in constraints)
             or len(set(constraints)) != len(constraints)):
         raise ValueError("Five unique hard constraints required")
+    if rubric["version"] == VERSION:
+        for key, expected in (("dimension_boundaries", DIMENSIONS),
+                              ("constraint_checks", set(constraints))):
+            entries = rubric.get(key)
+            if (not isinstance(entries, dict) or set(entries) != expected
+                    or any(not isinstance(v, str) or not v.strip() for v in entries.values())):
+                raise ValueError("QUALITY_RUBRIC_BOUNDARIES_REQUIRED")
+        for key in ("reason_contract", "difference_contract"):
+            if not isinstance(rubric.get(key), str) or not rubric[key].strip():
+                raise ValueError("QUALITY_RUBRIC_BOUNDARIES_REQUIRED")
     return request, rubric_text, constraints
 
 
@@ -208,6 +219,19 @@ async def assess_dialogue(provider: LLMProvider, request: QualityInput, *, rubri
                 "须另查事实、人物意图、否定范围、动作顺序及有叙事作用的重复是否保留。"
                 "无法从原文确认的判断用 UNCERTAIN，不用引用命中或操作限制代替内容比较。"
                 "各维度理由及建议须自洽，不能一处承认改动另一处否认；不同维度评价不同须说明依据。"
+                "【先核对后评分】先核对原文与每条待评发言的文字、说话人、必要含义及发生次数。"
+                "关键对白按语义和发言事件判断，不按 line_id 或行数判断；"
+                "不知道变成知道即使保留ID也可能丢失关键答话，有意义的第二次询问不能删。"
+                "转述引文中的人物不是实际说话人，不能因为正文相同而判归属相同。"
+                "【分项边界】按本轮量表分别检查语言形式、人物依据、情境、可表演性和节奏；"
+                "v0.2 的自然度只判断语言形式，知情越界另计情境贴合和硬约束，"
+                "不能用顺口或高分掩盖内容错误。仅有姓名或问答分工不是人物声音依据。"
+                "不得要求台词复述全部叙述动作，过程存在于原文而结尾只汇报完成不构成遗漏。"
+                "【小改动与无改善】增加一个字与增加标点须分别描述，不得笼统说只改标点。"
+                "不能因为微小改动就无依据地提高所有维度；"
+                "人物、事件或知情范围未变，不得凭停顿推断这些方面得到改善。"
+                "原稿已自然、无改善、分数相同均可接受；不为凑满分编理由，不强求改写。"
+                "reason须说明具体依据，不得仅写无或N/A；suggestion不能建议编造新事实或删除必要发言。"
                 "逐项评价所有五个维度和五个硬约束；"
                 "dimensions 的键必须是维度名称，constraints 的键必须是硬约束原文。"
                 "各项须给出 reason 及 evidence（line_id 和 lines 中待评台词的连续非空 quote）；"
@@ -236,6 +260,8 @@ def build_quality_report(raw: RawQualityAssessment, request: QualityInput, *, ru
     if prompt_version not in READABLE_PROMPT_VERSIONS:
         raise ValueError("QUALITY_PROMPT_VERSION_UNSUPPORTED")
     request, rubric_text, constraints = _validated_context(request, rubric)
+    if prompt_version != PROMPT_VERSION and rubric["version"] != "dialogue-quality-0.1":
+        raise ValueError("QUALITY_PROMPT_RUBRIC_VERSION_MISMATCH")
     payload = serialized(request.model_dump())
     result = RawQualityAssessment.model_validate(raw.model_dump())
     if set(result.dimensions) != DIMENSIONS or set(result.constraints) != set(constraints):
@@ -243,6 +269,10 @@ def build_quality_report(raw: RawQualityAssessment, request: QualityInput, *, ru
     lines = {line.line_id: line.text for line in request.lines}
     covered = set()
     for item in [*result.dimensions.values(), *result.constraints.values()]:
+        if rubric["version"] == VERSION and item.reason.strip().casefold() in {
+            "无", "无。", "无理由", "n/a", "暂无", "-",
+        }:
+            raise AssessmentValidationError("ASSESSMENT_REASON_PLACEHOLDER")
         for evidence in item.evidence:
             if evidence.line_id not in lines or evidence.quote not in lines[evidence.line_id]:
                 raise AssessmentValidationError("ASSESSMENT_QUOTATION_UNBOUND")
@@ -255,7 +285,7 @@ def build_quality_report(raw: RawQualityAssessment, request: QualityInput, *, ru
     return QualityReport(
         prompt_version=prompt_version,
         evaluation_scope=request.evaluation_scope,
-        rubric_version=VERSION,
+        rubric_version=json.loads(rubric_text)["version"],
         rubric_sha256=hashlib.sha256(rubric_text.encode()).hexdigest(),
         input_sha256=hashlib.sha256(payload.encode()).hexdigest(),
         run_id=request.run_id, artifact_id=request.artifact_id, scene_id=request.scene_id,

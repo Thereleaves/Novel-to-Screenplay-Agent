@@ -22,6 +22,7 @@ test.describe('前端 smoke 测试', () => {
     await page.getByText('合成 smoke 项目', { exact: true }).click()
     await expect(page).toHaveURL(/\/import/)
     await expect(page.locator('h1').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: '打开跨章工作区' })).toHaveCount(0)
   })
 
   test('可从导入页导航到结构确认页', async ({ page }) => {

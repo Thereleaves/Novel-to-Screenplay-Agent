@@ -30,6 +30,25 @@ async function load(value = state()) {
   fireEvent.click(screen.getByText('读取操作状态'))
   await screen.findByText(/操作版本：1/)
 }
+
+it('shows original chapter progress separately from units and only current-unit source', async () => {
+  const value = state()
+  value.snapshot.chapter_count = 1
+  value.source_spans = [0, 1].map(i => ({ id: `src:book:0:${i}`, original_text: `单元原文${i}` }))
+  value.snapshot.analysis_units = { version: 'paragraph-boundaries-v1', max_unit_chars: 6000,
+    accepted_units: 1, current_unit_index: 1,
+    units: [0, 1].map(i => ({ chapter_id: `chapter:book:0001:part:000${i + 1}`, chapter_index: 0,
+      part_index: i, part_count: 2, source_span_ids: [`src:book:0:${i}`], normalized_chars: 5 })) }
+  await load(value)
+  expect(screen.getByText(/已接受 0 \/ 1 章/)).toBeInTheDocument()
+  expect(screen.getByText(/已接受处理单元 1 \/ 2/)).toBeInTheDocument()
+  expect(screen.getByText('分析下一单元')).toBeDisabled()
+  expect(screen.queryByText('生成全部场景候选（短剧）')).not.toBeInTheDocument()
+  const source = screen.getByText('核对当前处理单元原文').parentElement!
+  expect(source).toHaveTextContent('单元原文1')
+  expect(source).not.toHaveTextContent('单元原文0')
+  expect(sendChapterCommand).not.toHaveBeenCalled()
+})
 beforeEach(() => {
   vi.mocked(readChapterDiagnostic).mockResolvedValue({ project_id: 'book', run_id: 'run:book',
     source_sha256: connection.source, revision: 1, checkpoint_status: 'PENDING', accepted_chapters: 0,
@@ -70,6 +89,26 @@ it('requires explicit per-call cost consent and never auto-analyzes the next cha
   expect(vi.mocked(sendChapterCommand).mock.calls[0][1]).toMatchObject({ expected_revision: 1,
     source_sha256: connection.source, action: 'analyze', arguments: { retry: false } })
   expect(screen.getByLabelText('我同意本次模型分析可能产生费用')).not.toBeChecked()
+})
+
+it('shows private progress without downloads and still requires explicit failed-stage retry', async () => {
+  const value = state()
+  value.snapshot.accepted_chapters = 2
+  value.snapshot.status = 'FAILED'
+  value.snapshot.error = 'CHAPTER_GENERATION_FAILED'
+  value.snapshot.generation_outcome = 'FAILED'
+  value.generation_result = { outcome: 'FAILED', candidate: null }
+  value.generation_progress = { profile_known: true, cached_scene_count: 1, total_scene_count: 2,
+    publication_allowed: false, automatic_retry_allowed: false }
+  await load(value)
+  expect(screen.getByText(/匹配当前配置的内部场景：1 \/ 2/)).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: '候选阅读与导出' })).not.toBeInTheDocument()
+  expect(screen.getByText('生成全部场景候选（短剧）')).toBeDisabled()
+  fireEvent.click(screen.getByLabelText('我同意本次模型分析可能产生费用'))
+  expect(screen.getByText('生成全部场景候选（短剧）')).toBeDisabled()
+  fireEvent.click(screen.getByLabelText('明确重试失败阶段'))
+  expect(screen.getByText('生成全部场景候选（短剧）')).toBeEnabled()
+  expect(sendChapterCommand).not.toHaveBeenCalled()
 })
 
 it('does not assume same-name identity and requires a choice for each character', async () => {

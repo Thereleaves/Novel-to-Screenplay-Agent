@@ -3,6 +3,7 @@ import path from 'node:path'
 
 export default defineConfig({
   testDir: './tests/e2e-chapter-experiment', workers: 1, retries: 0, forbidOnly: true, timeout: 60000,
+  testIgnore: '**/decision.spec.ts',
   reporter: [['list']],
   use: { baseURL: 'http://127.0.0.1:15174', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

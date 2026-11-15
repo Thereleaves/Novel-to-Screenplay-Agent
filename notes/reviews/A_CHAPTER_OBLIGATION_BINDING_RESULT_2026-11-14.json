@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-14",
+  "status": "SAME_SOURCE_INPUTS_VERIFIED_NOT_ASSESSED",
+  "model_calls": 0,
+  "published": false,
+  "applied": false,
+  "automatic_publication_allowed": false,
+  "semantic_fidelity_certified": false,
+  "implementation_sha256": {
+    "packages/agent/chapter_obligation_binding.py": "8b70f0a99eb08fcb33a59187b56d0792ce4ed974844b61d28baa84c47c891de3",
+    "scripts/prepare_chapter_obligations.py": "8f439f2ccdf1e03702b401b65b25f69be6a1fbc944a746a962e7f62db9819b6c",
+    "tests/test_chapter_obligation_binding.py": "23ce478c5cdb73b61339dfb106050cc1ec896a39c84fcaac45616650e3a48ad4"
+  },
+  "saved_real_candidate": {
+    "database": "data/real_acceptance/narrative-context-v03-20261111-01/chapters.sqlite",
+    "database_sha256_before_and_after": "8d88da9c4d1ff17a44a3e204b39a9ded2dad31a4d3d426c7ba3b0ffc9d6f45c1",
+    "prior_content_acceptance": "FAIL_HEADING_SETTING (unchanged, not re-reviewed)",
+    "project_id": "real-borrowed-light",
+    "run_id": "run:real-borrowed-light:context-v03",
+    "revision": 8,
+    "scene_count": 6,
+    "prepared_scene_count": 5,
+    "no_dialogue_scene_count": 1,
+    "private_export": "data/real_acceptance/chapter-obligation-inputs-20261114-01/inputs.json",
+    "file_sha256": "5a8274abf9a2df2504732fe5f4e4a3fe8c059d7e282020f4c992eb8884dd4cb8",
+    "manifest_sha256": "cce4d737cf424e11db8d7796ea31d7d76824789b05aa1e3171eafb8451eda9a0",
+    "verification": "Reopened read-only database and rebuilt exact inputs; matched export",
+    "permissions": "directory 0700, file 0600"
+  },
+  "targeted_tests": "16 passed",
+  "full_python_tests": {"passed": 2116, "skipped": 16, "warnings": 1, "seconds": 97.95},
+  "ruff_and_diff_check": "passed",
+  "existing_frozen_review": "4 cases VERIFIED_NO_WRITE",
+  "limitations": [
+    "Preparation only; no actual obligation inference, quality score, or release action.",
+    "Source structure scene IDs and generated screenplay scene IDs have explicit separate fields.",
+    "No-dialogue scenes are explicitly not applicable, never counted as a pass.",
+    "Recomputed hashes alone cannot bypass reconstitution from current saved content.",
+    "Binding is to the loaded database snapshot, not an external authenticity certificate or permanent freshness guarantee.",
+    "Inputs include private source text and dialogue; not intended for public static hosting.",
+    "Not yet connected to browser review.json or a same-source diagnostic runner."
+  ],
+  "next_step": "Consume prepared inputs in an isolated diagnostic runner and recheck saved binding before accepting results.",
+  "commit_push_merge": false
+}

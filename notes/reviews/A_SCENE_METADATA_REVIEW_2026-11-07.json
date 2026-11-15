@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-07",
+  "owner": "A",
+  "branch": "codex/a-chapter-import-entry-20261107",
+  "baseline": "e556017c9701bd6362e210a1cbd2450aa8c43276",
+  "status": "OFFLINE_AND_BROWSER_ACCEPTANCE_PASS_NOT_SEMANTIC_SIGNOFF",
+  "real_model_calls": 0,
+  "scope": "Explicit location/time review of an attributed, review-clear current chapter/unit before acceptance, in the isolated experimental workflow. No retrospective edits to accepted units or generated artifacts.",
+  "contract": {
+    "command": "review_scene_metadata",
+    "fields": ["location", "time_of_day"],
+    "required_for_known_value": ["current scene ID", "explicit new value", "literal cited source excerpt", "nonblank reason"],
+    "unknown": "UNKNOWN time or null location may be explicitly retained with a reason and no fabricated evidence",
+    "continuation": "First scene in the current unit, immediately adjacent to the last accepted scene in the same original chapter. Explicit continuation ID and prior evidence required; value must equal its known accepted value. Time continuation requires matching locations.",
+    "no_changes_to": ["original source", "source-span coordinates", "scene source-span lists", "dialogue text and speaker", "character identity mappings", "original model structure core", "formal publication"],
+    "receipt": ["unit index", "local scene ID", "field", "before value", "chosen value", "literal citations", "continuation global scene ID if selected", "reason"],
+    "checkpoint_version": "v5 only after a metadata decision; valid v1-v4 remain readable",
+    "atomicity": "Reuse existing revision CAS, exclusive command claims, idempotency and transactional checkpoint/receipt save",
+    "read_only_api": "All write routes reject with 403 before store writes or provider invocation"
+  },
+  "implementation": [
+    "Pure decision validation applies only location/time changes to a detached story; checks citation membership and exact excerpts without claiming semantic interpretation.",
+    "Keep original structure core and pre-review candidate. Rebuild pending and accepted metadata decisions on checkpoint load; reject wrong before-values, citations, future/nonadjacent references and inconsistent final scenes.",
+    "Reject a final accepted scene that differs from original core without metadata receipts, including deletion of receipts followed by checkpoint-version downgrade.",
+    "The UI requires explicit choices and a review confirmation, never prefills prior time, shows allowed source text, clears drafts on revision changes, and retains an inspectable decision history after refresh.",
+    "Source references for continuation stay in the receipt instead of being appended to current scene/dialogue evidence. Local/current and global/accepted scene IDs may coincide; unit and source coordinates distinguish them."
+  ],
+  "verification": {
+    "new_python_cases": 40,
+    "new_frontend_cases": 15,
+    "new_browser_cases": 1,
+    "python_full": {"passed": 1486, "skipped": 16, "total": 1502},
+    "frontend_unit": {"passed": 410, "files": 33},
+    "normal_browser": {"passed": 11},
+    "chapter_browser": {"passed": 7, "backend": "real HTTP and SQLite", "provider": "explicit fake model"},
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "typescript_default_build": "PASS",
+    "experimental_flag_build": "PASS",
+    "git_diff_check": "PASS",
+    "negative_coverage": [
+      "Pending structure/dialogue reviews, stale revision/fingerprint, missing current candidate and post-accept edits",
+      "Invalid field/value/extra fields, unsafe characters, missing reason/citation, duplicate or nonliteral citations",
+      "Future/other-scene evidence, cross-chapter/non-first-scene continuation, wrong previous scene, mismatched location/value, missing prior evidence",
+      "Repeated checkpoint restore before/after acceptance and after generation, multi-decision order, nonsegmented v5 compatibility",
+      "Changed source quote/before-value/decision/unit index, missing records and version downgrade with recomputed checksum",
+      "HTTP idempotent replay, no provider configured during review, read-only write denial, same source hash and changed generation binding",
+      "UI explicit confirmation, no time defaults, invalid quote disabling, missing coordinates, stale draft reset, malformed history rejection"
+    ],
+    "known_warnings": ["Starlette AnyIO deprecation", "jsdom pseudo-element diagnostic", "Node localstorage/color warnings", "AntD context/Spin warnings", "Vite docx buffer externalization and chunk-size advisory"],
+    "remote_ci": "NOT_CHECKED",
+    "windows_word_layout": "NOT_TESTED"
+  },
+  "historical_real_output_read_only_probe": {
+    "directory": "data/real_acceptance/segmented-long-chapter-20261107-01",
+    "revision": 10,
+    "method": "Read-only checkpoint load, then apply a source-bound decision to a detached second-unit story in memory only",
+    "field": "time_of_day",
+    "before": "UNKNOWN",
+    "after_in_memory_only": "DAY",
+    "previous_scene_id": "scene:real-segmented:0002",
+    "evidence_span_id": "src:segmented_acceptance_txt_da4dda67:0:30",
+    "dialogues_and_scene_source_lists_unchanged": true,
+    "six_evidence_files_and_frozen_plan_hashes_unchanged": true,
+    "original_content_review_status": "FAILED",
+    "historical_candidate_or_exports_modified": false,
+    "new_generation_or_human_signoff": false
+  },
+  "limitations": [
+    "Literal evidence checks cannot establish that the reason is correct or that there is no intervening time/place transition. The reviewer remains responsible for interpretation.",
+    "No automatic scene merging, cross-chapter metadata inheritance, editing of already accepted units, or interior/exterior certification.",
+    "No multi-user reviewer identity/signature. Checkpoint hashes and replay detect inconsistency, not a malicious party rewriting every mutually consistent field.",
+    "Historical failed candidate and Word files remain unchanged and unapproved. The old stopped experiment is not resumed with new code.",
+    "No new real-model success-rate, capacity or dialogue-quality claim. Human calibration and separately planned bounded real acceptance remain outstanding."
+  ],
+  "git_actions": {"committed": false, "pushed": false, "merged": false},
+  "next": "Prepare dialogue-quality human calibration workflow/materials, followed by a separately frozen small-budget real integrated acceptance; keep previous failed evidence immutable."
+}

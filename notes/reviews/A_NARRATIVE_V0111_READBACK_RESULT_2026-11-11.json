@@ -1,0 +1,274 @@
+{
+  "date": "2026-11-11",
+  "status": "PASSED_ONLINE_FILE_READBACK_EXPORT_NOT_HUMAN_SIGNOFF",
+  "evidence_directory": "data/real_acceptance/narrative-v0111-readback-20261111-01",
+  "generation_report": "notes/reviews/A_NARRATIVE_V0111_GENERATION_RESULT_2026-11-11.json",
+  "scope": "读取前轮已经通过固定故事工程核对的真实在线生成文件，独立零调用验收页面及导出一致性；不是新的生成、艺术质量证明或人工签收。",
+  "implementation": {
+    "backend": "scripts/serve_generation_readback.py",
+    "page": "/chapter-generation",
+    "feature_flag": "VITE_CHAPTER_EXPERIMENT=true; default off",
+    "endpoint": "GET /experimental/chapters/generation-view",
+    "boundary": [
+      "默认只校验不启动服务，显式execute才在127.0.0.1监听；强临时token，所有写请求403。",
+      "核对报告及完整冻结文件、父报告/证据（包括受限目录内嵌套导出）、单场门槛及输入/计划/结果哈希。",
+      "限定完整、每场一捕获响应的生成格式；原始响应规范化与保存场景逐字段一致，禁止猜测修正/部分结果来源。",
+      "从全部保存场景重新规范化/派生角色本/VERIFY，完整candidate、plan、verified_scene_ids相同；NoModel禁止新增调用。",
+      "独立generation_source.kind=ONLINE_GENERATION_FILE；在线run、结构来源run、历史请求数、读取0调用与文件哈希贯穿API/页面/Word/JSON。",
+      "reading_view_version=1只表明展示格式，不是SQLite revision；无SQLite写入、正式发布或真人签收。",
+      "前端明确拒绝错误状态、来源混用、错run、错hash格式、错场数、少于场数的历史请求数及附带写入权限；刷新/清除令牌移除候选，不自动重试。"
+    ],
+    "hash_limits": "本地哈希用于文件绑定/完整性，不是第三方身份签名或独立模型执行证明。"
+  },
+  "browser_acceptance": {
+    "status": "PASS",
+    "scope": "generation file readback and export fidelity; not new model calls or human signoff",
+    "report_sha256": "ac3456aa7bb77d52799f85e3207c1b681dc8d7ab1dcb514de175618dc6a8c0ba",
+    "generation_source": {
+      "kind": "ONLINE_GENERATION_FILE",
+      "read_only": true,
+      "model_calls": 0,
+      "checkpoint_persisted": false,
+      "human_signoff": false,
+      "generation_outcome": "READY_CANDIDATE",
+      "generation_run_id": "run:real-borrowed-light:narrative-v0111-generation-20261111-01",
+      "parent_run_id": "run:real-borrowed-light:context-v03",
+      "original_http_requests": 6,
+      "response_count": 6,
+      "report_sha256": "ac3456aa7bb77d52799f85e3207c1b681dc8d7ab1dcb514de175618dc6a8c0ba",
+      "result_sha256": "854e4f87a6269e39864792d10970de595cb35826dd3b16ebfd13407ca551c1c1",
+      "inputs_sha256": "05aac3287d2b5c1f5c05f4f4c7656a5c9aee6432698a6d42bf3370014da66239"
+    },
+    "refreshed_readback": true,
+    "screenplay_scenes": 6,
+    "rolebooks": 3,
+    "source_sha256": "b26f9673cbb47634c2ce9717f0d9d566671f329eaa95a39fe06320899213ec9f",
+    "authenticated_read": true,
+    "writes_denied": true,
+    "word_paragraph_order_and_repetition": "EXACT_UI_MATCH_ALL_FILES",
+    "word_file_count": 4,
+    "json_candidate_and_provenance": "EXACT_MATCH",
+    "external_requests": 0,
+    "model_calls": 0,
+    "published": false,
+    "human_signoff": false,
+    "windows_word_layout": "NOT_TESTED",
+    "files": {
+      "screenplay.docx": "122f26e9390bc2c4834a1f7aa9756c58a947b3e93f319f23a6e3d9058887c503",
+      "screenplay-page.png": "3cab0deb61bfd9b41c7f3a5141fcc062128835a339024eb02dd783afbe0c86ac",
+      "rolebook-1.docx": "2988a4573050aeed30ed119bce0e5f79e7453a339bc6e1831c0486505c3ba2bb",
+      "rolebook-2.docx": "581f1b4d385d262477f62b1b7d32d1f0fb5fb818bb1f218aed81105c38930bd3",
+      "rolebook-3.docx": "025eac9825970fc9537cbf7e628dd8868772c93d227a41556ec8712a7442b4b8",
+      "candidate.json": "70f578863bed680899261bd028ee0b8994f18d2982600f01eb3f21c92f72a6b4"
+    }
+  },
+  "retained_issues": {
+    "SOURCE_ORDER_PARTIAL": 5,
+    "SOURCE_ORDER_SCOPE_LIMITED": 6,
+    "policy": "完整保留正文警告、原说明、影响标识；字面读回一致性不删除通用验证器的不确定范围。"
+  },
+  "visual_review": "查看1280×900实际Chromium截图：来源/未发布声明、读取导出控件及正文可见，文本正常换行；未用截图宣称全部Word页面已实际渲染。",
+  "verification": {
+    "full_python": {
+      "passed": 1797,
+      "skipped": 16,
+      "seconds": 93.73
+    },
+    "focused_readers": {
+      "passed": 36,
+      "seconds": 2.11
+    },
+    "web_unit": {
+      "passed": 457,
+      "files": 36,
+      "seconds": 62.46
+    },
+    "focused_web": {
+      "passed": 34,
+      "files": 2,
+      "seconds": 2.09
+    },
+    "normal_browser_e2e": {
+      "passed": 11,
+      "seconds": 14.1,
+      "scope": "route模拟"
+    },
+    "chapter_browser_e2e": {
+      "passed": 7,
+      "seconds": 43.7,
+      "scope": "真实HTTP/SQLite+假模型"
+    },
+    "decision_browser_e2e": {
+      "passed": 1,
+      "seconds": 9.5,
+      "scope": "SYNTHETIC人工声明，不是真人签收"
+    },
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "diff_check": "PASS",
+    "typescript_default_build": "PASS",
+    "typescript_experiment_build": "PASS",
+    "browser_script_syntax": "PASS",
+    "existing_warnings": "Starlette/AnyIO弃用、jsdom伪元素、Node localstorage、Ant Design、NO_COLOR/FORCE_COLOR、Vite buffer兼容及大包提示保留；未升级依赖。",
+    "historical_frozen_files_unchanged": 164,
+    "iteration_notes": "初始只读预检因父报告包含嵌套browser导出而被旧flat路径检查拒绝；新增受限父目录内嵌套文件核验并测试越界拒绝，候选本体仍flat。修正后完整真实预检/浏览器通过；未改证据、未重生成。初始Ruff两条导入格式/未使用导入已修正，最终全量通过。",
+    "windows_word_layout": "NOT_TESTED",
+    "remote_ci": "NOT_CHECKED",
+    "test_servers_stopped": true
+  },
+  "legacy_regression": {
+    "evidence_directory": "data/real_acceptance/chapter-v019-readback-regression-20261111-02",
+    "browser_result": {
+      "status": "PASS",
+      "scope": "replay file readback and export fidelity; not new model calls or human signoff",
+      "report_sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+      "replay_source": {
+        "kind": "OFFLINE_REAL_RESPONSE_REPLAY",
+        "read_only": true,
+        "model_calls": 0,
+        "checkpoint_persisted": false,
+        "human_signoff": false,
+        "original_online_outcome": "FAILED",
+        "original_run_id": "run:real-segmented:chapter-v019-generation-20261111-01",
+        "report_sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+        "result_sha256": "e4d7b8b7d06254c7bd65991fe264c1aefff2ac71826ae77fd3d40b652e5ce67d",
+        "inputs_sha256": "d7a4d8e932215f1f10338db13fd8d0bd054da09586d35544a9965a5752361f82",
+        "response_count": 7
+      },
+      "refreshed_readback": true,
+      "screenplay_scenes": 7,
+      "rolebooks": 2,
+      "source_sha256": "6a3c518c87d38879ee398a2eb4c8337bad55edcb88e0903c83eade2977aed1ef",
+      "authenticated_read": true,
+      "writes_denied": true,
+      "word_paragraph_order_and_repetition": "EXACT_UI_MATCH_ALL_FILES",
+      "word_file_count": 3,
+      "json_candidate_and_provenance": "EXACT_MATCH",
+      "external_requests": 0,
+      "model_calls": 0,
+      "published": false,
+      "human_signoff": false,
+      "windows_word_layout": "NOT_TESTED",
+      "files": {
+        "screenplay.docx": "0a3d1a34768d0ea227cf928eabfb9d25cbd98e5ced5342a10795c19db2e671ba",
+        "screenplay-page.png": "3654b95a5d98a74e4444f3c52b9cacd8539e2a8357660150a18af7c2b84fa3c2",
+        "rolebook-1.docx": "4a5890291a62f494022984259935ce11129dbfa317cc006ecad0355db5c633ae",
+        "rolebook-2.docx": "bf2b8f1693fae1c3df0ebffb80d59256aaffe7960560948fddd39f1cb462645b",
+        "candidate.json": "fe9350c1cfd29509a1fcab04182c2730084b01d932ff2f9bd66114aaaeec01da"
+      }
+    },
+    "meaning": "旧7场/2角色本离线重放实际刷新、3Word/JSON导出一致性通过；仍明确原在线FAILED，未改旧失败或借此称新在线生成成功。",
+    "frozen_sha256": {
+      "candidate.json": "fe9350c1cfd29509a1fcab04182c2730084b01d932ff2f9bd66114aaaeec01da",
+      "result.json": "099be86680309cd8b9d2e0a5e3b5a6f06640a1f77b99ca32b1cb4fbb02fad399",
+      "rolebook-1.docx": "4a5890291a62f494022984259935ce11129dbfa317cc006ecad0355db5c633ae",
+      "rolebook-2.docx": "bf2b8f1693fae1c3df0ebffb80d59256aaffe7960560948fddd39f1cb462645b",
+      "screenplay-page.png": "3654b95a5d98a74e4444f3c52b9cacd8539e2a8357660150a18af7c2b84fa3c2",
+      "screenplay.docx": "0a3d1a34768d0ea227cf928eabfb9d25cbd98e5ced5342a10795c19db2e671ba"
+    }
+  },
+  "model_calls": 0,
+  "published": false,
+  "human_signoff": false,
+  "commit_push_merge": "NOT_EXECUTED",
+  "prior_evidence_checked": [
+    {
+      "report": "notes/reviews/A_FOYER_V0110_PREFLIGHT_RESULT_2026-11-11.json",
+      "sha256": "7b2882b80507a0b80e156a4a86ebbcb9e994031bdb29bf53b9b79f41385d0a1f",
+      "unchanged_files": 4
+    },
+    {
+      "report": "notes/reviews/A_FOYER_V0110_RESULT_2026-11-11.json",
+      "sha256": "d7ba39c4564f131e55c9f3b3ba319349fa4329336ec8cb15c70c6600f5bb99d9",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_V0110_GENERATION_RESULT_2026-11-11.json",
+      "sha256": "72b38305b937068d22bde5e9087d4f51e3a42ce6c58e98765cdd750e71e15265",
+      "unchanged_files": 18
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_V03_RECHECK_RESULT_2026-11-11.json",
+      "sha256": "be2a0833e04941aff7599407592377db90daa4520a161e3477146a9ac79b6338",
+      "unchanged_files": 34
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_CHAPTER_RESULT_2026-11-11.json",
+      "sha256": "6de5ca8e9b50b5108aec81cb67ce9f542837c46bb660c5aedee651e993e701b3",
+      "unchanged_files": 15
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_REPLAY_READBACK_RESULT_2026-11-11.json",
+      "sha256": "9fd84d7417294d545b6c8019094b410894a4fa27c22cbe76c616b75fa1015bff",
+      "unchanged_files": 6
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_V019_REPLAY_RESULT_2026-11-11.json",
+      "sha256": "d0df7364350e5ae0281e5972a832cb18d8c5f2dd1818d1d407668602101b665b",
+      "unchanged_files": 19
+    },
+    {
+      "report": "notes/reviews/A_CHAPTER_V019_GENERATION_RESULT_2026-11-11.json",
+      "sha256": "e9ed2f0982952289f942bcfa8b95deaea1aec05c25387280363401c8c2eaf692",
+      "unchanged_files": 18
+    },
+    {
+      "report": "notes/reviews/A_SCENE3_V019_RESULT_2026-11-11.json",
+      "sha256": "488b6189b7372d9dfaa904db59da7861aa17558a360fbc2ff165e6030275582f",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_SCENE3_DIAGNOSTIC_RESULT_2026-11-11.json",
+      "sha256": "a03ac34dde78e83062a5b490f2291355e4d0f97e27296a5a592b6622295e5fac",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_LONG_CHAPTER_RECHECK_RESULT_2026-11-11.json",
+      "sha256": "18e6c99d28513fb9f5bb17a77975b4314e615db9115dee27195a02e4c4261c4d",
+      "unchanged_files": 6
+    },
+    {
+      "report": "notes/reviews/A_SEGMENTED_REAL_ACCEPTANCE_RESULT_2026-11-07.json",
+      "sha256": "4691d64b833dca08c976844f9ee398b6d80b318dd62123b4befadb5843a808bf",
+      "unchanged_files": 7
+    },
+    {
+      "report": "notes/reviews/A_SCENE4_V0111_RESULT_2026-11-11.json",
+      "sha256": "a0699e12b62b4c6776b7f044d58c14956d34aefd94a50190f9c1e30c11e3ffb4",
+      "unchanged_files": 5
+    },
+    {
+      "report": "notes/reviews/A_NARRATIVE_V0111_GENERATION_RESULT_2026-11-11.json",
+      "sha256": "ac3456aa7bb77d52799f85e3207c1b681dc8d7ab1dcb514de175618dc6a8c0ba",
+      "unchanged_files": 17
+    }
+  ],
+  "frozen_sha256": {
+    "candidate.json": "70f578863bed680899261bd028ee0b8994f18d2982600f01eb3f21c92f72a6b4",
+    "result.json": "8b8556ee99688c7d0fd2d15160562c682a1511bc20cca85112316be9cd10d6e7",
+    "rolebook-1.docx": "2988a4573050aeed30ed119bce0e5f79e7453a339bc6e1831c0486505c3ba2bb",
+    "rolebook-2.docx": "581f1b4d385d262477f62b1b7d32d1f0fb5fb818bb1f218aed81105c38930bd3",
+    "rolebook-3.docx": "025eac9825970fc9537cbf7e628dd8868772c93d227a41556ec8712a7442b4b8",
+    "screenplay-page.png": "3cab0deb61bfd9b41c7f3a5141fcc062128835a339024eb02dd783afbe0c86ac",
+    "screenplay.docx": "122f26e9390bc2c4834a1f7aa9756c58a947b3e93f319f23a6e3d9058887c503"
+  },
+  "implementation_sha256": {
+    "scripts/serve_generation_readback.py": "2c9e8f3335da129e30736297966c31249f1ea38a1472c22785ed59691f446785",
+    "scripts/serve_replay_readback.py": "20614af4b34973d1dd45fb134676a697917ca3c2d4d751eca9c836319945b3a3",
+    "tests/test_generation_readback.py": "6df2dc10799f9fd57b2f42870af38ba1bce681195e57babd94794611d129f3b6",
+    "apps/web/scripts/check-replay-readback.mjs": "64e11e05aeac6e120432631d749daf436664f3e3087a6de7c33a096ad728a3da",
+    "apps/web/src/App.tsx": "d113a28c400959d1d041e29c758cd493d6371b41ba076581cca5357cf9dfa928",
+    "apps/web/src/pages/ReplayCandidate.tsx": "f0fe4df93940df09a84070eefa98d5a6b8ac64630f3a4701bb8736ccd95e97df",
+    "apps/web/src/pages/__tests__/ReplayCandidate.test.tsx": "049edc9e649bfe1aff525b301dacc0a7ca6e12edc68725a1fcac79909367b8a6",
+    "apps/web/src/services/chapterExperimentService.ts": "c71ae9e6da6fa2ae1eef8e25476d7c8d75f3954f9b968602f30f7864a4bc351c",
+    "apps/web/src/components/ChapterCandidateView.tsx": "89b49d1bfeee2f0513a33fdbd2f290d0b501439a12a8a3ed8d478c7c4877c1c8",
+    "apps/web/src/utils/chapterCandidate.ts": "4e4e27efd1a8ddb18284b657a3c17edd23e8feb2d4f640706f79eedc46512e13",
+    "apps/web/src/utils/__tests__/chapterCandidate.test.ts": "4ee2ac91aae7750055d9d757bc8900b7e6b129a27c714f73691b381bef520b27",
+    "apps/web/src/utils/chapterCandidateDocx.ts": "8e3201d321459fecf4a74b0ee9b36c3049d927d15a16b46cdb76cc9b254f22f5"
+  },
+  "next_steps": [
+    "准备v0.2量表真实人工校准材料，原评分及旧回执不改，不代成员评分。",
+    "Windows Word实际分页/字体排版需在目标电脑核验；本轮只确认OOXML内容及浏览器导出完整性。",
+    "按用户后续指示再提交/推送与检查远端CI；不自动合并。"
+  ]
+}
