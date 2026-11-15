@@ -4,6 +4,13 @@
 
 ## 当前结论
 
+2026-11-15 最新：修复44afe39提交前EOF清理引入的CI冻结哈希回归，非用户环境问题。
+恢复check_dialogue_obligations.py和check_dialogue_pairwise_source.py的历史完整字节；不改旧证据哈希，不放宽运行时校验。
+.gitattributes仅对这两文件保留原始换行并豁免blank-at-eof检查；其他空白检查保留。
+新增28项冻结完整性测试，故障关联23项通过；最终Python2181通过16跳过（99.23s），Ruff/compile/diffcheck通过。
+真实诊断只读验证VERIFIED_NO_WRITE、0模型调用；Web未改未重跑。修复将沿原分支推送，远端CI需针对修复提交确认。
+旧提交清单对应44afe39，恢复后的哈希以A_CI_FROZEN_BYTES_FIX_2026-11-15.json为准；未改历史质量结论，不自动合并。
+
 2026-11-15 最新：累计变更提交范围已整理，独立无私有数据快照通过安装/构建/回归。
 测试起点62已修改+194未跟踪，共256项变更；复制745个git清单文件至临时目录，不含忽略数据和node_modules。
 全新npm ci成功；Python使用现有环境但确认模块从快照加载。Python2153通过16跳过，Web478通过，浏览器19、兼容2通过。
