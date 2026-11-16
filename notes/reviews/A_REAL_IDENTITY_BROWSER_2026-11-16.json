@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-16",
+  "base": "8d7930c",
+  "status": "FROZEN_REAL_CHECKPOINT_BROWSER_REVIEW_PASS",
+  "scope": "Linux Chromium and real HTTP/SQLite against a temporary copy of a previously captured real-model checkpoint; not a new live-model trial, full generation rerun, or production publication.",
+  "source_report": "notes/reviews/A_BORROWED_V015_RESULT_2026-11-15.json",
+  "budget_report": "notes/reviews/A_BORROWED_V013_GENERATION_RESULT_2026-11-16.json",
+  "design": {
+    "unit": "One previously seen authored story; no independent replication or causal quality claim.",
+    "fixed_checks": ["Explicit source-bound identity review", "No implicit progression or accepted-structure mutation", "Refresh persistence", "Stale revision rejection", "Provider disabled", "Original frozen evidence unchanged"],
+    "retries": 0,
+    "paid_calls_allowed": 0,
+    "failure_policy": "Any failed assertion fails the run; missing private evidence or hash mismatch prevents server startup.",
+    "storage": "Temporary review checkpoint removed at normal shutdown. Browser traces, screenshots and video disabled. Original real-model evidence is never overwritten."
+  },
+  "verification": {
+    "chromium": "1 passed in 11.2s",
+    "identity": "Old-name mention 老陈 reviewed against accepted 陈岳 with exact source quotation",
+    "revision": "Exactly one revision increment; stale write returns 409",
+    "provider": "None configured; direct continue request returns 503 and revision remains unchanged",
+    "reload": "Review history persists; model-call consent is not preselected",
+    "accepted_structure": "Unchanged by identity review",
+    "publication_allowed": false,
+    "frozen_files": "20 frozen files verified before, during, and after browser execution, including both original checkpoint and latest ledger",
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "build": "TypeScript and Vite PASS; existing bundle-size warning"
+  },
+  "reproduce": {
+    "cwd": "apps/web",
+    "command": "REAL_IDENTITY_BROWSER=1 PYTHON=/path/to/venv/bin/python npx playwright test --config=playwright.real-identity.config.ts",
+    "prerequisites": "Private frozen evidence from both source reports, local Python/web dependencies and Chromium. Intentionally excluded from ordinary CI, where private evidence is absent."
+  },
+  "budget": {
+    "cumulative_limit_cny": 10,
+    "accounted_cny": 4.379426,
+    "remaining_cny": 5.620574,
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "actual_invoice_verified": false
+  },
+  "remaining": [
+    "This browser run stops after identity review; later attribution, generation and export are covered by separate prior evidence, not one continuous browser run.",
+    "No new independent semantic-quality or Windows Word layout acceptance.",
+    "No commit, push, merge or remote CI verification in this turn."
+  ]
+}

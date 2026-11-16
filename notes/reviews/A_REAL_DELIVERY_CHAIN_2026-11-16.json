@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-16",
+  "base": "8d7930c",
+  "status": "PASS_SEGMENTED_REAL_EVIDENCE_CHAIN_AND_BROWSER_EXPORT",
+  "scope": "Previously captured real-model results with explicit engineering reviews. No new model execution and no claim of one continuous browser workflow.",
+  "source_sha256": "6887486a734a26e955deea756e7cc4253c53951351ee1a45302c60f0eec77245",
+  "chain": [
+    "Restore the completed analysis checkpoint at revision 6; compare its source and snapshot to frozen evidence.",
+    "Compare the generation preflight original structure to the restored accepted structure.",
+    "Replay the exact source-bound beat-review receipt; reject any additional structure changes.",
+    "Require all prepared generation inputs, source spans, state and reviewed artifact IDs to match the saved generation inputs.",
+    "Revalidate all saved scenes and explicit attribution reviews with the existing no-model candidate loader.",
+    "Read through actual HTTP and Chromium; download complete candidate JSON, screenplay Word and three character Word files."
+  ],
+  "counts": {"source_spans": 62, "scenes": 5, "rolebooks": 3, "identity_reviews": 1},
+  "intermediate_review": {
+    "field": "scenes[3].beats[8]",
+    "purpose": "Correct reversed book-handoff/water-disposal order using the exact original paragraph.",
+    "existing_receipt": "data/real_acceptance/borrowed-generation-preflight-20261116/review-receipt.json",
+    "source_checkpoint_mutated": false,
+    "automated_semantic_repair_claimed": false
+  },
+  "verification": {
+    "chain_script": "PASS before and after browser export",
+    "targeted_python_with_private_evidence": "36 passed, 1 existing Starlette warning in 1.64s",
+    "tamper_tests": "Reject incomplete/published analysis, original structure substitution, source substitution, unreviewed structure changes, invalid review receipt, changed generation inputs and foreign artifact bindings.",
+    "chromium_real_candidate": "1 passed in 9.7s; actual JSON and four DOCX downloads; body texts and rolebook lines checked",
+    "browser_writes": "None on the candidate reading endpoint; original file hashes unchanged",
+    "ruff": "PASS",
+    "diff_check": "PASS"
+  },
+  "reproduce": {
+    "chain": "python -m scripts.check_borrowed_delivery_chain",
+    "python": "REVIEWED_CANDIDATE_REPORT=/absolute/path/to/notes/reviews/A_BORROWED_V013_GENERATION_RESULT_2026-11-16.json python -m pytest tests/test_reviewed_candidate_readback.py tests/test_borrowed_delivery_chain.py tests/test_borrowed_generation_preflight.py",
+    "browser_from_apps_web": "REVIEWED_CANDIDATE_REPORT=/absolute/path/to/notes/reviews/A_BORROWED_V013_GENERATION_RESULT_2026-11-16.json PYTHON=/path/to/venv/bin/python npx playwright test --config=playwright.reviewed.config.ts",
+    "requires": "Original private frozen evidence; synthetic bridge tests do not require private data."
+  },
+  "budget": {"new_calls": 0, "new_cost_cny": 0, "accounted_cny": 4.379426, "remaining_cny": 5.620574, "invoice_verified": false},
+  "limitations": [
+    "The scene-beat correction remains a separate reviewed input artifact, not an interactive browser command on the chapter checkpoint.",
+    "Identity review, model continuation, reviewed generation and read-only export are linked stages, not one continuous browser run.",
+    "No new semantic-quality certification, Windows Word layout acceptance, formal publication, commit or push."
+  ],
+  "next": "If a single continuous browser workflow is required, design an explicit source-bound scene-beat review command and UI first. Do not skip the existing correction or mutate the old checkpoint to make the workflow appear complete."
+}

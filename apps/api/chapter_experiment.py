@@ -22,6 +22,7 @@ from packages.agent.chapter_runtime import ChapterRuntime
 from packages.agent.entity_identity_review import EntityIdentityDecision
 from packages.agent.proposal_assessment import read_proposal_assessment
 from packages.agent.proposal_decision import ProposalDecision, build_decision, review_context
+from packages.agent.scene_beat_review import SceneBeatDecision
 from packages.agent.scene_metadata_review import SceneMetadataDecision
 from packages.agent.state import AgentState
 from packages.domain import ReassignSpeakerCorrectionRule, SourceSpan
@@ -92,6 +93,10 @@ class EntityArgs(StrictBody):
     decision: EntityIdentityDecision
 
 
+class BeatArgs(StrictBody):
+    decision: SceneBeatDecision
+
+
 class GenerateArgs(RetryArgs):
     target_format: str = Field(min_length=1, max_length=100, pattern=r"\S")
 
@@ -100,7 +105,7 @@ class Command(StrictBody):
     request_id: str = Field(min_length=1, max_length=200, pattern=r"\S")
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     expected_revision: StrictInt = Field(ge=1)
-    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "review_entity_identity", "accept", "generate"]
+    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "review_entity_identity", "review_scene_beat", "accept", "generate"]
     arguments: dict[str, JsonValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -108,6 +113,7 @@ class Command(StrictBody):
         schema = {"analyze": RetryArgs, "continue": RetryArgs, "review_structure": StructureArgs,
                   "review_dialogue": DialogueArgs, "review_scene_metadata": MetadataArgs,
                   "review_entity_identity": EntityArgs,
+                  "review_scene_beat": BeatArgs,
                   "accept": AcceptArgs, "generate": GenerateArgs}[self.action]
         self.arguments = schema.model_validate(self.arguments).model_dump(mode="json")
         return self
