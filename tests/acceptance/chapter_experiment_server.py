@@ -74,6 +74,43 @@ async def seed_resume(store):
     return {**binding, "revision": result["revision"]}
 
 
+async def seed_identity(store):
+    from packages.agent.chapter_analysis import ChapterAnalysisSession
+    from packages.agent.state import AgentState
+    from packages.domain import SourceSpan
+    from tests.agent.test_chapter_analysis import ChapterProvider
+
+    class AliasProvider(ChapterProvider):
+        async def generate_json(self, **kwargs):
+            result = await super().generate_json(**kwargs)
+            raw = result.model_dump()
+            if kwargs["stage"] == "EXTRACT_STRUCTURE":
+                sid = raw["characters"][0]["evidence_span_ids"][0]
+                name = "陈岳" if sid == "src:book:0:0" else "老陈"
+                raw["characters"][0]["mention"] = name
+                raw["scenes"][0].update(cast_mentions=[name], summary=f"{name}回应")
+                if name == "老陈":
+                    raw["unresolved"] = [{"kind": "ENTITY_UNSURE", "mention": name,
+                        "candidates": [], "span_ids": [sid], "reason": "TEST_ONLY 跨章异名待复核"}]
+            else:
+                raw["lines"][0]["reasoning"] = "TEST_ONLY 明确说话人"
+            return kwargs["response_model"].model_validate(raw)
+
+    source = [SourceSpan(id=f"src:book:{i}:{i}", document_id="book", chapter_index=i,
+        paragraph_index=i, original_text=text, normalized_text=text) for i, text in enumerate([
+            '陈岳就是老陈。陈岳说：“我记住了。”', '老陈说：“我记住了。”'])]
+
+    session = ChapterAnalysisSession(source, state=AgentState(
+        project_id="book", run_id="run:identity-browser", source_artifact_id="source:identity-browser"))
+    provider = AliasProvider()
+    first = await session.analyze_next(provider)
+    session.accept_current({"char:book:0001": None}, expected_fingerprint=first["fingerprint"])
+    await session.analyze_next(provider)
+    store.save(session, expected_revision=0, request_id="seed-identity")
+    return {"project_id": "book", "run_id": session.snapshot()["run_id"],
+            "source_sha256": session.snapshot()["source_sha256"]}
+
+
 def main():
     import uvicorn
 
@@ -115,6 +152,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="chapter-browser-") as directory:
         store, proposal, assessment = asyncio.run(seed_proposal(Path(directory)))
         resume = asyncio.run(seed_resume(store))
+        identity = asyncio.run(seed_identity(store))
         app = create_chapter_experiment_app(enabled=True,
             store=store, provider=FakeProvider(), proposal_bundle=proposal, proposal_assessment_bundle=assessment,
             enable_proposal_decisions=os.environ.get("CHAPTER_BROWSER_DECISIONS") == "1",
@@ -123,7 +161,7 @@ def main():
         @app.get("/health")
         def health():
             return {"status": "TEST_ONLY", "calls": calls, "proposal_fixture": proposal["binding"],
-                    "resume_fixture": resume, "generation_calls": generation_calls}
+                    "resume_fixture": resume, "identity_fixture": identity, "generation_calls": generation_calls}
 
         uvicorn.run(app, host="127.0.0.1", port=8001, log_level="warning")
 
