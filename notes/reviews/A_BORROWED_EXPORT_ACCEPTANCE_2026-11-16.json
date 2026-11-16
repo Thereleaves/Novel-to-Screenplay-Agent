@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-16",
+  "status": "OFFLINE_REAL_CANDIDATE_EXPORT_PASS",
+  "source_report": "notes/reviews/A_BORROWED_V013_GENERATION_RESULT_2026-11-16.json",
+  "evidence_directory": "data/real_acceptance/borrowed-export-verified-20261116",
+  "receipt_sha256": "e908788fde45f091339e52923275399aff532fb0300af53edb3dc3d18aee1098",
+  "scope": "Frozen real candidate through production frontend adapters and exporters in jsdom; separate Chromium download tests use simulated API fixtures, not this candidate or a real persisted API run",
+  "published": false,
+  "real_api_acceptance": false,
+  "windows_word_layout_verified": false,
+  "model_calls": 0,
+  "budget_accounted_cny_unchanged": 4.379426,
+  "checks": {
+    "original_frozen_evidence_hashes": "All 15 unchanged",
+    "native_docx": "Four valid OOXML ZIP documents; document.xml parses; screenplay block sequence and rolebook line sequences preserved",
+    "screenplay": "5 scenes, all 86 block texts preserved through adapter, JSON, DOCX, and ordered escaped Markdown readback",
+    "rolebooks": "许宁 7 lines; 周岑 4 lines; 陈岳 4 lines; IDs/texts equal canonical rolebook lines; names resolved through structure adapter",
+    "notices": "All validation issue messages retained; mandatory non-canonical disclaimer and explicit offline/unpublished test-context notice present",
+    "output_hashes": "All 12 files verified against receipt.json",
+    "run_context": "Synthetic COMPLETED used only in isolated export test; run ID visibly prefixed offline-export-check. No backend or canonical runtime status changed.",
+    "chromium": "3 export.spec.ts tests passed in 10.9s: actual downloads with simulated API, missing-validation and FAILED blockers; no API writes",
+    "real_candidate_opt_in_test": "1 passed",
+    "web_unit": "478 passed, 1 opt-in test skipped in default run; opt-in real candidate test separately enabled and passed",
+    "build": "Passed TypeScript and Vite",
+    "lint": "Passed",
+    "diff_check": "Passed"
+  },
+  "development_failures_retained": {
+    "directory": "data/real_acceptance/borrowed-export-20261116",
+    "issues": [
+      "New test initially looked for an unescaped warning code in Markdown; corrected expectation for Markdown escaping.",
+      "New test initially read run_id from aggregate candidate where it does not exist; now requires inputs.state.run_id. First partial output retained and is not an accepted sample.",
+      "New test TypeScript envelope and optional field typings corrected; production adapter/export logic unchanged."
+    ]
+  },
+  "changes": ["Added opt-in realCandidateExport.test.ts; no production export code changes"],
+  "known_warnings": ["Vite chunk size and docx buffer externalization", "Ant Design/JS DOM environment warnings"],
+  "remaining": [
+    "Real browser readback of this candidate through a persisted backend run is not tested by the isolated completed context.",
+    "Windows Word pagination, fonts and visual layout remain unverified.",
+    "No publication, commit, push or remote CI verification in this turn."
+  ],
+  "next": "Verify backend persistence and read-only real browser delivery in an isolated acceptance environment; do not mark the experimental run published merely to enable export."
+}

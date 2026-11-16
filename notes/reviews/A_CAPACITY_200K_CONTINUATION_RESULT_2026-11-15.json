@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-15",
+  "status": "FULL_SYNTHETIC_ANALYSIS_PASS_GENERATION_FAILED_SCENE_2",
+  "evidence_directory": "data/real_acceptance/capacity-200k-20261115-01",
+  "original_trial_report": "notes/reviews/A_CAPACITY_200K_RESULT_2026-11-15.json",
+  "protocol": "capacity-partition-v2-exploratory",
+  "protocol_change": "After the original one-scene-per-room rule stopped unit 5, distinguish capacity/data invariants from scene-granularity quality. Permit 1-10 contiguous same-location/day/cast scenes per chapter, while rejecting missing/duplicated/reordered spans, changed metadata, wrong speakers/text/cues, and pending reviews. Original failure remains failed, not retroactively passed.",
+  "evidence_preservation": "Original database, ledger, plan, outputs and STOP bytes copied to original-stop-snapshot before continuation. Exact seven key hashes verified against original trial report. Continuation uses the same checkpoint and cumulative currency-v2.sqlite, not a fresh 10 CNY allowance.",
+  "input": {
+    "characters_including_whitespace": 200000,
+    "source_type": "single deterministic synthetic repetitive inventory text; not a representative natural novel",
+    "source_spans": 440,
+    "body_paragraphs": 400,
+    "chapters": 40,
+    "source_text_sha256": "223bed94ef915921d52f53124dfd564547d67159fe65dd59e2e2629f2da4c0db"
+  },
+  "analysis": {
+    "accepted_chapters": 40,
+    "scenes": 41,
+    "characters": 1,
+    "dialogues": 40,
+    "all_source_span_ids_exact_order_and_coverage": true,
+    "all_dialogue_text_speaker_and_source_bindings_match_fixed_oracle": true,
+    "persisted_revision_after_generation_failure": 82,
+    "human_signoff": false,
+    "semantic_quality_certified": false,
+    "known_quality_issue": "Chapter 5 unnecessarily split into two same-room/day scenes despite existing scene-boundary instruction. Retained as an unresolved scene-granularity issue."
+  },
+  "generation": {
+    "status": "FAILED",
+    "verified_private_scene_count": 1,
+    "failed_scene_id": "scene:capacity-200k:0002",
+    "error_code": "VS1B_SCENE_HEADING_FORMAT_INVALID",
+    "observed_heading": "第2章 第2号登记室",
+    "expected_contract": "A neutral screenplay heading formatting confirmed location/time, e.g. 场景 - 第2号登记室 - 白天; a source chapter title is not a scene heading",
+    "prompt": "screenplay_generate@v0.1.11",
+    "model": "deepseek-flash",
+    "truncation": false,
+    "candidate_absent": true,
+    "published": false,
+    "old_or_failed_output_rewritten": false,
+    "automatic_retry": false,
+    "full_200k_generation_verified": false
+  },
+  "cumulative_budget": {
+    "authorized_cny": 10,
+    "actual_http_requests": 83,
+    "analysis_http_requests": 81,
+    "generation_http_requests": 2,
+    "provider_prompt_tokens": 836340,
+    "provider_completion_tokens": 32112,
+    "usage_at_peak_rate_estimate_cny": 1.929576,
+    "conservative_ledger_accounted_cny": 2.225108,
+    "conservative_remaining_cny": 7.774892,
+    "actual_invoice_verified": false,
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "peak_cny_per_million_input_output": [2, 8],
+    "budget_reset": false,
+    "next_run_must_carry_prior_cost": true
+  },
+  "verification": {
+    "full_python_before_last_two_heading_regressions": "2207 passed, 16 skipped, 1 existing warning; 179.97 seconds",
+    "final_heading_budget_and_oracle_tests": "25 passed in 3.78 seconds",
+    "offline_200k_api_and_mock_recovery_tests": "3 passed as part of full suite",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "remote_ci": "NOT_CHECKED",
+    "frontend_browser_word": "NOT_EXECUTED_THIS_EXPERIMENT",
+    "production_code_changed": false,
+    "commit_push_merge": "NOT_EXECUTED"
+  },
+  "frozen_sha256": {
+    "chapters.sqlite": "56dcbb1dfeb372c7b9a89633c7630769441be4104da8ed392036096bfb16fb3a",
+    "currency-v2.sqlite": "20cf15876566f2f9151e7e40278a3d1517278ed25c8da31663c853ec6bb1b10b",
+    "continuation-plan.json": "019b71f5f67649e356c8026af3692de8d1017bd6d1d60a8d1e13bc1fb2143a5e",
+    "CONTINUATION-STOP.json": "a62f5379cf935802b03c3cae0bc70eee0975f4f1e3c817ce666c18f90116d836",
+    "continuation-generate-all.json": "005375b9d1c10346408fe525141c2324462e79bba8c79c81e921edfb47d17b58",
+    "structured-capacity-generate-all-002.json": "d448e4ef61c2c30679e9defe3b00c2bc834f5d80b55e442e52c41c79965df88e"
+  },
+  "next": [
+    "Fix the chapter-title versus scene-heading generation boundary without relaxing heading validation or rewriting captured model output.",
+    "Version any prompt/adapter change and run offline regressions before new paid requests; retain both STOP records and carry all prior costs.",
+    "Reuse the accepted 40-chapter analysis. Scene cache reuse must follow prompt/provider/configuration fingerprints, not forced cache compatibility.",
+    "Only after all 41 scenes are generated and read back, validate full candidate, rolebooks, report and exports. Do not claim full 200k natural-novel quality from this synthetic input."
+  ]
+}

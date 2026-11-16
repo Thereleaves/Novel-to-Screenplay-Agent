@@ -1,0 +1,124 @@
+{
+  "status": "STOPPED_CHAPTER_2_CONTRADICTORY_ALIAS_CONFLICT",
+  "date": "2026-11-15",
+  "evidence_directory": "data/real_acceptance/borrowed-identity-20261115-reviewed",
+  "initial_directory": "data/real_acceptance/borrowed-identity-20261115",
+  "source": {
+    "title": "借来的灯 — 三章别名变体",
+    "provenance": "Derived from the existing agent-authored 20261111 story, not a new blind sample. One story; three dependent chapters are not independent replications.",
+    "body_characters": 6206,
+    "characters_including_headings_excluding_separators": 6231,
+    "characters_including_headings_and_separators": 6353,
+    "spans_including_headings": 62,
+    "chapters": 3,
+    "known_identities": 3,
+    "expected_dialogues": 15,
+    "alias_definition": "Chapter one explicitly identifies 陈岳=老陈; chapters two and three use 老陈 only.",
+    "repeated_dialogue": "Two distinct 先别动。 occurrences with distinct source references and situations.",
+    "capacity_claim": "About five times the preceding 1211-character body regression. Not a natural 200000-character novel acceptance."
+  },
+  "initial_strict_protocol": {
+    "status": "STOPPED_ATTRIBUTION_MISMATCH",
+    "http_requests": 4,
+    "accepted_chapters": 0,
+    "actual_issue": "Chapter one: 陈岳对两人说 lacks the final Chinese colon present in source cue 陈岳对两人说：. All six speaker/text/source values match; only this cue differs.",
+    "checkpoint": "First chapter candidate preserved at revision 2",
+    "scope": "Exact identity, attribution, cue and source coverage only; metadata and semantics not approved.",
+    "frozen_sha256": {
+      "plan.json": "d7063f88e5472e31231c8373ff42939e945f7dd9691168953a2aafb2166e8e93",
+      "receipt.json": "2a890ed46a31ee1274c4c9837b239c6bac97c9032e45074f1e7bd8a0810af4b5",
+      "currency.sqlite": "83ca809f3a50c0ff22f8bfb6a982aa143b805534e8beb2ba69b8eb066aa79c6e",
+      "chapters.sqlite": "d3305463098f5fa39ca5991012be8b32990747c558587b2607d12c94ef7e96c2"
+    }
+  },
+  "supplemental_protocol": {
+    "status": "STOPPED_RUNTIME_FAILURE",
+    "protocol_type": "Explicit post-hoc engineering review, frozen before further calls. Does not relabel the original strict result as PASS.",
+    "rule": "Only an omitted terminal Chinese colon from an otherwise exact source cue is reviewable. No ASCII-colon, recipient, speaker, wording, source, dialogue or ordering relaxation. Raw candidate and original files stay unchanged.",
+    "accepted_chapters": 1,
+    "accepted_dialogues": 6,
+    "additional_http_requests": 1,
+    "paid_replay_of_first_chapter": false,
+    "chapter_2": "EXTRACT_STRUCTURE returned complete JSON but normalization failed; dialogue attribution not executed.",
+    "chapter_3": "NOT_EXECUTED",
+    "published": false,
+    "human_signoff": false,
+    "original_checkpoint_and_ledger_unchanged": true
+  },
+  "root_cause": {
+    "exact_error": "VS1A_STRUCTURE_NORMALIZATION_FAILED: unresolved[0] ALIAS_CONFLICT must identify two entities",
+    "raw_character": {"mention": "老陈", "aliases": ["陈岳"]},
+    "raw_unresolved": {"kind": "ALIAS_CONFLICT", "mention": "老陈", "candidates": ["老陈", "陈岳"]},
+    "explanation": "Both candidate names resolve to the same RawCharacter because the model itself declared them aliases. ALIAS_CONFLICT requires at least two distinct entities. Rejecting this contradictory output is correct; silently deleting the unresolved item would discard the model's uncertainty.",
+    "network_failure": false,
+    "token_truncation": false,
+    "zero_call_reproduction": "Replayed saved RawStoryStructure through ChapterAnalysisSession using a Pydantic-returning fake provider; reproduced the same normalization error without touching checkpoint or ledger.",
+    "causal_claim": "The contradictory output is directly observed. Missing local_canon or context truncation as the cause is not established by this single run."
+  },
+  "changes": {
+    "new_structure_prompt": "structure_extract@v0.1.5",
+    "previous_live_prompt": "structure_extract@v0.1.4+chapter-context@v0.3-units",
+    "rules": [
+      "Conflict candidates must resolve to different characters; a mention and its own alias cannot be the two sides.",
+      "If cross-chapter identity is uncertain, do not first assert the earlier name as an alias. Use ENTITY_UNSURE with source evidence; empty candidates are allowed if there is no other locally identified entity.",
+      "Do not invent another person to satisfy the schema. An absent local_canon mapping alone is not a conflict; identity reuse still requires explicit decisions."
+    ],
+    "normalization_guard": "UNCHANGED; contradictory one-entity conflicts still fail closed",
+    "runtime_and_prompt_doc_synced": true,
+    "production_capacity_limits_changed": false,
+    "new_prompt_real_model_verification": "NOT_EXECUTED",
+    "old_prompt_archive": "data/real_acceptance/borrowed-identity-20261115-reviewed/executed-structure-prompt-v014.py",
+    "old_prompt_sha256": "ba4f4b17403de0e7b94846cfba5c98fea85700a25a94b83aa34055e823df055e"
+  },
+  "cumulative_budget": {
+    "authorized_cny": 10,
+    "starting_accounted_cny": 4.01204,
+    "initial_strict_trial_cny": 0.042956,
+    "supplemental_continuation_cny": 0.027354,
+    "this_turn_accounted_cny": 0.07031,
+    "accounted_cny": 4.08235,
+    "remaining_cny": 5.91765,
+    "this_turn_http_requests": 5,
+    "cumulative_http_requests_since_capacity_trial": 139,
+    "new_attempts_in_latest_ledger": 137,
+    "settled_attempts": 137,
+    "active_ledger": "data/real_acceptance/borrowed-identity-20261115-reviewed/currency.sqlite",
+    "budget_reset": false,
+    "actual_invoice_verified": false,
+    "future_calls_must_carry_latest_balance": true
+  },
+  "frozen_sha256": {
+    "plan.json": "749ffbac83a20e666f6ec16b6f16b9acfb027b60d39386fc0ec27efef73ce26d",
+    "receipt.json": "0204c9db14d54cbd25bf87fb23fa8b4ab65fd14951f057836030a90575b46f71",
+    "currency.sqlite": "cb89cbf3fd8503238235dbae6c234db3c07e59991e0295ba369eb24ec873c196",
+    "chapters.sqlite": "2f151513059ebd57f9ca1d4982316fdcd3caaffd22167774663b6b10fd19a1ce"
+  },
+  "verification": {
+    "new_identity_oracle_tests": "17 passed",
+    "new_cue_review_tests": "10 passed",
+    "focused_final_prompt_normalization_oracle_tests": "68 passed",
+    "full_before_prompt_revision": "2292 passed, 16 skipped, 1 existing Starlette warning; 185.33 seconds; excludes later cue-review and prompt-regression tests",
+    "full_final": "2305 passed, 16 skipped, 1 existing Starlette deprecation warning; 178.46 seconds",
+    "evidence_and_archived_prompt_hashes": "PASS",
+    "runner_dry_runs": "NO_WRITES_NO_CALLS",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "remote_ci": "NOT_EXECUTED"
+  },
+  "method_reference": {
+    "skill": "experimental-design",
+    "use": "Freeze endpoints, retain initial STOPPED outcome, explicitly label post-hoc protocol change and avoid treating chapters as independent samples.",
+    "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+    "authors": ["Timothy Kassis", "Vinayak Agarwal", "Yuhuan He", "Darshil Patel", "Aubrey M. Brueckner"],
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2609.00065",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-15; current v2 revised 2026-09-02. Method reference, not evidence of model quality."
+  },
+  "next": [
+    "Freeze a separate v0.1.5 validation protocol with the latest ledger before additional paid calls. Never replay the old one-shot scripts against changed implementation.",
+    "Test whether the new prompt returns valid ENTITY_UNSURE or a consistent alias representation. Respect unresolved review; do not delete it to force a pass.",
+    "Only after identity review is resolved proceed to remaining chapter attribution and later generation. Longer natural-text end-to-end acceptance is incomplete."
+  ],
+  "commit_push_merge": "NOT_EXECUTED"
+}

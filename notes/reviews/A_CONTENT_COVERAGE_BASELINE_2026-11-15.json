@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-15",
+  "status": "OFFLINE_COVERAGE_BASELINE_COMPLETE",
+  "new_model_requests": 0,
+  "cumulative_accounted_cny": 3.863318,
+  "budget_limit_cny": 10,
+  "implementation": "scripts/audit_narrative_coverage.py",
+  "method": "Read-only, occurrence-aware comparison of dialogue IDs/text/speakers/source IDs/type/order, plus source-bound body reconstruction. Remove only uniquely matched whole-utterance quote delimiters. Preserve all other punctuation, negation and text. Explicitly excluded chapter IDs do not count toward body coverage. No automatic semantic scoring or publication.",
+  "narrative_regression": {
+    "source": "Original agent-authored 借来的灯; previously used for targeted repairs, not independent blind validation",
+    "evidence_directory": "data/real_acceptance/narrative-v0111-generation-20261111-01",
+    "generation_prompt": "screenplay_generate@v0.1.11",
+    "not_a_new_v012_live_model_result": true,
+    "people": 3,
+    "scenes": 6,
+    "body_paragraphs": 59,
+    "exact_body_paragraphs": 59,
+    "exact_dialogue_events": 15,
+    "source_order_nondecreasing": true,
+    "report": "notes/reviews/A_NARRATIVE_LITERAL_COVERAGE_2026-11-15.json",
+    "semantic_approval": false
+  },
+  "capacity_regression": {
+    "evidence_directory": "data/real_acceptance/capacity-200k-heading-v3-20261115",
+    "checkpoint_sha256": "ec46d4fcd6badbc7708dc3615ce76dc43dcf5f1ea0e74848a4ccae7bce96aa79",
+    "input_characters": 200000,
+    "excluded_chapter_headings": 40,
+    "exclusion_method": "For each n=0..39, verify source span at index 11*n equals 第{n+1}章 第{n+1}号登记室 before excluding its ID",
+    "body_paragraphs": 400,
+    "exact_body_paragraphs": 0,
+    "non_exact_single_source_paragraphs": 372,
+    "multi_source_review_required_paragraphs": 28,
+    "paragraphs_without_any_body_reference": 0,
+    "multi_source_body_blocks": 5,
+    "body_transformations": {"QUOTE": 120, "COMPRESS": 337, "PARAPHRASE": 4},
+    "exact_dialogue_events": 40,
+    "single_source_block_order_nondecreasing": true,
+    "status": "REVIEW_REQUIRED_NOT_OMISSION_VERDICT",
+    "interpretation": "All 400 body source IDs occur in body citations, but citation coverage is not content coverage. Repetitive padding is frequently compressed. Non-exact text and merged citations require review; this audit does not label legitimate compression as a bug or certify all events preserved. Previous technical-capacity pass remains unchanged."
+  },
+  "preservation": {
+    "both_prior_reports_all_frozen_hashes_verified": true,
+    "original_inputs_outputs_ledgers_modified": false,
+    "production_validator_or_prompt_modified_this_turn": false,
+    "commit_push_merge": "NOT_EXECUTED"
+  },
+  "verification": {
+    "full_suite_before_last_multi_source_classification_test": "2249 passed, 16 skipped, 1 existing Starlette deprecation warning; 177.68 seconds",
+    "final_coverage_and_narrative_tests": "43 passed; 2.46 seconds",
+    "both_report_metrics_reproduced": true,
+    "ruff": "PASS",
+    "diff_check": "PASS"
+  },
+  "next": [
+    "Before another paid generation, prepare a new multi-character narrative with source-bound event and dialogue obligations, including repeated utterances, negation, recipient cues and unresolved facts.",
+    "Treat non-exact matching as a review queue. Do not raise an automatic omission verdict or force verbatim copying merely to obtain a passing score.",
+    "Use the latest cumulative 3.863318 CNY balance for any future real-model run; do not revive an older allowance."
+  ]
+}

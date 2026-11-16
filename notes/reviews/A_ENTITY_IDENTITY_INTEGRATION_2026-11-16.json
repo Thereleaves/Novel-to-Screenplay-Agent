@@ -1,0 +1,54 @@
+{
+  "status": "IMPLEMENTED_FULL_REGRESSION_PASSED",
+  "date": "2026-11-16",
+  "changes": {
+    "session": "ChapterAnalysisSession.review_entity_identity",
+    "runtime_and_experimental_http_action": "review_entity_identity",
+    "arguments": {"decision": "EntityIdentityDecision: review_id, local_character_id, target_character_id, citations, reason"},
+    "checkpoint_version": 6,
+    "compatibility": "Versions 1 through 5 retain existing restoration behavior",
+    "acceptance_constraint": "The reviewed local identity must reuse the reviewed accepted target; NEW, omission and different target are rejected",
+    "recovery": "Revalidate original candidate, source quotations, accepted registry, resulting core and final identity mapping at restore"
+  },
+  "validation": {
+    "focused_tests": "102 passed before final malformed-receipt guard",
+    "coverage": [
+      "Review, attribution and acceptance checkpoints restore without model calls",
+      "Recomputed checksums do not bypass tested quote, target, unit, core, missing-history or duplicate-history rejection",
+      "Runtime repeated request returns historical result; stale revision is rejected",
+      "Experimental HTTP action works without a provider and rejects stale revision",
+      "Other unresolved structure causes remain blocked without partial mutation"
+    ],
+    "ruff_all": "PASS",
+    "git_diff_check": "PASS",
+    "full_pytest": "2361 passed, 16 skipped, 1 existing Starlette deprecation warning in 186.62 seconds"
+  },
+  "real_candidate": {
+    "result": "IDENTITY_REVIEWED_AWAITING_ATTRIBUTION",
+    "report": "data/real_acceptance/borrowed-entity-review-20261116/result.json",
+    "resume_checkpoint": "data/real_acceptance/borrowed-entity-review-20261116/chapters.sqlite",
+    "revision": 2,
+    "original_files_unchanged": true,
+    "accepted_chapters": 1,
+    "review_kind": "Explicit A engineering judgment based on a source identity statement, not independent human signoff"
+  },
+  "budget": {
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "cumulative_accounted_cny": 4.104718,
+    "remaining_original_10_cny_budget": 5.895282,
+    "currency_ledger": "data/real_acceptance/borrowed-identity-v015-20261115/currency.sqlite",
+    "invoice_verified": false,
+    "continuation_rule": "Use the new review checkpoint but carry the existing cumulative currency ledger; do not reset the budget"
+  },
+  "limitations": [
+    "One final explicit ENTITY_UNSURE issue per unit; multiple unresolved issues remain blocked",
+    "Only existing accepted identities can be selected; no automatic entity merge or new identity creation",
+    "Citation checks validate provenance, not the semantic truth of reviewer judgment",
+    "Checkpoint checksums detect corruption, not authenticated authorship",
+    "Experimental API only; no production route or new frontend control",
+    "Real chapter 2 attribution, chapter 3 and full 200k model experiment remain unfinished",
+    "No commit, push, merge or remote CI verification in this turn"
+  ],
+  "next": "Resume chapter 2 attribution from the new checkpoint, audit speaker coverage, then proceed to chapter 3 within the original cumulative budget"
+}

@@ -1,0 +1,123 @@
+{
+  "status": "PASS_FIXED_ANALYSIS_AFTER_EXPLICIT_ENGINEERING_METADATA_REVIEW",
+  "original_automatic_status": "STOPPED_FIXED_METADATA_ORACLE_REQUIRES_REVIEW",
+  "date": "2026-11-15",
+  "evidence_directory": "data/real_acceptance/ferry-identity-20261115",
+  "purpose": "Separate automatic analysis and cross-chapter identity extraction from the preceding generation-only experiment.",
+  "source": {
+    "title": "末班船的广播 — 三章身份回归变体",
+    "body_characters": 1211,
+    "characters_including_headings_excluding_separators": 1231,
+    "paragraphs_including_headings": 27,
+    "chapters": 3,
+    "characters": 4,
+    "dialogues": 12,
+    "modification": "Split the existing three scenes into three explicit chapters. Define 陈叔=老陈 in chapter one; use 老陈 in chapters two and three.",
+    "independence": "One authored story derived from a previously seen fixture. Chapters are not independent samples. Not a new blind sample or long natural novel."
+  },
+  "execution": {
+    "model": "deepseek-flash",
+    "requests": 6,
+    "structure_requests": 3,
+    "attribution_requests": 3,
+    "retries": 0,
+    "automatic_corrections": 0,
+    "accepted_chapters": 2,
+    "third_chapter": "Candidate persisted, not accepted",
+    "published": false,
+    "human_signoff": false,
+    "zero_call_checkpoint_readback": "Each completed command reopened the checkpoint successfully",
+    "context_receipts": 4
+  },
+  "fixed_oracle_result": {
+    "chapter_1": "PASS",
+    "chapter_2": "PASS",
+    "chapter_3": "SCENE_METADATA_REVIEW_REQUIRED",
+    "expected_location": "候船室门外雨棚",
+    "actual_location": "候船室门外雨棚下",
+    "expected_and_actual_time": "NIGHT",
+    "assessment": "A-engineering source inspection: the extra locative 下 is consistent with the source setting. The strict predeclared equality gate stopped as designed; this is not evidence of a wrong location or a model identity failure.",
+    "original_outcome_preserved": true,
+    "posthoc_gate_relaxation": false,
+    "next_policy": "For a future separately frozen protocol, predeclare source-supported location variants or route metadata differences through explicit review. Do not globally strip directional words; 门内/门外 or 楼上/楼下 may be materially different."
+  },
+  "separate_readonly_inspection": {
+    "not_a_replacement_for_original_gate": true,
+    "all_three_candidates_have_four_unique_known_identities": true,
+    "duplicate_chen_identity": false,
+    "dialogue_text_speaker_cue_and_source_exact": "12/12",
+    "chapter_source_coverage_exact": "27/27 spans across three scenes",
+    "repeated_wait_dialogue": "Both 等一下。 occurrences retain distinct source references and different speakers",
+    "first_two_identity_merges": "Explicit A-engineering mapping, not autonomous production merging",
+    "third_identity_merge": "NOT_EXECUTED",
+    "traits_summaries_dialogue_artistry_or_full_semantics_certified": false,
+    "generation_or_export": "NOT_EXECUTED"
+  },
+  "cumulative_budget": {
+    "authorized_cny": 10,
+    "starting_accounted_cny": 3.925526,
+    "this_trial_accounted_cny": 0.086514,
+    "accounted_cny": 4.01204,
+    "remaining_cny": 5.98796,
+    "cumulative_http_requests_since_capacity_trial": 134,
+    "active_ledger": "data/real_acceptance/ferry-identity-20261115/currency.sqlite",
+    "new_attempts_in_ledger": 132,
+    "settled_attempts": 132,
+    "prior_ledger_unchanged": true,
+    "budget_reset": false,
+    "actual_invoice_verified": false,
+    "future_calls_must_carry_latest_balance": true
+  },
+  "frozen_sha256": {
+    "plan.json": "e9e06ccfb90a55255befa70d519777b18bd3449d80c39caa9a01c717f565c783",
+    "receipt.json": "2d3c7979eccb5ec827294a3722a53be7518e4f52e19d8c685ff3b39a3b9afb2b",
+    "currency.sqlite": "88772426cb38750eea72d07204f0054cad0919024466c2d17898923444187eaf",
+    "chapters.sqlite": "6f11e9283b8bb4da1f3ae811b39097c6362edaaf7fe4fe960029651cad6b0b84",
+    "step-05-analyze.json": "9b33532ef170e95092665c538162d29ec4dc87090f4acb632cb968c71810aeb2",
+    "executed-runner.py": "815c2ec7996fc1e6ba2a4ce489d2e990042e2b5adb2ea1390a124c25f3f80921"
+  },
+  "runner_followup": "Original executed runner archived with matching plan hash. Current runner has import formatting corrected and re-raises caught failures after recording them so the process exits unsuccessfully. Fixed output directory remains exclusive; no repeat call was made.",
+  "supplemental_engineering_review": {
+    "directory": "data/real_acceptance/ferry-identity-20261115/engineering-review",
+    "status": "COMPLETE_ANALYSIS_AFTER_EXPLICIT_REVIEW",
+    "method": "Loaded original checkpoint read-only, applied existing review_scene_metadata API with exact source citation, reran unchanged fixed oracle, accepted explicit identity decisions and saved a separate checkpoint. Original candidate, receipts, ledger and checkpoint hashes remain unchanged.",
+    "source_quote": "夜里，候船室门外的雨棚下积着几小片水。",
+    "location_before": "候船室门外雨棚下",
+    "location_after": "候船室门外雨棚",
+    "accepted_chapters": 3,
+    "characters": 4,
+    "scenes": 3,
+    "dialogues": 12,
+    "model_calls": 0,
+    "additional_cost_cny": 0,
+    "zero_call_checkpoint_readback": true,
+    "human_signoff": false,
+    "published": false,
+    "automatic_unreviewed_pass": false,
+    "frozen_sha256": {
+      "review.json": "9e973b5d260a9d209217c753f74699c538f65d97a0034095e0e8e084bfc396fc",
+      "final-snapshot.json": "a15d9eda9418a79cc0e8dcf15a7175ac2b79b871195e2e57bbb87e76c3a9617e",
+      "chapters.sqlite": "33fbf97a2dd72b9acf229e91a141906e84371867a3ace5a11324dea88ca7f2cf"
+    }
+  },
+  "method": {
+    "skill": "experimental-design",
+    "effect": "Fixed criteria and stop rules before requests; retained stopped outcome rather than retrofitting a pass. Separated identity and attribution observations from overall acceptance.",
+    "reference": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents, Kassis et al., 2026. https://arxiv.org/abs/2609.00065",
+    "reference_record": "See verified method_reference in A_LAST_FERRY_RESULT_2026-11-15.json; not evidence of project model quality."
+  },
+  "verification": {
+    "new_oracle_tests": "13 passed",
+    "ruff": "PASS",
+    "full_python": "2275 passed, 16 skipped, 1 existing Starlette deprecation warning; exit 0. Collection independently confirmed 2291 tests.",
+    "diff_check": "PASS",
+    "original_and_supplemental_evidence_hashes": "PASS",
+    "dry_run": "NO_WRITES_NO_CALLS",
+    "remote_ci": "NOT_EXECUTED"
+  },
+  "next": [
+    "Extend to a longer multi-character natural narrative with alias changes and more distant context. Freeze source-supported location variants and review rules before calls, using the already verified metadata-review API.",
+    "The 1211-character regression does not replace natural 200000-character validation. Carry the latest 4.01204 CNY cumulative ledger and retain the automatic-vs-engineering-review distinction."
+  ],
+  "commit_push_merge": "NOT_EXECUTED"
+}

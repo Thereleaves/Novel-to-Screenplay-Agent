@@ -1,0 +1,60 @@
+{
+  "version": "borrowed-generation-acceptance-v1",
+  "provenance": "A engineering source review of one previously seen authored story. Not independent human signoff, blind evaluation or a 200k natural novel.",
+  "indexing": "Zero-based parsed spans of the frozen alias variant, including inserted chapter headings",
+  "excluded_heading_indices": [0, 21, 49],
+  "metadata_reviews": [
+    {"scene_id": "scene:borrowed-identity:0001", "first": 0, "last": 16, "location": "旧剧院前厅", "time": "DUSK", "citations": [{"paragraph": 1, "quote": "傍晚，许宁和周岑走进旧剧院前厅。"}], "basis": "Explicit setting; character arrival can split the same physical location without implying a new place."},
+    {"scene_id": "scene:borrowed-identity:0002", "first": 17, "last": 19, "location": "旧剧院前厅", "time": "DUSK", "citations": [{"paragraph": 16, "quote": "外面的光逐渐暗下来"}, {"paragraph": 17, "quote": "陈岳推门进来时"}, {"paragraph": 19, "quote": "离开前厅前"}], "basis": "Explicit continuous action in the same foyer after dusk; no intervening time jump. Engineering continuity judgment, not direct timestamp."},
+    {"scene_id": "scene:borrowed-identity:0003", "first": 20, "last": 20, "location": "剧院楼梯", "time": "DUSK", "citations": [{"paragraph": 19, "quote": "先走到楼梯口等着"}, {"paragraph": 20, "quote": "他们没有在楼梯上说话。"}, {"paragraph": 22, "quote": "入夜，许宁、周岑和老陈来到放映间。"}], "basis": "Immediate staircase transition between dusk foyer and explicit night arrival; DUSK retained as engineering continuity judgment, not a measured time."},
+    {"scene_id": "scene:borrowed-identity:0004", "first": 21, "last": 48, "location": "放映间", "time": "NIGHT", "citations": [{"paragraph": 22, "quote": "入夜，许宁、周岑和老陈来到放映间。"}, {"paragraph": 48, "quote": "离开放映间的时候，三人沿着来路下楼。"}], "basis": "Main setting explicitly stated; trailing downstairs transition is permitted by the original scene policy and must remain in the screenplay action."},
+    {"scene_id": "scene:borrowed-identity:0005", "first": 49, "last": 61, "location": "舞台侧门及巷口", "time": "NIGHT", "citations": [{"paragraph": 50, "quote": "夜里，许宁、周岑和老陈来到舞台侧门。"}, {"paragraph": 61, "quote": "他们沿着屋檐走到巷口才停下。"}], "basis": "Composite label summarizes two explicitly continuous locations; does not imply that 老陈 accompanies the pair into the alley."}
+  ],
+  "events": [
+    {"id": "box_stop", "paragraph": 3, "literal": "先别动。"},
+    {"id": "box_hand_stops", "paragraph": 4, "literal": "周岑刚抬起的手停在盒扣上方"},
+    {"id": "box_sealed", "paragraph": 4, "literal": "盒盖仍然合着，封条也没有被揭起"},
+    {"id": "time_difference", "paragraph": 29, "literal": "交接时间却比许宁抄下的早了一刻钟"},
+    {"id": "parking_not_proof", "paragraph": 29, "literal": "凭条只记停车时间，不能证明铁盒何时交到他们手中"},
+    {"id": "record_unchanged", "paragraph": 31, "literal": "老陈看见她没有改旧本子"},
+    {"id": "drawer_stop", "paragraph": 37, "literal": "先别动。"},
+    {"id": "drawer_release", "paragraph": 38, "literal": "周岑松开把手"},
+    {"id": "bookmark_removed", "paragraph": 38, "literal": "她把书签连同细绳平放到柜边"},
+    {"id": "drawer_closed", "paragraph": 38, "literal": "才示意周岑推好抽屉"},
+    {"id": "label_unreadable", "paragraph": 41, "literal": "纸上的阴影变了，笔画还是不完整，三个人都没有去撕掉胶带"},
+    {"id": "limited_signature", "paragraph": 43, "literal": "他没有在确认全部无误的栏目签字，也没有替周岑签名"},
+    {"id": "book_closed", "paragraph": 44, "literal": "老陈先合上登记册"},
+    {"id": "book_wrapped", "paragraph": 44, "literal": "再把它装进原来的纸套"},
+    {"id": "book_given", "paragraph": 44, "literal": "交到许宁手里"},
+    {"id": "water_carried", "paragraph": 44, "literal": "老陈两手端起盆"},
+    {"id": "water_emptied", "paragraph": 44, "literal": "倒空以后又把盆放回滴水处"},
+    {"id": "book_returned", "paragraph": 45, "literal": "把手擦干后接过登记册"},
+    {"id": "no_projection", "paragraph": 45, "literal": "三人没有接通放映机，也没有从铁盒里取出胶片"},
+    {"id": "lamp_return_due", "paragraph": 56, "literal": "可以，明早把灯送回来。铁盒等记录核清后再交接。"},
+    {"id": "chen_receives_box", "paragraph": 59, "literal": "老陈两手接住以后"},
+    {"id": "zhou_releases_box", "paragraph": 59, "literal": "他才完全松开布带"},
+    {"id": "zhou_receives_lamp", "paragraph": 59, "literal": "老陈把灯交到周岑空出的右手"},
+    {"id": "leave_without_box", "paragraph": 60, "literal": "两个人没有带走铁盒"},
+    {"id": "unresolved_ending", "paragraph": 60, "literal": "清单上的疑问仍然保留，没有因为离开而自动变成已经解决"}
+  ],
+  "event_order": [
+    ["box_stop", "box_hand_stops"], ["box_hand_stops", "box_sealed"],
+    ["box_stop", "drawer_stop"], ["time_difference", "parking_not_proof"],
+    ["parking_not_proof", "record_unchanged"], ["drawer_stop", "drawer_release"],
+    ["drawer_release", "bookmark_removed"], ["bookmark_removed", "drawer_closed"],
+    ["book_closed", "book_wrapped"], ["book_wrapped", "book_given"],
+    ["book_given", "water_carried"], ["water_carried", "water_emptied"],
+    ["water_emptied", "book_returned"], ["book_returned", "no_projection"],
+    ["chen_receives_box", "zhou_releases_box"], ["zhou_releases_box", "zhou_receives_lamp"],
+    ["zhou_receives_lamp", "leave_without_box"], ["leave_without_box", "unresolved_ending"]
+  ],
+  "acceptance": {
+    "dialogue": "All 15 existing dialogue identities, exact text, speakers and source bindings; repeated 先别动 remains two distinct events",
+    "coverage": "Read-only audit_narrative_coverage, excluding only the three explicit heading spans. Non-exact coverage requires review before the next paid scene, not automatic semantic rejection or automatic rewriting.",
+    "events": "Read-only check_last_ferry.event_audit with this fixture; exact-source anchors and order only, not proof against contradictory additions",
+    "semantic": "Explicit inspection against original eight semantic checks remains required; do not equate literal checks with complete semantic fidelity",
+    "stop": "First runtime failure, missing/non-exact coverage, unplanned review or event mismatch; retain private outputs and do not retry until green",
+    "published": false,
+    "human_signoff": false
+  }
+}

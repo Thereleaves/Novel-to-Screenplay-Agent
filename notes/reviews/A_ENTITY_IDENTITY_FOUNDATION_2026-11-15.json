@@ -1,0 +1,42 @@
+{
+  "status": "FOUNDATION_ONLY_NOT_SESSION_INTEGRATED",
+  "date": "2026-11-15",
+  "implementation": "packages/agent/entity_identity_review.py",
+  "scope": [
+    "显式 ENTITY_UNSURE 复核，绑定原始候选、已接受人物表和完整原文版本",
+    "只允许当前单元或已经接受的前文证据，引用必须精确匹配",
+    "保留原始候选，生成可重新验证的复核回执，仅移除选中的疑问",
+    "引用定位通过不等于语义自动证明；身份判断属于显式复核者判断"
+  ],
+  "offline_real_candidate": {
+    "source": "data/real_acceptance/borrowed-identity-v015-20261115/chapters.sqlite",
+    "mention": "老陈",
+    "target": "陈岳",
+    "quote": "周岑一直把陈岳称作老陈，许宁也知道老陈和陈岳是同一个人。",
+    "receipt_replay": "PASS",
+    "original_candidate_and_session_unchanged": true,
+    "original_plan_receipt_currency_checkpoint_snapshot_hashes_unchanged": true,
+    "session_still_blocked": true
+  },
+  "validation": {
+    "focused_tests_passed": 36,
+    "ruff_all": "PASS",
+    "git_diff_check": "PASS",
+    "full_pytest": "PASS_EXIT_0",
+    "warning": "Existing Starlette BlockingPortal deprecation warning"
+  },
+  "budget": {
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "previous_accounted_cny": 4.104718,
+    "remaining_original_10_cny_budget": 5.895282,
+    "provider_invoice_verified": false
+  },
+  "remaining": [
+    "将复核动作接入 ChapterAnalysisSession、运行时和 HTTP 参数校验",
+    "在最终人物协调中强制使用已复核的目标，拒绝改为 NEW 或其他人物及多对一",
+    "增加检查点版本和历史回执恢复验证，覆盖复核后、归属后和接受后的恢复",
+    "增加 CAS、幂等重放与篡改恢复测试；完成前不解除真实会话阻挡",
+    "在独立检查点副本推进归属和第三章；本轮未执行，也未完成全文真实模型实验"
+  ]
+}

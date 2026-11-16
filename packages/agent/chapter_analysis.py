@@ -20,13 +20,23 @@ from packages.agent.chapter_context import ContextualAnalysisProvider, build_cha
 from packages.agent.chapter_units import VERSION as UNIT_VERSION
 from packages.agent.chapter_units import plan_chapter_units
 from packages.agent.dialogue_normalization import assemble_story_structure
+from packages.agent.entity_identity_review import (
+    EntityIdentityDecision,
+    identity_context_fingerprint,
+    replay_entity_identity,
+    resolve_entity_identity,
+)
 from packages.agent.multi_scene_execution import MultiSceneResult, execute_multi_scene
 from packages.agent.multi_scene_plan import build_multi_scene_plan
 from packages.agent.review import accept_dialogue_review
 from packages.agent.scene_metadata_review import SceneMetadataDecision, apply_metadata_decision
 from packages.agent.single_scene_execution import SingleSceneCandidate, _validate
 from packages.agent.state import AgentState, RunLifecycleStatus
-from packages.agent.structure_review import confirm_structure_item, resolve_alias_conflict
+from packages.agent.structure_review import (
+    StructureReviewSnapshot,
+    confirm_structure_item,
+    resolve_alias_conflict,
+)
 from packages.agent.validation import derive_rolebook
 from packages.agent.vs1a import VS1AResult, continue_structure_analysis, run_vs1a
 from packages.domain import (
@@ -176,6 +186,7 @@ class ChapterAnalysisSession:
         self._generation_binding: dict | None = None
         self._context_receipts: list[dict] = []
         self._scene_metadata_reviews: list[dict] = []
+        self._entity_identity_reviews: list[dict] = []
 
     def snapshot(self) -> dict:
         index = len(self._receipts)
@@ -204,6 +215,8 @@ class ChapterAnalysisSession:
                 "accepted_units": index, "current_unit_index": index if index < len(self._units) else None}
         if self._scene_metadata_reviews:
             value["scene_metadata_reviews"] = deepcopy(self._scene_metadata_reviews)
+        if self._entity_identity_reviews:
+            value["entity_identity_reviews"] = deepcopy(self._entity_identity_reviews)
         value["fingerprint"] = fingerprint(value)
         return value
 
@@ -363,12 +376,67 @@ class ChapterAnalysisSession:
                                       "target_character_id": target_character_id})
         return self.snapshot()
 
+    def review_entity_identity(self, *, expected_fingerprint: str, decision: dict) -> dict:
+        """Narrow first contract: one final identity issue per analysis unit.
+
+        No inferred merges. Other pending causes remain blocked, and successful
+        review still requires an explicit attribution command before acceptance.
+        """
+        candidate = self._reviewable(expected_fingerprint)
+        review = candidate.structure_review_snapshot
+        if review is None:
+            raise ValueError("NO_STRUCTURE_REVIEW")
+        if any(r["unit_index"] == len(self._receipts) for r in self._entity_identity_reviews):
+            raise ValueError("ENTITY_REVIEW_ALREADY_RECORDED")
+        updated, receipt = resolve_entity_identity(
+            review, accepted=self._accepted, source_spans=self._spans,
+            decision=EntityIdentityDecision.model_validate(decision),
+            expected_context_fingerprint=identity_context_fingerprint(
+                review, accepted=self._accepted, source_spans=self._spans))
+        core = updated.normalized()
+        if core.pending_review_ids or core.unresolved:
+            raise ValueError("OTHER_STRUCTURE_REVIEW_REQUIRED")
+        self._candidate = candidate.model_copy(deep=True, update={
+            "structure_review_snapshot": updated, "structure_core": core,
+            "story_structure": core.structure, "pending_review_ids": [],
+            "state": candidate.state.model_copy(deep=True, update={
+                "pending_review_ids": [], "lifecycle_status": RunLifecycleStatus.PENDING}),
+        })
+        self._entity_identity_reviews.append({"unit_index": len(self._receipts), "receipt": receipt})
+        # This durable receipt becomes the new boundary; earlier ordinary reviews
+        # remain in history and are not replayed a second time against this base.
+        self._candidate_base = self._candidate.model_dump(mode="json")
+        self._candidate_review_offset = len(self._review_receipts)
+        return self.snapshot()
+
+    def _validate_entity_identity(self, candidate: VS1AResult) -> None:
+        for record in self._entity_identity_reviews:
+            if record["unit_index"] != len(self._receipts):
+                continue
+            receipt = record["receipt"]
+            if not isinstance(receipt, dict) or set(receipt) != {
+                    "version", "context_fingerprint", "before", "after_fingerprint",
+                    "decision", "semantic_verification"}:
+                raise ValueError("INVALID_ENTITY_RECEIPT")
+            before = StructureReviewSnapshot.model_validate(receipt["before"])
+            spans, chapter_id = self._current_source()
+            if (before.project_id != self._state.project_id or before.chapter_id != chapter_id
+                    or before.source_spans != spans):
+                raise ValueError("ENTITY_REVIEW_OWNER_MISMATCH")
+            after = replay_entity_identity(before, accepted=self._accepted,
+                                           source_spans=self._spans, receipt=receipt)
+            if (after.normalized() != candidate.structure_core
+                    or (candidate.structure_review_snapshot is not None
+                        and candidate.structure_review_snapshot != after)):
+                raise ValueError("ENTITY_REVIEW_CORE_MISMATCH")
+
     async def continue_current(self, provider: LLMProvider, *, expected_fingerprint: str,
                                retry: bool = False) -> dict:
         candidate = self._reviewable(expected_fingerprint)
         snapshot = candidate.structure_review_snapshot
         if snapshot is None or snapshot.normalized().pending_review_ids or snapshot.normalized().unresolved:
             raise ValueError("STRUCTURE_NOT_READY")
+        self._validate_entity_identity(candidate)
         if self._error and not retry:
             raise ValueError("EXPLICIT_RETRY_REQUIRED")
         index = self._chapters[len(self._receipts)]
@@ -436,6 +504,12 @@ class ChapterAnalysisSession:
 
     def accept_current(self, decisions: dict[str, str | None], *, expected_fingerprint: str) -> dict:
         candidate = self._reviewable(expected_fingerprint)
+        self._validate_entity_identity(candidate)
+        for record in self._entity_identity_reviews:
+            if record["unit_index"] == len(self._receipts):
+                decision = record["receipt"]["decision"]
+                if decisions.get(decision["local_character_id"]) != decision["target_character_id"]:
+                    raise ValueError("ENTITY_IDENTITY_DECISION_MISMATCH")
         if (candidate.pending_review_ids or candidate.structure_core.pending_review_ids
                 or candidate.structure_core.unresolved or candidate.structure_review_snapshot
                 or candidate.story_structure is None):
@@ -481,6 +555,9 @@ class ChapterAnalysisSession:
                            generation=payload.get("generation"))
         if self._scene_metadata_reviews:
             payload.update(version=5, segmentation=UNIT_VERSION if self._split_long_chapters else None,
+                           generation=payload.get("generation"))
+        if self._entity_identity_reviews:
+            payload.update(version=6, segmentation=UNIT_VERSION if self._split_long_chapters else None,
                            generation=payload.get("generation"))
         return {"payload": payload, "sha256": fingerprint(payload)}
 
@@ -548,23 +625,33 @@ class ChapterAnalysisSession:
             raise ValueError("CHECKPOINT_CHECKSUM_MISMATCH")
         version = payload.get("version")
         keys = {"version", "state", "spans", "max_chapter_chars", "accepted_candidates", "snapshot"}
-        if version in (2, 3, 4, 5):
+        if version in (2, 3, 4, 5, 6):
             keys |= {"candidate_base", "candidate_review_offset"}
-        if version in (3, 4, 5):
+        if version in (3, 4, 5, 6):
             keys.add("generation")
-        if version in (4, 5):
+        if version in (4, 5, 6):
             keys.add("segmentation")
-            if payload.get("segmentation") not in ((UNIT_VERSION, None) if version == 5 else (UNIT_VERSION,)):
+            if payload.get("segmentation") not in ((UNIT_VERSION, None) if version >= 5 else (UNIT_VERSION,)):
                 raise ValueError("UNSUPPORTED_SEGMENTATION_VERSION")
-        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3, 4, 5):
+        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3, 4, 5, 6):
             raise ValueError("UNSUPPORTED_CHECKPOINT")
         restored = cls([SourceSpan.model_validate(s) for s in payload["spans"]],
                        state=AgentState.model_validate(payload["state"]),
                        max_chapter_chars=payload["max_chapter_chars"],
                        split_long_chapters=payload.get("segmentation") == UNIT_VERSION)
         snapshot = payload["snapshot"]
+        entity_reviews = snapshot.get("entity_identity_reviews", [])
+        if (not isinstance(entity_reviews, list) or bool(entity_reviews) != (version == 6)
+                or any(not isinstance(r, dict) or set(r) != {"unit_index", "receipt"}
+                       or type(r["unit_index"]) is not int
+                       or not 0 <= r["unit_index"] <= len(snapshot["receipts"])
+                       or r["unit_index"] >= len(restored._units) for r in entity_reviews)
+                or [r["unit_index"] for r in entity_reviews] != sorted({r["unit_index"] for r in entity_reviews})):
+            raise ValueError("INVALID_ENTITY_REVIEW_HISTORY")
+        restored._entity_identity_reviews = deepcopy(entity_reviews)
         metadata_reviews = snapshot.get("scene_metadata_reviews", [])
-        if (not isinstance(metadata_reviews, list) or bool(metadata_reviews) != (version == 5)
+        if (not isinstance(metadata_reviews, list)
+                or (version != 6 and bool(metadata_reviews) != (version == 5))
                 or any(not isinstance(r, dict) or set(r) != {"unit_index", "decision", "before_value"}
                        or type(r["unit_index"]) is not int or r["unit_index"] < 0 for r in metadata_reviews)
                 or [r["unit_index"] for r in metadata_reviews] != sorted(r["unit_index"] for r in metadata_reviews)):
@@ -612,9 +699,10 @@ class ChapterAnalysisSession:
         restored._review_receipts = deepcopy(snapshot["review_receipts"])
         restored._context_receipts = deepcopy(snapshot["context_receipts"])
         restored._error = snapshot["error"]
-        if version in (2, 3, 4, 5) and payload["candidate_base"] is not None:
+        if version in (2, 3, 4, 5, 6) and payload["candidate_base"] is not None:
             base = VS1AResult.model_validate(payload["candidate_base"])
             restored._validate_review_base(base)
+            restored._validate_entity_identity(base)
             offset = payload["candidate_review_offset"]
             if type(offset) is not int or not 0 <= offset <= len(restored._review_receipts):
                 raise ValueError("INVALID_REVIEW_OFFSET")
@@ -646,7 +734,9 @@ class ChapterAnalysisSession:
             replay_metadata()
         if restored._scene_metadata_reviews != metadata_reviews:
             raise ValueError("INVALID_METADATA_REVIEW_HISTORY")
-        if version == 3 or (version in (4, 5) and payload["generation"] is not None):
+        if any(r["unit_index"] == len(restored._receipts) for r in entity_reviews) and restored._candidate is None:
+            raise ValueError("MISSING_ENTITY_REVIEW_CANDIDATE")
+        if version == 3 or (version in (4, 5, 6) and payload["generation"] is not None):
             restored._restore_generation(payload["generation"])
         if restored.snapshot() != snapshot:
             raise ValueError("CHECKPOINT_STATE_MISMATCH")

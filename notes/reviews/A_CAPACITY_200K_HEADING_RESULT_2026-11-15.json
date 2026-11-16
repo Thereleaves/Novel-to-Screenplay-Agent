@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-15",
+  "status": "PASS_SYNTHETIC_CAPACITY_NOT_SEMANTIC_APPROVAL",
+  "evidence_directory": "data/real_acceptance/capacity-200k-heading-v3-20261115",
+  "previous_report": "notes/reviews/A_CAPACITY_200K_CONTINUATION_RESULT_2026-11-15.json",
+  "input": {
+    "characters_including_whitespace": 200000,
+    "chapters": 40,
+    "source_spans": 440,
+    "source_type": "Deterministic repetitive synthetic inventory; not a natural novel or 200000 Hanzi",
+    "source_text_sha256": "223bed94ef915921d52f53124dfd564547d67159fe65dd59e2e2629f2da4c0db"
+  },
+  "fix": {
+    "prompt_version": "screenplay_generate@v0.1.12",
+    "change": "Supply scene.expected_heading_text from confirmed location/time only; explicitly distinguish chapter names from screenplay scene headings",
+    "validator_relaxed": false,
+    "raw_failed_outputs_rewritten": false,
+    "previous_evidence_hashes_reverified": true,
+    "analysis_rerun": false,
+    "old_generation_cache_forced_reuse": false
+  },
+  "generation": {
+    "outcome": "READY_CANDIDATE",
+    "persisted_revision": 83,
+    "scenes": 41,
+    "dialogues": 40,
+    "rolebooks": 1,
+    "blocks": {"SCENE_HEADING": 41, "ACTION": 421, "DIALOGUE": 40},
+    "output_block_text_characters": 23609,
+    "all_headings_match_confirmed_location_time": true,
+    "all_dialogue_text_speaker_source_bindings_match_fixed_oracle": true,
+    "persisted_readback_rederives_rolebook_and_validation": true,
+    "model_calls": 42,
+    "scene_generation_calls": 41,
+    "existing_bounded_quote_repair_calls": 1,
+    "quote_repair_response": "structured-heading-v3-035.json",
+    "http_retries": 0,
+    "truncated_responses": 0,
+    "published": false
+  },
+  "limitations": {
+    "source_order_partial_warnings": 41,
+    "source_order_scope_limited_info": 41,
+    "full_prose_recall_or_semantic_fidelity_certified": false,
+    "natural_long_novel_quality_certified": false,
+    "chapter_5_oversegmentation_resolved": false,
+    "human_signoff": false,
+    "browser_word_acceptance_this_turn": false,
+    "ordinary_upload_limit_changed": false,
+    "one_model_request_for_entire_text": false,
+    "scope": "One synthetic sample, segmented analysis and scene-by-scene generation; original scene-count failure remains a failure. Passing structural validation does not certify action coverage or narrative quality."
+  },
+  "cumulative_budget": {
+    "authorized_cny": 10,
+    "prior_accounted_cny": 2.225108,
+    "accounted_cny": 3.863318,
+    "remaining_cny": 6.136682,
+    "actual_http_requests": 125,
+    "provider_prompt_tokens": 1420769,
+    "provider_completion_tokens": 90781,
+    "usage_at_peak_rate_estimate_cny": 3.567786,
+    "peak_cny_per_million_input_output": [2, 8],
+    "actual_invoice_verified": false,
+    "active_ledger": "data/real_acceptance/capacity-200k-heading-v3-20261115/currency-v2.sqlite",
+    "budget_reset": false,
+    "future_calls_must_use_latest_balance": true
+  },
+  "reproducibility": {
+    "implementation_hashes_match_plan_after_run": true,
+    "executed_runner_archived": "executed-runner.py",
+    "post_run_runner_hardening": "Restrict successor output to its fixed name; fail on existing directory so another path cannot fork the historical budget again. No further model calls after hardening.",
+    "new_model_calls_authorized_by_this_report": false
+  },
+  "frozen_sha256": {
+    "chapters.sqlite": "ec46d4fcd6badbc7708dc3615ce76dc43dcf5f1ea0e74848a4ccae7bce96aa79",
+    "currency-v2.sqlite": "58a49c1bf010686a4506e5fe6b5c72ae18eb2aece70a8a008e7af0a1a7eb3198",
+    "plan.json": "b720b55110da1e511769c7a3f1b1ef741d123a19d2fac5de377e63c98ff05319",
+    "result.json": "b24fa3b64a40d3abe9f0517674f4f0a08b5eb58265076b68417718e4f21d0d6a",
+    "executed-runner.py": "d45a326c7bba0bb27b4bbd44cf6090a0818e356a18fbe6c33cd7636380b72583"
+  },
+  "verification": {
+    "full_python_before_final_successor_guard_test": "2234 passed, 16 skipped, 1 existing Starlette deprecation warning; 178.92 seconds",
+    "final_heading_and_successor_guard_tests": "28 passed; 0.96 seconds",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "remote_ci": "NOT_RUN",
+    "commit_push_merge": "NOT_EXECUTED"
+  },
+  "next": [
+    "Keep this as a synthetic technical-capacity milestone, not a natural-novel quality claim.",
+    "Evaluate a more representative multi-character narrative with separate content coverage criteria before claiming long-novel adaptation quality.",
+    "Address excessive same-room splitting separately; do not retroactively change original failure or freeze hashes."
+  ]
+}

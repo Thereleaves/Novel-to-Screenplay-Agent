@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, Strict
 from packages.agent.chapter_analysis import ChapterAnalysisSession
 from packages.agent.chapter_quality import read_candidate_quality
 from packages.agent.chapter_runtime import ChapterRuntime
+from packages.agent.entity_identity_review import EntityIdentityDecision
 from packages.agent.proposal_assessment import read_proposal_assessment
 from packages.agent.proposal_decision import ProposalDecision, build_decision, review_context
 from packages.agent.scene_metadata_review import SceneMetadataDecision
@@ -87,6 +88,10 @@ class MetadataArgs(StrictBody):
     decision: SceneMetadataDecision
 
 
+class EntityArgs(StrictBody):
+    decision: EntityIdentityDecision
+
+
 class GenerateArgs(RetryArgs):
     target_format: str = Field(min_length=1, max_length=100, pattern=r"\S")
 
@@ -95,13 +100,14 @@ class Command(StrictBody):
     request_id: str = Field(min_length=1, max_length=200, pattern=r"\S")
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     expected_revision: StrictInt = Field(ge=1)
-    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "accept", "generate"]
+    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "review_entity_identity", "accept", "generate"]
     arguments: dict[str, JsonValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_arguments(self):
         schema = {"analyze": RetryArgs, "continue": RetryArgs, "review_structure": StructureArgs,
                   "review_dialogue": DialogueArgs, "review_scene_metadata": MetadataArgs,
+                  "review_entity_identity": EntityArgs,
                   "accept": AcceptArgs, "generate": GenerateArgs}[self.action]
         self.arguments = schema.model_validate(self.arguments).model_dump(mode="json")
         return self

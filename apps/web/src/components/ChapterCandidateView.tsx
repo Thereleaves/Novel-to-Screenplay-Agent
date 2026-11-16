@@ -27,7 +27,7 @@ export default function ChapterCandidateView({ state }: { state: ChapterState })
       const content = format === 'json' ? candidateJson(state)
         : await (await import('@/utils/chapterCandidateDocx')).chapterCandidateDocx(state, role || undefined)
       if (current !== generation.current) return
-      const origin = state.generation_source ? 'generation_view' : state.replay_source ? 'replay_view' : 'r'
+      const origin = state.continuation_source ? 'continuation_view' : state.generation_source ? 'generation_view' : state.replay_source ? 'replay_view' : 'r'
       downloadFile(content, `实验候选_${format === 'json' ? '完整数据' : role || '剧本'}_${state.snapshot.run_id}_${origin}${state.revision}${state.reviewed_version ? '_' + state.reviewed_version.version_id.slice(-12) : ''}`, format)
       setMessage('已发起本地下载；未发布或修改服务器结果。')
     } catch (error) {

@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.11`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.13`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -162,7 +162,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1.11"
+    assert asset.PROMPT_VERSION == "v0.1.13"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -170,7 +170,7 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.11"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.13"
 
 
 def test_heading_does_not_require_unconfirmed_interior_exterior_choice():
@@ -679,3 +679,10 @@ def test_module_has_no_transport_imports() -> None:
 def test_asset_defines_no_raw_schema() -> None:
     """runtime asset 只做消息构造，raw 模型仍以 notes/prompts/*.md 为唯一来源。"""
     assert [name for name in vars(asset) if name.startswith("Raw")] == []
+
+
+def test_compression_preserves_state_negation_and_identity_without_claiming_a_gate():
+    for text in ("物件状态、否定事实、角色身份关系", "前置条件和记录范围",
+                 "不能用后段相似事实替代当前时点的状态", "不补写源文没有的因果",
+                 "不得只检查 line_id 齐全就视为内容完整"):
+        assert text in asset.SYSTEM_MESSAGE

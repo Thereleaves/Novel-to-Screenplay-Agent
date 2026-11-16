@@ -1,7 +1,7 @@
-"""``structure_extract@v0.1.4`` runtime asset（A integration revision）。
+"""``structure_extract@v0.1.5`` runtime asset（A integration revision）。
 
 来源：``notes/prompts/structure_extract_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2；v0.1.4 明确离场收尾及相邻场景自查。
+逐字对齐该文档 §8 / §2；v0.1.5 明确别名冲突必须涉及不同实体。
 
 本模块只做 ``list[SourceSpan] → deterministic messages``：
 
@@ -17,7 +17,7 @@ import json
 from packages.domain import Phase, SourceSpan, Task
 
 PROMPT_ID = "structure_extract"
-PROMPT_VERSION = "v0.1.4"
+PROMPT_VERSION = "v0.1.5"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -50,6 +50,13 @@ SYSTEM_MESSAGE = """你是剧本改编流水线中的结构抽取器。任务：
    同地点出现明确时间跳跃或叙事切换时仍保留独立场景，不得仅凭地点名称相同机械合并。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
    写入 unresolved（kind="ALIAS_CONFLICT"），不得任选其一。
+   ALIAS_CONFLICT 的 candidates 必须指向 characters 中至少两个不同的角色实体，
+   不能用同一角色的 mention 和 aliases 凑成两个候选；输出前检查它们是否归属于同一人。
+   例如已写 mention="老陈", aliases=["陈岳"]，就不能再以 ["老陈", "陈岳"] 报别名冲突。
+   若只是无法确认本章称呼与前文人物是否同一人，不要先把前文姓名写入 aliases，
+   应保留本章有依据的角色，使用 ENTITY_UNSURE 记录身份疑问、当前原文证据与原因；
+   没有本章可辨认的其他实体候选时 candidates=[]，不得虚构第二个人来满足冲突格式。
+   缺少 local_canon 映射本身不等于有冲突，也不授权自动合并；跨章复用仍由显式身份决策处理。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
 7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。
 8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，

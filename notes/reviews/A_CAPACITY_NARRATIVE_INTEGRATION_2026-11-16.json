@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-16",
+  "status": "LOCAL_INTEGRATION_REGRESSION_PASSED_NOT_REMOTE_CI_APPROVAL",
+  "branch": "codex/a-capacity-200k-20261115",
+  "base_commit": "6738742",
+  "handoff": "notes/handoffs/A_CAPACITY_NARRATIVE_PR_HANDOFF_2026-11-16.md",
+  "executed_this_turn": {
+    "python": {"passed": 2449, "skipped": 23, "warnings": 1, "seconds": 185.16},
+    "web_smoke": {"passed": 11, "seconds": 11.3},
+    "chapter_synthetic_browser": {"passed": 7, "seconds": 40.9},
+    "decision_synthetic_browser": {"passed": 1, "seconds": 9.4},
+    "dependency_override_compatibility": {"passed": 2},
+    "ruff": "PASS",
+    "python_compileall": "PASS",
+    "pip_check": "PASS",
+    "openapi_json_content_matches_export": true,
+    "git_diff_check": "PASS"
+  },
+  "previous_turn_evidence": "notes/reviews/A_BORROWED_BROWSER_READBACK_2026-11-16.json",
+  "skip_note": "Seven new real-evidence tests require REVIEWED_CANDIDATE_REPORT and skip by default. They were explicitly enabled and passed in the earlier readback run. Default CI does not certify ignored local real-model evidence.",
+  "new_model_calls": 0,
+  "new_cost_cny": 0,
+  "cumulative_accounted_cny": 4.379426,
+  "commit_push_merge_performed": false,
+  "remote_ci_checked": false,
+  "npm_audit_executed_this_turn": false,
+  "limits": [
+    "Local Node is v25.9.0 while CI specifies Node 24; remote CI remains necessary.",
+    "The 200000-character experiment used repetitive synthetic input, not a representative natural novel.",
+    "Browser download/XML checks do not replace Windows Word pagination inspection or human semantic signoff.",
+    "The branch includes accumulated uncommitted and untracked implementation files; selective staging and review remain required before publishing."
+  ]
+}

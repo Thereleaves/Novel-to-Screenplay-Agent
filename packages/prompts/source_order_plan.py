@@ -39,7 +39,10 @@ def build_required_recipient_cues(
         if (source.count(line.text) != 1
                 or sum(sid in other.source_span_ids for other in dialogues) != 1):
             continue
-        matched = re.match(rf"{re.escape(speaker)}对(?:{audience})(?:说|问|回答)[：:]", source)
+        matched = re.match(
+            rf"{re.escape(speaker)}(?:对(?:{audience})(?:说|问|回答)|问(?:{audience}))[：:]",
+            source,
+        )
         if matched is None:
             continue
         cue = matched.group()

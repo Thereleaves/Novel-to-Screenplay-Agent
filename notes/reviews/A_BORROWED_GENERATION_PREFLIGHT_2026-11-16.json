@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-16",
+  "status": "READY_REVIEWED_GENERATION_INPUT_NOT_GENERATED",
+  "evidence_directory": "data/real_acceptance/borrowed-generation-preflight-20261116",
+  "finding": {
+    "priority": "P1",
+    "scene": "scene:borrowed-identity:0004",
+    "field": "beats[8]",
+    "before": "老陈倒掉接满的盆水，合上登记册装入纸套交还许宁",
+    "source_span": "src:borrowed_identity_202611_3b92bfec:1:44",
+    "source_order": ["合上登记册", "装入纸套", "交到许宁手里", "端起盆", "倒空后放回"],
+    "risk": "Scene beats are included in the screenplay prompt, so a reversed beat can contradict source action order despite correct dialogue attribution.",
+    "resolution": "Replace exactly this beat in a separate reviewed structure with the full original paragraph; retain original checkpoint and raw outputs unchanged.",
+    "general_automatic_detection_or_repair": false
+  },
+  "metadata": {
+    "reviewed_scenes": 5,
+    "modified_fields": 0,
+    "scope": "Explicit A engineering review. DUSK for continuous foyer/staircase action is continuity judgment, not a measured timestamp. Trailing stairs and alley actions are permitted by the existing scene policy.",
+    "human_signoff": false
+  },
+  "generation_acceptance": {
+    "fixture": "notes/fixtures/original/borrowed_generation_acceptance_20261116.json",
+    "literal_event_anchors": 25,
+    "ordered_event_pairs": 18,
+    "dialogue_events": 15,
+    "excluded_heading_indices": [0, 21, 49],
+    "source_scope": "Both identical 先别动 lines remain separate events; include intra-paragraph book/water sequence and box/lamp custody order.",
+    "stop": "First failed runtime or non-exact/missing content requires review before further paid scene generation; no automatic retry or rewriting to pass.",
+    "semantic_certification": false,
+    "full_semantic_inspection_still_required": true
+  },
+  "verification": {
+    "targeted_tests": "54 passed in 0.87 seconds",
+    "receipt_disk_roundtrip": "PASS",
+    "only_changed_field": "scenes[3].beats[8]",
+    "characters_dialogues_source_scene_bounds_unchanged": true,
+    "original_checkpoint_and_ledger_hashes_unchanged": true,
+    "generation_plan": "READY",
+    "ruff_all": "PASS",
+    "git_diff_check": "PASS",
+    "full_suite_this_turn": "NOT_RERUN; no production module changes this turn",
+    "remote_ci": "NOT_RUN"
+  },
+  "budget": {
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "cumulative_accounted_cny": 4.1568,
+    "remaining_original_budget_cny": 5.8432,
+    "active_ledger": "data/real_acceptance/borrowed-reviewed-continuation-20261116/currency.sqlite",
+    "actual_invoice_verified": false
+  },
+  "frozen_sha256": {
+    "original-structure.json": "ebefe0b92a913f377e12db741ce3a6b8da91a116d1e3cd34d231171bb0d322da",
+    "review-receipt.json": "796596927c799b480a62eaec50fc7ef9c9eb86d31825de4a21be72d7414f4eda",
+    "inputs.json": "c300a17928be54700087358162a466f2582f8a13471b53d4992d542af2d98b67",
+    "result.json": "233e300210fe3062e81984cd7261f4bd0088b05129d1477881ca79fabbbb375d"
+  },
+  "next": [
+    "Run bounded generation using this reviewed inputs.json and its matching structure artifact ID, NOT the unmodified prior chapter checkpoint.",
+    "Carry the latest cumulative currency ledger; retain scene outputs and audit each scene before paying for the next.",
+    "Describe any success as generation from explicitly reviewed structure, not untouched model-to-model end-to-end correctness."
+  ],
+  "commit_push_merge": "NOT_EXECUTED"
+}
