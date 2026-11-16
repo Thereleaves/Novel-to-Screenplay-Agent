@@ -25,6 +25,7 @@ export interface ChapterLine {
   scene_id?: string
 }
 export interface ChapterScene {
+  beats?: string[]
   id: string; chapter_id: string; source_span_ids: string[]; location: string | null
   time_of_day: 'DAWN' | 'DAY' | 'DUSK' | 'NIGHT' | 'UNKNOWN' | null
 }
@@ -36,6 +37,8 @@ export interface ChapterUnits {
     source_span_ids: string[]; normalized_chars: number }[]
 }
 export interface ChapterSnapshot {
+  scene_beat_reviews?: { before_structure_sha256: string; after_structure_sha256: string
+    decision: { scene_id: string; beat_index: number; before: string; span_id: string; quote: string; reason: string } }[]
   entity_identity_reviews?: { unit_index: number; receipt: { version: number; semantic_verification: string
     decision: { review_id: string; local_character_id: string; target_character_id: string
       reason: string; citations: { span_id: string; quote: string }[] } } }[]
@@ -86,7 +89,7 @@ export interface ChapterState {
   source_spans?: { id: string; original_text: string; normalized_text?: string
     document_id?: string; chapter_index?: number; paragraph_index?: number }[]
 }
-export type ChapterAction = 'analyze' | 'continue' | 'review_structure' | 'review_dialogue' | 'review_scene_metadata' | 'review_entity_identity' | 'accept' | 'generate'
+export type ChapterAction = 'analyze' | 'continue' | 'review_structure' | 'review_dialogue' | 'review_scene_metadata' | 'review_entity_identity' | 'review_scene_beat' | 'accept' | 'generate'
 export interface ChapterCommand {
   request_id: string; source_sha256: string; expected_revision: number
   action: ChapterAction; arguments: Record<string, unknown>
@@ -104,6 +107,7 @@ function validStory(value: ChapterStory | null): boolean {
       && typeof line.review_status === 'string')
     && (value.scenes === undefined || (Array.isArray(value.scenes) && value.scenes.every(s => s
       && typeof s.id === 'string' && typeof s.chapter_id === 'string'
+      && (s.beats === undefined || (Array.isArray(s.beats) && s.beats.every(b => typeof b === 'string')))
       && (s.location === null || typeof s.location === 'string')
       && (s.time_of_day === null || ['DAWN', 'DAY', 'DUSK', 'NIGHT', 'UNKNOWN'].includes(s.time_of_day))
       && Array.isArray(s.source_span_ids) && s.source_span_ids.length > 0
@@ -167,6 +171,18 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
     throw new Error('章节响应无法验证，请重新读取；禁止根据此响应推进。')
   }
   validateAnalysisUnits(snapshot)
+  const beats = snapshot.scene_beat_reviews
+  if (beats !== undefined && (!Array.isArray(beats) || !beats.length || !beats.every((r, i) => r
+    && /^[a-f0-9]{64}$/.test(r.before_structure_sha256) && /^[a-f0-9]{64}$/.test(r.after_structure_sha256)
+    && (i === 0 || r.before_structure_sha256 === beats[i - 1].after_structure_sha256)
+    && r.decision && Number.isInteger(r.decision.beat_index) && r.decision.beat_index >= 0
+    && ['scene_id', 'before', 'span_id', 'quote', 'reason'].every(k =>
+      typeof r.decision[k as keyof typeof r.decision] === 'string'
+      && String(r.decision[k as keyof typeof r.decision]).trim())
+    && snapshot.accepted_structure.scenes?.some(s => s.id === r.decision.scene_id
+      && s.source_span_ids.includes(r.decision.span_id) && r.decision.beat_index < (s.beats?.length ?? 0))))) {
+    throw new Error('场景要点复核记录无法验证，请重新读取；禁止推进。')
+  }
   const identities = snapshot.entity_identity_reviews
   const currentUnit = snapshot.analysis_units?.accepted_units ?? snapshot.accepted_chapters
   if (identities !== undefined && (!Array.isArray(identities) || !identities.every((r, i) => r

@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-16",
+  "base": "8d7930c",
+  "status": "IMPLEMENTED_LOCAL_REGRESSION_PASSED",
+  "scope": "Experimental workbench only. Explicit exact-source scene-beat correction after analysis and before any generation attempt; not automatic semantic repair.",
+  "command": "review_scene_beat",
+  "constraints": [
+    "All analysis units must be accepted, with no current candidate, error, running operation or previous generation attempt.",
+    "Caller supplies expected revision; scene, zero-based beat index and original beat text must match.",
+    "Replacement must equal one complete normalized source paragraph cited by this scene; foreign source, partial quote, blank reason and no-op replacements are rejected.",
+    "Only the selected accepted scene beat changes. Original accepted candidates, character identities, dialogue, scene bounds and source bytes remain intact.",
+    "Version-7 checkpoint records the decision and before/after structure digests. Restore reconstructs original analysis and replays all beat decisions before restoring generation.",
+    "A previous generation attempt blocks further beat edits, including failures, to avoid mixing scene caches with changed inputs.",
+    "Review does not call a model, advance generation, waive existing content validation or publish artifacts."
+  ],
+  "ui_steps": [
+    "After all chapters are accepted, select a scene, an existing beat and a source paragraph belonging to that scene.",
+    "Inspect displayed before/after text, provide a reason and explicitly confirm; no choices are preselected.",
+    "Save; refresh to verify review history. Separately consent to generation and explicitly start it.",
+    "Generated candidates retain the existing private readback/export flow; beat editing is no longer offered."
+  ],
+  "verification": {
+    "targeted_python_including_private_real_checkpoint": "14 passed, 1 existing Starlette warning in 1.50s",
+    "reviewed_retry": "Review changes the generation key; after second-scene failure, reopening and explicit retry retain reviewed structure/history and call only scene 2. No partial candidate is exposed on failure.",
+    "real_checkpoint": "On a temporary copy, the new command produces exactly the structure of the previous explicit generation-preflight review; version-7 restore matches; original frozen files unchanged.",
+    "focused_browser": "1 passed in 9.9s: review -> refresh -> explicit synthetic generation -> JSON download -> refresh",
+    "chapter_browser": "9 passed in 53.3s",
+    "decision_browser": "1 passed in 11.0s",
+    "default_browser": "11 passed in 34.6s",
+    "private_real_identity_browser": "1 passed in 6.3s; frozen checkpoint, no model calls",
+    "focused_service_tests": "15 passed",
+    "full_python": "2472 passed, 24 skipped, 1 existing warning in 196.10s; final tree including HTTP and retry tests",
+    "full_frontend": "506 passed, 1 opt-in test skipped in 69.65s after fixing test-directory isolation",
+    "dependencies": "2 compatibility tests passed; npm audit reports 0 vulnerabilities; pip check clean; compileall passed",
+    "build_and_lint": "TypeScript, Vite and ESLint PASS",
+    "ruff": "PASS",
+    "openapi": "Regenerated; no changes to production API artifacts",
+    "historical_real_delivery_chain": "PASS with current code; zero model calls"
+  },
+  "development_failure": "The first full frontend run discovered the prior e2e-real-identity directory was not excluded from Vitest. Added explicit exclusion; no production behavior weakened. Rerun required.",
+  "limitations": [
+    "Browser generation uses a synthetic provider. The real checkpoint review was independently checked offline; a new live-model continuous run is not claimed.",
+    "Review history is provenance, not authenticated multi-user approval or full semantic certification.",
+    "No editing after generation starts and no arbitrary prose rewriting or cross-paragraph evidence aggregation."
+  ],
+  "new_paid_calls": 0,
+  "publication": {
+    "branch": "codex/a-real-identity-browser-20261116",
+    "receipt_timing": "Recorded before commit/push; remote CI and merge are not certified by this receipt.",
+    "remote": "SSH fetch succeeds; main is 8d7930c. Connector repository lookup still returns 404 and gh is unauthenticated."
+  }
+}

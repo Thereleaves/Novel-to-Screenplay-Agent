@@ -187,6 +187,7 @@ class ChapterAnalysisSession:
         self._context_receipts: list[dict] = []
         self._scene_metadata_reviews: list[dict] = []
         self._entity_identity_reviews: list[dict] = []
+        self._scene_beat_reviews: list[dict] = []
 
     def snapshot(self) -> dict:
         index = len(self._receipts)
@@ -217,6 +218,8 @@ class ChapterAnalysisSession:
             value["scene_metadata_reviews"] = deepcopy(self._scene_metadata_reviews)
         if self._entity_identity_reviews:
             value["entity_identity_reviews"] = deepcopy(self._entity_identity_reviews)
+        if self._scene_beat_reviews:
+            value["scene_beat_reviews"] = deepcopy(self._scene_beat_reviews)
         value["fingerprint"] = fingerprint(value)
         return value
 
@@ -502,6 +505,23 @@ class ChapterAnalysisSession:
             "decision": parsed.model_dump(mode="json"), "before_value": before})
         return self.snapshot()
 
+    def review_scene_beat(self, *, expected_fingerprint: str, decision: dict) -> dict:
+        from packages.agent.scene_beat_review import SceneBeatDecision, apply_beat_decision
+
+        if expected_fingerprint != self.snapshot()["fingerprint"]:
+            raise ValueError("STALE_BEAT_REVIEW")
+        if (self._busy or self._error or self._candidate is not None or self._generation_attempted
+                or len(self._receipts) != len(self._chapters)):
+            raise ValueError("BEAT_REVIEW_REQUIRES_COMPLETE_UNGENERATED_ANALYSIS")
+        parsed = SceneBeatDecision.model_validate(decision)
+        before = fingerprint(self._accepted.model_dump(mode="json"))
+        revised = apply_beat_decision(self._accepted, self._spans, parsed)
+        receipt = {"decision": parsed.model_dump(mode="json"), "before_structure_sha256": before,
+                   "after_structure_sha256": fingerprint(revised.model_dump(mode="json"))}
+        self._accepted = revised
+        self._scene_beat_reviews.append(receipt)
+        return self.snapshot()
+
     def accept_current(self, decisions: dict[str, str | None], *, expected_fingerprint: str) -> dict:
         candidate = self._reviewable(expected_fingerprint)
         self._validate_entity_identity(candidate)
@@ -558,6 +578,9 @@ class ChapterAnalysisSession:
                            generation=payload.get("generation"))
         if self._entity_identity_reviews:
             payload.update(version=6, segmentation=UNIT_VERSION if self._split_long_chapters else None,
+                           generation=payload.get("generation"))
+        if self._scene_beat_reviews:
+            payload.update(version=7, segmentation=UNIT_VERSION if self._split_long_chapters else None,
                            generation=payload.get("generation"))
         return {"payload": payload, "sha256": fingerprint(payload)}
 
@@ -625,15 +648,15 @@ class ChapterAnalysisSession:
             raise ValueError("CHECKPOINT_CHECKSUM_MISMATCH")
         version = payload.get("version")
         keys = {"version", "state", "spans", "max_chapter_chars", "accepted_candidates", "snapshot"}
-        if version in (2, 3, 4, 5, 6):
+        if version in (2, 3, 4, 5, 6, 7):
             keys |= {"candidate_base", "candidate_review_offset"}
-        if version in (3, 4, 5, 6):
+        if version in (3, 4, 5, 6, 7):
             keys.add("generation")
-        if version in (4, 5, 6):
+        if version in (4, 5, 6, 7):
             keys.add("segmentation")
             if payload.get("segmentation") not in ((UNIT_VERSION, None) if version >= 5 else (UNIT_VERSION,)):
                 raise ValueError("UNSUPPORTED_SEGMENTATION_VERSION")
-        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3, 4, 5, 6):
+        if set(payload) != keys or type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7):
             raise ValueError("UNSUPPORTED_CHECKPOINT")
         restored = cls([SourceSpan.model_validate(s) for s in payload["spans"]],
                        state=AgentState.model_validate(payload["state"]),
@@ -641,7 +664,7 @@ class ChapterAnalysisSession:
                        split_long_chapters=payload.get("segmentation") == UNIT_VERSION)
         snapshot = payload["snapshot"]
         entity_reviews = snapshot.get("entity_identity_reviews", [])
-        if (not isinstance(entity_reviews, list) or bool(entity_reviews) != (version == 6)
+        if (not isinstance(entity_reviews, list) or (version != 7 and bool(entity_reviews) != (version == 6))
                 or any(not isinstance(r, dict) or set(r) != {"unit_index", "receipt"}
                        or type(r["unit_index"]) is not int
                        or not 0 <= r["unit_index"] <= len(snapshot["receipts"])
@@ -651,7 +674,7 @@ class ChapterAnalysisSession:
         restored._entity_identity_reviews = deepcopy(entity_reviews)
         metadata_reviews = snapshot.get("scene_metadata_reviews", [])
         if (not isinstance(metadata_reviews, list)
-                or (version != 6 and bool(metadata_reviews) != (version == 5))
+                or (version not in (6, 7) and bool(metadata_reviews) != (version == 5))
                 or any(not isinstance(r, dict) or set(r) != {"unit_index", "decision", "before_value"}
                        or type(r["unit_index"]) is not int or r["unit_index"] < 0 for r in metadata_reviews)
                 or [r["unit_index"] for r in metadata_reviews] != sorted(r["unit_index"] for r in metadata_reviews)):
@@ -699,7 +722,7 @@ class ChapterAnalysisSession:
         restored._review_receipts = deepcopy(snapshot["review_receipts"])
         restored._context_receipts = deepcopy(snapshot["context_receipts"])
         restored._error = snapshot["error"]
-        if version in (2, 3, 4, 5, 6) and payload["candidate_base"] is not None:
+        if version in (2, 3, 4, 5, 6, 7) and payload["candidate_base"] is not None:
             base = VS1AResult.model_validate(payload["candidate_base"])
             restored._validate_review_base(base)
             restored._validate_entity_identity(base)
@@ -736,7 +759,20 @@ class ChapterAnalysisSession:
             raise ValueError("INVALID_METADATA_REVIEW_HISTORY")
         if any(r["unit_index"] == len(restored._receipts) for r in entity_reviews) and restored._candidate is None:
             raise ValueError("MISSING_ENTITY_REVIEW_CANDIDATE")
-        if version == 3 or (version in (4, 5, 6) and payload["generation"] is not None):
+        beat_reviews = snapshot.get("scene_beat_reviews", [])
+        if not isinstance(beat_reviews, list) or bool(beat_reviews) != (version == 7):
+            raise ValueError("INVALID_BEAT_REVIEW_HISTORY")
+        saved_error = restored._error
+        restored._error = None
+        for record in beat_reviews:
+            if not isinstance(record, dict) or "decision" not in record:
+                raise ValueError("INVALID_BEAT_REVIEW_RECEIPT")
+            restored.review_scene_beat(expected_fingerprint=restored.snapshot()["fingerprint"],
+                                       decision=record["decision"])
+            if restored._scene_beat_reviews[-1] != record:
+                raise ValueError("INVALID_BEAT_REVIEW_RECEIPT")
+        restored._error = saved_error
+        if version == 3 or (version in (4, 5, 6, 7) and payload["generation"] is not None):
             restored._restore_generation(payload["generation"])
         if restored.snapshot() != snapshot:
             raise ValueError("CHECKPOINT_STATE_MISMATCH")

@@ -4,6 +4,7 @@ import ChapterQualityView from './ChapterQualityView'
 import ChapterProposalView from './ChapterProposalView'
 import ChapterSceneMetadataReview from './ChapterSceneMetadataReview'
 import ChapterEntityIdentityReview from './ChapterEntityIdentityReview'
+import ChapterSceneBeatReview from './ChapterSceneBeatReview'
 import { readChapterDiagnostic, readChapterState, sendChapterCommand,
   type ChapterAction, type ChapterConnection, type ChapterState } from '@/services/chapterExperimentService'
 
@@ -200,6 +201,14 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
         </p>)}
       </details>}
       {snapshot.accepted_chapters === snapshot.chapter_count && <>
+        {view && <ChapterSceneBeatReview key={view.revision} state={view} disabled={disabled}
+          submit={args => { void perform('review_scene_beat', args) }} />}
+        {!!snapshot.scene_beat_reviews?.length && <details><summary>场景要点复核记录</summary>
+          {snapshot.scene_beat_reviews.map((r, i) => <p key={i}>
+            {r.decision.scene_id} · 要点 {r.decision.beat_index + 1}：{r.decision.before} → {r.decision.quote}；
+            依据：{r.decision.span_id}；理由：{r.decision.reason}
+          </p>)}
+        </details>}
         <h3>多章剧本候选</h3>
         {!snapshot.generation_outcome && <p>全部章节已接受；尚未生成或发布剧本。</p>}
         <p>生成会逐场调用模型；内部场景保存不等于完整候选或正式发布。输入、格式和模型配置相同时，

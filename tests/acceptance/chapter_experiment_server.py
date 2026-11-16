@@ -153,6 +153,9 @@ def main():
         store, proposal, assessment = asyncio.run(seed_proposal(Path(directory)))
         resume = asyncio.run(seed_resume(store))
         identity = asyncio.run(seed_identity(store))
+        from tests.agent.test_scene_beat_review import ready
+        beats = asyncio.run(ready("run:beat-browser"))
+        store.save(beats, expected_revision=0, request_id="seed-beats")
         app = create_chapter_experiment_app(enabled=True,
             store=store, provider=FakeProvider(), proposal_bundle=proposal, proposal_assessment_bundle=assessment,
             enable_proposal_decisions=os.environ.get("CHAPTER_BROWSER_DECISIONS") == "1",
@@ -161,7 +164,9 @@ def main():
         @app.get("/health")
         def health():
             return {"status": "TEST_ONLY", "calls": calls, "proposal_fixture": proposal["binding"],
-                    "resume_fixture": resume, "identity_fixture": identity, "generation_calls": generation_calls}
+                    "resume_fixture": resume, "identity_fixture": identity, "generation_calls": generation_calls,
+                    "beat_fixture": {"project_id": "book", "run_id": "run:beat-browser",
+                                     "source_sha256": beats.snapshot()["source_sha256"]}}
 
         uvicorn.run(app, host="127.0.0.1", port=8001, log_level="warning")
 
