@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-16",
+  "branch": "codex/a-entity-review-ui-20261116",
+  "base": "5eff74c",
+  "status": "IMPLEMENTED_LOCAL_REGRESSION_PASSED",
+  "changes": [
+    "Experimental ChapterWorkbench offers an explicit existing-identity decision when a single final ENTITY_UNSURE issue has a unique local owner.",
+    "No default target selection or name-based merge. One source quotation, both names, nonblank reason and explicit confirmation are required.",
+    "Evidence picker uses current-unit and already accepted scene spans; the server remains authoritative for quotation, ownership, context and revision checks.",
+    "Save uses review_entity_identity with the currently read revision. It does not call a model or automatically continue attribution.",
+    "Durable identity review history is validated on readback and displayed. Subsequent mapping requires explicit selection of the reviewed target; NEW and other targets are disabled.",
+    "Form values and consent reset on revision remount; malformed history prevents advancing instead of silently dropping constraints."
+  ],
+  "operation_steps": [
+    "Enable the existing experimental frontend and isolated chapter service; use the chapter workbench, not the frozen read-only candidate page.",
+    "Read operation state. For the supported final identity issue, select an already accepted character and a current or accepted source paragraph.",
+    "Enter an exact quotation containing the current mention and target canonical name, explain the identity judgment and explicitly confirm it.",
+    "Save identity review. Reloading must retain the review record but not the access token. This step does not charge a model call.",
+    "Separately consent to and continue dialogue attribution, finish dialogue review, explicitly choose the reviewed mapping and accept the unit."
+  ],
+  "verification": {
+    "full_python": "2449 passed, 23 skipped; exit 0. Collection independently confirms 2472 tests. Existing Starlette deprecation warning only.",
+    "full_frontend": "500 passed, 1 opt-in test skipped in 58.50s",
+    "decision_browser": "1 passed in 9.5s using the updated alias-identity synthetic server",
+    "default_browser": "11 passed in 32.7s with the experimental entry disabled",
+    "dependency_compatibility": "2 passed",
+    "dependency_audit": "npm audit --audit-level=moderate: 0 vulnerabilities",
+    "openapi_generated_artifacts": "Regenerated; no diff",
+    "python_compile_and_dependencies": "compileall passed; pip check: no broken requirements",
+    "focused_frontend_rerun": "14 passed in 1.74s",
+    "alias_identity_browser_rerun": "1 passed in 8.3s, including final registry and dialogue ownership assertions",
+    "eslint": "PASS",
+    "python_identity_suites": "47 passed, 1 existing Starlette warning",
+    "chapter_browser": "8 passed in 45.2s; real HTTP and SQLite with explicitly synthetic model outputs",
+    "new_browser_assertions": [
+      "Distinct names are exercised end to end: local 老陈 is explicitly mapped to accepted 陈岳 using an earlier accepted paragraph",
+      "Invented quotation is blocked; correcting the quotation clears previous confirmation",
+      "Final registry contains one 陈岳, preserves its established empty aliases, and both chapters' dialogue speakers reference that character",
+      "Identity save increments revision and writes one receipt without additional provider calls",
+      "Stale revision returns HTTP 409",
+      "Reload restores review history and still requires separate model-call consent",
+      "NEW mapping option is disabled and mapping is not preselected",
+      "Explicit attribution, dialogue review and accepted target mapping complete the second chapter without publication"
+    ],
+    "build_typescript": "PASS",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "initial_test_corrections": [
+      "Use native option.disabled property in Playwright rather than a button-style disabled matcher.",
+      "Add missing source_spans to the synthetic service test fixture; keep missing-source rejection unchanged."
+    ]
+  },
+  "limitations": [
+    "Existing narrow backend scope remains: one final identity issue per unit, only existing accepted identities, no automatic merges or creation.",
+    "The form supports one quotation; cross-paragraph identity reasoning remains outside this UI scope.",
+    "Exact quotes establish provenance, not semantic truth or authenticated reviewer identity.",
+    "Other unresolved or low-confidence structure issues remain blocked; no new override was introduced.",
+    "No new real-model semantic acceptance, formal production publication or remote CI claim."
+  ],
+  "new_paid_model_calls": 0,
+  "publication_record_scope": "This receipt is recorded before commit and push; it does not certify remote CI or merge.",
+  "remote_access": "SSH fetch succeeded; origin/main remains 5eff74c. GitHub connector repository lookup returns 404; gh is not authenticated. PR creation and remote CI verification remain unavailable through these channels.",
+  "commit_push_merge": "PENDING_AT_RECEIPT_CREATION"
+}

@@ -18,7 +18,7 @@ export interface ChapterDiagnostic {
   active_request: { request_id: string; command_sha256: string } | null
 }
 
-export interface ChapterCharacter { id: string; canonical_name: string }
+export interface ChapterCharacter { id: string; canonical_name: string; aliases?: string[] }
 export interface ChapterLine {
   id: string; text: string; speaker_id: string | null; speaker_type: string; review_status: string
   // Older readbacks may lack this; literal comparison must then show UNKNOWN.
@@ -36,6 +36,9 @@ export interface ChapterUnits {
     source_span_ids: string[]; normalized_chars: number }[]
 }
 export interface ChapterSnapshot {
+  entity_identity_reviews?: { unit_index: number; receipt: { version: number; semantic_verification: string
+    decision: { review_id: string; local_character_id: string; target_character_id: string
+      reason: string; citations: { span_id: string; quote: string }[] } } }[]
   scene_metadata_reviews?: { unit_index: number; before_value: string | null; decision: {
     scene_id: string; field: 'location' | 'time_of_day'; value: string | null; reason: string
     citations: { span_id: string; quote: string }[]; continuation_scene_id: string | null
@@ -48,7 +51,7 @@ export interface ChapterSnapshot {
   candidate: null | {
     pending_review_ids: string[]
     structure_review_snapshot: object | null
-    structure_core: { pending_review_ids: string[]; unresolved: { kind: string; mention: string }[] }
+    structure_core: { structure?: ChapterStory; pending_review_ids: string[]; unresolved: { kind: string; mention: string }[] }
     story_structure: ChapterStory | null
   }
 }
@@ -83,7 +86,7 @@ export interface ChapterState {
   source_spans?: { id: string; original_text: string; normalized_text?: string
     document_id?: string; chapter_index?: number; paragraph_index?: number }[]
 }
-export type ChapterAction = 'analyze' | 'continue' | 'review_structure' | 'review_dialogue' | 'review_scene_metadata' | 'accept' | 'generate'
+export type ChapterAction = 'analyze' | 'continue' | 'review_structure' | 'review_dialogue' | 'review_scene_metadata' | 'review_entity_identity' | 'accept' | 'generate'
 export interface ChapterCommand {
   request_id: string; source_sha256: string; expected_revision: number
   action: ChapterAction; arguments: Record<string, unknown>
@@ -92,7 +95,8 @@ export interface ChapterReply extends ChapterState { status: 'SUCCEEDED' | 'FAIL
 
 function validStory(value: ChapterStory | null): boolean {
   return !!value && Array.isArray(value.characters) && value.characters.every(c => c
-    && typeof c.id === 'string' && typeof c.canonical_name === 'string')
+    && typeof c.id === 'string' && typeof c.canonical_name === 'string'
+    && (c.aliases === undefined || (Array.isArray(c.aliases) && c.aliases.every(a => typeof a === 'string'))))
     && Array.isArray(value.dialogues) && value.dialogues.every(line => line
       && typeof line.id === 'string' && typeof line.text === 'string'
       && (line.speaker_id === null || typeof line.speaker_id === 'string')
@@ -156,12 +160,28 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
       && Array.isArray(candidate.structure_core?.pending_review_ids)
       && candidate.structure_core.pending_review_ids.every(id => typeof id === 'string')
       && Array.isArray(candidate.structure_core.unresolved)
+      && (candidate.structure_core.structure === undefined || validStory(candidate.structure_core.structure))
       && candidate.structure_core.unresolved.every(item => item && typeof item.kind === 'string' && typeof item.mention === 'string')
       && (candidate.structure_review_snapshot === null || typeof candidate.structure_review_snapshot === 'object')
       && (candidate.story_structure === null || validStory(candidate.story_structure))))) {
     throw new Error('章节响应无法验证，请重新读取；禁止根据此响应推进。')
   }
   validateAnalysisUnits(snapshot)
+  const identities = snapshot.entity_identity_reviews
+  const currentUnit = snapshot.analysis_units?.accepted_units ?? snapshot.accepted_chapters
+  if (identities !== undefined && (!Array.isArray(identities) || !identities.every((r, i) => r
+    && Number.isInteger(r.unit_index) && r.unit_index >= 0 && r.unit_index <= currentUnit
+    && (i === 0 || r.unit_index > identities[i - 1].unit_index)
+    && r.receipt?.version === 1 && r.receipt.semantic_verification === 'EXPLICIT_REVIEWER_JUDGMENT'
+    && r.receipt.decision && ['review_id', 'local_character_id', 'target_character_id', 'reason'].every(k =>
+      typeof r.receipt.decision[k as keyof typeof r.receipt.decision] === 'string'
+      && String(r.receipt.decision[k as keyof typeof r.receipt.decision]).trim())
+    && snapshot.accepted_structure.characters.some(c => c.id === r.receipt.decision.target_character_id)
+    && Array.isArray(r.receipt.decision.citations) && r.receipt.decision.citations.length > 0
+    && r.receipt.decision.citations.length <= 8 && r.receipt.decision.citations.every(c => c
+      && typeof c.span_id === 'string' && !!c.span_id && typeof c.quote === 'string' && !!c.quote.trim())))) {
+    throw new Error('人物身份复核记录无法验证，请重新读取；禁止推进。')
+  }
   const reviews = snapshot.scene_metadata_reviews
   if (reviews !== undefined && (!Array.isArray(reviews) || !reviews.every((r, index) => r
     && Number.isInteger(r.unit_index) && r.unit_index >= 0 && (index === 0 || r.unit_index >= reviews[index - 1].unit_index)

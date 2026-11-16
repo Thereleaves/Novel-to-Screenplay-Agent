@@ -3,6 +3,7 @@ import ChapterCandidateView from './ChapterCandidateView'
 import ChapterQualityView from './ChapterQualityView'
 import ChapterProposalView from './ChapterProposalView'
 import ChapterSceneMetadataReview from './ChapterSceneMetadataReview'
+import ChapterEntityIdentityReview from './ChapterEntityIdentityReview'
 import { readChapterDiagnostic, readChapterState, sendChapterCommand,
   type ChapterAction, type ChapterConnection, type ChapterState } from '@/services/chapterExperimentService'
 
@@ -79,7 +80,10 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
     || !!core?.pending_review_ids.length || !!core?.unresolved.length || structurePaused)
   const characters = story?.characters ?? []
   const reuse = Object.values(decisions).filter(id => id && id !== '__NEW__')
+  const identity = snapshot?.entity_identity_reviews?.find(r => r.unit_index ===
+    (units?.accepted_units ?? snapshot.accepted_chapters))?.receipt.decision
   const mappingReady = !!story && characters.every(c => !!decisions[c.id]) && new Set(reuse).size === reuse.length
+    && (!identity || decisions[identity.local_character_id] === identity.target_character_id)
   const modelEnabled = !disabled && consent && (!snapshot?.error || retry)
 
   return <section aria-label="章节操作工作台">
@@ -112,7 +116,9 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
       {structurePaused && <>
         <h3>结构复核</h3>
         {core?.unresolved.map((item, index) => <p key={index}>未解决：{item.kind} · {item.mention}</p>)}
-        <p>请查看候选与原文信息后逐项确认。未知实体等不支持的冲突仍会阻挡。</p>
+        <p>请查看候选与原文信息后逐项确认。不支持的冲突仍会阻挡。</p>
+        {view && <ChapterEntityIdentityReview key={view.revision} state={view} disabled={disabled}
+          submit={args => { void perform('review_entity_identity', args) }} />}
         {candidate?.pending_review_ids.map(id => <button key={id} disabled={disabled || !!core?.unresolved.length}
           onClick={() => { void perform('review_structure', { review_id: id }) }}>确认结构项 {id}</button>)}
         {core?.unresolved.some(item => item.kind === 'ALIAS_CONFLICT') && <div>
@@ -159,9 +165,12 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
         {characters.map(c => <label key={c.id} style={{ display: 'block' }}>{c.canonical_name} ({c.id})
           <select aria-label={`人物映射 ${c.id}`} disabled={disabled} value={decisions[c.id] ?? ''}
             onChange={e => setDecisions({ ...decisions, [c.id]: e.target.value })}>
-            <option value="">请选择，不自动匹配</option><option value="__NEW__">明确新建人物</option>
+            <option value="">请选择，不自动匹配</option>
+            <option value="__NEW__" disabled={identity?.local_character_id === c.id}>明确新建人物</option>
             {snapshot.accepted_structure.characters.map(known =>
-              <option key={known.id} value={known.id}>复用：{known.canonical_name} ({known.id})</option>)}
+              <option key={known.id} value={known.id}
+                disabled={identity?.local_character_id === c.id && identity.target_character_id !== known.id}>
+                复用：{known.canonical_name} ({known.id})</option>)}
           </select>
         </label>)}
         <button disabled={disabled || blocked || !mappingReady} onClick={() => {
@@ -175,6 +184,13 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
       </details>}
       <details><summary>核对已保存原文</summary>{view?.source_spans?.map(span =>
         <p key={span.id} style={{ whiteSpace: 'pre-wrap' }}>{span.id}：{span.original_text}</p>)}</details>
+      {!!snapshot.entity_identity_reviews?.length && <details><summary>人物身份复核记录</summary>
+        <p>以下是操作者的明确判断，不是自动身份认证；后续映射须使用已复核目标。</p>
+        {snapshot.entity_identity_reviews.map(r => <p key={r.unit_index}>
+          单元 {r.unit_index + 1}：{r.receipt.decision.local_character_id} → {r.receipt.decision.target_character_id}；
+          {r.receipt.decision.reason}；{r.receipt.decision.citations.map(c => `${c.span_id}「${c.quote}」`).join('；')}
+        </p>)}
+      </details>}
       {!!snapshot.scene_metadata_reviews?.length && <details><summary>场景信息复核记录</summary>
         {snapshot.scene_metadata_reviews.map((item, index) => <p key={index}>
           单元 {item.unit_index + 1} · {item.decision.scene_id} · {item.decision.field}：
