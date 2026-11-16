@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-16",
+  "status": "PASS_REAL_FILE_HTTP_BROWSER_READBACK_AND_DOWNLOADS",
+  "source_report": "notes/reviews/A_BORROWED_V013_GENERATION_RESULT_2026-11-16.json",
+  "scope": "Real frozen candidate served over authenticated loopback HTTP to Chromium. No mocked API or production COMPLETED status. This remains an unpublished file-backed experimental candidate.",
+  "implementation": {
+    "server": "scripts/serve_reviewed_candidate.py",
+    "browser_path": "/chapter-generation",
+    "provenance": "REVIEWED_CONTINUATION_FILE",
+    "test_config": "apps/web/playwright.reviewed.config.ts",
+    "test": "apps/web/tests/e2e-reviewed/readback.spec.ts"
+  },
+  "results": {
+    "original_run_id_preserved": true,
+    "fabricated_parent_run": false,
+    "scenes_checked": 5,
+    "rolebooks_checked": 3,
+    "downloaded_docx_files": 4,
+    "downloaded_json_files": 1,
+    "all_screenplay_blocks_and_role_lines_present": true,
+    "json_candidate_exact_match": true,
+    "original_literal_review_required_retained": true,
+    "supplementary_review_preserved": true,
+    "experimental_http_methods_observed": ["GET"],
+    "token_and_candidate_cleared_after_reload": true,
+    "all_frozen_evidence_and_budget_hashes_unchanged": true,
+    "model_key_removed_from_server_environment": true,
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "published": false,
+    "human_signoff": false
+  },
+  "verification": {
+    "browser": "1 Chromium test passed in 6.5s; no mocked HTTP responses; actual downloads checked using DOCX XML and JSON",
+    "targeted_frontend": "42 passed",
+    "full_frontend": "486 passed, 1 opt-in test skipped in 52.53s. Initial run incorrectly collected the new Playwright suite; added its directory to Vitest exclusions and reran successfully.",
+    "python_readback": "43 passed",
+    "build_typescript_lint": "passed",
+    "ruff_diff_check": "passed"
+  },
+  "reproduce": {
+    "cwd": "apps/web",
+    "required_environment": ["PYTHON: absolute path of repository virtualenv Python", "REVIEWED_CANDIDATE_REPORT: absolute path of source_report"],
+    "command": "npx playwright test --config=playwright.reviewed.config.ts",
+    "requirements": "Local frozen evidence directories and installed Chromium; the config creates an ephemeral token, starts isolated loopback services and stops them after testing. No external model access is required."
+  },
+  "limits": [
+    "Word files were verified as downloads and parsed XML, not opened in Windows Microsoft Word for pagination inspection.",
+    "No production database checkpoint or publication was created.",
+    "These are engineering and content-preservation checks, not independent semantic-quality certification."
+  ],
+  "next": "Consolidate the capacity and narrative regression evidence for review; retain the 10 CNY cumulative budget and avoid repeating paid generation solely for display checks."
+}

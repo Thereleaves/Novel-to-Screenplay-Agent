@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-15",
+  "status": "PARTIAL_OFFLINE_PASS_LIVE_STOPPED_AT_UNIT_5",
+  "branch": "codex/a-capacity-200k-20261115",
+  "evidence_directory": "data/real_acceptance/capacity-200k-20261115-01",
+  "original_stop_snapshot_directory": "data/real_acceptance/capacity-200k-20261115-01/original-stop-snapshot",
+  "key_frozen_sha256_location": "original_stop_snapshot_directory; exact phase-1 database and ledger bytes archived before exploratory continuation",
+  "scope": "200000 total Unicode characters including punctuation and whitespace; not 200000 Hanzi",
+  "design": {
+    "method": "Prespecified deterministic engineering acceptance using experimental-design principles: one source is one sample, its chapters are not independent literary samples; stop on an oracle mismatch rather than retry to pass.",
+    "source": "Agent-generated repetitive inventory prose with numbered rooms/records and whole-sentence padding; deliberately not representative natural fiction",
+    "characters": 200000,
+    "chapters": 40,
+    "analysis_units": 40,
+    "source_spans": 440,
+    "planned_dialogues": 40,
+    "source_text_sha256": "223bed94ef915921d52f53124dfd564547d67159fe65dd59e2e2629f2da4c0db",
+    "source_sha256": "add223988aa12c3427ca9bb97683cd88ceb1fe139cb3debda65a554c5859d229",
+    "planned_stop_conditions": ["source/implementation drift", "budget exhaustion", "provider failure/truncation", "content oracle mismatch", "unresolved review"]
+  },
+  "offline": {
+    "exact_200000_character_api_import": "PASS",
+    "200001_character_rejected_without_checkpoint_write": "PASS",
+    "idempotent_import_and_exact_source_readback": "PASS",
+    "mock_pipeline": "PASS: all 40 units explicitly accepted by the test, source spans preserved after every SQLite reopen; scene 20 failure exposes no whole-run candidate; retry only executes scenes 20 through 40",
+    "mock_limits": "Synthetic providers do not certify generated prose recall, real model capacity or dialogue quality",
+    "published": false
+  },
+  "live": {
+    "model": "deepseek-flash",
+    "thinking": "disabled",
+    "model_selection": "GET /models returned deepseek-flash and deepseek-v4-pro. Legacy deepseek-chat was not offered. Only the isolated experimental provider changed; production defaults unchanged.",
+    "http_requests": 11,
+    "prompt_tokens": 101901,
+    "completion_tokens": 3719,
+    "analyzed_units": 5,
+    "accepted_units": 4,
+    "generated_scenes": 0,
+    "failure": "FIXED_ROOM_SCENE_COUNT_MISMATCH",
+    "observation": "Unit 5 returned two scenes in the same room/day. First scene covers heading and item 1; second covers items 2-10. Model explicitly states no temporal/spatial/narrative transition. All source spans remain contiguous and the sole dialogue is correctly attributed.",
+    "interpretation": "This violates both the prespecified one-scene-per-room oracle and the existing structure_extract instruction to keep continuous same-location actions together (packages/prompts/structure_extract.py lines 43-49). It is not an import capacity failure and is not itself proof of lost source or semantic corruption. The model's scene-boundary instruction following is unstable; preserve this result and distinguish structural over-segmentation from semantic loss before further execution.",
+    "stop_preserved": true,
+    "automatic_retry": false,
+    "full_text_generation_verified": false,
+    "human_signoff": false,
+    "published": false
+  },
+  "budget": {
+    "user_authorized_cny": 10,
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "verified_date": "2026-11-15",
+    "peak_input_cny_per_million_tokens": 2,
+    "peak_output_cny_per_million_tokens": 8,
+    "provider_usage_peak_rate_estimate_cny": 0.233554,
+    "ledger_accounted_cny": 0.529086,
+    "actual_invoice_verified": false,
+    "amendment": "Original ledger, plan and first two receipts retained. All original reservations (0.327868 CNY) carried into the v2 ledger without refunds. Subsequent requests reserve a conservative UTF-8/framing input allowance and full 8192-token output before HTTP; validated usage settles at peak price, while failure/missing usage keeps the full reservation. Same cumulative 10 CNY cap, no budget reset.",
+    "next_run_policy": "Any continuation must carry this experiment's accounted cost into the same cumulative 10 CNY allowance; do not silently create a fresh allowance."
+  },
+  "verification": {
+    "full_python_before_final_test_additions": "2187 passed, 16 skipped",
+    "final_focused_python": "19 passed, 1 existing warning, 79.10 seconds",
+    "full_python_after_budget_and_initial_oracle_tests": "2200 passed, 16 skipped, 1 warning; 177.17 seconds",
+    "partition_continuation_oracle_tests": "16 passed including 7 new partition-invariant cases",
+    "final_full_python": "2207 passed, 16 skipped, 1 existing warning; 179.97 seconds",
+    "ruff": "PASS",
+    "remote_ci": "NOT_CHECKED",
+    "frontend_browser": "NOT_RERUN_NO_FRONTEND_CHANGES"
+  },
+  "key_frozen_sha256": {
+    "STOP.json": "80e4bb78fa007126ca285c0b4261f732087027ae84cd8c6efa402e7635591fd4",
+    "chapters.sqlite": "99eed887522d37ad78523cb6e53f8089bd35068d73c0a7452f9bb3db692c198d",
+    "currency-v2.sqlite": "6d36df4a9e13ca65d3639d1322a6ae7e9ed1bc3701cc2ea1bc7ad7e0ae52a1b4",
+    "currency.sqlite": "6ecd42a21bb06b399fcc5952d4fe1a590a3292e4c0a492148e6a647003254e6c",
+    "live-plan-v2.json": "0ac50e0dc788712e6306f1c2d46aabc1e35659f19bc8f5ec52fb7f18e00e482b",
+    "live-plan.json": "4d153b608ea71733725530b76c4230df38a7c572a670fa51c4c6c5b403a78b2f",
+    "step-analyze-05.json": "515e5dbf4731743fe12d07a05d8d3d1b1a19287efb505ba74ce35aba78f39443"
+  },
+  "next": [
+    "Address model noncompliance with the existing same-location scene-boundary instruction; separately record source coverage and semantic-quality criteria, retaining the original stopped result.",
+    "Add offline coverage for legitimate same-location partitions versus changed metadata, missing/duplicated/reordered spans, and invented dialogue.",
+    "Only then define a versioned continuation protocol with the same source and remaining cumulative budget; do not call a new run a successful completion of this frozen trial.",
+    "Complete remaining real analysis, generation and readback/export before claiming a full 200k real-model pipeline."
+  ],
+  "commit_push_merge": "NOT_EXECUTED"
+}

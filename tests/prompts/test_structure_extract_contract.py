@@ -20,6 +20,14 @@ from packages.prompts import structure_extract_v0_1 as asset
 DOC = "proj_golden"
 
 
+def test_alias_conflict_requires_distinct_entities_not_two_names_of_one_person():
+    assert "至少两个不同的角色实体" in asset.SYSTEM_MESSAGE
+    assert 'mention="老陈", aliases=["陈岳"]' in asset.SYSTEM_MESSAGE
+    assert "ENTITY_UNSURE" in asset.SYSTEM_MESSAGE
+    assert "不得虚构第二个人" in asset.SYSTEM_MESSAGE
+    assert "跨章复用仍由显式身份决策处理" in asset.SYSTEM_MESSAGE
+
+
 def make_span(paragraph: int, text: str, chapter: int = 0) -> SourceSpan:
     return SourceSpan(
         id=f"src:{DOC}:{chapter}:{paragraph}",
@@ -89,7 +97,7 @@ def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "structure_extract"
-    assert asset.PROMPT_VERSION == "v0.1.4"
+    assert asset.PROMPT_VERSION == "v0.1.5"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "EXTRACT_STRUCTURE"
@@ -100,7 +108,7 @@ def test_model_tier_is_a_real_provider_tier() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.4"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.5"
 
 
 def test_title_rule_preserves_source_and_real_scene_boundaries():

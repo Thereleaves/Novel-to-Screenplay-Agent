@@ -1,6 +1,8 @@
-# structure_extract@v0.1.4
+# structure_extract@v0.1.5
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
+
+v0.1.5（2026-11-15）：明确别名冲突必须涉及至少两个不同实体；同一角色的姓名和别名不能充当冲突双方。跨章身份未确定时使用 ENTITY_UNSURE，不为凑冲突格式虚构人物。保留原始失败证据，尚未以真实模型验证此版本改善效果。
 
 v0.1.4（2026-11-04）：补离场收尾反例与相邻边界自查；相同地点不代表必须合并。
 
@@ -214,6 +216,13 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
    同地点出现明确时间跳跃或叙事切换时仍保留独立场景，不得仅凭地点名称相同机械合并。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
    写入 unresolved（kind="ALIAS_CONFLICT"），不得任选其一。
+   ALIAS_CONFLICT 的 candidates 必须指向 characters 中至少两个不同的角色实体，
+   不能用同一角色的 mention 和 aliases 凑成两个候选；输出前检查它们是否归属于同一人。
+   例如已写 mention="老陈", aliases=["陈岳"]，就不能再以 ["老陈", "陈岳"] 报别名冲突。
+   若只是无法确认本章称呼与前文人物是否同一人，不要先把前文姓名写入 aliases，
+   应保留本章有依据的角色，使用 ENTITY_UNSURE 记录身份疑问、当前原文证据与原因；
+   没有本章可辨认的其他实体候选时 candidates=[]，不得虚构第二个人来满足冲突格式。
+   缺少 local_canon 映射本身不等于有冲突，也不授权自动合并；跨章复用仍由显式身份决策处理。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
 7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。
 8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，
@@ -249,7 +258,7 @@ canonical `Character.aliases`；不得把「老板娘」无条件绑定给任一
 ```text
 phase = ANALYZE
 task = EXTRACT_STRUCTURE
-prompt_version = structure_extract@v0.1.4
+prompt_version = structure_extract@v0.1.5
 ```
 
 该调用只记录一个 `EXTRACT_STRUCTURE` task，不得把**同一次调用**重复计为

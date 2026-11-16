@@ -4,6 +4,43 @@ import type { ChapterState } from '@/services/chapterExperimentService'
 import { candidateJson, candidateParagraphs, readCandidate } from '../chapterCandidate'
 import { chapterCandidateDocx } from '../chapterCandidateDocx'
 
+function continuedState(): ChapterState {
+  const value = state()
+  value.revision = 1; value.snapshot.status = 'SAVED_CONTINUATION'
+  value.continuation_source = { kind: 'REVIEWED_CONTINUATION_FILE', read_only: true, model_calls: 0,
+    checkpoint_persisted: false, human_signoff: false, semantic_approval: false,
+    run_id: 'r', response_count: 1, report_sha256: 'a'.repeat(64), result_sha256: 'b'.repeat(64), inputs_sha256: 'c'.repeat(64),
+    reviews: [{ status: 'PASS_WITH_EXPLICIT_ATTRIBUTION_REVIEW', published: false, human_signoff: false,
+      semantic_approval: false, literal_audit: { status: 'REVIEW_REQUIRED' }, decisions: [
+        { source_span_id: 'span:1', omitted: '苏晚回答：', decision: 'PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY' }] }] }
+  return value
+}
+
+it('continued run preserves identity, literal verdict and narrow review in reading copies', () => {
+  const value = continuedState(), before = JSON.stringify(value)
+  const text = candidateParagraphs(value).map(p => p.text).join('\n')
+  expect(text).toContain('沿用原运行 ID')
+  expect(text).toContain('REVIEW_REQUIRED')
+  expect(text).toContain('苏晚回答：')
+  const data = JSON.parse(candidateJson(value))
+  expect(data.kind).toBe('REVIEWED_CONTINUATION_FILE_READING_COPY')
+  expect(data.continuation_source).toEqual(value.continuation_source)
+  expect(data.checkpoint_revision).toBeUndefined()
+  expect(JSON.stringify(value)).toBe(before)
+})
+
+it.each(['missing', 'run', 'hash', 'count', 'review', 'mixed', 'writes'])('rejects invalid continuation: %s', damage => {
+  const value = continuedState()
+  if (damage === 'missing') delete value.continuation_source
+  if (damage === 'run') value.continuation_source!.run_id = 'different'
+  if (damage === 'hash') value.continuation_source!.inputs_sha256 = 'wrong'
+  if (damage === 'count') value.continuation_source!.response_count = 2
+  if (damage === 'review') value.continuation_source!.reviews[0].status = 'REVIEW_REQUIRED'
+  if (damage === 'mixed') value.generation_source = generatedState().generation_source
+  if (damage === 'writes') value.proposal_decisions_enabled = true
+  expect(() => candidateJson(value)).toThrow()
+})
+
 function state(): ChapterState {
   return { revision: 5, snapshot: { project_id: 'p', run_id: 'r', source_sha256: 'a'.repeat(64),
     status: 'COMPLETE_ANALYSIS', error: null, candidate: null, chapter_count: 1, accepted_chapters: 1,

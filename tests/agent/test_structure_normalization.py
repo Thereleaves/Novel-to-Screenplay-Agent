@@ -304,6 +304,27 @@ def test_unique_alias_is_retained_and_resolves_cast() -> None:
     assert result.unresolved == []
 
 
+def test_same_entity_name_and_alias_cannot_be_conflict_candidates() -> None:
+    raw = _raw(characters=[_character("老陈", aliases=["陈岳"])],
+        unresolved=[RawUnresolved(kind="ALIAS_CONFLICT", mention="老陈",
+            candidates=["老陈", "陈岳"], span_ids=[_span(0).id],
+            reason="Cannot confirm cross-chapter identity")])
+    with pytest.raises(ValueError, match="ALIAS_CONFLICT must identify two entities"):
+        _normalize(raw)
+
+
+def test_cross_chapter_identity_uncertainty_stays_explicit_without_fake_entity() -> None:
+    raw = _raw(characters=[_character("老陈")],
+        scenes=[_scene(0, 0, cast_mentions=["老陈"])],
+        unresolved=[RawUnresolved(kind="ENTITY_UNSURE", mention="老陈", candidates=[],
+            span_ids=[_span(0).id], reason="Cannot confirm relation to earlier 陈岳")])
+    result = _normalize(raw)
+    assert len(result.structure.characters) == 1
+    assert result.structure.characters[0].aliases == []
+    assert result.unresolved[0].kind == "ENTITY_UNSURE"
+    assert result.unresolved[0].candidates == []
+
+
 def test_explicit_global_conflict_overrides_local_single_owner_grouping() -> None:
     raw = _raw(
         characters=[

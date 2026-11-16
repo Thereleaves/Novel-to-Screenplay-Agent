@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-16",
+  "status": "PASS_FIXED_IDENTITY_ATTRIBUTION_SOURCE_ONLY",
+  "evidence_directory": "data/real_acceptance/borrowed-reviewed-continuation-20261116",
+  "experiment": {
+    "method": "Frozen sequential engineering regression on one previously seen three-chapter story; experimental-design skill used to fix schedule, scope and stopping rules",
+    "source": "Borrowed-light alias variant, not a 200000-character natural novel",
+    "accepted_chapters": 3,
+    "characters": 3,
+    "scenes": 5,
+    "dialogues": 15,
+    "source_spans": 62,
+    "exact_source_span_order_and_coverage": true,
+    "chapter_2_dialogues_checked": 6,
+    "chapter_3_dialogues_checked": 3,
+    "new_terminal_colon_adjustments": 0,
+    "identity_reviews": "One previously persisted explicit A engineering review for 老陈=陈岳; no additional review was needed for chapter 3",
+    "raw_outputs_preserved": true,
+    "checkpoint_revision": 6,
+    "zero_call_restore_matches_final_snapshot": true,
+    "predecessors_unchanged": true,
+    "http_requests": 3,
+    "http_retries": 0,
+    "model": "deepseek-flash",
+    "prompt_tokens": 17957,
+    "completion_tokens": 2021,
+    "truncated_outputs": 0,
+    "published": false,
+    "human_signoff": false,
+    "semantic_approval": false,
+    "metadata_approval": false,
+    "screenplay_generation_this_turn": false
+  },
+  "budget": {
+    "authorized_cny": 10,
+    "starting_accounted_cny": 4.104718,
+    "new_accounted_cny": 0.052082,
+    "cumulative_accounted_cny": 4.1568,
+    "remaining_cny": 5.8432,
+    "settled_attempts_in_v2_ledger": 141,
+    "cumulative_http_requests_including_two_prior_v1_calls": 143,
+    "active_ledger": "data/real_acceptance/borrowed-reviewed-continuation-20261116/currency.sqlite",
+    "reset": false,
+    "actual_invoice_verified": false,
+    "pricing_checked": "2026-11-16",
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "peak_input_output_cny_per_million": [2, 8]
+  },
+  "verification": {
+    "targeted_tests": "71 passed, 1 existing Starlette deprecation warning in 2.41 seconds",
+    "full_suite_this_turn": "NOT_RERUN; production code unchanged this turn",
+    "previous_full_suite": "2361 passed, 16 skipped",
+    "ruff_all": "PASS",
+    "git_diff_check": "PASS",
+    "remote_ci": "NOT_RUN",
+    "commit_push_merge": "NOT_EXECUTED"
+  },
+  "capacity_status_correction": {
+    "previous_conversation_wording": "The statement that the entire 200k experiment was unfinished was too broad",
+    "historical_report": "notes/reviews/A_CAPACITY_200K_HEADING_RESULT_2026-11-15.json",
+    "all_five_historical_frozen_hashes_reverified": true,
+    "completed": "200000 characters including whitespace, repetitive synthetic source, 40 chapters, segmented analysis and 41-scene generation produced a private candidate",
+    "not_completed": "A representative natural novel at the same scale with content-quality validation; full semantic fidelity is not certified",
+    "not_claimed": "200000 Hanzi, single-request generation, publication, ordinary-upload limit increase or independent human signoff"
+  },
+  "frozen_sha256": {
+    "plan.json": "3eee15e47b842757b9cc40862487792f7db62073f2b3c2a0dff4b67d0830be53",
+    "receipt.json": "88bd2deb85ee22fbbcb507a062f0d3b47d5d457f8ac3b8741bc7a3143453f922",
+    "chapters.sqlite": "e003474e00dc6107563052f6e29fa5c5afc3539b5ac9feefdde2c5b9b99dd912",
+    "currency.sqlite": "8275e9ef934d04642a7188d7326086cef9be554afdbd0615ebe21bb0e42ed3a1",
+    "final-snapshot.json": "a49cabdd29b9a3ceb2e30994249045ebd4392d3d59c676d2fa507ce140c87a40"
+  },
+  "next": [
+    "Audit scene metadata and narrative events on the accepted multi-character structure before generation",
+    "Freeze content coverage criteria, then run bounded scene generation on this sample using the latest cumulative ledger",
+    "Only after representative narrative validation consider a larger natural-text experiment; do not rerun synthetic capacity merely to recreate already verified evidence"
+  ]
+}

@@ -28,6 +28,7 @@ class ChapterRuntime:
             "review_structure": {"review_id", "alias", "target_character_id"},
             "review_dialogue": {"review_id", "decision_id", "expected_speaker_id", "correction"},
             "review_scene_metadata": {"decision"},
+            "review_entity_identity": {"decision"},
             "accept": {"decisions"},
             "generate": {"target_format", "retry"},
         }
@@ -69,6 +70,8 @@ class ChapterRuntime:
                 session.review_dialogue(expected_fingerprint=expected, **args)
             elif action == "review_scene_metadata":
                 session.review_scene_metadata(expected_fingerprint=expected, **args)
+            elif action == "review_entity_identity":
+                session.review_entity_identity(expected_fingerprint=expected, **args)
             elif action == "generate":
                 # Opaque adapters get a per-attempt key: never reuse across unknown
                 # model configurations. Explicit profiles contain no credentials.

@@ -24,6 +24,25 @@ export function readCandidate(state: ChapterState): ChapterCandidate {
   const snapshot = state.snapshot
   const replay = state.replay_source
   const generated = state.generation_source
+  const continued = state.continuation_source
+  if (continued !== undefined || snapshot.status === 'SAVED_CONTINUATION') {
+    if (!continued || generated !== undefined || replay !== undefined || state.reviewed_version
+      || state.proposal_decisions_enabled || state.revision !== 1 || snapshot.status !== 'SAVED_CONTINUATION'
+      || continued.kind !== 'REVIEWED_CONTINUATION_FILE' || continued.read_only !== true
+      || continued.model_calls !== 0 || continued.checkpoint_persisted !== false
+      || continued.human_signoff !== false || continued.semantic_approval !== false
+      || continued.run_id !== snapshot.run_id
+      || ![continued.report_sha256, continued.result_sha256, continued.inputs_sha256].every(h => typeof h === 'string' && /^[a-f0-9]{64}$/.test(h))
+      || !Number.isSafeInteger(continued.response_count) || continued.response_count < 1
+      || !Array.isArray(continued.reviews) || continued.reviews.length !== continued.response_count
+      || continued.reviews.some(r => !r || r.status !== 'PASS_WITH_EXPLICIT_ATTRIBUTION_REVIEW'
+        || r.published !== false || r.human_signoff !== false || r.semantic_approval !== false
+        || !r.literal_audit || typeof r.literal_audit.status !== 'string' || !Array.isArray(r.decisions)
+        || r.decisions.some(d => typeof d.source_span_id !== 'string' || typeof d.omitted !== 'string'
+          || d.decision !== 'PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY'))) {
+      throw new Error('续跑文件来源不完整，禁止展示或导出')
+    }
+  }
   if (generated !== undefined || snapshot.status === 'SAVED_GENERATION') {
     if (!generated || replay !== undefined || snapshot.status !== 'SAVED_GENERATION'
       || state.revision !== 1 || state.reviewed_version || state.proposal_decisions_enabled
@@ -67,6 +86,7 @@ export function readCandidate(state: ChapterState): ChapterCandidate {
   const speakers = new Set<string>()
   const scenes = list(screenplay.scenes)
   if (!scenes.length) throw new Error('候选没有场景')
+  if (continued && continued.response_count !== scenes.length) throw new Error('续跑场景数量不一致')
   if (replay && replay.response_count !== scenes.length) throw new Error('重放场景数量不一致')
   if (generated && generated.response_count !== scenes.length) throw new Error('生成文件场景数量不一致')
   for (const value of scenes) {
@@ -130,6 +150,7 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
   add('未正式发布；自动校验通过不代表完整语义保真。')
   if (state.replay_source) add('来源：真实模型响应的离线重放；不是一次新的在线生成成功，未获真人内容签收。')
   if (state.generation_source) add('来源：真实在线生成的保存文件；复用已接受结构，未获真人内容签收。读取不调用模型。')
+  if (state.continuation_source) add('来源：真实生成的续跑保存文件；沿用原运行 ID，非新数据库检查点，未获真人内容签收。读取不调用模型。')
   if (characterId) {
     const book = candidate.rolebooks.find(b => b.character_id === characterId)
     if (!book) throw new Error('未找到所选角色本')
@@ -159,7 +180,7 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
   add('附录：候选来源与校验报告', 'section', true)
   add('本文件是实验候选的本地阅读副本，不是正式发布产物；下载不会更改服务器状态。')
   add(`项目：${state.snapshot.project_id}`); add(`运行：${state.snapshot.run_id}`)
-  add(`${state.replay_source || state.generation_source ? '只读展示格式版本（非数据库检查点）' : '检查点版本'}：${state.revision}`)
+  add(`${state.replay_source || state.generation_source || state.continuation_source ? '只读展示格式版本（非数据库检查点）' : '检查点版本'}：${state.revision}`)
   add(`原文 SHA256：${state.snapshot.source_sha256}`)
   if (state.replay_source) {
     const r = state.replay_source
@@ -178,6 +199,17 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
     add(`生成验收报告 SHA256：${g.report_sha256}`)
     add(`生成结果文件 SHA256：${g.result_sha256}`)
     add(`生成输入文件 SHA256：${g.inputs_sha256}`)
+  }
+  if (state.continuation_source) {
+    const c = state.continuation_source
+    add('补充规则复核仅允许纯说话人提示省略；原始逐字审计保留，不代表完整语义保真或人工签收。')
+    for (const [i, r] of c.reviews.entries()) {
+      add(`第 ${i + 1} 场原始逐字审计：${r.literal_audit.status}；补充规则复核：${r.status}`)
+      for (const d of r.decisions) add(`规则复核：${d.source_span_id}；省略：${d.omitted}`)
+    }
+    add(`续跑验收报告 SHA256：${c.report_sha256}`)
+    add(`续跑结果文件 SHA256：${c.result_sha256}`)
+    add(`续跑输入文件 SHA256：${c.inputs_sha256}`)
   }
   if (state.reviewed_version) {
     const v = state.reviewed_version
@@ -198,11 +230,12 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
 
 export function candidateJson(state: ChapterState): string {
   const candidate = readCandidate(state)
-  return JSON.stringify({ kind: state.generation_source ? 'ONLINE_GENERATION_FILE_READING_COPY'
+  return JSON.stringify({ kind: state.continuation_source ? 'REVIEWED_CONTINUATION_FILE_READING_COPY' : state.generation_source ? 'ONLINE_GENERATION_FILE_READING_COPY'
     : state.replay_source ? 'OFFLINE_REPLAY_CANDIDATE_READING_COPY' : 'EXPERIMENTAL_CANDIDATE_READING_COPY', published: false,
     project_id: state.snapshot.project_id, run_id: state.snapshot.run_id,
     source_sha256: state.snapshot.source_sha256,
-    ...(state.generation_source ? { reading_view_version: state.revision, generation_source: state.generation_source }
+    ...(state.continuation_source ? { reading_view_version: state.revision, continuation_source: state.continuation_source }
+      : state.generation_source ? { reading_view_version: state.revision, generation_source: state.generation_source }
       : state.replay_source ? { reading_view_version: state.revision, replay_source: state.replay_source } : { checkpoint_revision: state.revision }),
     characters: state.snapshot.accepted_structure.characters,
     ...(state.reviewed_version ? { reviewed_version: state.reviewed_version } : {}), candidate }, null, 2)

@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-16",
+  "status": "PASS_FILE_READBACK_AND_IN_PROCESS_API",
+  "source_report": "notes/reviews/A_BORROWED_V013_GENERATION_RESULT_2026-11-16.json",
+  "implementation": "scripts/serve_reviewed_candidate.py",
+  "scope": "Frozen five-scene candidate, explicit attribution review, zero-call reconstruction and authenticated in-process FastAPI response. Not production database persistence or browser acceptance.",
+  "results": {
+    "scenes": 5,
+    "rolebooks": 3,
+    "candidate_and_plan_reconstructed_exactly": true,
+    "supplemental_reviews_recomputed_exactly": true,
+    "original_literal_audits_preserved": true,
+    "resumed_first_scene_and_inputs_verified": true,
+    "unauthenticated_and_wrong_token_http_status": 401,
+    "authenticated_read_http_status": 200,
+    "write_http_status": 403,
+    "cache_control": "no-store",
+    "source_evidence_modified": false,
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "published": false,
+    "checkpoint_persisted": false,
+    "human_signoff": false,
+    "semantic_approval": false
+  },
+  "verification": {
+    "pytest": "43 passed: reviewed candidate, existing generation readback and replay readback suites; one existing Starlette deprecation warning",
+    "real_evidence_tests": "7 opt-in tests using temporary copies; REVIEWED_CANDIDATE_REPORT points to the source report; removed model key for successful readback",
+    "ruff": "passed for new implementation and tests",
+    "diff_check": "passed"
+  },
+  "remaining": [
+    "The existing generation-view page expects different parent and child run IDs; this continuation intentionally retains its original run ID. Its explicit REVIEWED_CONTINUATION_FILE envelope is not yet supported by that page.",
+    "No network browser end-to-end acceptance claimed by TestClient checks.",
+    "No new Word layout acceptance, production database writes or publication."
+  ],
+  "next": "Add explicit continued-run provenance support in the experimental read-only page, preserving original run identity and review limitations; then verify actual browser reading and downloads without model calls."
+}

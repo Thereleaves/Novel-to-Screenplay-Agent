@@ -31,8 +31,10 @@ export default function ReplayCandidate({ kind = 'replay' }: { kind?: 'replay' |
       })
       if (!response.ok) throw new Error('读取未获确认；请检查令牌和只读服务。')
       const value: ChapterState = await response.json()
-      if (!(generated ? value.generation_source && !value.replay_source : value.replay_source && !value.generation_source)
-        || !value.snapshot || value.snapshot.status !== (generated ? 'SAVED_GENERATION' : 'OFFLINE_REPLAY')
+      if (!(generated ? (value.generation_source || value.continuation_source) && !value.replay_source
+        : value.replay_source && !value.generation_source && !value.continuation_source)
+        || !value.snapshot || value.snapshot.status !== (generated
+          ? value.continuation_source ? 'SAVED_CONTINUATION' : 'SAVED_GENERATION' : 'OFFLINE_REPLAY')
         || !/^[a-f0-9]{64}$/.test(value.snapshot.source_sha256)
         || !Array.isArray(value.source_spans) || !value.source_spans.length
         || !Array.isArray(value.snapshot.accepted_structure?.characters)) {

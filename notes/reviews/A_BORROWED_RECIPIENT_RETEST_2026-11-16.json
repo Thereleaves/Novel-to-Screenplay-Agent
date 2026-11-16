@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-16",
+  "status": "RECIPIENT_FIXED_CONTENT_STILL_REQUIRES_REVIEW",
+  "evidence_directory": "data/real_acceptance/borrowed-recipient-scoped-20261116",
+  "published": false,
+  "human_signoff": false,
+  "scope": "One first-scene engineering regression on the previously seen three-chapter story; not an independent quality benchmark or 200000-character capacity rerun",
+  "protocol": "Fixed one-request trial using experimental-design guidance; no automatic retry or downstream scene generation; unchanged literal and event oracles",
+  "runner_correction": {
+    "directory": "data/real_acceptance/borrowed-recipient-retest-20261116",
+    "receipt_sha256": "9cefccc3d73ff367e16da2b90c5878aa3575f8d6a0c83624ead365d9b820daca",
+    "error": "SINGLE_SCENE_CONTEXT_INVALID",
+    "cause": "Initial new harness passed the whole multi-scene structure to the single-scene API",
+    "model_requests": 0,
+    "cost_cny": 0,
+    "resolution": "Separate successor harness scopes structure, dialogues, spans and execution state like the multi-scene executor. Fake-provider regression verifies it reaches generation and preserves inputs. Original zero-call receipt retained."
+  },
+  "live_result": {
+    "prompt_version": "screenplay_generate@v0.1.12",
+    "content_contract": "screenplay-content-v4-direct-question-cue",
+    "http_requests": 1,
+    "prompt_tokens": 8329,
+    "completion_tokens": 2275,
+    "configured_max_output_tokens": 8192,
+    "finish_reason": "stop",
+    "truncation_observed": false,
+    "saved_scenes": 1,
+    "runtime_validation_passed": true,
+    "recipient_cue": "周岑问许宁：",
+    "recipient_cue_preserved": true,
+    "dialogue_events_exact": true,
+    "expected_dialogue_events": 5,
+    "source_order_nondecreasing": true,
+    "exact_body_paragraphs": 4,
+    "non_exact_body_paragraphs": 12,
+    "literal_anchors_present": 2,
+    "literal_anchors_total": 3,
+    "literal_order_edges_present": 1,
+    "literal_order_edges_total": 2,
+    "missing_key_anchor": "盒盖仍然合着，封条也没有被揭起。",
+    "other_observed_omissions": [
+      "周岑一直把陈岳称作老陈，许宁也知道老陈和陈岳是同一个人。",
+      "这条消息没有说铁盒的事，她也没有把它抄进清单。",
+      "也没有任何新的观看记录。"
+    ],
+    "interpretation": "Explicit recipient protection worked in this output. Literal differences include acceptable possible paraphrases as well as omitted state/identity/record-scope facts. Runtime validation and exact dialogue coverage do not certify full content fidelity. No causal claim that the guard caused compression; no old result reclassified."
+  },
+  "offline_followup": {
+    "prompt_version": "screenplay_generate@v0.1.13",
+    "changes": "Preserve state, negation, identity relationships, prerequisites and record scope during compression; compare these facts per source paragraph; keep original wording when uncertain, without inventing explanations.",
+    "not_changed": "No schema/API extension, no automatic candidate rewriting, no relaxed validation/literal oracle, no change to pure-attribution omission allowance.",
+    "limits": "Instruction-only change, not a generic semantic gate. v0.1.13 has not been live-tested. Prompt version separates old generation keys.",
+    "verification": "219 targeted tests passed; Ruff and git diff --check passed; full suite: 2434 passed, 16 skipped, 1 existing Starlette deprecation warning in 198.49s."
+  },
+  "budget": {
+    "active_ledger": "data/real_acceptance/borrowed-recipient-scoped-20261116/currency.sqlite",
+    "accounted_cny": 4.226176,
+    "new_accounted_cny": 0.034858,
+    "limit_cny": 10,
+    "remaining_cny": 5.773824,
+    "new_attempts": 143,
+    "settled_attempts": 143,
+    "actual_invoice_verified": false,
+    "pricing_checked": "2026-11-16",
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "basis": "Conservative Flash peak input 2/output 8 CNY per million tokens; older uncertain reservations remain charged"
+  },
+  "frozen_sha256": {
+    "plan.json": "762390a14e4c4220b3de02754e51349cd840d08e1cc7445789bc0fb2f3290ad1",
+    "receipt.json": "4a5c641d3234522f978f50884d6ab196bbac87de3d32913ecd1ca086840a0ea1",
+    "scene-01.json": "b046b17afbb8b8a79c17b1c584c6b4c7b342c7ee4c8517153604f21a83e97602",
+    "audit-01.json": "0e2ac76b093991296086d1349432e1674003fc94d23b1af9f82c359161afc297",
+    "currency.sqlite": "73e86ef4494bae4c0db2d0f23a91192a86cba0bf073a57905fef0031282ba3dd"
+  },
+  "next": "Use the latest cumulative ledger for a separately frozen v0.1.13 first-scene trial. Check all existing anchors and full literal differences, including identity and negative state; only advance later scenes after explicit content review. Preserve all previous trials."
+}

@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-15",
+  "status": "PASS_FIXED_LITERAL_REGRESSION_NOT_SEMANTIC_APPROVAL",
+  "evidence_directory": "data/real_acceptance/last-ferry-v012-20261115-v2",
+  "fixture": "notes/fixtures/original/last_ferry_20261115.json",
+  "sample": {
+    "title": "末班船的广播",
+    "body_characters_excluding_paragraph_separators": 1183,
+    "paragraphs": 24,
+    "characters": 4,
+    "scenes": 3,
+    "dialogues": 12,
+    "event_obligations": 14,
+    "event_order_edges": 6,
+    "provenance": "New agent-authored engineering regression; one story, not three independent samples. No external blind or statistically representative claim.",
+    "structure": "Explicit source-reviewed A-engineering input, not model analysis output or human signoff"
+  },
+  "execution": {
+    "model": "deepseek-flash",
+    "prompt": "screenplay_generate@v0.1.12",
+    "maximum_http_requests": 6,
+    "actual_http_requests": 3,
+    "repair_calls": 0,
+    "http_retries": 0,
+    "truncations": 0,
+    "prompt_tokens": 16932,
+    "completion_tokens": 3543,
+    "runtime_outcome": "READY_CANDIDATE",
+    "rolebooks": 4,
+    "published": false,
+    "human_signoff": false,
+    "persistence": "Independent JSON result and three private scene files, not a published artifact or ChapterRuntime database success",
+    "zero_model_call_recovery": "Reload typed saved result and per-scene candidates; execute_multi_scene with model-forbidden provider. Candidate, rolebooks and validation equal saved result, logical_calls=0."
+  },
+  "acceptance": {
+    "exact_body_paragraphs": 24,
+    "exact_dialogue_events": 12,
+    "literal_event_anchors": 14,
+    "literal_event_order_edges": 6,
+    "repeated_utterances": "Both 等一下。 occurrences retained as different line IDs, speakers and source paragraphs",
+    "headings": ["场景 - 渡口候船室 - 黄昏", "场景 - 渡口值班室 - 夜", "场景 - 候船室门外雨棚 - 夜"],
+    "per_scene_literal_gate": "All three scenes passed before advancing. Non-exact paraphrases would stop for review, not receive an automatic semantic-error verdict.",
+    "source_order_partial_warnings_retained": 3,
+    "source_order_scope_limited_info_retained": 3,
+    "warning_interpretation": "External literal checks passed for this fixture; general validation scope warnings remain unchanged. Do not retrofit a global semantic certificate.",
+    "semantic_quality_or_dialogue_artistry_certified": false,
+    "long_novel_capacity_or_analysis_quality_certified": false,
+    "browser_word_acceptance": "NOT_EXECUTED"
+  },
+  "setup_failure": {
+    "directory": "data/real_acceptance/last-ferry-v012-20261115",
+    "reason": "STALE_STRUCTURE",
+    "model_requests": 0,
+    "additional_cost": 0,
+    "repair": "Bind explicit structure artifact ID and ADAPT/PENDING state. Run whole-generation preflight before creating successor ledger or provider. Original stopped receipt and executed scripts preserved.",
+    "restart_guard": "Versioned fixed successor path, exclusive creation; verifies prior setup failure had zero requests and unchanged ledger bytes before restarting. No automatic retry after billed or content failures."
+  },
+  "cumulative_budget": {
+    "authorized_cny": 10,
+    "starting_accounted_cny": 3.863318,
+    "this_trial_accounted_cny": 0.062208,
+    "accounted_cny": 3.925526,
+    "remaining_cny": 6.074474,
+    "cumulative_http_requests_since_capacity_trial": 128,
+    "active_ledger": "data/real_acceptance/last-ferry-v012-20261115-v2/currency.sqlite",
+    "prior_ledger_unchanged": true,
+    "actual_invoice_verified": false,
+    "budget_reset": false,
+    "future_calls_must_carry_latest_balance": true
+  },
+  "frozen_sha256": {
+    "inputs.json": "9f49c3637e8c47f616d623af79e9d3a43137f46a57a2db78bf51ad82bbea1cc5",
+    "plan.json": "023bc0fff950131e52a421b1e7fb2367afc19c7f3b0ceebecd7208006c86533a",
+    "result.json": "f7154a8bb338d1b0dadc7079091a10c89e4276aeb955c4f8126aee28e814baa0",
+    "receipt.json": "3e5d86d9882b16d6772415f5d0e16d8762c57d7fc065071a46d0e0e186bccf9c",
+    "currency.sqlite": "1012558dbbd1ebf363a3288129f18186a603b2a50cbc5f41060f551a56c8b5af"
+  },
+  "method_reference": {
+    "skill": "experimental-design",
+    "use": "Fixed source-bound criteria before model calls; explicit stopping rules; distinguish one story from its nested scenes and avoid generalized efficacy claims",
+    "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+    "authors": ["Timothy Kassis", "Vinayak Agarwal", "Yuhuan He", "Darshil Patel", "Aubrey M. Brueckner"],
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2609.00065",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-15; current record v2 revised 2026-09-02; not evidence for this project's model quality"
+  },
+  "next": [
+    "Extend to longer multi-character source analysis with alias/identity decisions and scene boundaries; generation-only success does not establish analysis success.",
+    "Keep the literal checker as a conservative review aid, not a demand that all adaptations copy prose verbatim or a substitute for dialogue quality criteria.",
+    "Do not silently reuse historical ledgers; any further real calls must carry the latest 3.925526 CNY cumulative balance."
+  ],
+  "verification": {
+    "final_full_python": "2262 passed, 16 skipped, 1 existing Starlette deprecation warning; 179.30 seconds",
+    "focused_fixture_coverage_currency_tests": "34 passed; 2.27 seconds",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "frozen_implementation_and_receipt_hashes_reverified": true,
+    "dry_run": "NO_WRITES_NO_CALLS",
+    "remote_ci": "NOT_EXECUTED"
+  },
+  "commit_push_merge": "NOT_EXECUTED"
+}

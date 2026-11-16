@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-16",
+  "status": "STOPPED_CONTENT_REVIEW_REQUIRED",
+  "scope": "Three-chapter authored narrative quality regression, not the completed 200000-character synthetic capacity run",
+  "evidence_directory": "data/real_acceptance/borrowed-generation-20261116",
+  "published": false,
+  "human_signoff": false,
+  "saved_scenes": 1,
+  "planned_scenes": 5,
+  "new_http_requests": 1,
+  "first_scene": {
+    "runtime_validation_passed_before_fix": true,
+    "exact_dialogue_events": 5,
+    "source_order_nondecreasing": true,
+    "exact_body_paragraphs": 13,
+    "non_exact_body_paragraphs": 3,
+    "literal_event_anchors_passed": 3,
+    "literal_order_edges_passed": 2,
+    "findings": [
+      {
+        "span": "src:borrowed_identity_202611_3b92bfec:0:5",
+        "omitted": "周岑问许宁：",
+        "assessment": "Explicit recipient and question attribution lost; prior deterministic guard only supported X对Y说/问/回答, not X问Y."
+      },
+      {
+        "spans": ["src:borrowed_identity_202611_3b92bfec:0:7", "src:borrowed_identity_202611_3b92bfec:0:15"],
+        "omitted": "许宁回答：",
+        "assessment": "Pure attribution omissions may be permitted by the existing prompt; literal mismatch is not itself a semantic failure. Original frozen review-required verdict is unchanged."
+      }
+    ]
+  },
+  "offline_fix": {
+    "guard": "Recognize whole-paragraph canonical-speaker 问 canonical-recipient/group cues using the existing unique cited quotation constraints; require exact adjacent source-bound ACTION before dialogue.",
+    "content_contract": "screenplay-content-v4-direct-question-cue",
+    "cache_policy": "Changed content contract invalidates previous generation keys; do not relabel the old candidate as passing.",
+    "boundaries": "No alias/pronoun resolution, rewriting, fuzzy matching, or broad semantic certification.",
+    "captured_candidate_replay": "The unchanged real scene-01 candidate is rejected by the updated guard with VS1B_RECIPIENT_CUE_REQUIRED; zero model calls.",
+    "tests": "Targeted recipient/content/prompt tests passed; full pytest: 2428 passed, 16 skipped, 1 existing Starlette deprecation warning in 194.33s. Ruff and git diff --check passed."
+  },
+  "budget": {
+    "active_ledger": "data/real_acceptance/borrowed-generation-20261116/currency.sqlite",
+    "limit_cny": 10,
+    "accounted_cny": 4.191318,
+    "this_trial_cny": 0.034518,
+    "remaining_cny": 5.808682,
+    "actual_invoice_verified": false
+  },
+  "frozen_sha256": {
+    "plan.json": "1c18b1361269b074f9196d393f694e0841bb8160cb0f5bdfbdf6766f6deba4cc",
+    "receipt.json": "27dbf44c7566226511dd347a0c307f58f028b6e5d539a2e3639a431b3e8f1aa3",
+    "scene-01.json": "07d8f04e35bf8caa206c777a1b8c39a15a64b5237dc7f08a54d225ece7c01428",
+    "audit-01.json": "4dd057a2d883ad635d3c819db56d4901bec738244d56a9be8028afc58c2bf9c1",
+    "currency.sqlite": "2b6bc2d94137e1893b162e6eee43acc7867110ea4324294f30c3c115016ae496"
+  },
+  "next": "Freeze a successor trial against the latest ledger and updated content contract. Preserve this stopped trial and separate permissible pure-attribution omission review from recipient loss; do not weaken the literal auditor or overwrite old evidence."
+}

@@ -53,6 +53,14 @@ export interface ChapterSnapshot {
   }
 }
 export interface ChapterState {
+  continuation_source?: {
+    kind: 'REVIEWED_CONTINUATION_FILE'; read_only: true; model_calls: 0
+    checkpoint_persisted: false; human_signoff: false; semantic_approval: false
+    run_id: string; response_count: number
+    report_sha256: string; result_sha256: string; inputs_sha256: string
+    reviews: { status: string; published: false; human_signoff: false; semantic_approval: false
+      literal_audit: { status: string }; decisions: { source_span_id: string; omitted: string; decision: string }[] }[]
+  }
   generation_source?: {
     kind: 'ONLINE_GENERATION_FILE'; read_only: true; model_calls: 0
     checkpoint_persisted: false; human_signoff: false; generation_outcome: 'READY_CANDIDATE'

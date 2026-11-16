@@ -31,7 +31,7 @@ def normalize(raw, story, spans):
         source_spans=spans, project_id="demo", target_format="short_drama")
 
 
-@pytest.mark.parametrize("cue", ["甲对乙说：", "甲对两人说：", "甲对另外两人说：", "甲对众人问：", "甲对大家回答:"])
+@pytest.mark.parametrize("cue", ["甲对乙说：", "甲对两人说：", "甲对另外两人说：", "甲对众人问：", "甲对大家回答:", "甲问乙：", "甲问大家:"])
 @pytest.mark.parametrize("quotes", [("“", "”"), ("「", "」"), ("『", "』"), ('"', '"'), ("＂", "＂")])
 def test_explicit_source_cue_is_sent_losslessly_without_guessing(cue, quotes):
     _, story, spans = context(cue, *quotes)
@@ -45,15 +45,17 @@ def test_explicit_source_cue_is_sent_losslessly_without_guessing(cue, quotes):
 
 
 @pytest.mark.parametrize("cue", ["甲说：", "他对乙说：", "黑暗里甲对乙说：", "甲对陌生人说：",
-    "甲低声对乙说：", "甲没有对乙说：", "乙对甲说：", "甲对乙说话了吗："])
+    "甲低声对乙说：", "甲没有对乙说：", "乙对甲说：", "甲对乙说话了吗：",
+    "甲问陌生人：", "甲问他：", "甲问候乙：", "甲没有问乙：", "乙问甲："])
 def test_unsupported_context_is_not_falsely_certified(cue):
     _, story, spans = context(cue)
     assert required(story, spans) == []  # Still needs semantic review, not deletable.
 
 
 @pytest.mark.parametrize("damage", ["trailing_action", "leading_space", "two_lines", "wrong_span", "multiple_spans", "inner_voice", "duplicate_name", "repeated_quote"])
-def test_no_forced_alignment_for_ambiguous_or_mixed_paragraphs(damage):
-    _, story, spans = context()
+@pytest.mark.parametrize("cue", ["甲对乙说：", "甲问乙："])
+def test_no_forced_alignment_for_ambiguous_or_mixed_paragraphs(damage, cue):
+    _, story, spans = context(cue)
     if damage == "trailing_action":
         spans[0].normalized_text += "她走了。"
     elif damage == "leading_space":
@@ -76,10 +78,11 @@ def test_no_forced_alignment_for_ambiguous_or_mixed_paragraphs(damage):
 
 
 @pytest.mark.parametrize("mutation", ["missing", "after", "wrong_source", "wrong_recipient", "parenthetical", "opener", "different_line", "not_adjacent"])
-def test_normalizer_blocks_lost_or_misplaced_recipient_before_quote_repair(mutation):
-    _, story, spans = context()
+@pytest.mark.parametrize("cue_text", ["甲对乙说：", "甲问乙："])
+def test_normalizer_blocks_lost_or_misplaced_recipient_before_quote_repair(mutation, cue_text):
+    _, story, spans = context(cue_text)
     raw = _raw()
-    cue = RawBlock(block_type="ACTION", text="甲对乙说：", source_span_ids=[spans[0].id],
+    cue = RawBlock(block_type="ACTION", text=cue_text, source_span_ids=[spans[0].id],
                    transformation_type="QUOTE")
     raw.blocks.insert(1, cue)
     if mutation == "missing":
@@ -105,20 +108,22 @@ def test_normalizer_blocks_lost_or_misplaced_recipient_before_quote_repair(mutat
     assert raw.model_dump() == before
 
 
-def test_exact_source_cue_is_not_injected_or_merged_with_dialogue():
-    _, story, spans = context()
+@pytest.mark.parametrize("cue", ["甲对乙说：", "甲问乙："])
+def test_exact_source_cue_is_not_injected_or_merged_with_dialogue(cue):
+    _, story, spans = context(cue)
     raw = _raw()
-    raw.blocks.insert(1, RawBlock(block_type="ACTION", text="甲对乙说：",
+    raw.blocks.insert(1, RawBlock(block_type="ACTION", text=cue,
         source_span_ids=[spans[0].id], transformation_type="QUOTE"))
     before = raw.model_dump()
     result = normalize(raw, story, spans)
-    assert [b.text for b in result.blocks[1:]] == ["甲对乙说：", "Hello"]
+    assert [b.text for b in result.blocks[1:]] == [cue, "Hello"]
     assert raw.model_dump() == before
 
 
 @pytest.mark.asyncio
-async def test_missing_recipient_fails_pipeline_without_repair_or_candidate():
-    state, story, spans = context()
+@pytest.mark.parametrize("cue", ["甲对乙说：", "甲问乙："])
+async def test_missing_recipient_fails_pipeline_without_repair_or_candidate(cue):
+    state, story, spans = context(cue)
     state.structure_artifact_id = "structure:demo:1"
     raw = _raw()
     raw.blocks[-1].text = "WRONG QUOTE"  # Recipient error must precede paid QUOTE repair.

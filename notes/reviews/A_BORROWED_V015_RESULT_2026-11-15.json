@@ -1,0 +1,97 @@
+{
+  "status": "WAITING_EXPLICIT_ENTITY_REVIEW_NOT_END_TO_END_PASS",
+  "date": "2026-11-15",
+  "evidence_directory": "data/real_acceptance/borrowed-identity-v015-20261115",
+  "source_and_scope": "Same 6206-character body, three-chapter authored story variant. This is one resumed structure extraction, not independent replication, a causal prompt comparison or a 200000-character natural-novel acceptance.",
+  "execution": {
+    "model": "deepseek-flash",
+    "prompt": "structure_extract@v0.1.5+chapter-context@v0.3-units",
+    "new_http_requests": 1,
+    "explicit_retry": "Once, under a changed and frozen prompt revision; first accepted chapter reused without paid replay",
+    "automatic_retry_loop": false,
+    "request_input_tokens": 7196,
+    "request_output_tokens": 997,
+    "finish_reason": "stop",
+    "raw_schema_and_normalization": "PASS",
+    "checkpoint_readback": "PASS_ZERO_ADDITIONAL_MODEL_CALLS",
+    "accepted_chapters": 1,
+    "second_chapter": "WAITING_REVIEW before attribution",
+    "third_chapter": "NOT_EXECUTED",
+    "generation": "NOT_EXECUTED",
+    "published": false,
+    "human_signoff": false,
+    "predecessor_evidence_unchanged": true
+  },
+  "finding": {
+    "old_output": "ALIAS_CONFLICT candidates 老陈 and 陈岳 resolve to one RawCharacter, causing normalization failure",
+    "new_output": "Valid ENTITY_UNSURE with mention 老陈 and empty candidates; surfaced as structure-issue:borrowed-identity:0",
+    "remaining_model_inconsistency": "The character still lists 陈岳 as an alias while unresolved.reason says the identity is uncertain. Schema validity does not certify the identity or semantic consistency. Preserve review; do not call the prompt issue fully solved.",
+    "source_evidence_available": {
+      "span_id": "src:borrowed_identity_202611_3b92bfec:0:1",
+      "quote": "周岑一直把陈岳称作老陈，许宁也知道老陈和陈岳是同一个人。"
+    },
+    "unresolved_not_silently_removed": true,
+    "metadata_summary_and_traits_approved": false
+  },
+  "workflow_gap": {
+    "confirmed": true,
+    "description": "StructureReviewSnapshot exposes ENTITY_UNSURE as a pending item, but current public chapter commands only support low-confidence confirmation and alias-conflict ownership. There is no explicit source-bound cross-chapter entity-identity resolution command.",
+    "guards": [
+      "confirm_structure_item rejects unresolved alias/entity facts rather than clearing them",
+      "continue_current rejects STRUCTURE_NOT_READY before calling a provider",
+      "accept_current rejects LOCAL_REVIEW_REQUIRED",
+      "Checkpoint restore preserves the unresolved item and pending state"
+    ],
+    "zero_call_regression": "tests/test_borrowed_entity_wait.py verifies persistence, blocked confirmation, blocked attribution and blocked acceptance without any additional model call. The same three blocked operations were reproduced on the real read-only checkpoint; review-gap-diagnostic.json records errors and exact source citation, with snapshot and frozen evidence unchanged.",
+    "not_taken": "No direct raw.unresolved deletion, hand-edited checkpoint, invented identity or confidence increase."
+  },
+  "next_implementation_acceptance": [
+    "Add a narrowly scoped explicit entity-identity review command, separate from low-confidence confirmation. Bind it to project/run, snapshot fingerprint, unresolved item, local character and existing target registry ID.",
+    "Require citations to current or previously accepted source spans and a recorded reviewer rationale. Reject foreign, future, unsupported or stale references. Citation substring validity is not automatic semantic proof.",
+    "Resolve only the selected uncertainty after explicit evidence review. Preserve unrelated unresolved items, original raw output and local dialogue/source IDs. Do not globally merge names or delete all pending items.",
+    "Persist a replayable before/after decision receipt. Checkpoint restore must revalidate the decision, and subsequent chapter identity mapping must agree with its target, including accepted-candidate replay.",
+    "Test wrong target, duplicate or stale decision, evidence tampering, future-source use, unresolved siblings and crash/replay behavior before any new paid continuation.",
+    "Then apply the explicit review to this saved candidate and continue attribution without re-running the successful structure request. Metadata and full generation remain separate acceptance work."
+  ],
+  "cumulative_budget": {
+    "authorized_cny": 10,
+    "starting_accounted_cny": 4.08235,
+    "this_turn_accounted_cny": 0.022368,
+    "accounted_cny": 4.104718,
+    "remaining_cny": 5.895282,
+    "cumulative_http_requests_since_capacity_trial": 140,
+    "new_attempts_in_latest_ledger": 138,
+    "settled_attempts": 138,
+    "active_ledger": "data/real_acceptance/borrowed-identity-v015-20261115/currency.sqlite",
+    "budget_reset": false,
+    "actual_invoice_verified": false,
+    "future_calls_must_carry_latest_balance": true
+  },
+  "frozen_sha256": {
+    "plan.json": "2b040ddae4976a0fc199510bd880bc3bd20c59a06fa7a93c503b9b451c4245fe",
+    "receipt.json": "70039b2b0c66e2a30f05dbfd0da57bf1f8c910d39d0e6573d6b5ecdc8e5d03fb",
+    "currency.sqlite": "6f669e1aba43638cabff72fb6a3bf8ab91d9987b1168416dc935f147414f68e9",
+    "chapters.sqlite": "70351100a9f21b0608a77816009078c453efb89e5224748ec680a42dac299ab2",
+    "final-snapshot.json": "db650598b0363a9fc7cace2d1aac6487e115e9f1197edaa7e2ad5d0dffc84438"
+  },
+  "verification": {
+    "new_resume_and_budget_tests": "8 passed",
+    "new_wait_state_and_resume_tests": "9 passed",
+    "full_python": "2313 passed, 16 skipped, 1 existing Starlette deprecation warning; 198.22 seconds. Separately added wait-state test also passed in the 9-test focused suite; it was not in this full-suite collection.",
+    "diff_check": "PASS",
+    "evidence_hashes": "PASS_UNCHANGED",
+    "ruff": "PASS",
+    "remote_ci": "NOT_EXECUTED"
+  },
+  "method_reference": {
+    "skill": "experimental-design",
+    "use": "Frozen request cap and stop criteria; preserve uncertainty rather than retrospective pass; no causal prompt efficacy claim.",
+    "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+    "authors": ["Timothy Kassis", "Vinayak Agarwal", "Yuhuan He", "Darshil Patel", "Aubrey M. Brueckner"],
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2609.00065",
+    "doi": "https://doi.org/10.48550/arXiv.2609.00065",
+    "record_checked": "2026-11-15; current v2 revised 2026-09-02. Method reference only."
+  },
+  "commit_push_merge": "NOT_EXECUTED"
+}
