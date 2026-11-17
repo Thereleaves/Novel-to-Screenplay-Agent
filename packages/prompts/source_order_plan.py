@@ -19,14 +19,21 @@ def build_required_recipient_cues(
 ) -> list[dict[str, str]]:
     """Extract only whole-paragraph, explicit named-speaker recipient cues.
 
-    A narrow literal guard, not semantic recipient extraction. No alias/pronoun
-    resolution, fuzzy matching, cross-span joins, rewriting or invented context.
+    A narrow literal guard, not semantic recipient extraction. Already registered,
+    unambiguous recipient aliases are copied literally, never resolved or renamed.
+    No pronoun inference, fuzzy matching, cross-span joins or invented context.
     Unsupported patterns still need content review; an empty list is no approval.
     """
     names = [c.canonical_name for c in characters]
     by_id = {c.id: c.canonical_name for c in characters}
     spans = {s.id: s.normalized_text for s in source_spans}
-    recipients = sorted(set(names) | {"两人", "另外两人", "众人", "大家"}, key=lambda s: (-len(s), s))
+    owners: dict[str, set[str]] = {}
+    for character in characters:
+        for label in [character.canonical_name, *character.aliases]:
+            if label and label == label.strip() and label not in {"他", "她", "它", "他们", "她们", "它们", "你", "我"}:
+                owners.setdefault(label, set()).add(character.id)
+    labels = {label for label, ids in owners.items() if len(ids) == 1}
+    recipients = sorted(labels | {"两人", "另外两人", "众人", "大家"}, key=lambda s: (-len(s), s))
     audience = "|".join(re.escape(n) for n in recipients if n)
     cues = []
     for line in dialogues:

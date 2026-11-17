@@ -91,6 +91,36 @@ def test_settled_budget_checks_full_reservation_not_expected_usage(tmp_path):
     assert budget.status()["new_attempts"] == 0
 
 
+def test_attempt_limit_is_atomic_across_reopened_connections(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "currency.sqlite"
+    SettledBudget(path).create(4379426)
+
+    def attempt(_):
+        try:
+            return SettledBudget(path, max_attempts=2).reserve(
+                model="deepseek-flash", messages=[], response_format=None)
+        except ValueError as exc:
+            assert str(exc) == "REQUEST_LIMIT_REACHED"
+            return None
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        results = list(executor.map(attempt, range(8)))
+    assert sum(result is not None for result in results) == 2
+    assert SettledBudget(path).status()["new_attempts"] == 2
+    assert SettledBudget(path).status()["accounted_cny"] > 4.379426
+    assert attempt(None) is None
+
+
+@pytest.mark.parametrize("limit", [True, 0, -1, 1.5])
+def test_invalid_attempt_limit_never_creates_ledger(tmp_path, limit):
+    path = tmp_path / "missing.sqlite"
+    with pytest.raises(ValueError, match="INVALID_ATTEMPT_LIMIT"):
+        SettledBudget(path, max_attempts=limit)
+    assert not path.exists()
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("fail", [False, True])
 async def test_transport_is_reserved_before_call_and_failure_keeps_reservation(tmp_path, monkeypatch, fail):

@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-16",
+  "status": "BROWSER_FLOW_PASSED_CONTENT_REVIEW_REQUIRED_GUARD_FIXED_OFFLINE",
+  "evidence_directory": "data/real_acceptance/borrowed-live-browser-20261116",
+  "base_commit": "edb89f0",
+  "branch": "codex/a-budgeted-browser-20261116",
+  "scope": "Previously seen 6353-character authored story. Continuous browser beat review, fresh five-scene generation, readback and exports from a frozen completed real analysis checkpoint. Not a fresh upload-to-analysis run, not 200k completion, not independent quality evidence.",
+  "design": "experimental-design: fixed one-story engineering regression, no randomization/comparative efficacy claim; frozen input, budget and stop rules before calls.",
+  "live_runtime": {"prompt_version": "screenplay_generate@v0.1.13", "content_contract": "screenplay-content-v4-direct-question-cue"},
+  "browser": {
+    "passed": true,
+    "duration_seconds": 45.7,
+    "test": "apps/web/tests/e2e-live-budgeted/review.spec.ts",
+    "checks": ["source-bound beat review exact equality to frozen reviewed structure", "review does not call model", "reload before explicit generation", "five scenes and three rolebooks", "downloaded JSON equals persisted candidate", "four DOCX files contain all respective script/role lines and unpublished notice", "reload retains saved candidate"],
+    "windows_word_layout_verified": false
+  },
+  "content": {
+    "verdict": "REVIEW_REQUIRED",
+    "dialogue_events_exact": true,
+    "dialogue_events": 15,
+    "body_paragraphs": 59,
+    "exact_paragraphs": 56,
+    "permitted_pure_attribution_omissions": 2,
+    "unresolved_paragraphs": 1,
+    "unresolved_span": "src:borrowed_identity_202611_3b92bfec:1:32",
+    "missing_text": "许宁对老陈说：",
+    "cause": "Recipient cue guard covered canonical names but not the already registered alias 老陈. Dialogue remained exact but its explicit recipient context was omitted.",
+    "literal_event_checks": "All five scene-prefix checks passed; not a full semantic certificate."
+  },
+  "fix": {
+    "prompt_version": "screenplay_generate@v0.1.14",
+    "content_contract": "screenplay-content-v5-registered-recipient-alias",
+    "behavior": "Copy exact whole-paragraph recipient cues for unambiguous registered aliases; reject missing/renamed cues before quote repair. No new identity inference, pronoun resolution, source mutation or automatic text injection.",
+    "cache": "New prompt/content versions invalidate reuse under the former generation profile.",
+    "captured_failure_replay": "Old raw scene 4 is now rejected with VS1B_RECIPIENT_CUE_REQUIRED; original candidate and ledger untouched.",
+    "live_retest_after_fix": false
+  },
+  "budget": {
+    "active_ledger": "data/real_acceptance/borrowed-live-browser-20261116/currency.sqlite",
+    "accounted_cny": 4.52842,
+    "new_accounted_cny_this_turn": 0.148994,
+    "remaining_cny": 5.47158,
+    "limit_cny": 10,
+    "new_attempts": 153,
+    "settled_attempts": 153,
+    "paid_requests_this_turn": 5,
+    "request_ceiling_this_trial": 8,
+    "actual_invoice_verified": false,
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "pricing_checked": "2026-11-16"
+  },
+  "published": false,
+  "human_signoff": false,
+  "semantic_approval": false,
+  "frozen_sha256": {
+    "chapters.sqlite": "22c420ddad4e2b1a81b3279f2ba22ef48f6b8dd9a82cd605b1a0f6d085328db3",
+    "content-audit.json": "9d0de4329f68c940b738c416c9dab9e2ddfc99019fd3cb4bdd2f6f2494ec636a",
+    "currency.sqlite": "33d61b9d1f62200f58f751d19e9bb503fe72646f3734f7222b5dfecd728e00c9",
+    "final-snapshot.json": "bb73dae1e32846ff6ba4474538bd0d72a83cdfddf20674a469afc08bb51cfd85",
+    "plan.json": "e98d4d799e4b54f1410da68112a172eb08fcc429fc8764b50645ba05500ded09",
+    "receipt.json": "e7dcd02c459c57a9836cffdb1f41dadb26bff3bdaa26a6123ec3d0b386fcecd9",
+    "structured-browser-001.json": "ff323523702e8afcd51d353344e5ea8d1c873dc88aba1fda9138eb810792fd7d",
+    "structured-browser-002.json": "8c11db5e89e433fe2f58cbc70f7adfa899e8860f0295307d357f1cc1beb9e924",
+    "structured-browser-003.json": "7107895e719ede270d93e880d961333f83c21daa047168a1dffd1f1193bab9e2",
+    "structured-browser-004.json": "44933520d858cfc0b73861ec042b082acebe7d65b4c69098238309d756408e4f",
+    "structured-browser-005.json": "af7aaa072b60813c3fe2cb18bc343e8695ff490a4051b3a9fd3fc64b99d69349"
+  },
+  "verification": "Final Python regression: 2486 passed, 25 skipped, 1 existing Starlette deprecation warning in 189.28s. Targeted prompt/recipient tests 220 passed; budget/startup/captured failure replay 16 passed. Web unit tests 506 passed, 1 skipped. Chapter browser 9 passed, default browser 11 passed. Ruff, git diff --check and web lint/build passed. All frozen current/predecessor hashes rechecked unchanged. The paid browser pass precedes the v0.1.14 fix; only offline and synthetic regression validate the fix so far.",
+  "next": "Freeze a bounded v0.1.14 scene-4 live retest using the new active ledger. Do not rerun the one-shot browser server or renew the 10 CNY allowance. Retain the old REVIEW_REQUIRED verdict."
+}

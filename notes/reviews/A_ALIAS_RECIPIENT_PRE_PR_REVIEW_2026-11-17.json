@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-17",
+  "status": "READY_FOR_COMMIT_AND_PR_LOCAL_CHECKS_PASSED",
+  "branch": "codex/a-budgeted-browser-20261116",
+  "base_commit": "edb89f0",
+  "blocking_findings": [],
+  "reviewed_boundaries": [
+    "Registered, unambiguous recipient aliases are copied literally; unknown names and tested pronouns/collisions are not inferred.",
+    "Missing or renamed required recipient cues fail before paid quote repair; original source/model output remains unchanged.",
+    "Prompt v0.1.14 and content-contract v5 participate in generation cache keys.",
+    "Currency reservations and request ceilings are checked within one SQLite write transaction; failed requests retain reservations.",
+    "One-shot paid scripts refuse existing output directories; normal CI does not start their real-provider browser configuration.",
+    "Private-evidence tests skip by default; public synthetic tests need neither credentials nor private data.",
+    "The old five-scene browser run remains REVIEW_REQUIRED; the passing fresh scene-4 retest is not relabeled as a new full browser run."
+  ],
+  "verification": {
+    "python_full": {"passed": 2487, "skipped": 26, "warnings": 1, "seconds": 201.28},
+    "web_unit": {"passed": 506, "skipped": 1},
+    "browser_synthetic": {"default": 11, "chapter": 9, "decision": 1},
+    "private_evidence_and_budget_targeted": {"passed": 18, "model_calls": 0},
+    "dependency_compatibility": {"passed": 2},
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "web_lint": "PASS",
+    "web_build": "PASS",
+    "npm_audit": "0 vulnerabilities reported",
+    "generated_openapi_diff": "NONE",
+    "git_diff_check": "PASS",
+    "frozen_evidence_hashes": "UNCHANGED",
+    "remote_ci": "NOT_CHECKED"
+  },
+  "nonblocking_observations": [
+    "Existing Starlette deprecation warning remains.",
+    "Build reports the existing browser buffer externalization and large-bundle warnings.",
+    "New-version full-browser and Windows Word visual layout acceptance are not claimed."
+  ],
+  "budget": {
+    "new_model_calls_this_review": 0,
+    "active_ledger": "data/real_acceptance/registered-recipient-v014-20261117/currency.sqlite",
+    "accounted_cny": 4.586386,
+    "remaining_cny": 5.413614,
+    "limit_cny": 10,
+    "actual_invoice_verified": false
+  },
+  "commit_created": false,
+  "pushed": false,
+  "next": "Commit the reviewed code, tests and public JSON receipts; exclude private data/real_acceptance, credentials and generated browser reports. Push and open a PR against main, then require remote CI before merge."
+}

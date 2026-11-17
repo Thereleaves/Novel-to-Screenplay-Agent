@@ -108,8 +108,11 @@ class SettledBudget:
     Prior v1 reservations remain charged in full. Unknown usage and failures keep
     their full reservation. SQLite serializes reserve/settle across processes.
     """
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, max_attempts: int | None = None):
+        if max_attempts is not None and (type(max_attempts) is not int or max_attempts < 1):
+            raise ValueError("INVALID_ATTEMPT_LIMIT")
         self.path = path.resolve()
+        self.max_attempts = max_attempts
 
     def connect(self):
         return sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True)
@@ -137,6 +140,9 @@ class SettledBudget:
             carry, config = db.execute("SELECT carry,config FROM budget WHERE id=1").fetchone()
             if config != json.dumps(PRICING, sort_keys=True):
                 raise ValueError("CURRENCY_LEDGER_CHANGED")
+            if (self.max_attempts is not None
+                    and db.execute("SELECT count(*) FROM calls").fetchone()[0] >= self.max_attempts):
+                raise ValueError("REQUEST_LIMIT_REACHED")
             used = db.execute("SELECT coalesce(sum(charged),0) FROM calls").fetchone()[0]
             if carry + used + amount > 10000000:
                 raise ValueError("CURRENCY_BUDGET_EXHAUSTED")
