@@ -26,6 +26,34 @@ def required(story, spans):
     return build_required_recipient_cues(story.dialogues, spans, story.characters)
 
 
+@pytest.mark.parametrize("cue", ["甲对老乙说：", "甲问老乙："])
+def test_registered_recipient_alias_is_preserved_literally_and_enforced(cue):
+    _, story, spans = context(cue)
+    story.characters[1].aliases = ["老乙"]
+    assert required(story, spans)[0]["text"] == cue
+    raw = _raw()
+    with pytest.raises(ScreenplayContentError, match="VS1B_RECIPIENT_CUE_REQUIRED"):
+        normalize(raw, story, spans)
+    raw.blocks.insert(1, RawBlock(block_type="ACTION", text=cue,
+        source_span_ids=[spans[0].id], transformation_type="QUOTE"))
+    assert normalize(raw, story, spans).blocks[1].text == cue
+    raw.blocks[1].text = cue.replace("老乙", "乙")
+    with pytest.raises(ScreenplayContentError, match="VS1B_RECIPIENT_CUE_REQUIRED"):
+        normalize(raw, story, spans)
+
+
+@pytest.mark.parametrize("problem", ["unknown", "ambiguous", "canonical_collision", "pronoun"])
+def test_alias_guard_does_not_infer_unknown_or_ambiguous_identity(problem):
+    _, story, spans = context("甲对老乙说：" if problem != "pronoun" else "甲对他说：")
+    if problem != "unknown":
+        story.characters[1].aliases = ["老乙" if problem != "pronoun" else "他"]
+    if problem == "ambiguous":
+        story.characters[0].aliases = ["老乙"]
+    if problem == "canonical_collision":
+        story.characters.append(Character(id="char:demo:0003", canonical_name="老乙"))
+    assert required(story, spans) == []
+
+
 def normalize(raw, story, spans):
     return normalize_screenplay_scene(raw, scene=story.scenes[0], structure=story,
         source_spans=spans, project_id="demo", target_format="short_drama")
