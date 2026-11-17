@@ -54,6 +54,40 @@ def test_alias_guard_does_not_infer_unknown_or_ambiguous_identity(problem):
     assert required(story, spans) == []
 
 
+@pytest.mark.parametrize("cue", ["老甲对乙说：", "老甲问乙：", "老甲对两人说：", "老甲对老乙回答："])
+def test_registered_speaker_alias_retains_source_name_and_recipient(cue):
+    _, story, spans = context(cue)
+    story.characters[0].aliases = ["老甲"]
+    story.characters[1].aliases = ["老乙"]
+    assert required(story, spans)[0]["text"] == cue
+    payload = prompt.build_payload(story.scenes[0], story.characters, story.dialogues, spans,
+                                  target_format="short_drama")
+    assert payload["required_recipient_cues"][0]["text"] == cue
+    raw = _raw()
+    with pytest.raises(ScreenplayContentError, match="VS1B_RECIPIENT_CUE_REQUIRED"):
+        normalize(raw, story, spans)
+    raw.blocks.insert(1, RawBlock(block_type="ACTION", text=cue,
+        source_span_ids=[spans[0].id], transformation_type="QUOTE"))
+    assert normalize(raw, story, spans).blocks[1].text == cue
+    raw.blocks[1].text = cue.replace("老甲", "甲")
+    with pytest.raises(ScreenplayContentError, match="VS1B_RECIPIENT_CUE_REQUIRED"):
+        normalize(raw, story, spans)
+
+
+@pytest.mark.parametrize("problem", ["unknown", "wrong_speaker", "ambiguous", "canonical_collision", "pronoun"])
+def test_speaker_alias_must_belong_uniquely_to_existing_line_speaker(problem):
+    _, story, spans = context("他对乙说：" if problem == "pronoun" else "老甲对乙说：")
+    if problem == "wrong_speaker":
+        story.characters[1].aliases = ["老甲"]
+    elif problem != "unknown":
+        story.characters[0].aliases = ["他" if problem == "pronoun" else "老甲"]
+    if problem == "ambiguous":
+        story.characters[1].aliases = ["老甲"]
+    elif problem == "canonical_collision":
+        story.characters.append(Character(id="char:demo:0003", canonical_name="老甲"))
+    assert required(story, spans) == []
+
+
 def normalize(raw, story, spans):
     return normalize_screenplay_scene(raw, scene=story.scenes[0], structure=story,
         source_spans=spans, project_id="demo", target_format="short_drama")

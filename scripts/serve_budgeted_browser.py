@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from apps.api.chapter_experiment import create_chapter_experiment_app
 from packages.storage.chapter_checkpoints import ChapterCheckpointStore
@@ -60,37 +61,66 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
-    session, ledger, before, decision, expected = preflight()
-    if not args.execute:
+    serve_trial(prepare=preflight, output=OUTPUT, max_attempts=MAX_ATTEMPTS,
+                execute=args.execute, pricing_checked="2026-11-16")
+
+
+def serve_trial(*, prepare, output, max_attempts, execute, pricing_checked, parent_report=None):
+    """Serve one fixed trial; the owning preflight supplies the immutable inputs."""
+    session, ledger, before, decision, expected = prepare()
+    allowance = max_attempts - before["new_attempts"]
+    if allowance <= 0:
+        raise ValueError("POSITIVE_REQUEST_ALLOWANCE_REQUIRED")
+    if not execute:
         print(json.dumps({"status": "PREFLIGHT_NO_WRITES_NO_CALLS", "budget": before,
-                          "max_new_requests": 8, "scope": "review-to-live-generation-to-export"}))
+                          "max_new_requests": allowance, "scope": "review-to-live-generation-to-export"}))
         return
     key, token = os.environ.get("DEEPSEEK_API_KEY"), os.environ.get("CHAPTER_EXPERIMENT_TOKEN", "")
     if not key or len(token) < 32 or not token.isascii():
         raise ValueError("KEY_AND_PRIVATE_TOKEN_REQUIRED")
-    OUTPUT.mkdir(mode=0o700, exist_ok=False)
-    shutil.copy2(ledger, OUTPUT / "currency.sqlite")
-    store = ChapterCheckpointStore(OUTPUT / "chapters.sqlite")
+    output.mkdir(mode=0o700, exist_ok=False)
+    shutil.copy2(ledger, output / "currency.sqlite")
+    store = ChapterCheckpointStore(output / "chapters.sqlite")
     store.save(session, expected_revision=0, request_id="frozen-analysis-copy")
-    write(OUTPUT / "plan.json", {
+    from packages.agent.screenplay_content import CONTENT_CONTRACT
+    from packages.prompts.screenplay_generate_v0_1 import PROMPT_VERSION
+
+    hashes = implementation()
+    files = [Path(__file__), ROOT / "scripts/serve_v014_browser.py", ROOT / "scripts/serve_v015_browser.py",
+             ROOT / "scripts/check_live_browser_content.py",
+             ROOT / "apps/web/playwright.live-budgeted.config.ts",
+             ROOT / "apps/web/tests/e2e-live-budgeted/review.spec.ts"]
+    files.extend((ROOT / "apps/web/src").rglob("*.ts"))
+    files.extend((ROOT / "apps/web/src").rglob("*.tsx"))
+    for path in files:
+        if path.is_file():
+            # Tests may replace ROOT with a synthetic fixture directory.
+            label = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+            hashes[label] = hashlib.sha256(path.read_bytes()).hexdigest()
+    write(output / "plan.json", {
         "scope": "Previously seen real analysis; browser beat review then fresh generation and export. Not fresh upload/analysis or semantic certification.",
-        "starting_budget": before, "max_new_requests": 8, "max_total_attempts": MAX_ATTEMPTS,
+        "starting_budget": before, "max_new_requests": allowance, "max_total_attempts": max_attempts,
+        "prompt_version": PROMPT_VERSION, "content_contract": CONTENT_CONTRACT,
+        "parent_report": str(parent_report.relative_to(ROOT)) if parent_report else None,
+        "parent_report_sha256": hashlib.sha256(parent_report.read_bytes()).hexdigest() if parent_report else None,
         "ledger_parent": str(ledger.relative_to(ROOT)),
         "ledger_parent_sha256": hashlib.sha256(ledger.read_bytes()).hexdigest(),
-        "implementation": implementation(), "decision": decision,
-        "pricing_checked": "2026-11-16", "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        "implementation": hashes, "decision": decision,
+        "pricing_checked": pricing_checked, "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
         "design": "experimental-design: fixed engineering regression, one previously seen story; no statistical quality claim",
         "stop": "First failed command, unexpected review, export mismatch or budget limit; no automatic browser retries",
         "published": False, "human_signoff": False,
     })
-    budget = SettledBudget(OUTPUT / "currency.sqlite", max_attempts=MAX_ATTEMPTS)
-    provider = RecordedProvider(CapacityProvider(budget, key), OUTPUT, "browser")
+    budget = SettledBudget(output / "currency.sqlite", max_attempts=max_attempts)
+    provider = RecordedProvider(CapacityProvider(budget, key), output, "browser")
     app = create_chapter_experiment_app(enabled=True, provider=provider, access_token=token, store=store)
 
     @app.get("/health")
     def health():
         return {"project_id": PROJECT, "run_id": RUN, "source_sha256": session.snapshot()["source_sha256"],
-                "decision": decision, "expected_structure": expected, "budget": budget.status()}
+                "decision": decision, "expected_structure": expected, "budget": budget.status(),
+                "starting_attempts": before["new_attempts"], "max_total_attempts": max_attempts,
+                "prompt_version": PROMPT_VERSION, "content_contract": CONTENT_CONTRACT}
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -100,12 +130,12 @@ def main():
             await provider.close()
             restored, revision = store.load(project_id=PROJECT, run_id=RUN,
                 expected_source_sha256=session.snapshot()["source_sha256"])
-            write(OUTPUT / "final-snapshot.json", restored.snapshot())
-            write(OUTPUT / "receipt.json", {"revision": revision, "budget": budget.status(),
+            write(output / "final-snapshot.json", restored.snapshot())
+            write(output / "receipt.json", {"revision": revision, "budget": budget.status(),
                 "new_accounted_cny": round(budget.status()["accounted_cny"] - before["accounted_cny"], 6),
                 "published": False, "human_signoff": False,
                 "browser_acceptance": "See separate Playwright result; server shutdown is not acceptance"})
-            preflight()  # Frozen predecessors must remain untouched.
+            prepare()  # Frozen predecessors must remain untouched.
 
     app.router.lifespan_context = lifespan
     import uvicorn

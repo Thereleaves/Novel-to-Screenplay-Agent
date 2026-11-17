@@ -6,6 +6,26 @@ A contract-first agent that converts one novel chapter into a traceable story st
 
 > 课程项目「人工智能应用实践（2026 秋）」。成员 C 负责运行期地基：文件解析、DeepSeek ProviderAdapter、SQLite、FastAPI、任务运行与部署。
 
+## 最新工程状态（2026-11-17）
+
+正式入口支持单章、多场景的分析、复核、生成和发布；多章及长章分段位于独立实验工作区。
+实验导入上限为 20 万字符。已有一份 20 万字符重复性合成样本完成分段分析及 41 场真实生成，
+容量结论详见[容量验收记录](notes/reviews/A_CAPACITY_200K_HEADING_RESULT_2026-11-15.json)。
+
+最新 v0.1.15 在一份 6353 字符原创三章故事上，从已完成的真实分析检查点继续，完成浏览器要点复核、
+5 场真实生成、3 份角色本、刷新读取及 JSON／4 份 Word 下载检查。
+已修复“许宁对老陈说”和“老陈对两人说”等已登记别名提示语被丢弃的问题；
+说话人别名必须属于当前台词的既有说话人，存在身份冲突时不推断。
+15 条台词、57 段正文精确保留；另 2 段仅省略既有规则允许的“许宁回答：”。
+一条原文章名被保留为动作行，已记作课程项目的非阻塞呈现项；自动报告仍为 `REVIEW_REQUIRED`。
+完整边界与证据见[最新浏览器验收](notes/reviews/A_V015_BROWSER_ACCEPTANCE_2026-11-17.json)。
+
+下一项验收是一份新文本从导入、分析、复核、生成到恢复和导出的连续运行，
+随后验证该候选与现有台词诊断、修订及对比功能的连接。上述浏览器记录的起点是已完成分析的检查点。
+Windows Word 实际分页和独立人工语义签收仍需分别记录。
+真实调用继续使用累计 10 元的原预算；截至最新记录已记账 4.901308 元，余额约 5.098692 元。
+运行数据库、原始模型响应和导出文件保存在本地 `data/real_acceptance`，公开仓库只包含代码及验收索引。
+
 ## 期末展示：展示什么，怎么操作
 
 ### 离线台词诊断复核（2026-11-14）
@@ -45,7 +65,7 @@ python scripts/export_dialogue_review.py --export-dir data/real_acceptance/dialo
 `NOT_APPLICABLE_NO_DIALOGUE`，不生成虚假评分；其余场景也仅是“输入已准备，尚未评审”。
 校验会从数据库重新构造内容，修改文件后重新计算哈希仍不能冒充原输入。
 这是同源输入准备工具，不调用模型、不产生诊断、不认证数据库来源真实性、不修改发布门禁。
-`inputs.json` 不是 `review.json`，不能导入上述浏览器诊断入口；真实同源诊断调用与浏览器报告连接尚待实现。
+`inputs.json` 不是 `review.json`，不能导入上述浏览器诊断入口；后续按下方单场诊断 CLI 和只读导出步骤生成可导入报告。
 
 单场隔离执行内核现位于 `packages/agent/chapter_obligation_diagnostic.py`：
 `diagnose_saved_scene` 接收限额 Provider、重新读取当前存储的 loader、已准备 manifest 和
