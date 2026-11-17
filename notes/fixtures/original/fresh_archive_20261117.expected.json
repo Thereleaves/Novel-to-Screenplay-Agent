@@ -1,0 +1,50 @@
+{
+  "version": "fresh-archive-oracle-v1",
+  "provenance": "New agent-authored three-chapter story prepared before any model call. One engineering example, not an independent literary-quality benchmark.",
+  "characters": ["沈禾", "江岚", "梁松"],
+  "identity": {"canonical_name": "梁松", "alias": "老梁", "quote": "江岚平时叫他老梁，沈禾也清楚老梁就是梁松。"},
+  "chapters": 3,
+  "dialogues": [
+    {"chapter": 0, "speaker": "沈禾", "cue": "沈禾说：", "text": "先别封。"},
+    {"chapter": 0, "speaker": "江岚", "cue": "江岚对沈禾说：", "text": "这里只能证明今天送到，不能证明是谁整理的。"},
+    {"chapter": 0, "speaker": "沈禾", "cue": "沈禾说：", "text": "缺的签名先空着，我不能替他签。"},
+    {"chapter": 0, "speaker": "梁松", "cue": "梁松说：", "text": "先核页码，核完再封。"},
+    {"chapter": 0, "speaker": "江岚", "cue": "江岚对老梁说：", "text": "你看的是复印件，原件还在柜里。"},
+    {"chapter": 1, "speaker": "梁松", "cue": "老梁说：", "text": "先别封。"},
+    {"chapter": 1, "speaker": "沈禾", "cue": "沈禾对老梁说：", "text": "缺的是第七页，不是第十七页。"},
+    {"chapter": 1, "speaker": "江岚", "cue": "江岚说：", "text": "我只找到目录，还没找到那一页。"},
+    {"chapter": 1, "speaker": "沈禾", "cue": "沈禾对江岚说：", "text": "目录上有页码，不等于原页已经在箱里。"},
+    {"chapter": 1, "speaker": "梁松", "cue": "老梁对两人说：", "text": "资料今晚先留在站里，明早再决定要不要交走。"},
+    {"chapter": 2, "speaker": "江岚", "cue": "江岚对沈禾说：", "text": "雨停了，也不能直接装车。"},
+    {"chapter": 2, "speaker": "沈禾", "cue": "沈禾说：", "text": "那我只登记移到车棚，不登记已经交接。"},
+    {"chapter": 2, "speaker": "梁松", "cue": "老梁对沈禾说：", "text": "车钥匙在我这里，箱子先别上车。"},
+    {"chapter": 2, "speaker": "沈禾", "cue": "沈禾说：", "text": "先别封。"},
+    {"chapter": 2, "speaker": "梁松", "cue": "梁松对两人说：", "text": "找到缺页后再来核对，今晚不用等我送钥匙。"}
+  ],
+  "settings": [
+    {"chapter": 0, "place": "镇档案站的接收室", "time": "DAY", "evidence": "下午三点，沈禾和江岚在镇档案站的接收室"},
+    {"chapter": 1, "place": "整理室", "time": "DAY", "evidence": "同一天下午，沈禾、江岚和老梁在整理室"},
+    {"chapter": 2, "place": "档案站的车棚", "time": "DUSK", "evidence": "傍晚，雨停以后，沈禾、江岚和老梁才一起把推车移到档案站的车棚下。"}
+  ],
+  "events": [
+    {"id": "tape_not_used", "literal": "她没有把胶带粘下去，而是把它平放在桌边。"},
+    {"id": "indirect_instruction", "literal": "这是江岚对先前安排的转述，梁松此时还没有走进接收室。"},
+    {"id": "original_taken", "literal": "江岚打开玻璃柜，只取出原目录，没有移动柜里的其他材料。"},
+    {"id": "different_missing_page", "literal": "看到第六页后面直接接着第八页。第十七页还在队列里"},
+    {"id": "placeholder_not_map", "literal": "隔纸是新放进去的标记，不是一张找到的地图。"},
+    {"id": "still_missing", "literal": "三人没有在这时签署交接完成，也没有发现新的第七页。"},
+    {"id": "move_after_rain", "literal": "傍晚，雨停以后，沈禾、江岚和老梁才一起把推车移到档案站的车棚下。"},
+    {"id": "key_not_handed_over", "literal": "他没有打开货车后厢，也没有把钥匙交给沈禾或江岚。"},
+    {"id": "flashlight_only", "literal": "他把借来的手电交还江岚，车钥匙仍留在自己口袋里。"},
+    {"id": "final_not_delivered", "literal": "纸箱留在车棚，地图没有装车，整理人的签名也仍未补齐。"}
+  ],
+  "event_order": [["tape_not_used", "indirect_instruction"], ["indirect_instruction", "original_taken"], ["original_taken", "different_missing_page"], ["different_missing_page", "placeholder_not_map"], ["placeholder_not_map", "still_missing"], ["still_missing", "move_after_rain"], ["move_after_rain", "key_not_handed_over"], ["key_not_handed_over", "flashlight_only"], ["flashlight_only", "final_not_delivered"]],
+  "review_policy": [
+    "Every chapter is analyzed from newly imported source spans; no old checkpoint or saved generation prefix is copied.",
+    "Review ambiguous identity only with the explicit source statement. Metadata review needs direct evidence or a separately recorded continuity judgment.",
+    "The three identical 先别封。 utterances remain separate ordered events with their own line IDs and source bindings.",
+    "Indirectly relayed instructions stay indirect; do not create a new canonical quotation for 梁松 from the relay paragraph.",
+    "Preserve recipients, negation, conditional plans, handover state and event order. A numeric score increase alone is insufficient.",
+    "Stop on runtime failure, unsupported review or content discrepancy; preserve the failed evidence before a new implementation or protocol is considered."
+  ]
+}
