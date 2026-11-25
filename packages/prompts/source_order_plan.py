@@ -20,7 +20,7 @@ def build_required_recipient_cues(
     """Extract only whole-paragraph, explicit named-speaker recipient cues.
 
     A narrow literal guard, not semantic recipient extraction. Already registered,
-    unambiguous recipient aliases are copied literally, never resolved or renamed.
+    unambiguous participant aliases are copied literally, never resolved or renamed.
     No pronoun inference, fuzzy matching, cross-span joins or invented context.
     Unsupported patterns still need content review; an empty list is no approval.
     """
@@ -41,13 +41,18 @@ def build_required_recipient_cues(
         if (line.speaker_type is not SpeakerType.CHARACTER or not speaker or names.count(speaker) != 1
                 or len(line.source_span_ids) != 1 or not line.text):
             continue
+        speaker_labels = sorted((label for label in labels if owners[label] == {line.speaker_id}),
+                                key=lambda label: (-len(label), label))
+        if not speaker_labels:
+            continue
+        named_speaker = "|".join(re.escape(label) for label in speaker_labels)
         sid = line.source_span_ids[0]
         source = spans.get(sid, "")
         if (source.count(line.text) != 1
                 or sum(sid in other.source_span_ids for other in dialogues) != 1):
             continue
         matched = re.match(
-            rf"{re.escape(speaker)}(?:对(?:{audience})(?:说|问|回答)|问(?:{audience}))[：:]",
+            rf"(?:{named_speaker})(?:对(?:{audience})(?:说|问|回答)|问(?:{audience}))[：:]",
             source,
         )
         if matched is None:

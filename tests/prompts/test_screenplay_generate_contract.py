@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.14`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.15`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -162,7 +162,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1.14"
+    assert asset.PROMPT_VERSION == "v0.1.15"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -170,7 +170,7 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.14"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.15"
 
 
 def test_heading_does_not_require_unconfirmed_interior_exterior_choice():

@@ -12,9 +12,9 @@ from scripts.run_last_ferry import write
 from scripts.serve_budgeted_browser import OUTPUT, PROJECT, ROOT, RUN, preflight
 
 
-def check():
+def check(output=OUTPUT):
     original, _, _, _, expected = preflight()
-    path = OUTPUT / "chapters.sqlite"
+    path = output / "chapters.sqlite"
     session, revision = ChapterCheckpointStore(path, read_only=True).load(
         project_id=PROJECT, run_id=RUN, expected_source_sha256=original.snapshot()["source_sha256"])
     if session.snapshot()["accepted_structure"] != expected:
@@ -54,9 +54,22 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--save", action="store_true", help="Create a new audit receipt; never overwrite")
-    result = check()
-    if parser.parse_args().save:
-        write(OUTPUT / "content-audit.json", result)
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--v014", action="store_true", help="Inspect the separate v0.1.14 browser evidence")
+    versions.add_argument("--v015", action="store_true", help="Inspect the separate v0.1.15 browser evidence")
+    args = parser.parse_args()
+    output = OUTPUT
+    if args.v014:
+        from scripts.serve_v014_browser import OUTPUT as output
+        from scripts.serve_v014_browser import prepare
+        prepare(check_runtime=False)
+    elif args.v015:
+        from scripts.serve_v015_browser import OUTPUT as output
+        from scripts.serve_v015_browser import prepare
+        prepare(check_runtime=False)
+    result = check(output)
+    if args.save:
+        write(output / "content-audit.json", result)
     print(json.dumps({"status": result["status"], "scenes": result["scenes"],
         "rolebooks": result["rolebooks"], "dialogues_exact": result["literal"]["dialogue_events_exact"],
         "paragraph_counts": result["literal"]["paragraph_counts"],

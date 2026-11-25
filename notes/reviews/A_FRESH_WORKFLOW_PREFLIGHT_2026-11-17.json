@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-17",
+  "status": "FRESH_FIXTURE_READY_LIVE_TRIAL_NOT_EXECUTED",
+  "branch": "codex/a-v014-browser-acceptance-20261117",
+  "reviewed_fix_commit": "3e21447",
+  "fixture": {
+    "text": "notes/fixtures/original/fresh_archive_20261117.txt",
+    "oracle": "notes/fixtures/original/fresh_archive_20261117.expected.json",
+    "characters_including_whitespace": 2129,
+    "chapters": 3,
+    "analysis_units": 3,
+    "source_spans": 42,
+    "dialogue_events": 15,
+    "repeated_line_events": 3,
+    "event_anchors": 10,
+    "event_order_edges": 9,
+    "source_sha256": "d409ec57286005aa7613dace1ed0e53285ccfb714b7a3f4c839cb8ec01086871",
+    "provenance": "New A/Codex-authored story for one end-to-end engineering acceptance, not an independent literary-quality sample or capacity stress test.",
+    "oracle_visibility": "Offline reviewer only; do not include expected.json in model prompts."
+  },
+  "preflight": {
+    "command": "python -m scripts.check_fresh_workflow_fixture --with-budget",
+    "result": "PASS",
+    "existing_accepted_chapters": 0,
+    "existing_generation_candidate": false,
+    "model_calls": 0,
+    "writes": false,
+    "verification": "37 existing parser/chapter-unit tests passed. Public fixture and private ledger preflight passed. Ruff and git diff --check passed. Full application regression belongs to the preceding v0.1.15 acceptance record; no production code changed after it."
+  },
+  "planned_live_protocol": {
+    "prerequisite": "Merge the reviewed current PR after remote CI passes.",
+    "sequence": ["Create an empty run from this new text through the normal import entry", "Analyze and explicitly review all three units", "Validate character identity, ordered dialogue events, settings and event anchors", "Fresh scene generation", "Restart the service on the same work directory and read the saved result", "Export screenplay, rolebooks and validation", "Prepare bound dialogue diagnostic inputs for this exact candidate"],
+    "max_new_http_attempts": 16,
+    "max_total_ledger_attempts": 180,
+    "max_output_tokens_per_attempt": 8192,
+    "total_cumulative_limit_cny": 10,
+    "currency_guard": "Reuse the latest settled ledger with atomic reservations; a request-count limit alone is insufficient.",
+    "stop": "First failed command, unsupported review, content discrepancy, truncation or budget exhaustion. Freeze the failure before considering an implementation/protocol successor.",
+    "reuse": "Do not import an old analyzed checkpoint or saved generation prefix. Service restart reopens the same new run and its original budget; it does not recreate or refund either.",
+    "acceptance": "Follow the fixed source oracle and keep any content/format exception as an explicit source-bound engineering review. A higher model score is not sufficient.",
+    "excluded_this_trial": ["Automatic production publication", "New 200k run", "Bulk dialogue scoring", "Independent human semantic signoff"]
+  },
+  "budget": {
+    "active_ledger": "data/real_acceptance/borrowed-v015-browser-20261117/currency.sqlite",
+    "accounted_cny": 4.901308,
+    "remaining_cny": 5.098692,
+    "settled_attempts": 164,
+    "actual_invoice_verified": false,
+    "new_cost_this_turn_cny": 0
+  },
+  "frozen_sha256": {
+    "notes/fixtures/original/fresh_archive_20261117.txt": "5ee86f53fc712d6682b8332815c645b450ec63a584702d5e6828f5061e4cd614",
+    "notes/fixtures/original/fresh_archive_20261117.expected.json": "c0454b0e294a6294b71d4391962fe4c53e4c508379647db6bc7aee8533b1c538",
+    "scripts/check_fresh_workflow_fixture.py": "2040e3dacea07da12dc3543e4fafdff20b5f90fd262f5547197aa35480b35abd",
+    "data/real_acceptance/borrowed-v015-browser-20261117/currency.sqlite": "27b65c0a1948349dcc873c4c89905a8bf4f6c7257fc92272806cb3ebdc563822"
+  },
+  "remote_state": {
+    "initial_fix_push": "SUCCEEDED",
+    "github_connector_repo_check": "404_NOT_FOUND",
+    "gh_authenticated": false,
+    "pr_created_by_agent": false,
+    "remote_ci_verified": false
+  }
+}

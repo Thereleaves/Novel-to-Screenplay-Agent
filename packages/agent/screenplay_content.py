@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 
 from packages.domain import DialogueLine, Scene, SourceSpan, SpeakerType, TimeOfDay
 
-CONTENT_CONTRACT = "screenplay-content-v5-registered-recipient-alias"
+CONTENT_CONTRACT = "screenplay-content-v6-registered-participant-alias"
 _TIME_LABELS = {
     TimeOfDay.DAWN: ("DAWN", "清晨", "黎明", "拂晓"),
     TimeOfDay.DAY: ("DAY", "白天", "日", "日间"),

@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.14`` runtime asset（B-owned，A 集成修订）。
+"""``screenplay_generate@v0.1.15`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -39,7 +39,7 @@ from packages.prompts.source_order_plan import (
 )
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1.14"
+PROMPT_VERSION = "v0.1.15"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -117,7 +117,7 @@ required_recipient_cues 是从明确整段原文精确截取的受话提示语�
 该项 text，line_id=null，source_span_ids=[该项 source_span_id]，标 QUOTE。
 不得追加外层引号、改为括号提示、并入台词、放到对白后或只留下 speaker_id。
 例如“甲对乙说：”中的“对乙”不会被说话人字段表达，不能作为冗余删除。
-受话人使用已登记且无歧义的别名时，也逐字保留原文称呼，不替换为规范姓名。
+说话人或受话人使用已登记且无歧义的别名时，也逐字保留原文称呼，不替换为规范姓名。
 这是有限明确格式的保留要求；列表为空不表示其他受话人/动作/环境提示可删。
 source_order_plan 是从原文精确切片得到的辅助材料，不是已经生成的剧本。
 按 paragraphs、segments 的先后处理：遇到 INPUT_LINE 就在当前位置输出该 line_id
