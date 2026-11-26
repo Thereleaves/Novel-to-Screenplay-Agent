@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-25",
+  "status": "SAVED_NOT_ACCEPTED",
+  "decision": "KEEP_ORIGINAL",
+  "plan_sha256": "d3f8aacfe886a4580432d1ce45034dc3d7866d8aeb6d7a1e954062e12c396b52",
+  "report_sha256": "a7f9914033d240aeee639bf7ae338044602201b6622b9e68050dfdb2abd22010",
+  "binding": {
+    "run_id": "run:fresh-archive:20261117",
+    "revision": 8,
+    "scene_id": "screenplay-scene:fresh-archive:0001",
+    "candidate_sha256": "8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362"
+  },
+  "budget": {
+    "currency": "CNY",
+    "original_total_limit": "10.000000",
+    "new_http_attempts": 2,
+    "repair_requests": 0,
+    "transport_retries": 0,
+    "new_accounted_cost": "0.024668",
+    "settled_attempts": 182,
+    "cumulative_accounted_cost": "5.164810",
+    "remaining": "4.835190",
+    "latest_inheritable_ledger": "data/real_acceptance/presentation-reference-diagnostic-20261125/budget.sqlite",
+    "pricing_basis": "Conservative peak pricing; provider invoice not reconciled",
+    "trial_closed": true,
+    "automatic_additional_paid_trial": false
+  },
+  "technical_result": {
+    "isolated_source_and_candidate_requests": true,
+    "source_references_resolved_by_program": true,
+    "candidate_exact_block_receipts": 16,
+    "checkpoint_rebound": true,
+    "zero_call_replay": "PASS"
+  },
+  "semantic_findings": {
+    "source_delegated_message": "REQUIRED / DIALOGUE_REQUIRED, with no bound speech event. Original opinion retained, not accepted as an instruction to rewrite.",
+    "source_review_flags": [
+      "DIALOGUE_REQUIREMENT_WITHOUT_BOUND_SPEECH_EVENT",
+      "CLAIMED_SPEECH_BASIS_WITHOUT_EVENT",
+      "SOURCE_OR_PRESENTATION_UNCERTAIN"
+    ],
+    "candidate_delegated_message": "OBSERVED: the relay ACTION block is now visible to the candidate observer. This does not certify its delegation interpretation.",
+    "source_repetition": "NOT_REQUIRED / UNCERTAIN",
+    "candidate_repetition": "OBSERVED: cites an ACTION and a DIALOGUE block. Their information overlap does not prove two spoken events; this is a separate engineering reservation, not an alteration of the raw report.",
+    "old_blocked_report_preserved": true,
+    "candidate_changed": false,
+    "five_dimension_score_completed_for_this_candidate": false,
+    "rewrite_comparison_completed": false,
+    "semantic_certification": false,
+    "human_content_acceptance": false,
+    "published": false
+  },
+  "private_evidence": {
+    "directory": "data/real_acceptance/presentation-reference-diagnostic-20261125",
+    "sha256": {
+      "manifest.json": "61b743d5c1caf717e90007f39a414bb624cdba244814bae4239c8b9ebabc423d",
+      "result.json": "a457e04dba869918d553a61d76a598e82b3c39f0d72147c16aeea4f380b08ee4",
+      "raw-source.json": "1e9f09ca07b0e98d06f5ddd93aaf93c689c46772ece597aef2ffc2c68a9e710b",
+      "raw-candidate.json": "d65af95c9dbf391fd2b7863f84490c07a177a862fbf71a5bb6d632d4ac57c1fb",
+      "budget.sqlite": "8071776ab7981943926d0451a20a016d4d092b03719efaf67c3a029225ce50bc"
+    }
+  },
+  "view": {
+    "html": "data/real_acceptance/presentation-reference-review-20261125/review.html",
+    "html_sha256": "f7ab8933d7d76117aef4bc69bb4a6896f7daf35142e6de8751182f9bdfb59eef",
+    "workbench_import_supported": false,
+    "browser_evidence": "data/real_acceptance/reference-review-browser-1795588827866/receipt.json",
+    "browser_status": "STATIC_REFERENCE_REVIEW_BROWSER_PASS",
+    "viewport_widths": [1280, 390],
+    "external_requests": 0,
+    "page_errors": 0,
+    "evidence_hashes_unchanged": true,
+    "windows_word_acceptance": false
+  },
+  "verification": {
+    "private_evidence_targeted_tests": "30 passed",
+    "core_full_python": "2685 passed, 37 skipped, 1 existing Starlette deprecation warning (206.38s)",
+    "final_full_python_including_export_tests": "2686 passed, 38 skipped, 1 existing Starlette deprecation warning (196.55s)",
+    "ruff": "PASS",
+    "browser_driver_eslint": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "next": "Keep the original. Separate source speech events from presentation preferences before preparing independent quality scoring; do not force a rewrite to demonstrate a loop. Any future paid stage requires a separate frozen plan inheriting the 182-attempt ledger."
+}

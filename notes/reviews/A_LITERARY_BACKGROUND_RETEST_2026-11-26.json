@@ -1,0 +1,48 @@
+{
+  "status": "PARTIAL_IMPROVEMENT_NOT_ACCEPTED",
+  "prompt_version": "structure_extract@v0.1.6",
+  "changes": [
+    "背景/惯常/回忆与当次事件分层，保留明确展开的回忆和今天也发生的正反例。",
+    "背景人物不自动进入本场cast，意图不当作完成，不凭作品记忆补未给出的细节。",
+    "固定文学样例增加出场名单检查，正确台词不再掩盖背景人物现场化风险。"
+  ],
+  "evidence_directory": "data/real_acceptance/literary-kong-yiji-v016-20261126",
+  "runtime_revision": 2,
+  "observed": {
+    "background_beat_label_added": true,
+    "five_spoken_quotes_exact_and_correct_speakers": true,
+    "two_inner_voice_items_preserved": true,
+    "intent_to_write_not_completed_writing": true,
+    "background_character_still_in_cast": "掌柜",
+    "raw_model_cast_and_normalized_cast_agree": true
+  },
+  "interpretation": "只观察到该样例的部分改善，不证明总体模型质量提升。掌柜没有当次参与依据，不能仅凭原文提及而认定现场出场；并非证明掌柜一定不在酒店。",
+  "blocker": "现有SceneMetadataDecision只允许location/time_of_day；没有来源绑定的cast修正命令。未绕过命令、未修改原始模型输出或SQLite内容。",
+  "budget": {
+    "ledger": "data/real_acceptance/literary-kong-yiji-v016-20261126/budget.sqlite",
+    "inherited_attempts": 187,
+    "total_attempts": 189,
+    "settled_attempts": 189,
+    "new_attempts": 2,
+    "incremental_accounted_cny": 0.021482,
+    "cumulative_accounted_cny": 5.297704,
+    "limit_cny": 10,
+    "remaining_trial_http_attempts": 2,
+    "actual_invoice_verified": false
+  },
+  "sha256": {
+    "budget.sqlite": "9668b18dbc0639d717d4adb7af645987c82f111b98be28d79b93d5dcf0c9c1d2",
+    "result-step-1-analyze.json": "62e40759ff5e279a18ec07550ba86f50c2a4fba8ba6dafbdc94acbae3eda2060"
+  },
+  "verification": {"targeted_tests_passed": 152, "ruff": "PASS", "diff_check": "PASS", "full_suite_rerun": false},
+  "historical_evidence": "旧plan不改。新prompt改变packages实现摘要，旧冻结调用不能声称在新实现下重验通过；既有OTHER_FROZEN_TRIAL_FIELDS_CHANGED也未解决。",
+  "next": [
+    "实现来源绑定、显式决定、旧值/指纹校验和持久化回执的出场名单复核；保留characters中的背景人物，不机械删除实体。",
+    "覆盖未知角色、跨场景证据、过期决定、空白理由、重放和checkpoint恢复的反例。",
+    "以本轮189笔账本和只读原始证据建立有审计链的后继；不回退预算、不重新抽样直到满意。",
+    "结构复核完成后生成候选，核对背景呈现、内心话和动作顺序，再交付Word。"
+  ],
+  "generation_completed": false,
+  "published": false,
+  "human_signoff": false
+}

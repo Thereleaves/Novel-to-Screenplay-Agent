@@ -1,7 +1,7 @@
-"""``structure_extract@v0.1.5`` runtime asset（A integration revision）。
+"""``structure_extract@v0.1.6`` runtime asset（A integration revision）。
 
 来源：``notes/prompts/structure_extract_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2；v0.1.5 明确别名冲突必须涉及不同实体。
+逐字对齐该文档 §8 / §2；v0.1.6 区分背景概述、回忆与当次事件。
 
 本模块只做 ``list[SourceSpan] → deterministic messages``：
 
@@ -17,7 +17,7 @@ import json
 from packages.domain import Phase, SourceSpan, Task
 
 PROMPT_ID = "structure_extract"
-PROMPT_VERSION = "v0.1.5"
+PROMPT_VERSION = "v0.1.6"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -62,7 +62,14 @@ SYSTEM_MESSAGE = """你是剧本改编流水线中的结构抽取器。任务：
 8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，
    不要把“声音主人”或“说话的人”新增为角色，也不要仅因此输出 ENTITY_UNSURE。
    保留场内已知角色与原文证据，将这种台词归属歧义交由后续 ATTRIBUTE_DIALOGUE 处理。
-   真正的人物身份不明、角色指代无法对应或别名冲突仍须如实报告，不得忽略。"""
+   真正的人物身份不明、角色指代无法对应或别名冲突仍须如实报告，不得忽略。
+9. summary、beats 与 cast_mentions 必须保留叙事层次：惯常情况、背景概述、回忆、设想不等于本次现场事件。
+   若保留背景或回忆于 beats，须明确写明“背景概述”或“回忆”，不得写成当前动作；
+   仅在背景中提及的人物不自动列入本场 cast_mentions，characters 仍可保留有证据的人物。
+   例如“他平日常向邻居借书。这天独自在家读书”，不能把借书写成本场动作或把邻居列为现场人物。
+   反例：“他每天读书，今天也坐在窗前读书”明确含有当次动作，应保留今天读书，不能因“每天”而删除。
+   原文确实展开回忆场景时应保留其事件与叙事切换，不得一律删掉过去发生的事。
+   “想做、准备做、差点做、未做”不得改成已经完成；不能凭熟悉作品补出节选未给出的地点、时刻或事件。"""
 
 # §7 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = "只输出修正后的 JSON，不要任何解释。不得新增、删除或改写 source span id。"

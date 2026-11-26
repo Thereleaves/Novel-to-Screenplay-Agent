@@ -1,0 +1,45 @@
+{
+  "status": "FAILED_SOURCE_QUOTATION_VALIDATION_NO_ACCEPTED_REPORT",
+  "date": "2026-11-25",
+  "plan_sha256": "cf7602ef4608aae9718abbeb46309b5729476a3104bd595ab3d191c0e5fb7d0c",
+  "private_evidence": "data/real_acceptance/presentation-diagnostic-20261125",
+  "files_sha256": {
+    "manifest.json": "48da91bdb47d005f03751d88393d9295cf70327993e50216e7556b6983ec6c23",
+    "raw-source.json": "366e254e0c0b465d34cc8a3fdf76f50d6e5cd98ad56add251593a276f1096134",
+    "budget.sqlite": "2a9cb148443556967e1cf3aced103728bd66c6e00b320c17b8253c831268bbd4",
+    "result.json": "c8c5bbf120bdc9b3fe326dc0267ada597e57e519fb252f074adbe14427895ef4"
+  },
+  "runner_sha256": "35c914c0c55b9151ed74ba2aadc5d3b2c80fbbb04943cb1253683d2b979aa7d5",
+  "classification": "SOURCE_QUOTE_OFFSETS_INVALID",
+  "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:8",
+  "actual_span_codepoints": 78,
+  "invalid_claimed_end": 79,
+  "additional_unaccepted_semantic_concerns": [
+    "Model conflated prior arrangement relay with explicit delegated-message obligation",
+    "Model asserted DIALOGUE_REQUIRED for narration despite instructions not to force narration into direct speech",
+    "Model treated explanatory narration as mandatory narrative repetition; not independently established"
+  ],
+  "source_requests": 1,
+  "candidate_requests": 0,
+  "repair_requests": 0,
+  "model_report_accepted": false,
+  "published": false,
+  "applied": false,
+  "old_blocked_overridden": false,
+  "verification": {
+    "full_python_before_adding_private_failure_replay_test": {"passed": 2639, "skipped": 34, "warnings": 1, "seconds": 201.92},
+    "subsequent_targeted_including_real_failure_replay": {"passed": 41},
+    "warning": "Existing Starlette BlockingPortal deprecation",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "frozen_failure_reproduced_without_writes_or_model_calls": true
+  },
+  "budget": {
+    "latest_ledger": "data/real_acceptance/presentation-diagnostic-20261125/budget.sqlite",
+    "cumulative_cny": "5.140142", "settled_attempts": 180,
+    "increment_cny": "0.013012", "remaining_cny": "4.859858", "total_cap_cny": "10",
+    "invoice_verified": false
+  },
+  "stop": "Trial closed on first invalid source response; unused second HTTP attempt is not permission to resume or open a replacement directory",
+  "next": "Prepare a separately versioned protocol with program-owned source evidence references and explicit presentation justification; mechanically valid evidence must still not certify semantic obligation or permit automatic rewriting. Do not patch this raw response or loosen old validators."
+}

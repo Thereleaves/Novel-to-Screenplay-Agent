@@ -1,0 +1,50 @@
+{
+  "status": "STOPPED_FOR_AGENT_CONTENT_REVIEW",
+  "source": "notes/fixtures/literary/kong_yiji_hui_20261126.txt",
+  "evidence_directory": "data/real_acceptance/literary-kong-yiji-20261126",
+  "runtime_revision": 2,
+  "runtime_status": "WAITING_REVIEW",
+  "analysis_command": "SUCCEEDED",
+  "literal_checks": {
+    "five_spoken_quotes_exact_and_correct_speakers": true,
+    "two_thoughts_typed_INNER_VOICE_not_CHARACTER": true,
+    "unnamed_narrator_not_given_invented_name": true
+  },
+  "finding": {
+    "reviewer": "AGENT",
+    "kind": "BACKGROUND_EVENT_BOUNDARY_AMBIGUITY",
+    "source": "而且掌柜见了孔乙己，也每每这样问他，引人发笑。",
+    "model_beat": "掌柜见孔乙己便打趣引人发笑",
+    "risk": "一般背景被列为该场首个beat，未标明惯常情况，后续生成可能误演为当次现场事件；目前尚未生成，不能声称已发生该生成错误。",
+    "other_caution": "掌柜列入cast不直接证明现场出场；酒店柜台属于上下文推断而不是原文明确地名，须区分来源与推断。",
+    "root_gap": "当前structure_extract提示没有明确要求保留惯常背景/当次事件的叙事层次。"
+  },
+  "budget": {
+    "ledger": "data/real_acceptance/literary-kong-yiji-20261126/budget.sqlite",
+    "inherited_attempts": 185,
+    "total_attempts": 187,
+    "settled_attempts": 187,
+    "new_attempts": 2,
+    "incremental_accounted_cny": 0.019724,
+    "cumulative_accounted_cny": 5.276222,
+    "limit_cny": 10,
+    "actual_invoice_verified": false
+  },
+  "frozen_sha256": {
+    "budget.sqlite": "75a936739bccdeb8b31e48eb117705ee6b1dbd48b6604446f9d9850ac284dd59",
+    "result-step-1-analyze.json": "22a29ef5e67c59c39ea79cad304ce78894891ebbdc7a6e2fbe305fff04fc1ef4",
+    "runner-frozen.py": "e2ded6c5ff2c964ab4fa33239ea80671f961d86892bda2c23aa4f1acbe0b9c90"
+  },
+  "runner_note": "真实运行脚本已归档runner-frozen.py，其SHA与plan一致。当前scripts副本仅进行了Ruff导入格式整理；不重写旧plan、不恢复已停止试验。",
+  "tests": {"offline_passed": 8, "ruff": "PASS", "git_diff_check": "PASS", "full_suite_rerun": false},
+  "generation_completed": false,
+  "word_export_completed": false,
+  "human_signoff": false,
+  "published": false,
+  "next": [
+    "为背景/回忆/惯常事件增加结构提取约束和正反例，不靠机械关键词判定所有文学语义。",
+    "修改packages前记录其对历史冻结重验的影响；不改旧manifest来冒充旧证据重验通过。",
+    "后继试验继承本轮187笔账本，最多使用原本剩余4次HTTP调用，保留停止试验；不得回到185笔账本重新开始。",
+    "结构内容复核通过才继续ADAPT/DERIVE/VERIFY和Word导出，另核对内心话呈现与动作意图。"
+  ]
+}

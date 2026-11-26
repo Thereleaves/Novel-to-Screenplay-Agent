@@ -3,6 +3,59 @@ import JSZip from 'jszip'
 import type { ChapterState } from '@/services/chapterExperimentService'
 import { candidateJson, candidateParagraphs, readCandidate } from '../chapterCandidate'
 import { chapterCandidateDocx } from '../chapterCandidateDocx'
+import { performanceParagraphs } from '../chapterPerformance'
+
+function performanceState(): ChapterState {
+  const value = readingState()
+  value.performance_review = { project_id: 'p', run_id: 'r', source_sha256: 'a'.repeat(64), revision: 5,
+    reviewer: 'AGENT', reason: '显式表演改编', roles: [{ character_id: 'c', original_name: '苏晚', label: '小伙计', reason: '展示别名' }],
+    actions: [
+      { block_id: 'background', scene_id: 's', before: '往日如此。今天来了。', text: '小伙计今天来了。', note: '背景不作为现场动作', citations: [{ span_id: 'span:1', quote: '今天来了。' }] },
+      { block_id: 'inner', scene_id: 's', before: '等等。', text: null, note: '心理信息未完整传达', citations: [{ span_id: 'span:1', quote: '我想：等等。' }] },
+    ] }
+  return value
+}
+
+it('exports explicit performance layer without mutating source or dialogue, preserving warnings', async () => {
+  const value = performanceState(), before = JSON.stringify(value)
+  const paragraphs = performanceParagraphs(value)
+  const body = paragraphs.slice(0, paragraphs.findIndex(p => p.appendix))
+  expect(body.filter(p => p.kind === 'dialogue').map(p => p.text)).toEqual(['先等等 <script> & 再说。\n第二行'])
+  expect(body.some(p => p.text === '小伙计今天来了。')).toBe(true)
+  expect(body.some(p => p.text.includes('内心'))).toBe(false)
+  expect(paragraphs.map(p => p.text).join('\n')).toContain('心理信息未完整传达')
+  expect(paragraphs.map(p => p.text).join('\n')).toContain('SOURCE_ORDER_PARTIAL')
+  expect(JSON.stringify(value)).toBe(before)
+  const reading = candidateParagraphs(value)
+  delete value.performance_review
+  expect(candidateParagraphs(value)).toEqual(reading)
+  const doc = await chapterCandidateDocx(performanceState(), undefined, 'performance')
+  const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as ArrayBuffer)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsArrayBuffer(doc)
+  })
+  const zip = await JSZip.loadAsync(bytes)
+  expect(await zip.file('word/document.xml')!.async('string')).toContain('表演稿')
+})
+
+it.each(['missing', 'revision', 'source', 'run', 'role', 'duplicateRole', 'missingAction', 'duplicateAction', 'before', 'quote', 'span', 'dialogue'])('rejects unbound performance decisions: %s', damage => {
+  const value = performanceState(), review = value.performance_review!
+  if (damage === 'missing') delete value.performance_review
+  if (damage === 'revision') review.revision++
+  if (damage === 'source') review.source_sha256 = 'different'
+  if (damage === 'run') review.run_id = 'different'
+  if (damage === 'role') review.roles[0].character_id = 'unknown'
+  if (damage === 'duplicateRole') review.roles.push(review.roles[0])
+  if (damage === 'missingAction') review.actions.pop()
+  if (damage === 'duplicateAction') review.actions.push(review.actions[0])
+  if (damage === 'before') review.actions[0].before = 'changed'
+  if (damage === 'quote') review.actions[0].citations[0].quote = 'invented'
+  if (damage === 'span') review.actions[0].citations[0].span_id = 'unknown'
+  if (damage === 'dialogue') review.actions[0].block_id = 'b2'
+  expect(() => performanceParagraphs(value)).toThrow()
+})
 
 function continuedState(): ChapterState {
   const value = state()
@@ -61,6 +114,109 @@ function state(): ChapterState {
   } } }
 }
 
+it('labels source-bound inner voice without changing the candidate text or assuming a speaker', () => {
+  const value = state(), candidate = readCandidate(value)
+  candidate.screenplay.scenes![0].blocks!.push({ id: 'thought', scene_id: 's', block_type: 'ACTION',
+    text: '也配考我么？', line_id: 'inner', speaker_id: null, source_span_ids: ['span:1'], transformation_type: 'QUOTE' })
+  value.snapshot.accepted_structure.dialogues.push({ id: 'inner', text: '也配考我么？',
+    speaker_id: null, speaker_type: 'INNER_VOICE', review_status: 'NOT_REQUIRED' })
+  const before = JSON.stringify(value)
+  expect(candidateParagraphs(value).some(p => p.text === '【内心话（非现场对白）】也配考我么？')).toBe(true)
+  expect(JSON.stringify(value)).toBe(before)
+  value.snapshot.accepted_structure.dialogues = []
+  expect(candidateParagraphs(value).some(p => p.text.startsWith('【内心话'))).toBe(false)
+})
+
+function readingState(): ChapterState {
+  const value = state(), candidate = readCandidate(value)
+  value.source_spans = [{ id: 'span:1', original_text: '往日如此。今天来了。我想：等等。' }]
+  candidate.screenplay.scenes![0].blocks!.push(
+    { id: 'background', scene_id: 's', block_type: 'ACTION', text: '往日如此。今天来了。', source_span_ids: ['span:1'], transformation_type: 'QUOTE' },
+    { id: 'inner', scene_id: 's', block_type: 'ACTION', text: '等等。', line_id: 'inner', source_span_ids: ['span:1'], transformation_type: 'QUOTE' })
+  value.snapshot.accepted_structure.dialogues.push({ id: 'inner', text: '等等。', speaker_id: null,
+    speaker_type: 'INNER_VOICE', review_status: 'NOT_REQUIRED' })
+  value.reading_review = { project_id: 'p', run_id: 'r', source_sha256: 'a'.repeat(64), revision: 5,
+    reviewer: 'AGENT', reason: '明确背景/当次和心理归属', splits: [{ block_id: 'background', before: '往日如此。今天来了。',
+      span_id: 'span:1', quote: '往日如此。今天来了。', parts: [{ kind: '背景说明', text: '往日如此。' }, { kind: '本场动作', text: '今天来了。' }] }],
+    inner_owners: [{ line_id: 'inner', before: '等等。', character_id: 'c', span_id: 'span:1', quote: '我想：等等。' }] }
+  return value
+}
+
+it('applies explicit reading labels without editing any candidate content', () => {
+  const value = readingState(), before = JSON.stringify(value)
+  const text = candidateParagraphs(value).map(p => p.text)
+  expect(text).toContain('【背景说明】往日如此。')
+  expect(text).toContain('【本场动作】今天来了。')
+  expect(text).toContain('【苏晚／内心（非现场对白）】等等。')
+  expect(JSON.parse(candidateJson(value)).reading_review).toEqual(value.reading_review)
+  expect(JSON.stringify(value)).toBe(before)
+})
+
+it.each(['stale', 'quote', 'changed_text', 'owner', 'line', 'duplicate', 'reordered', 'foreign_span'])('rejects invalid reading review: %s', mutation => {
+  const value = readingState(), review = value.reading_review!
+  if (mutation === 'stale') review.revision++
+  if (mutation === 'quote') review.inner_owners[0].quote = '伪造'
+  if (mutation === 'changed_text') review.splits[0].parts[0].text = '改写过的背景'
+  if (mutation === 'owner') review.inner_owners[0].character_id = 'unknown'
+  if (mutation === 'line') review.inner_owners[0].line_id = 'l'
+  if (mutation === 'duplicate') review.splits.push(review.splits[0])
+  if (mutation === 'reordered') review.splits[0].parts.reverse()
+  if (mutation === 'foreign_span') review.splits[0].span_id = 'foreign'
+  expect(() => candidateParagraphs(value)).toThrow('阅读复核记录')
+  expect(() => candidateJson(value)).toThrow('阅读复核记录')
+})
+
+it('adds previous opponent dialogue as context, not as the role own line', () => {
+  const value = state(), candidate = readCandidate(value)
+  value.snapshot.accepted_structure.characters.push({ id: 'd', canonical_name: '林澈' })
+  candidate.screenplay.scenes![0].blocks!.splice(1, 0, { id: 'opponent', scene_id: 's', block_type: 'DIALOGUE',
+    speaker_id: 'd', line_id: 'opponent', text: '准备好了吗？', source_span_ids: ['span:1'], transformation_type: 'QUOTE' })
+  const role = structuredClone(candidate.rolebooks[0])
+  role.id = 'other'; role.character_id = 'd'
+  role.scenes![0].core.character_id = 'd'; role.scenes![0].core.line_ids = ['opponent']
+  role.scenes![0].core.lines = [{ line_id: 'opponent', text: '准备好了吗？', cue_anchor: { text: '开门声', line_id: null } }]
+  candidate.rolebooks.push(role)
+  const before = JSON.stringify(value), paragraphs = candidateParagraphs(value, 'c')
+  expect(paragraphs.some(p => p.text === '上一句对手台词（林澈）：准备好了吗？' && p.kind === 'cue')).toBe(true)
+  expect(paragraphs.filter(p => p.kind === 'dialogue')).toHaveLength(1)
+  expect(JSON.stringify(value)).toBe(before)
+  expect(candidateParagraphs(value, 'd').some(p => p.text.startsWith('上一句对手台词（'))).toBe(false)
+})
+
+it.each([
+  ['苏晚说：', 'span:1', true, '苏晚'],
+  ['苏晚对两人说：', 'span:1', true, '苏晚（对两人）'],
+  ['苏晚低声说：', 'span:1', false, '苏晚'],
+  ['苏晚对陌生人说：', 'span:1', false, '苏晚'],
+  ['林澈说：', 'span:1', false, '苏晚'],
+  ['苏晚说：', 'other-span', false, '苏晚'],
+  ['苏晚上午说：', 'span:1', false, '苏晚'],
+])('folds only bound pure attribution: %s / %s', (text, span, folded, label) => {
+  const value = state()
+  const candidate = readCandidate(value)
+  candidate.screenplay.scenes![0].blocks!.splice(1, 0, {
+    id: 'cue', scene_id: 's', block_type: 'ACTION', text, source_span_ids: [span], transformation_type: 'QUOTE',
+  })
+  const before = candidateJson(value)
+  const rendered = candidateParagraphs(value).map(p => p.text)
+  expect(rendered.includes(text)).toBe(!folded)
+  expect(rendered).toContain(label)
+  expect(candidateJson(value)).toBe(before)
+})
+
+it('puts Chinese limits before technical details without deleting raw issues or role cues', () => {
+  const value = state(), before = candidateJson(value)
+  for (const role of [undefined, 'c']) {
+    const text = candidateParagraphs(value, role).map(p => p.text).join('\n')
+    expect(text.indexOf('校验摘要')).toBeLessThan(text.indexOf('技术明细'))
+    expect(text).toContain('这不等于已发现顺序错误')
+    expect(text).toContain('原始说明：部分内容未能定位')
+    expect(text).toContain('涉及标识：s')
+    if (role) expect(text).toContain('提示：开门声')
+  }
+  expect(candidateJson(value)).toBe(before)
+})
+
 it('renders both scopes without pretending the experiment is published; keeps provenance and warnings', () => {
   const value = state(), before = JSON.stringify(value)
   for (const role of [undefined, 'c']) {
@@ -111,6 +267,23 @@ it.each([undefined, 'c'])('builds real Word OOXML for scope %s with complete tex
   expect(text).toContain('SOURCE_ORDER_PARTIAL')
   expect(text).toContain('原文 SHA256：' + 'a'.repeat(64))
   expect(text).toContain('不是正式发布产物')
+  const ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+  const paragraphs = Array.from(doc.getElementsByTagNameNS(ns, 'p'))
+  const paragraph = (value: string) => paragraphs.find(p =>
+    Array.from(p.getElementsByTagNameNS(ns, 't')).map(n => n.textContent).join('\n') === value)!
+  const attr = (p: Element, tag: string, name: string) => p.getElementsByTagNameNS(ns, tag)[0]?.getAttributeNS(ns, name)
+  const dialogue = paragraph('先等等 <script> & 再说。\n第二行')
+  expect(dialogue).toBeDefined()
+  expect(attr(dialogue, 'rFonts', 'eastAsia')).toBe('宋体')
+  expect(attr(dialogue, 'spacing', 'after')).toBe('360')
+  expect(dialogue.getElementsByTagNameNS(ns, 'keepLines')).toHaveLength(1)
+  expect(attr(dialogue, 'keepNext', 'val')).toBe('false')
+  const lead = paragraph(role ? '提示：开门声' : '苏晚：')
+  expect(lead).toBeDefined()
+  expect(attr(lead, 'rFonts', 'eastAsia')).toBe(role ? '楷体' : '黑体')
+  expect(lead.getElementsByTagNameNS(ns, 'keepNext')).toHaveLength(1)
+  expect(attr(lead, 'keepNext', 'val')).not.toBe('false')
+  expect(paragraphs.indexOf(dialogue)).toBe(paragraphs.indexOf(lead) + 1)
 })
 
 function replayState(): ChapterState {

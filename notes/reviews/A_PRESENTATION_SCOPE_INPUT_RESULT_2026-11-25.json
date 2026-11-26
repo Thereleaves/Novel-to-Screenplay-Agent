@@ -1,0 +1,47 @@
+{
+  "status": "OFFLINE_INPUT_PREPARATION_VERIFIED_NOT_MODEL_ASSESSED",
+  "version": "presentation-scope-inputs-0.1.0-offline",
+  "date": "2026-11-25",
+  "implementation_sha256": {
+    "scripts/prepare_presentation_scope.py": "3a9c3e4a635cf44e071815b508ab389f7f242a8f794de0610a889810272fe519",
+    "tests/test_presentation_scope.py": "a75c1719539b8a2e3c292100bda699c3a750f698694641919b9f51cb31718a1b",
+    "notes/prompts/presentation_scope_v0.1.md": "bb362c350bfdef8dd8a8b667ec0a53cf244d616008be726d3967414c80aca880"
+  },
+  "binding": {
+    "project_id": "fresh-archive",
+    "run_id": "run:fresh-archive:20261117",
+    "revision": 8,
+    "source_sha256": "89eb2e2e5c3e94df41aeec100fad189f043af23146b05cb8169cafbdd9eebc19",
+    "candidate_sha256": "8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362"
+  },
+  "prepared_manifest_sha256": "7491a3a29c0947ed03cdc2e278ae5eaf725f579cbcffc7f635b374cdf01bd672",
+  "scene_count": 4,
+  "block_counts": {"SCENE_HEADING": 4, "ACTION": 33, "DIALOGUE": 15},
+  "no_dialogue_scene_included": true,
+  "relay_action_in_candidate_payload": true,
+  "source_and_candidate_streams_isolated": true,
+  "raw_blocked_unchanged": true,
+  "original_evidence_sha256_unchanged": true,
+  "tests": {
+    "private_targeted_passed": 65,
+    "python_full": {"passed": 2601, "skipped": 32, "warnings": 1, "seconds": 193.49},
+    "warning": "Existing Starlette BlockingPortal deprecation",
+    "ruff": "PASS",
+    "diff_check": "PASS"
+  },
+  "model_calls": 0,
+  "database_writes": 0,
+  "applied": false,
+  "published": false,
+  "semantic_fidelity_certified": false,
+  "quality_improvement_demonstrated": false,
+  "budget_unchanged": {"cumulative_cny": "5.127130", "settled_attempts": 179, "total_cap_cny": "10"},
+  "limitations": [
+    "New inputs and citation helpers only; no new model response protocol or live evaluation",
+    "Comparison-scope helper does not establish truth of declared observation coverage",
+    "No changes to historical diagnostic verdicts, main workbench UI or release gates",
+    "Private source database is required to reproduce the four-scene input preparation",
+    "No Windows Word or independent human acceptance performed in this round"
+  ],
+  "next": "Implement structured source/observation responses and source quotation/coverage validation before another budgeted live diagnostic; only justified defects proceed to quality scoring and independent rewrite comparison."
+}

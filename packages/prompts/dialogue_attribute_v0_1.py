@@ -1,7 +1,7 @@
-"""``dialogue_attribute@v0.1.2`` runtime asset（B-owned，A 集成修订）。
+"""``dialogue_attribute@v0.1.3`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/dialogue_attribute_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2。v0.1.2 明确非话语引文不能转为旁白，不改 schema。
+逐字对齐该文档 §8 / §2。v0.1.3 明确间接转述不能制造直接台词，不改 schema。
 
 本模块只做 ``canonical Scene + cast + SourceSpan[] → deterministic messages``：
 
@@ -18,7 +18,7 @@ import json
 from packages.domain import Character, Phase, Scene, SourceSpan, Task
 
 PROMPT_ID = "dialogue_attribute"
-PROMPT_VERSION = "v0.1.2"
+PROMPT_VERSION = "v0.1.3"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -64,7 +64,13 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。
 3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
 4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
-5. 一句台词跨段时 span_ids 按段落顺序列全。"""
+5. 一句台词跨段时 span_ids 按段落顺序列全。
+6. 叙事概述、间接转述先前安排不是原始发言记录。比如“甲把乙昨天交代的事转告丙：
+   等手续办完再搬运。这是甲对先前安排的转述，乙此时不在场。”不产生任何 line；
+   不把冒号后的安排抽为乙或甲的新台词，也不能改标 NARRATOR / INNER_VOICE / UNKNOWN 收录。
+   保留整段 source_span，供下游作为叙述呈现。冒号、言说动词、被转述者姓名均不足以证明直接发言。
+   反之，“甲对丙说：‘乙昨天交代，等手续办完再搬运。’”是甲实际说出的完整台词，
+   保留“乙昨天交代”在台词内部，不另造乙的一条台词。具体内心话仍按 INNER_VOICE 抽取。"""
 
 # §7 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = (

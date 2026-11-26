@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-25",
+  "status": "REAL_SAVED_CANDIDATE_READ_ONLY_WORKBENCH_VERIFIED",
+  "scope": "Existing /chapter-experiment workbench and authenticated /quality API, not the normal project screenplay route or live automatic scoring",
+  "api_adapter": "apps/api/chapter_quality_view.py",
+  "launcher": "scripts/serve_fresh_quality.py",
+  "behavior": [
+    "Rebuild actual source/candidate quality inputs and validate saved report binding before return.",
+    "Separate no-dialogue scenes from unassessed dialogue scenes; entirely empty inputs are NOT_APPLICABLE, never full marks or zero.",
+    "Bind every supplied finding to a saved report hash and exact reason quotation; reject unknown, duplicate and stale findings.",
+    "Show agent reservations separately without changing original model opinions; reservations can add risk, never waive model blockers.",
+    "Clear old reports on run/revision/connection changes. No automatic rewrite or publication."
+  ],
+  "model_calls": 0,
+  "budget_changed": false,
+  "candidate_changed": false,
+  "historical_runtime_modified": false,
+  "browser": {
+    "receipt": "data/real_acceptance/quality-workbench-browser-1795598790890/receipt.json",
+    "status": "REAL_QUALITY_WORKBENCH_BROWSER_PASS",
+    "real_quality_http": true,
+    "project_navigation_only_stub": true,
+    "candidate_revision": 8,
+    "scored_scenes": 3,
+    "no_dialogue_scenes": 1,
+    "agent_findings": 3,
+    "viewport_widths": [1280, 390],
+    "run_change_clears_report": true,
+    "page_errors": [],
+    "browser_writes": [],
+    "evidence_hashes_unchanged": true,
+    "servers_stopped_after_test": true
+  },
+  "verification": {
+    "python_targeted_with_real_evidence": "28 passed in 5.22s, including launcher write rejection",
+    "python_full": "2711 passed, 45 skipped, 1 existing Starlette deprecation warning in 213.69s",
+    "collection_scope": "The launcher write-method test was added after full-suite collection and passed in the 28-test targeted run.",
+    "web_full": "513 passed, 1 skipped; 39 files passed, 1 skipped (70.78s)",
+    "web_build": "PASS; existing docx buffer externalization and chunk-size warnings",
+    "ruff": "PASS",
+    "eslint": "PASS"
+  },
+  "limitations": [
+    "No new real model assessment or independent human semantic signoff.",
+    "Frozen legacy packages.agent.chapter_quality remains unchanged; the HTTP route now uses the new application adapter.",
+    "Saved reports must be explicitly provided when starting the API; no automatic report discovery, model scoring endpoint or product-wide deployment.",
+    "Browser rechecks ownership, reason quotes and scene classification; cryptographic report/input/rubric binding is validated by the server."
+  ]
+}

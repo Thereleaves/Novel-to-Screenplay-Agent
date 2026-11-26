@@ -31,12 +31,12 @@ DRIFT_MSG = (
         (
             REPO_ROOT / "notes" / "prompts" / "structure_extract_v0.1.md",
             structure_asset,
-            "structure_extract@v0.1.5",
+            "structure_extract@v0.1.6",
         ),
         (
             REPO_ROOT / "notes" / "prompts" / "dialogue_attribute_v0.1.md",
             dialogue_asset,
-            "dialogue_attribute@v0.1.2",
+            "dialogue_attribute@v0.1.3",
         ),
         (
             REPO_ROOT / "notes" / "prompts" / "screenplay_generate_v0.1.md",

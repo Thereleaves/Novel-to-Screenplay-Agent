@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-25",
+  "status": "FROZEN_BEFORE_CALLS",
+  "plan_sha256": "36835212b1d088f2c181d525dfb3e4dbe495736534819a3e7ab4146925258bfe",
+  "candidate": "fresh-archive revision 8, unchanged original",
+  "scene_ids": ["screenplay-scene:fresh-archive:0001", "screenplay-scene:fresh-archive:0003", "screenplay-scene:fresh-archive:0004"],
+  "scope": "Three saved dialogue scenes; five-dimension score-only baseline. No rewrite or improvement claim. Scene 2 has no dialogue and is N/A.",
+  "input_envelope_chars": [14108, 14234, 13788],
+  "max_http_attempts_including_repair": 3,
+  "max_total_attempts": 185,
+  "max_output_tokens_per_request": 8192,
+  "transport_retries": 0,
+  "starting_settled_attempts": 182,
+  "starting_accounted_cny": "5.164810",
+  "original_total_budget_cny": "10.000000",
+  "parent_ledger": "data/real_acceptance/presentation-reference-diagnostic-20261125/budget.sqlite",
+  "output": "data/real_acceptance/fresh-quality-20261125",
+  "model": "deepseek-flash",
+  "thinking": "disabled",
+  "pricing_checked": "2026-11-25",
+  "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "conservative_cny_per_million": {"input": 2, "output": 8},
+  "invoice_verified": false,
+  "precall_tests": "87 passed in 7.09s; Ruff and diff check PASS",
+  "stop": "First invalid evidence, failure, cancellation, drift or attempt exhaustion. No automatic retry in another directory. Partial records retained but no complete report accepted.",
+  "decision": "KEEP_ORIGINAL",
+  "acceptance": [
+    "Capture raw responses, bind all scores to actual lines and the current rubric and candidate, replay without model calls.",
+    "Keep nulls and FAIL/UNCERTAIN; valid citations do not certify reasoning or semantic fidelity.",
+    "Do not inject previous diagnostic opinions into scorer messages.",
+    "No automatic rewrite, publish, selection, or further paid trial."
+  ]
+}

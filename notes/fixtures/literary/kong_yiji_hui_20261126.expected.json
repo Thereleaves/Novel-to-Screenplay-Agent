@@ -1,0 +1,53 @@
+{
+  "version": "literary-source-hui-v1",
+  "provenance": {
+    "author": "鲁迅",
+    "work": "孔乙己",
+    "source_kind": "HUMAN_AUTHORED_PUBLIC_DOMAIN_EXCERPT",
+    "url": "https://zh.wikisource.org/zh-hans/孔乙己",
+    "revision_url": "https://zh.wikisource.org/w/index.php?title=孔乙己&oldid=2605389",
+    "retrieved_date": "2026-11-26",
+    "edition": "来源页注明取自《鲁迅全集》；使用该页简体显示版本，不混用教科书改订文本。",
+    "rights_basis": "来源页明确标注公有领域；保留鲁迅署名与版本链接，不复制现代评注。",
+    "selection": "从‘在这些时候，我可以附和着笑’至‘显出极惋惜的样子。’的完整自然段。",
+    "normalization": "仅独立存为UTF-8文件并添加末尾换行；保留『』、省略号、么/罢/帐/决等原有用字，不润色。",
+    "ai_authored_source": false,
+    "oracle_author": "AGENT source-based checklist, not an independent human quality rating"
+  },
+  "dialogues": [
+    {"speaker": "孔乙己", "text": "你读过书么？"},
+    {"speaker": "孔乙己", "text": "读过书，……我便考你一考。茴香豆的茴字，怎样写的？"},
+    {"speaker": "孔乙己", "text": "不能写罢？……我教给你，记着！这些字应该记着。将来做掌柜的时候，写帐要用。"},
+    {"speaker": "我", "text": "谁要你教，不是草头底下一个来回的回字么？"},
+    {"speaker": "孔乙己", "text": "对呀对呀！……回字有四样写法，你知道么？"}
+  ],
+  "non_spoken_thoughts": [
+    "我想，讨饭一样的人，也配考我么？",
+    "我暗想我和掌柜的等级还很远呢，而且我们掌柜也从不将茴香豆上帐"
+  ],
+  "ordered_anchors": [
+    "我略略点一点头。",
+    "便回过脸去，不再理会。",
+    "孔乙己等了许久",
+    "懒懒的答他道",
+    "将两个指头的长指甲敲着柜台",
+    "我愈不耐烦了，努着嘴走远。",
+    "孔乙己刚用指甲蘸了酒，想在柜上写字",
+    "便又叹一口气，显出极惋惜的样子。"
+  ],
+  "review_constraints": [
+    "我为第一人称孩子/伙计，不擅自取姓名，不与孔乙己或掌柜合并。",
+    "开头掌柜与众人的笑属于背景概述，不制造掌柜的具体台词或强断为本次现场事件。",
+    "两个想/暗想属于内心活动，不当成对孔乙己说出的台词；所选心理呈现方案须明示。",
+    "单独节选未明确时刻和酒店名，不靠模型记忆补出咸亨酒店、白天或十二岁；额外上下文须另行登记。",
+    "想在柜上写字不等于已经写完四种字形；不添加四种写法的教学内容。",
+    "孔乙己的恳切、卖弄和惋惜与我的轻视、不耐烦形成反差，不以统一现代口语替代人物语体。"
+  ],
+  "quality_policy": {
+    "baseline": "先核对提取/归属/动作与内心边界，再评改编后的阅读与可表演性。",
+    "no_forced_rewrite": true,
+    "no_expected_numeric_score": true,
+    "quote_rule": "QUOTE必须逐字匹配；有意改写须显式标注并逐句复核，不静默替换原稿。",
+    "limitations": ["经典文本可能已出现在模型训练数据中，不是盲测。", "时代用语不是缺陷；不能外推为现代口语质量结论。", "一次文学样例不能证明整体台词质量改善。"]
+  }
+}

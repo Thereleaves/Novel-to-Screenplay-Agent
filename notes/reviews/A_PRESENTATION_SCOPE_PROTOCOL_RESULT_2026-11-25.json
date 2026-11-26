@@ -1,0 +1,53 @@
+{
+  "status": "OFFLINE_STRUCTURED_RESPONSE_VALIDATION_VERIFIED",
+  "protocol": "presentation-scope-response-0.1.0-offline",
+  "date": "2026-11-25",
+  "implementation_sha256": {
+    "scripts/presentation_scope_protocol.py": "6de07076cfa90181ad5d4a1f58518eaef1cf0ed98e99ca07038b337b653742ba",
+    "tests/test_presentation_scope_protocol.py": "50267c291a62a8820d30568b5fcae802a03d8cb6f6f9078a0f16f412276eef59",
+    "notes/prompts/presentation_scope_response_v0.1.md": "80fae2a9dcbdb81077fde6ea008068e18fc7aa162ed01971ba293b67580f9445"
+  },
+  "real_input_binding": {
+    "project_id": "fresh-archive",
+    "run_id": "run:fresh-archive:20261117",
+    "revision": 8,
+    "candidate_sha256": "8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362"
+  },
+  "validation_responses": "TEST_CONSTRUCTED_UNCERTAIN_RECEIPTS_NOT_MODEL_OUTPUT",
+  "real_input_scenes_mechanically_verified": 4,
+  "input_size_measurement": {
+    "unit": "Unicode code points in serialized messages wrapper; not tokens or a cost guarantee",
+    "scenes": [
+      {"scene_suffix": "0001", "blocks": 16, "source_message_chars": 9840, "candidate_message_chars": 5091, "candidate_text_chars": 649},
+      {"scene_suffix": "0002", "blocks": 3, "source_message_chars": 3432, "candidate_message_chars": 3431, "candidate_text_chars": 75},
+      {"scene_suffix": "0003", "blocks": 17, "source_message_chars": 9951, "candidate_message_chars": 5224, "candidate_text_chars": 700},
+      {"scene_suffix": "0004", "blocks": 16, "source_message_chars": 9560, "candidate_message_chars": 5036, "candidate_text_chars": 594}
+    ]
+  },
+  "tests": {
+    "private_targeted_passed": 80,
+    "python_full": {"passed": 2626, "skipped": 33, "warnings": 1, "seconds": 189.93},
+    "warning": "Existing Starlette BlockingPortal deprecation",
+    "ruff": "PASS",
+    "diff_check": "PASS"
+  },
+  "original_evidence_unchanged": true,
+  "raw_blocked_unchanged": true,
+  "model_calls": 0,
+  "database_writes": 0,
+  "semantic_coverage_certified": false,
+  "actual_model_attention_certified": false,
+  "source_obligations_exhaustive": false,
+  "quality_improvement_demonstrated": false,
+  "automatic_publication_allowed": false,
+  "applied": false,
+  "published": false,
+  "budget_unchanged": {"cumulative_cny": "5.127130", "settled_attempts": 179, "total_cap_cny": "10"},
+  "limitations": [
+    "Exact receipts validate mechanical coverage, not actual model reading or semantic understanding",
+    "No response model calls, provider executor, workbench integration or five-dimensional scoring in this round",
+    "Caller must reload current checkpoint after model calls before using saved-response verification",
+    "No changes to old model verdicts or publication gates"
+  ],
+  "next": "Freeze a separate bounded execution plan and implement its executor/replay path, accounting for whole-block receipt output; inherit latest ledger before any new live trial."
+}

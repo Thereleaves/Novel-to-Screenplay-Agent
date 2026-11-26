@@ -42,9 +42,12 @@ export interface ChapterSnapshot {
   entity_identity_reviews?: { unit_index: number; receipt: { version: number; semantic_verification: string
     decision: { review_id: string; local_character_id: string; target_character_id: string
       reason: string; citations: { span_id: string; quote: string }[] } } }[]
-  scene_metadata_reviews?: { unit_index: number; before_value: string | null; decision: {
+  scene_metadata_reviews?: { unit_index: number; before_value: string | string[] | null; decision: {
     scene_id: string; field: 'location' | 'time_of_day'; value: string | null; reason: string
     citations: { span_id: string; quote: string }[]; continuation_scene_id: string | null
+  } | {
+    scene_id: string; field: 'cast_ids'; value: string[]; expected_cast_ids: string[]
+    citations: { span_id: string; quote: string }[]; reason: string; reviewer: 'AGENT' | 'HUMAN'
   } }[]
   analysis_units?: ChapterUnits
   generation_outcome?: 'READY_CANDIDATE' | 'FAILED' | 'BLOCKED_REVIEW' | null
@@ -59,6 +62,20 @@ export interface ChapterSnapshot {
   }
 }
 export interface ChapterState {
+  performance_review?: {
+    project_id: string; run_id: string; source_sha256: string; revision: number
+    reviewer: 'AGENT' | 'HUMAN'; reason: string
+    roles: { character_id: string; original_name: string; label: string; reason: string }[]
+    actions: { block_id: string; before: string; scene_id: string; text: string | null
+      note: string; citations: { span_id: string; quote: string }[] }[]
+  }
+  reading_review?: {
+    project_id: string; run_id: string; source_sha256: string; revision: number
+    reviewer: 'AGENT' | 'HUMAN'; reason: string
+    splits: { block_id: string; before: string; span_id: string; quote: string
+      parts: { kind: '背景说明' | '本场动作'; text: string }[] }[]
+    inner_owners: { line_id: string; before: string; character_id: string; span_id: string; quote: string }[]
+  }
   continuation_source?: {
     kind: 'REVIEWED_CONTINUATION_FILE'; read_only: true; model_calls: 0
     checkpoint_persisted: false; human_signoff: false; semantic_approval: false
@@ -199,13 +216,21 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
     throw new Error('人物身份复核记录无法验证，请重新读取；禁止推进。')
   }
   const reviews = snapshot.scene_metadata_reviews
+  const ids = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 200
+    && v.every(x => typeof x === 'string' && !!x.trim() && x.length <= 200) && new Set(v).size === v.length
   if (reviews !== undefined && (!Array.isArray(reviews) || !reviews.every((r, index) => r
     && Number.isInteger(r.unit_index) && r.unit_index >= 0 && (index === 0 || r.unit_index >= reviews[index - 1].unit_index)
-    && (r.before_value === null || typeof r.before_value === 'string') && r.decision
-    && typeof r.decision.scene_id === 'string' && ['location', 'time_of_day'].includes(r.decision.field)
-    && (r.decision.value === null || typeof r.decision.value === 'string')
+    && r.decision && typeof r.decision.scene_id === 'string'
+    && (r.decision.field === 'cast_ids'
+      ? ids(r.before_value) && ids(r.decision.value) && ids(r.decision.expected_cast_ids)
+        && JSON.stringify(r.before_value) === JSON.stringify(r.decision.expected_cast_ids)
+        && ['AGENT', 'HUMAN'].includes(r.decision.reviewer)
+        && Array.isArray(r.decision.citations) && r.decision.citations.length > 0 && r.decision.citations.length <= 8
+      : ['location', 'time_of_day'].includes(r.decision.field)
+        && (r.before_value === null || typeof r.before_value === 'string')
+        && (r.decision.value === null || typeof r.decision.value === 'string')
+        && (r.decision.continuation_scene_id === null || typeof r.decision.continuation_scene_id === 'string'))
     && typeof r.decision.reason === 'string' && !!r.decision.reason.trim()
-    && (r.decision.continuation_scene_id === null || typeof r.decision.continuation_scene_id === 'string')
     && Array.isArray(r.decision.citations) && r.decision.citations.every(c => c
       && typeof c.span_id === 'string' && typeof c.quote === 'string')))) {
     throw new Error('场景信息复核记录无法验证，请重新读取；禁止推进。')

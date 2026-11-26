@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-25",
+  "status": "VERIFIED_NOT_SCORED",
+  "scope": "Exact offline scorer messages for the existing fresh-archive revision 8 candidate, not an assessment or a new paid plan",
+  "model_calls": 0,
+  "scored_scenes": 0,
+  "prepared_scenes": 3,
+  "no_dialogue_scenes": 1,
+  "dialogue_lines": 15,
+  "message_chars_by_prepared_scene": [12452, 12570, 12176],
+  "private_inputs": "data/real_acceptance/fresh-quality-inputs-20261125/inputs.json",
+  "private_inputs_sha256": "ba134b2245bf13b7331df27d322eab42a3a4478da103978444c2398c35204611",
+  "manifest_sha256": "6e5c2594ecddfc2343f70e1c600f3cb0f850c4c9e77933355309bccaeee74dec",
+  "rubric_sha256": "9ad780435c0b465a7c517b5830e9bbeb33764c7397afb222d293c66161e563e9",
+  "prompt_version": "dialogue-quality-0.2.0",
+  "rubric_version": "dialogue-quality-0.2",
+  "rubric_status": "DRAFT_NOT_CALIBRATED",
+  "diagnostic_opinions_in_scoring_messages": false,
+  "capture_method": "Run the existing scorer with a message-only capture that raises before any response. No mock score, network provider or credential is used.",
+  "validation": "Rebuild from current checkpoint and rubric; compare full content and canonical digest. Reject stale version, edited messages, fabricated scores, invalid rubric and changed publication flags.",
+  "candidate_database_and_latest_ledger_unchanged": true,
+  "verification": {
+    "targeted_with_private_evidence": "105 passed in 9.87s",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "full_suite_rerun_this_stage": false
+  },
+  "decision": "KEEP_ORIGINAL",
+  "automatic_publication_allowed": false,
+  "semantic_fidelity_certified": false,
+  "workbench_scoring_integration_complete": false,
+  "limitations": [
+    "No real quality score, rewrite or original-versus-revision comparison has been produced for this candidate.",
+    "The existing legacy chapter_quality adapter assumes every scene has dialogue; this offline preparer explicitly marks empty scenes N/A but does not change that adapter or the main workbench.",
+    "Scorer requests use the existing original context and actual dialogue contract, not the full-block presentation diagnostic contract. Scores cannot replace full-scene fidelity review.",
+    "Independent means a separate scoring input without earlier diagnostic opinions, not a different model/vendor or validated independent judge."
+  ],
+  "next_paid_stage": "Must freeze a separate limited plan and inherit presentation-reference-diagnostic-20261125/budget.sqlite: 182 settled attempts, 5.164810 CNY accounted within the original 10 CNY total. Do not rerun an exhausted diagnostic trial.",
+  "acceptance_rules": [
+    "Preserve raw scores and reasons; null or no suggested improvement are valid.",
+    "Require actual line evidence and current input/rubric/version binding.",
+    "Keep hard-constraint FAIL or UNCERTAIN visible; scores cannot cancel them.",
+    "Do not turn a narrative relay into dialogue or delete repeated utterances solely because the earlier diagnostic requested it.",
+    "Only propose a revision for a specific evidenced defect; otherwise retain the original."
+  ]
+}

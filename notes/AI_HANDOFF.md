@@ -1,8 +1,224 @@
 # AI 交接 A 候选编排主线同步
 
-更新时间：2026-11-17；Owner：A。
+更新时间：2026-11-25；Owner：A。
 
 ## 当前结论
+
+2026-11-26 用户签收：用户明确表示“当前版本我验收后感觉很完美了”，当前《孔乙己》表演稿及两份角色本的内容与呈现验收通过，详见 A_LITERARY_USER_ACCEPTANCE_2026-11-26.json。仅限该样例与所列文件摘要；未明确提供 Word 版本/操作系统，因此不追认特定 Windows 环境验证。历史 receipt 保持原始生成时状态，不覆盖原文件；不扩大为全部输入质量认证。
+
+2026-11-26 表演v1：在阅读稿外新增显式 performance 导出模式，第一人称动作使用“小伙计”，对白不改；两处心理信息退出正文，未传达含义与原文引用保留在附录。不是全局代词替换或模型生成规则修改，目前通过离线导出脚本使用，无网页切换按钮。详见 notes/reviews/A_LITERARY_PERFORMANCE_2026-11-26.md。原候选/来源/预算/检查点不变，新增模型调用0，尚待用户内容及Windows排版验收，未提交推送。
+
+2026-11-26 阅读v2：用户同意处理背景/现场分层、内心归属、角色接话提示。
+新增来源绑定reading_review（同run/source/revision、原块不变、引用有效、INNER_VOICE行及角色存在），共享导出支持。
+《孔乙己》原块在“有一回”拆分背景/本场动作，2处标“我／内心”，角色本补同场紧邻前一条对手对白。
+这不是改写原著或自动推断所有样例，具体分层/归属有AGENT显式回执。canonical/DB/预算/旧Word摘要均未改。
+材料word-reading-v2，55项关联测试/生产构建/ESLint/Ruff及实际Word文本核对通过；Web全量537通过/1跳过（70.89s）。
+新版包literary-kong-yiji-cast-review-20261126/孔乙己-阅读验收材料-v2.zip，旧包保留。
+详见A_LITERARY_READING_V2_2026-11-26.json。零模型调用，累计仍5.348624元；未提交推送，Windows视觉待验。
+
+2026-11-26 出场人物复核落地：review_scene_metadata增加cast_ids决策，旧名单/角色/对白人物/原文引用/理由/复核者校验，
+原始core、characters、dialogues不改，回执支持持久化重放；API及前端读回/历史显示支持，未新增图形编辑表单。
+81项Python关联、58项Web关联、Ruff/ESLint、Python全量（含预期跳过）、生产构建通过；导出后再跑25项Python通过。
+新导出测试对象曾缺transformation_type导致TS构建失败，补齐QUOTE后通过；既有大包/buffer提示非失败。
+独立后继从上轮revision2分析迁移（不重新分析），明确复核掌柜仅背景、地点柜台旁；真实生成READY_CANDIDATE。
+1场/2角色本/5原句对白/2内心话/8动作锚点；3份Word在literary-kong-yiji-cast-review-20261126/word-reading。
+共享导出补INNER_VOICE标记，未改候选文本或选择画外音形式；首段仍偏小说叙述，不能称最终拍摄稿/文学质量已签收。
+最新账本data/real_acceptance/literary-kong-yiji-cast-review-20261126/budget.sqlite：191笔全结算，5.348624元/10元。
+本轮新增0.050920元，文学试验6次调用额度全部用完，不得回退旧账本或自动增加调用。后续读回/Word验收零模型费。
+详见A_LITERARY_CAST_AND_READING_2026-11-26.json；未提交/推送/发布；Windows实际视觉仍待用户，旧冻结重验问题未消除。
+
+2026-11-26 背景分层复测：structure_extract升v0.1.6，提示正文/文档/version测试同步，152项关联测试/Ruff/diffcheck通过。
+真实新分析2次：5对白+2内心话仍正确，首beat已标“背景概述”；但掌柜仍进入本场cast，提示词仅部分改善。
+新增固定样例cast检查，正确对白不等于内容验收；已STOP，未accept/生成/导出。无手改数据库或原始输出。
+当前最新账本data/real_acceptance/literary-kong-yiji-v016-20261126/budget.sqlite：189笔全结算，5.297704元/10元。
+本轮新增0.021482元，原文学试验剩余2次HTTP额度；任何后继不得退回187/185笔账本。
+下一步：补来源绑定的显式cast复核（现有metadata仅location/time），保留背景角色实体和全部原始证据，再生成。
+详见A_LITERARY_BACKGROUND_RETEST_2026-11-26.json。packages摘要已变化，旧冻结证据不改，不声称旧历史重验通过。
+
+2026-11-26 文学样例已执行真实ANALYZE（2次调用），5句直接对白/人物归属、2处INNER_VOICE和无名“我”检查通过。
+但首个beat把“掌柜每每打趣”的背景写成未标注层次的场景动作，AGENT记录潜在现场化风险，已STOP，未accept/生成/导出。
+新增run_literary_trial.py与check_literary_analysis.py；8项离线测试、Ruff、diffcheck通过，非全量回归。
+最新累计账本必须用data/real_acceptance/literary-kong-yiji-20261126/budget.sqlite：187笔全结算，5.276222元/10元。
+本轮新增0.019724元，实际账单未核验。不得退回185笔父账本启动下一轮；后继最多沿用本轮剩余4次HTTP额度。
+原运行脚本归档runner-frozen.py；当前脚本只整理了导入格式，旧plan保持不变，不得恢复停止试验。
+详见A_LITERARY_ANALYSIS_RESULT_2026-11-26.json。下一步修背景/当次事件提示约束与反例，再独立冻结后继试验。
+旧历史重验OTHER_FROZEN_TRIAL_FIELDS_CHANGED仍未解决，文学片段的局部检查不代替旧重验。
+
+2026-11-26 文学样例分轨：用户指出AI原创验收文本台词生硬，同意改用真实文学片段。
+已选鲁迅《孔乙己》教写茴字段（维基文库oldid=2605389简体显示，公有领域标记），
+notes/fixtures/literary/kong_yiji_hui_20261126.txt及expected.json，380字/5直接对白/2内心锚点。
+2项离线测试/Ruff通过；未真实生成或评分，未替换旧工程样例。无新增模型费用。
+索引A_LITERARY_SAMPLE_PREPARATION_2026-11-26.json含后续步骤与185笔累计账本继承要求。
+澄清：生成规则仅要求QUOTE逐字，支持显式PARAPHRASE/VISUALIZE，不能说系统一概禁止改写。
+经典样例可能被模型记忆，不是盲测/现代口语质量基准；不为提分强行改写原著。
+
+2026-11-26 Word实机反馈修复：用户截图确认人物名/台词跨页、过密、缺冒号、字体不区分。
+chapterCandidate新增段落语义类型；chapterCandidateDocx给speaker黑体加粗+中文冒号、dialogue宋体、
+narrative/cue楷体，正文12pt/18pt行距，台词段后18pt（一个行距）；speaker/cue/场景标题keepNext，
+台词keepLines且不粘连下一段，widowControl开启。未改候选JSON或评分；不添加空段落来制造间距。
+44项导出关联测试、构建、ESLint通过；真实浏览器导出四份Word通过，OOXML逐项验证15/6/4/5句的字体、
+间距、冒号和分页设置。回执quality-workbench-browser-1795659591286/receipt.json；本轮未重跑全量。
+新包data/real_acceptance/a-personal-acceptance-layout-20261126.zip，旧包保留。未调用模型/提交/推送。
+Windows实际分页仍待用户复验；字体未嵌入，目标机缺字体时Word会替代，超长台词超过整页时无法保证不拆分。
+
+导出可读性优化：chapterCandidate仅在同源、相邻且匹配说话人的纯提示语上合并角色标签，
+保留“对某人/两人”，不处理动作、语气或历史转述；角色本cue不变。附录中文摘要置前，原始报告完整保留。
+新版浏览器下载receipt：data/real_acceptance/quality-workbench-browser-1795613394604/receipt.json，
+四份Word已检查OOXML、15句剧本/6+4+5句角色台词及全部原始报告，候选DB/评分账本摘要不变。
+材料包data/real_acceptance/a-personal-acceptance-polished-20261125.zip，未覆盖旧版；Windows实际排版仍待A验收。
+导出关联44项、前端全量521通过/1跳过（86.06s）、章节浏览器9项（54.4s）通过，构建/ESLint/diffcheck通过。
+索引A_READING_EXPORT_POLISH_2026-11-25.json；本轮未修改Python、不重跑Python全量，未调用模型/提交/推送。
+另：材料准备时旧verify_fresh_workflow_result完整重验报OTHER_FROZEN_TRIAL_FIELDS_CHANGED，尚未排查，
+不可声称其本次重验通过；历史导出5文件SHA逐一匹配记录，评分只读服务/浏览器重验通过是不同范围。
+
+本人展示收尾验收：用户明确由A自己验收/期末展示，不再制作组员分发包。
+本轮Python全量2727通过/46跳过（223.17s），真实只读关联21项通过；前端513通过/1跳过，
+常规浏览器11项、章节实验9项、提案确认1项通过。首次并行Playwright共用输出目录造成1个trace清理失败，
+已隔离目录完整重跑章节套件通过；不是应用缺陷修复。真实评分浏览器再次通过，证据/账本摘要不变。
+全仓Ruff、ESLint、构建、compileall、pip check、依赖兼容2项、OpenAPI无差异、npm audit零漏洞均通过。
+索引notes/reviews/A_FINAL_ENGINEERING_ACCEPTANCE_2026-11-25.json；README已补本人操作清单。
+内容确认和Windows Word实际排版仍待A操作；本轮零模型调用、未提交/推送，不代表远端CI已通过。
+
+启动交付检查补充：serve_fresh_quality 在读取证据前校验令牌与端口，缺文件、绑定失败、
+文件权限错误分别输出脱敏的明确诊断并以退出码2终止；不绕过冻结校验、不自动生成证据。
+README补充处理方式，明确仅git clone不能获得私有真实评分样本。
+新增tests/test_serve_fresh_quality.py；连同chapter_quality_view使用LIVE_BROWSER_EVIDENCE=1验证21项通过（2.90s），
+包含真实只读HTTP及写方法拒绝测试；Ruff与git diff --check通过。
+真实零调用预检再次VERIFIED_READ_ONLY，报告摘要仍为5e18973075d9977dc4fe7c10c63de339cd829b1e1fc9cc9e84a133a38c2185af。
+本次未重跑全量，未产生模型费用，未提交/推送；下方全量数字是上一阶段验证结果。
+
+最新工作台接线：/chapter-experiment 的 /quality 路由已改用 apps/api/chapter_quality_view.py，
+不修改冻结packages运行实现；重建质量输入、拒绝报告/异议错绑，区分无台词与未评分，全部无台词返回NOT_APPLICABLE。
+前端增加N/A列表和AGENT/HUMAN异议展示，异议只增加风险，不覆盖原始分数/理由或消除阻挡。
+serve_fresh_quality默认只读预检，--execute需CHAPTER_ACCESS_TOKEN；回环8001、只读DB、禁止所有写方法、无Provider。
+真实HTTP浏览器验收通过：3评分/1无台词/3异议，运行变化清空报告，零写请求、证据DB账本不变；临时端口已关闭。
+索引 A_FRESH_QUALITY_WORKBENCH_2026-11-25.json。API关联28项通过；Web全量513通过/1跳过，生产构建通过。
+Python全量2711通过/45跳过（213.69s，1项既有弃用警告）；启动器写请求拒绝测试在收集后新增，已含在28项关联验证中。
+此处完成的是实验工作台读取已保存报告，不是普通项目路由部署/自动评分；启动时仍需显式提供评分和异议。
+下方“主工作台未接入”为先前独立HTML阶段记录，不再代表这一实验路由的最新状态。
+
+最新只读展示：export_fresh_quality在零调用重放后导出独立评分/异议页，4场15句、3条AGENT异议、1场无台词N/A。
+私有 fresh-quality-view-20261125/review.html；JSON与HTML含候选/报告版本，不覆盖评分，不计算总分或提升率。
+来源证明与完整review侧文件绑定，拒绝篡改/多余字段；所有自由文本HTML转义，CSP禁止脚本与外部请求。
+浏览器1280/390、15个分数单元格/3异议/15台词/4场检查通过，无横向溢出，DB/账本/证据哈希不变。
+索引 A_FRESH_QUALITY_VIEW_2026-11-25.json。此轮仍是独立HTML，不是主工作台或API集成，未增加模型费用。
+39项关联测试通过（8.08s），Ruff/ESLint/diffcheck通过；本次展示层未重跑Python全量。
+
+最新真实评分：固定3HTTP已完成，累计185次/5.256498元，余额4.743502元（原10元总预算，非新预算）。
+唯一后续继承账本改为 data/real_acceptance/fresh-quality-20261125/budget.sqlite；182次父账本仅作历史证据。
+run_fresh_quality三场15条台词评分与零调用重放通过，无修复/重试；1场无对白不评分。
+模型第1/4场五维均5分，第3场人物一致性/可表演性4分，其余5分，15项约束均PASS。
+但第1场错误声称将原文叙述转为对白；第3场两项扣分理由不足，均已由review_fresh_quality绑定AGENT异议。
+原始意见不改写：门禁NEEDS_REVIEW/NEEDS_REVIEW/AWAITING_HUMAN_CONFIRMATION，不能把模型高分当已验收。
+索引 A_FRESH_QUALITY_LIVE_PLAN/RESULT_2026-11-25.json；私有 fresh-quality-review-20261125/review.json。
+本候选五维基线已有，改稿对比未做；暂无明确措辞缺陷，不为展示优化闭环强行改写。下一步优先只读展示/N/A兼容。
+本轮全量2706通过/39跳过（202.97s，1项既有弃用警告）；复核sidecar在收集后新增，另含真实证据的34项测试通过。
+Ruff、diffcheck、公开索引证据哈希和零调用重放通过；没有声称完成Web全套或主工作台集成。
+下段评分准备记录属于前驱阶段；本轮未接主工作台、未提交推送，冻结试验不继续追加调用。
+
+最新推进：prepare_fresh_quality 已在同一 revision8 候选上离线准备3场15句评分请求，1场无台词为N/A。
+直接捕获现有评分器真实消息后停止，没有模型/模拟评分；旧诊断意见不进入评分消息。
+默认只读重建绑定，--export首次创建私有目录；候选数据库与182次费用账本未改动。
+索引 A_FRESH_QUALITY_INPUTS_2026-11-25.json，私有 fresh-quality-inputs-20261125/inputs.json。
+本阶段含私有候选重验的105项关联测试通过（9.87s），Ruff和diffcheck通过；未重跑全量。
+尚未真实评分或做改稿比较。legacy chapter_quality适配器仍假设每场有对白，主工作台接线未完成。
+不修改已冻结运行实现；下一付费阶段另冻计划，从最新182次/5.164810元账本继续，不回退旧账本。
+
+主线基点已核实为 PR #58 合并提交 2e662f66a8261c5cf4a0d711afb2a87fdf4ee46c；
+当前分支 codex/a-fresh-workflow-20261125。本轮实现、测试和验收索引仍在本地，未提交或推送。
+
+新原创 fresh_archive_20261117.txt（2129 字符、3 章）已通过正常浏览器 TXT 导入，从空分析库开始，
+完成真实分析、逐章明确复核、4 场生成、3 角色本、进程重启读回及 JSON／4 份 DOCX 下载。
+无旧分析复用、无假接口；分析中途 revision3 和生成后 revision8 两次重启均状态一致、零新增调用。
+首次尝试发现先前安排的间接转述被抽取为不在场梁松的新台词；原失败目录和报告全部保留。
+dialogue_attribute v0.1.3 和新 indirect_relay 原文守卫修复此类窄范围错误；
+不能靠改成 NARRATOR／INNER_VOICE／UNKNOWN 或提高置信度绕过，不能静默删台词或擅改说话人。
+引号内直接说话、没有先前安排标记的无引号说话、内心话及不唯一文本不由此规则认定。
+最终静态复核发现仅有“上午/昨天/昨晚”时间背景仍可能误触发，已收紧为先前安排/交代的明确组合，新增4个反例。
+这是付费试验完成后的离线小修：原始运行计划、响应和导出件不改，不声称小修后重新完成了付费生成。
+只读 verifier 明确绑定试验时和当前守卫的两个哈希；任何其他漂移仍拒绝。
+付费服务启动器没有放宽冻结规则，当前代码不能继续启动旧试验追加调用；旧成果由只读核验器检查。
+
+修复后另开新运行，仅继承最新166次的累计费用账本，没有复用错误分析。
+最终15条台词的文本、说话人、原文事件和顺序正确，3次“先别封。”仍是3个独立事件；10事件锚点/9顺序边通过。
+39段正文32段精确、6段纯规范姓名提示语省略；另1段“老梁说：”依原文明确别名身份作单独非阻塞工程复核。
+原始 REVIEW_REQUIRED、真实候选、SOURCE_ORDER_PARTIAL／SOURCE_ORDER_SCOPE_LIMITED 提示及下载件均保留。
+这一处复核不是通用自动豁免、独立人工签收、完整语义认证或 Windows Word 实际排版验收。
+索引：A_FRESH_WORKFLOW_RESULT_2026-11-25.json；失败前驱：A_FRESH_WORKFLOW_RELAY_FAILURE_2026-11-25.json。
+verify_fresh_workflow_result 可只读重验；新增纯别名复核负例测试防止把对象、动作、否定或身份冲突一起豁免。
+
+评分前的父账本为 data/real_acceptance/presentation-reference-diagnostic-20261125/budget.sqlite（最新账本见顶部）：
+累计5.164810元、182次已结算尝试，原10元预算余额4.835190元，发票未核对。
+生成阶段含失败前驱共13次、新增记账0.207328元；后续单场诊断另2次、新增0.018494元。
+新版呈现范围真实原文请求另1次、新增0.013012元，引用失败停止，未发候选请求。
+证据编号版另2次真实请求、新增0.024668元，无修复或重试。
+父账本177次/5.108636元、179次/5.127130元、180次/5.140142元仅作冻结证据，不再作为新调用起点。
+历史冻结协议中“下一步继承179次”已被本段替代，不能改写原始历史文件。真实证据不提交公开仓库。
+
+同一候选已生成并重验 data/real_acceptance/fresh-workflow-obligations-20261125/inputs.json：
+revision8，candidate_sha256=8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362；
+3个有台词场景准备就绪，1个走廊过渡场景明确无台词、不适用；第1场现已完成真实单候选诊断。
+diagnose_fresh_candidate固定继承177次账本，最多2HTTP（含修复）、总数179、10元累计上限；输出目录不可复用或改名绕开。
+原文上下文11785字符、候选1802字符；2次无修复调用成功，完整报告读回重建通过；没有改稿或五维质量评分。
+原始结果BLOCKED：受托传话REQUIRED/NOT_OBSERVED，重复UNCERTAIN/SINGLE_UTTERANCE。
+实际发现诊断范围错配：原文抽取涵盖叙事，候选观察仅有台词。src:chapter_experiment_txt_5ee86f53:0:8
+已逐字存在ACTION block:screenplay-scene:fresh-archive:0001:0010，不能据“台词未观察到”认定整场遗漏。
+export_fresh_diagnostic_scope附加只读原文/动作覆盖证明，保留原始BLOCKED和UNCERTAIN，不改稿、不自动豁免门禁。
+覆盖证明拒绝原文实际台词、其他场景、改写/否定变化、多源引用、重复动作块和冒充对白。
+私有页面 fresh-candidate-scope-view-20261125/review.html；其review.json仍为原始单候选报告，
+额外scope.json/HTML说明未接入主工作台展示，不能宣称这一UI整合已经完成。
+check-fresh-diagnostic.mjs已验证实际候选HTTP/SQLite匹配、错说话人拒绝、换run清理、零上传/写请求、
+1280/390宽度范围页及所有证据哈希不变。仅项目导航列表为空列表桩，候选/诊断没有假模型替换。
+记录：A_FRESH_CANDIDATE_DIAGNOSTIC_PLAN/RESULT_2026-11-25.json；范围及浏览器验收索引 A_FRESH_DIAGNOSTIC_SCOPE_RESULT_2026-11-25.json。
+新增 prepare_presentation_scope 离线输入版本0.1.0：原文与全部候选块两条隔离流，包含无台词场；
+本地保留来源/候选/版本绑定，不向候选观察器泄露原文、引用映射或旧意见。
+同一真实候选只读重建4场/4标题/33动作/15台词，原转述动作已纳入观察输入。
+候选引用拒绝错通道、错位置和伪造；范围可比检查不等于语义评审，不能凭其结果授权改稿或发布。
+契约 notes/prompts/presentation_scope_v0.1.md；结果 A_PRESENTATION_SCOPE_INPUT_RESULT_2026-11-25.json。
+新版本未调用模型、未改写原报告或候选。
+新增 presentation_scope_protocol 离线响应协议：严格双流Schema、原文引文、候选逐块完整回执，
+以及当前检查点重建绑定。漏块/合并重复句/类型冒充/错引用/重算外部manifest均拒绝。
+完整回执只证明机械文本覆盖，不认证模型实际阅读、语义理解或原文义务穷尽性。
+4场真实数据库上以测试构造的UNCERTAIN回执验过绑定；这不是模型输出或新版诊断效果证据。
+契约 notes/prompts/presentation_scope_response_v0.1.md；结果 A_PRESENTATION_SCOPE_PROTOCOL_RESULT_2026-11-25.json。
+原提示词/诊断/候选/账本不变，新增付费0次。
+run_presentation_diagnostic执行器已接入：固定目录/精确计划摘要、最多2HTTP含修复、无重试、
+取消/失败保留费用不接受部分报告，结束后重新读当前检查点，成功报告须从原始响应重建。
+40项执行器/协议关联测试通过后冻结计划并核对官方高峰价格，发起1次真实原文请求。
+返回段长78却给end79，另一个起点也不符，SOURCE_QUOTE_OFFSETS_INVALID被严格拒绝。
+模型还把安排转述判为受托且必须对白，把说明句当作必须保留的重复；这些语义解释均未获接受。
+候选请求0次，旧BLOCKED/候选不变，失败证据完整保留；固定试验立即关闭，不用剩余额度重试。
+记录 A_PRESENTATION_DIAGNOSTIC_PLAN/FAILURE_2026-11-25.json；tests/test_presentation_live_failure.py零调用复现。
+已新增 presentation_source_references v0.2 离线协议：程序分配E原文编号和D原始说话事件编号，
+完整原段/位置由程序解析，模型不再提交原文偏移；旧响应不能自动转换，旧失败仍被拒绝。
+伪造/重复编号、错事件来源拒绝；没有绑定说话事件却主张必须对白时保留原意见并标记待复核。
+相同文本的不同事件不合并，引用成立/两个事件出现均不代表义务解释成立，所有结果仍requires_review。
+契约 notes/prompts/presentation_source_references_v0.2.md；结果 A_PRESENTATION_SOURCE_REFERENCES_RESULT_2026-11-25.json。
+四场共42原文段/15说话事件的合成响应重绑定通过，本轮新增付费0次。
+后续独立 presentation_reference_protocol / run_presentation_reference_diagnostic 已实现并完成固定2HTTP真实试验。
+计划摘要d3f8aacfe886a4580432d1ce45034dc3d7866d8aeb6d7a1e954062e12c396b52；两流完整回执及零调用重放通过。
+状态SAVED_NOT_ACCEPTED，16候选块逐块绑定；原文REQUIRED/DIALOGUE_REQUIRED却无speech_event_ids，
+保留DIALOGUE_REQUIREMENT_WITHOUT_BOUND_SPEECH_EVENT/CLAIMED_SPEECH_BASIS_WITHOUT_EVENT两项标记。
+原文重复项NOT_REQUIRED/UNCERTAIN也保留SOURCE_OR_PRESENTATION_UNCERTAIN。
+候选已观察到ACTION转述，但把ACTION动作说明与DIALOGUE解释成重复发言，工程复核不接受该推断为证明。
+原始意见不重写，KEEP_ORIGINAL；旧BLOCKED不覆盖，不编造新台词；无本候选五维评分/改稿比较。
+新增 export_reference_diagnostic 输出独立只读HTML，非主工作台可导入报告，1280/390浏览器检查通过。
+私有路径 presentation-reference-review-20261125/review.html；浏览器证据 reference-review-browser-1795588827866。
+公开索引 A_PRESENTATION_REFERENCE_LIVE_RESULT_2026-11-25.json；代码和原始证据已冻结，不再修补后声称同次试验通过。
+本轮2HTTP额度已耗尽，不允许续跑/换目录重试；未来付费阶段须另冻计划并继承182次账本。
+下一步先以原文说话事件与呈现形式区分诊断分歧，再准备独立质量评分；引用有效不能当作语义正确。
+旧 diagnose_chapter_obligations CLI 仍只限制请求次数和输出 token，不能直接当作10元预算守卫。
+保留既有诊断/导出器冻结字节，不为接入新候选覆盖旧证据；没有明确问题则保持原稿，不为展示闭环强行改写。
+
+编号版真实执行核心 Python 全量2685通过、37跳过（206.38s），1项既有Starlette弃用警告；
+含新增导出的最终全量2686通过、38跳过（196.55s），同一项既有弃用警告；见 A_PRESENTATION_REFERENCE_LIVE_RESULT_2026-11-25.json。
+含私有失败回放、新版执行器和导出的30项关联测试通过。此前2659/36及50项记录保留为离线协议阶段结果。
+旧私有证据未改写；编号版新增真实请求2次，非测试触发，重放和页面验收均0调用。
+新增代码Ruff、浏览器驱动ESLint及diffcheck通过；独立HTML浏览器验收已完成。
+没有修改前端应用源码，因此未重跑Web全套单测／构建，也未核实远端CI、Windows或独立人工内容签收。
+记录完最终验证后临时端口8000、8001、15174均已关闭；累计账本与全部私有证据哈希再次核对不变。
+
+## 历史记录（下列余额、分支及“下一步”仅对应当时状态）
 
 2026-11-17 当前：主线基点为 PR #57 合并提交 7b28432，当前分支 codex/a-v014-browser-acceptance-20261117。
 v0.1.14 整篇浏览器验收发现“老陈对两人说：”提示语遗漏；现已将已登记且无歧义的说话人别名纳入原文逐字保留规则。

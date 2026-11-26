@@ -1,0 +1,46 @@
+{
+  "status": "OFFLINE_SOURCE_REFERENCE_PROTOCOL_VERIFIED_NOT_LIVE_VALIDATED",
+  "date": "2026-11-25",
+  "protocol": "presentation-source-references-0.2.0-offline",
+  "implementation_sha256": {
+    "scripts/presentation_source_references.py": "eec2b304a3b98a8d49072038fa16815e7e68f5e630c69cb43c306adf9753c365",
+    "tests/test_presentation_source_references.py": "eaa3ab993b17349af45da5a7a2fa1ac863502c11245969081b55511bf95d2da6",
+    "notes/prompts/presentation_source_references_v0.2.md": "800650b58cd14c8fcc0182731276bd7db9b331125fa0d9286cec683ea14bdb26"
+  },
+  "real_input": {
+    "project_id": "fresh-archive", "run_id": "run:fresh-archive:20261117", "revision": 8,
+    "candidate_sha256": "8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362",
+    "scenes": [
+      {"suffix": "0001", "source_spans": 14, "speech_events": 5},
+      {"suffix": "0002", "source_spans": 1, "speech_events": 0},
+      {"suffix": "0003", "source_spans": 14, "speech_events": 5},
+      {"suffix": "0004", "source_spans": 13, "speech_events": 5}
+    ],
+    "binding_validation": "SYNTHETIC_UNCERTAIN_RESPONSES_ONLY_NOT_MODEL_OUTPUT"
+  },
+  "prior_failure_replayed_unchanged": true,
+  "prior_invalid_response_accepted_by_new_schema": false,
+  "relay_span_program_computed_length": 78,
+  "narration_only_dialogue_requirement_flagged_for_review": true,
+  "semantic_support_certified": false,
+  "automatic_rewrite_allowed": false,
+  "automatic_publication_allowed": false,
+  "model_calls": 0,
+  "database_writes": 0,
+  "tests": {
+    "targeted_with_private_failure_and_frozen_implementation_passed": 50,
+    "python_full": {"passed": 2659, "skipped": 36, "warnings": 1, "seconds": 203.74},
+    "warning": "Existing Starlette BlockingPortal deprecation",
+    "ruff": "PASS", "diff_check": "PASS"
+  },
+  "budget_unchanged": {"ledger": "data/real_acceptance/presentation-diagnostic-20261125/budget.sqlite",
+                        "settled_attempts": 180, "accounted_cny": "5.140142", "cap_cny": "10"},
+  "limitations": [
+    "Existing speech-event linkage is necessary evidence, not proof of the model's modality interpretation",
+    "Missing accepted speech events require review, not an inference that the original had no speech",
+    "Resolved whole-span references do not establish semantic support or exhaustive obligation extraction",
+    "Candidate response protocol unchanged; new source protocol not yet wired into a live executor",
+    "No quality-score or rewrite-improvement claim"
+  ],
+  "next": "Version a separate execution adapter and frozen trial plan inheriting 180-attempt ledger; do not resume or patch the old failed trial."
+}

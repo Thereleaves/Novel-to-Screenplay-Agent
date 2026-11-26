@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-25",
+  "status": "DIAGNOSTIC_SAVED_WITH_SCOPE_MISMATCH_REQUIRING_REVIEW",
+  "private_evidence": "data/real_acceptance/fresh-candidate-diagnostic-20261125",
+  "artifacts_sha256": {
+    "budget.sqlite": "be291af60564674657f4b6fb2bf260050d952168ddcee5e0c63ea52880ae8fea",
+    "manifest.json": "c6096bde09eed607b61d64d2c07224e8354d191abe5f2da1a6ab0435edd4f61e",
+    "raw-candidate.json": "a3bea46f0c361fec10d9a1db2930ef0a470a42c4f3571c1dbea28dd267b14de5",
+    "raw-source.json": "c541afe5592543ee46f9569269f83d8ca8f1062139ea2ecbdd6cd3d522c4cea0",
+    "result.json": "cc5b0d597daf5d3ae4bfc31ba55616e2e36a4c8f0a986d79f5e1b39d7ab7332d"
+  },
+  "plan": "notes/reviews/A_FRESH_CANDIDATE_DIAGNOSTIC_PLAN_2026-11-25.json",
+  "candidate_sha256": "8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362",
+  "scene_id": "screenplay-scene:fresh-archive:0001",
+  "raw_outcome": {
+    "checks": [
+      {
+        "check": "delegated_message",
+        "source_requirement": "REQUIRED",
+        "candidate_observation": "NOT_OBSERVED",
+        "status": "BLOCKED_REQUIRED_CONTENT_NOT_SUPPORTED_BY_OBSERVATION",
+        "source_claim": "原文要求保留受托传话关系：梁松在上午把避雨与运输相关安排交代给江岚，江岚向沈禾转告该安排。",
+        "candidate_claim": "本段台词中没有出现委托他人代为传话的消息传递关系。"
+      },
+      {
+        "check": "narrative_repetition",
+        "source_requirement": "UNCERTAIN",
+        "candidate_observation": "SINGLE_UTTERANCE",
+        "status": "REVIEW_UNCERTAIN",
+        "source_claim": "原文对“先别封/核完再封”及资料箱未封口状态有前后呼应，但未明示必须保留的叙事性重复义务。",
+        "candidate_claim": "同一说话人没有在节选中重复发出相同发言或相同内容框架。"
+      }
+    ],
+    "status": "BLOCKED"
+  },
+  "scope_finding": {
+    "status": "DO_NOT_INFER_FULL_SCENE_OMISSION_FROM_DIALOGUE_ONLY_OBSERVATION",
+    "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:8",
+    "candidate_action_block_id": "block:screenplay-scene:fresh-archive:0001:0010",
+    "finding": "The narrated prior arrangement is retained verbatim as an ACTION. The source extractor asks to preserve that relation, but the candidate observer sees dialogue only. Raw BLOCKED is not evidence that the full screenplay omitted the narration, and does not justify inventing direct dialogue.",
+    "raw_model_labels_modified": false,
+    "scope_review_is_not_full_semantic_approval": true
+  },
+  "budget": {
+    "accounted_cny": 5.12713,
+    "prior_reserved_cny": 0.327868,
+    "new_attempts": 179,
+    "settled_attempts": 179,
+    "limit_cny": 10,
+    "actual_invoice_verified": false,
+    "active_ledger": "data/real_acceptance/fresh-candidate-diagnostic-20261125/budget.sqlite",
+    "new_http_attempts": 2,
+    "new_accounted_cny": 0.018494,
+    "remaining_cny": 4.87287
+  },
+  "decision": "KEEP_ORIGINAL",
+  "applied": false,
+  "published": false,
+  "human_signoff": false,
+  "quality_improvement_established": false,
+  "next": "Bind a separate read-only source/action scope note to this diagnostic; preserve the raw blocker and distinguish dialogue-only observations from whole-scene omissions. No new paid rerun in this trial."
+}

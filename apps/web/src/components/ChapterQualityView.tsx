@@ -35,16 +35,17 @@ export default function ChapterQualityView({ state, connection }: { state: Chapt
     {!visible && !busy && <p>尚未读取评分；不代表已评分或已通过。</p>}
     {visible?.error && <p role="alert">{visible.error}</p>}
     {visible?.data && <>
-      <p role="status">{visible.data.status === 'NOT_ASSESSED' ? '未评分' : visible.data.status === 'PARTIALLY_ASSESSED'
+      <p role="status">{visible.data.status === 'NOT_APPLICABLE' ? '不适用：全部场景均无台词' : visible.data.status === 'NOT_ASSESSED' ? '未评分' : visible.data.status === 'PARTIALLY_ASSESSED'
         ? '部分场景已评分，仍需人工复核' : '已读取所有场景评分，仍需人工复核'}</p>
       <p>未评分场景：{visible.data.unassessed_scene_ids.join('、') || '无'}</p>
+      <p>无台词场景（不适用，不计为零分或满分）：{visible.data.no_dialogue_scene_ids?.join('、') || '无'}</p>
       {visible.data.reports.map(report => <article key={report.scene_id}>
         <h4>场景：{report.scene_id}</h4>
         <LiteralDialogueComparison source={state.snapshot.accepted_structure?.dialogues} sceneId={report.scene_id}
           label="保存原稿" lines={(readCandidate(state).screenplay.scenes?.find(scene => scene.source_scene_id === report.scene_id)?.blocks ?? [])
             .filter(block => block.block_type === 'DIALOGUE')
             .map(block => ({ line_id: block.line_id!, speaker_id: block.speaker_id!, text: block.text! }))} />
-        <QualityReportDetails report={report} />
+        <QualityReportDetails report={report} findings={visible.data?.review_findings?.find(row => row.scene_id === report.scene_id)?.findings} />
       </article>)}
     </>}
   </section>

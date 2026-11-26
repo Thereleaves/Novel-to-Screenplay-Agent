@@ -16,14 +16,14 @@ from typing import Literal
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, StrictInt, model_validator
 
+from apps.api.chapter_quality_view import read_quality_view
 from packages.agent.chapter_analysis import ChapterAnalysisSession
-from packages.agent.chapter_quality import read_candidate_quality
 from packages.agent.chapter_runtime import ChapterRuntime
 from packages.agent.entity_identity_review import EntityIdentityDecision
 from packages.agent.proposal_assessment import read_proposal_assessment
 from packages.agent.proposal_decision import ProposalDecision, build_decision, review_context
 from packages.agent.scene_beat_review import SceneBeatDecision
-from packages.agent.scene_metadata_review import SceneMetadataDecision
+from packages.agent.scene_metadata_review import SceneCastDecision, SceneMetadataDecision
 from packages.agent.state import AgentState
 from packages.domain import ReassignSpeakerCorrectionRule, SourceSpan
 from packages.infra.llm import LLMProvider, scene_resume_profile
@@ -86,7 +86,7 @@ class AcceptArgs(StrictBody):
 
 
 class MetadataArgs(StrictBody):
-    decision: SceneMetadataDecision
+    decision: SceneMetadataDecision | SceneCastDecision
 
 
 class EntityArgs(StrictBody):
@@ -141,6 +141,7 @@ def create_chapter_experiment_app(*, enabled: bool = False,
                                   provider: LLMProvider | None = None,
                                   access_token: str | None = None,
                                   quality_bundle: dict | None = None,
+                                  quality_review_findings: list | None = None,
                                   proposal_bundle: dict | None = None,
                                   proposal_assessment_bundle: dict | None = None,
                                   enable_proposal_decisions: bool = False,
@@ -152,6 +153,7 @@ def create_chapter_experiment_app(*, enabled: bool = False,
         raise ValueError("EXPLICIT_STORE_AND_STRONG_TOKEN_REQUIRED")
     runtime = ChapterRuntime(store)
     saved_quality = deepcopy(quality_bundle)
+    saved_quality_findings = deepcopy(quality_review_findings or [])
     saved_proposal = deepcopy(proposal_bundle)
     saved_proposal_assessment = deepcopy(proposal_assessment_bundle)
     saved_findings = deepcopy(proposal_review_findings or [])
@@ -211,7 +213,8 @@ def create_chapter_experiment_app(*, enabled: bool = False,
             session, revision = store.load(project_id=project_id, run_id=run_id,
                                            expected_source_sha256=source_sha256)
             rubric = rubric_for_reports(saved_quality["reports"] if saved_quality is not None else [])
-            return await read_candidate_quality(session, revision, saved_quality, rubric=rubric)
+            return await read_quality_view(session, revision, saved_quality, rubric=rubric,
+                                           findings=saved_quality_findings)
         except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
             raise _safe_error(exc) from None
 

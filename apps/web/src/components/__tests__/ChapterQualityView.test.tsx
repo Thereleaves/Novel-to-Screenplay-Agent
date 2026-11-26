@@ -34,6 +34,43 @@ function fixture() {
 }
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals() })
 
+it('shows empty scenes separately and preserves bound agent reservations', async () => {
+  const { state, data } = fixture()
+  const screenplay = state.generation_result!.candidate!.screenplay as { scenes: { id: string; source_scene_id: string; blocks: unknown[] }[] }
+  screenplay.scenes.push({ id: 'empty', source_scene_id: 'original:empty', blocks: [] })
+  data.no_dialogue_scene_ids = ['original:empty']
+  data.review_findings = [{ scene_id: 'original:s', input_sha256: data.reports[0].input_sha256, findings: [{
+    report_sha256: 'e'.repeat(64), reviewer: 'A', reviewer_kind: 'AGENT', target_kind: 'dimension', target: 'naturalness',
+    code: 'SCORE_BASIS_UNCLEAR', severity: 'REVIEW', report_quote: '人物依据不足', explanation: '复核异议 <script>不得改稿',
+  }] }]
+  const before = JSON.stringify(data)
+  vi.mocked(readChapterQuality).mockResolvedValue(data)
+  const { container } = render(<ChapterQualityView state={state} connection={connection} />)
+  fireEvent.click(screen.getByText('读取已保存评分'))
+  await screen.findByText('已读取所有场景评分，仍需人工复核')
+  expect(screen.getByText(/不适用，不计为零分或满分/)).toHaveTextContent('original:empty')
+  expect(screen.getByText(/Agent 工程复核（非真人签收）/)).toBeInTheDocument()
+  expect(screen.getByText('复核异议 <script>不得改稿')).toBeInTheDocument()
+  expect(container.querySelector('script')).toBeNull()
+  expect(JSON.stringify(data)).toBe(before)
+})
+
+it.each(['wrong_input', 'wrong_scene', 'false_quote', 'wrong_target', 'duplicate', 'empty_disguised_as_scored'])('rejects invalid review or N/A binding: %s', change => {
+  const { state, data } = fixture()
+  data.review_findings = [{ scene_id: 'original:s', input_sha256: data.reports[0].input_sha256, findings: [{
+    report_sha256: 'e'.repeat(64), reviewer: 'A', reviewer_kind: 'AGENT', target_kind: 'dimension', target: 'naturalness',
+    code: 'SCORE_BASIS_UNCLEAR', severity: 'REVIEW', report_quote: '人物依据不足', explanation: '需要核对',
+  }] }]
+  const row = data.review_findings[0]
+  if (change === 'wrong_input') row.input_sha256 = 'f'.repeat(64)
+  if (change === 'wrong_scene') row.scene_id = 'foreign'
+  if (change === 'false_quote') row.findings[0].report_quote = '不存在'
+  if (change === 'wrong_target') row.findings[0].target = 'foreign'
+  if (change === 'duplicate') row.findings.push(row.findings[0])
+  if (change === 'empty_disguised_as_scored') data.no_dialogue_scene_ids = ['original:s']
+  expect(() => validateChapterQuality(data, state, connection)).toThrow('未展示该报告')
+})
+
 it('only reads on click; constraints precede opinions, text is escaped, no apply action', async () => {
   const { state, data } = fixture()
   state.snapshot.accepted_structure.dialogues = [{ id: 'l', scene_id: 'original:s', speaker_id: 'c', text: '先等等 <script>。',
@@ -152,7 +189,15 @@ it('uses authenticated read-only transport without retries or persistent credent
 it('preserves partial coverage and never equates reports with all scenes', () => {
   const { state, data } = fixture()
   const screenplay = state.generation_result!.candidate!.screenplay as { scenes: { id: string; source_scene_id: string; blocks: unknown[] }[] }
-  screenplay.scenes.push({ id: 's2', source_scene_id: 'original:s2', blocks: [] })
+  screenplay.scenes.push({ id: 's2', source_scene_id: 'original:s2', blocks: [
+    { id: 'b2', scene_id: 's2', block_type: 'DIALOGUE', text: '另一句', line_id: 'l2', speaker_id: 'c', source_span_ids: ['span'] },
+  ] })
+  const books = state.generation_result!.candidate!.rolebooks as { scenes: { core: {
+    character_id: string; scene_id: string; lines: { line_id: string; text: string }[]
+  } }[] }[]
+  books[0].scenes.push({ core: {
+    character_id: 'c', scene_id: 's2', lines: [{ line_id: 'l2', text: '另一句' }],
+  } })
   data.status = 'PARTIALLY_ASSESSED'; data.unassessed_scene_ids = ['original:s2']
   expect(validateChapterQuality(data, state, connection).status).toBe('PARTIALLY_ASSESSED')
   data.unassessed_scene_ids.push('original:s2')

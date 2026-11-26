@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from packages.agent.screenplay_content import validate_generated_text
 from packages.domain import Scene, SourceSpan, StoryStructure, TimeOfDay
@@ -37,7 +37,31 @@ class SceneMetadataDecision(BaseModel):
         return self
 
 
-def apply_metadata_decision(story: StoryStructure, decision: SceneMetadataDecision, *,
+class SceneCastDecision(BaseModel):
+    """Explicit interpretation, not proof of physical presence or absence."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    scene_id: str = Field(min_length=1, max_length=200)
+    field: Literal["cast_ids"]
+    expected_cast_ids: list[str] = Field(max_length=200)
+    value: list[str] = Field(max_length=200)
+    citations: list[MetadataCitation] = Field(min_length=1, max_length=8)
+    reason: str = Field(min_length=1, max_length=1000, pattern=r"\S")
+    reviewer: Literal["AGENT", "HUMAN"]
+
+    @model_validator(mode="after")
+    def validate_lists(self):
+        for values in (self.expected_cast_ids, self.value):
+            if len(set(values)) != len(values) or any(not v.strip() or len(v) > 200 for v in values):
+                raise ValueError("INVALID_CAST_IDS")
+        validate_generated_text(self.reason, cited_texts=[], transformation="ADDITION")
+        return self
+
+
+def parse_metadata_decision(value):
+    return TypeAdapter(SceneMetadataDecision | SceneCastDecision).validate_python(value)
+
+
+def apply_metadata_decision(story: StoryStructure, decision: SceneMetadataDecision | SceneCastDecision, *,
                             current_spans: list[SourceSpan], previous: Scene | None,
                             all_spans: list[SourceSpan]) -> tuple[StoryStructure, object]:
     """Validate coordinates/excerpts, not whether a human's interpretation is true.
@@ -46,7 +70,7 @@ def apply_metadata_decision(story: StoryStructure, decision: SceneMetadataDecisi
     accepted scene, in the same original chapter, at the next paragraph boundary.
     It stays in the review receipt, never in current scene/line evidence lists.
     """
-    decision = SceneMetadataDecision.model_validate(decision.model_dump(mode="json"))
+    decision = parse_metadata_decision(decision.model_dump(mode="json"))
     scene = next((s for s in story.scenes if s.id == decision.scene_id), None)
     if scene is None:
         raise ValueError("UNKNOWN_METADATA_SCENE")
@@ -54,6 +78,25 @@ def apply_metadata_decision(story: StoryStructure, decision: SceneMetadataDecisi
     allowed = set(scene.source_span_ids)
     if not allowed <= {s.id for s in current_spans}:
         raise ValueError("METADATA_SOURCE_MISMATCH")
+    if isinstance(decision, SceneCastDecision):
+        if scene.cast_ids != decision.expected_cast_ids:
+            raise ValueError("STALE_SCENE_CAST")
+        if scene.cast_ids == decision.value:
+            raise ValueError("CAST_REVIEW_NO_CHANGE")
+        if not set(decision.value) <= {c.id for c in story.characters}:
+            raise ValueError("UNKNOWN_CAST_CHARACTER")
+        speakers = {d.speaker_id for d in story.dialogues
+                    if d.scene_id == scene.id and d.speaker_id is not None}
+        if not speakers <= set(decision.value):
+            raise ValueError("CAST_REVIEW_REMOVES_SPEAKER")
+        if len({c.span_id for c in decision.citations}) != len(decision.citations):
+            raise ValueError("DUPLICATE_METADATA_CITATION")
+        for citation in decision.citations:
+            if citation.span_id not in allowed or citation.quote not in source[citation.span_id].normalized_text:
+                raise ValueError("INVALID_METADATA_CITATION")
+        result = story.model_copy(deep=True)
+        next(s for s in result.scenes if s.id == scene.id).cast_ids = list(decision.value)
+        return StoryStructure.model_validate(result.model_dump()), list(scene.cast_ids)
     if decision.continuation_scene_id is not None:
         if (previous is None or decision.continuation_scene_id != previous.id
                 or not story.scenes or scene.id != story.scenes[0].id):

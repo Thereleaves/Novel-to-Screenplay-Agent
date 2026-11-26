@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-26",
+  "status": "USER_ACCEPTED_SAMPLE_CONTENT_AND_PRESENTATION",
+  "user_statement": "可以，当前版本我验收后感觉很完美了",
+  "scope": "当前《孔乙己》表演稿及两份角色表演稿，不代表所有输入自动验收通过",
+  "human_signoff": true,
+  "windows_word_environment_verified": false,
+  "environment_note": "用户未明确提供此次验收的操作系统及 Word 版本",
+  "model_calls": 0,
+  "precommit_checks": {
+    "python_full_suite": "python -m pytest -q: exit 0, with skips and one dependency deprecation warning",
+    "ruff": "ruff check .: passed",
+    "git_diff_check": "passed",
+    "web_previous_turn": "550 passed, 1 skipped; build and ESLint passed"
+  },
+  "files": [
+    {"name": "孔乙己-表演稿.docx", "sha256": "e3580349f0d18937785be2ff34d36967628675def2c41f02108e57c87eb98f34"},
+    {"name": "孔乙己-角色表演稿.docx", "sha256": "df96bd630becab10cee511159cd55525f0029bc557893ab56b5804d3762bf734"},
+    {"name": "小伙计-角色表演稿.docx", "sha256": "5ecd9d3588a878ff70836763ad98368ff97ddf42fc221354e92612b8acfcf0e2"}
+  ],
+  "limitations": [
+    "保留原阅读稿、候选与生成时回执，不覆盖历史证据",
+    "表演模式目前为共享导出函数及离线样例，无网页切换按钮",
+    "旧冻结实验 OTHER_FROZEN_TRIAL_FIELDS_CHANGED 不属于本次修复"
+  ]
+}
