@@ -1,0 +1,40 @@
+{
+  "status": "SAVED_READING_CANDIDATE_NOT_FINAL_SCREENPLAY_APPROVAL",
+  "implementation": {
+    "review_action": "review_scene_metadata / field=cast_ids",
+    "guards": ["场景与当前原文绑定", "旧名单精确匹配", "拒绝未知或重复人物", "拒绝删除已有对白人物", "非空理由与引用", "AGENT/HUMAN声明", "指纹与版本冲突", "保存后按回执重放验证"],
+    "preserved": ["原始模型结构", "角色实体", "原始对白", "失败试验", "累计账本"],
+    "ui": "前端类型/响应验证/只读复核历史显示已支持；没有新增图形化cast编辑表单。",
+    "export": "ACTION块仅在line_id对应INNER_VOICE时加内心话阅读标记，不指定心理活动所属人物，不改候选原文，不代表画外音方案已定。"
+  },
+  "evidence_directory": "data/real_acceptance/literary-kong-yiji-cast-review-20261126",
+  "migration": "只读加载上一轮revision=2分析，验证父数据库SHA后保存到独立后继revision=1；无重新分析调用。",
+  "decisions": [
+    "掌柜保留为角色实体和背景叙述，不进入本次现场cast。不是断言其绝对不在酒店。",
+    "地点采用原文明示的柜台旁，不补入熟悉作品的具体酒店名。"
+  ],
+  "result": {"revision": 5, "outcome": "READY_CANDIDATE", "scenes": 1, "rolebooks": 2,
+    "spoken_quotes_exact": 5, "inner_voice_items": 2, "ordered_source_anchors": 8,
+    "validation_warnings_retained": ["SOURCE_ORDER_PARTIAL", "SOURCE_ORDER_SCOPE_LIMITED"]},
+  "limitations": [
+    "原始候选首段仍为小说背景叙述，未完成最终可表演化编排。",
+    "内心话显示标记不等于已经决定画外音/旁白/动作化形式。",
+    "语义与文学质量未获人工签收，没有额外评分或为提分改写原文。",
+    "Windows Word实际分页仍待用户验收；OOXML检查不等同实机视觉检查。",
+    "旧冻结重验OTHER_FROZEN_TRIAL_FIELDS_CHANGED仍未解决；新结果不冒充旧证据全量重验通过。"
+  ],
+  "budget": {"new_http_attempts": 2, "inherited_attempts": 189, "total_attempts": 191,
+    "settled_attempts": 191, "incremental_accounted_cny": 0.050920, "cumulative_accounted_cny": 5.348624,
+    "limit_cny": 10, "literary_trial_attempts_remaining": 0, "actual_invoice_verified": false,
+    "ledger": "data/real_acceptance/literary-kong-yiji-cast-review-20261126/budget.sqlite"},
+  "sha256": {"budget.sqlite": "0d909f9a03d995f946933bd0fa4dc829cb471b242a26321a5dc801d3b838b338",
+    "chapters.sqlite": "941d4d6962c9edffda1d5e81699128fb2e5c163598146112c395cd33dd4cac65"},
+  "verification": {"python_targeted_passed": 81, "web_targeted_passed": 58,
+    "docx_files": 3, "docx_inner_voice_labels": 2, "ruff": "PASS", "eslint": "PASS",
+    "python_full": "PASS_WITH_EXPECTED_SKIPS", "final_web_build": "PASS",
+    "post_export_python_targeted_passed": 25,
+    "build_note": "新增测试对象起初缺transformation_type导致TypeScript构建失败，补齐QUOTE后重建通过；保留既有大包和buffer提示。"},
+  "materials": "data/real_acceptance/literary-kong-yiji-cast-review-20261126/word-reading",
+  "published": false,
+  "human_signoff": false
+}

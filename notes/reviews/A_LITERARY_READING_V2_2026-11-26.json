@@ -1,0 +1,19 @@
+{
+  "status": "READING_PRESENTATION_FIXED",
+  "scope": "共享候选阅读导出；本次文学样例使用来源绑定的显式阅读复核，不修改模型生成规则或canonical候选。",
+  "features": [
+    "背景/本场动作按显式记录拆分，拼接必须逐字还原原块，不可丢字、重排或改变台词。",
+    "INNER_VOICE归属须绑定已有角色、line_id、原句、当前span引用和候选版本；没有记录不自动猜测。",
+    "角色本补充同场紧邻前一条对手对白；不跨场、不越过本人上一句、不混入本人台词。",
+    "JSON阅读导出保留复核记录，Word附录保留引用和AGENT/HUMAN声明。"
+  ],
+  "materials": "data/real_acceptance/literary-kong-yiji-cast-review-20261126/word-reading-v2",
+  "verification": {"targeted_web_passed": 55, "build": "PASS", "eslint": "PASS", "ruff": "PASS",
+    "actual_word_labels_and_opponent_cues": "PASS", "full_web": "537 passed / 1 skipped (70.89s)",
+    "canonical_and_checkpoint_and_budget_unchanged": true, "old_word_hashes_unchanged": true},
+  "model_calls": 0,
+  "cumulative_accounted_cny": 5.348624,
+  "human_signoff": false,
+  "windows_visual_acceptance": false,
+  "limitations": ["心理活动的画外音/动作化形式未决定", "动作段保留原著叙述体，非最终拍摄稿", "来源引用验证不代替语义判断"]
+}

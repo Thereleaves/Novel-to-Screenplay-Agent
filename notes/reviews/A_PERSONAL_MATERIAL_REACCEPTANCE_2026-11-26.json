@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-26",
+  "status": "CONTENT_AND_EXPORT_STRUCTURE_PASS_WINDOWS_VISUAL_PENDING",
+  "scope": "Second automated/source-based review of delivered reading materials, not independent human signoff",
+  "package": "data/real_acceptance/a-personal-acceptance-polished-20261125.zip",
+  "package_sha256": "839f7d34606ef6520861d62286299b77973c06228f920f2dd5509d37d677efa5",
+  "checks": {
+    "package": "Exactly 7 expected files; bytes equal original source, saved candidate, review HTML and polished Word exports",
+    "source_dialogues": "15 exact quotes match speaker, wording and order; repeated 先别封。 occurs 3 times with correct ownership",
+    "rolebooks": "6/4/5 lines; exact ordered equality with candidate; every cue retained",
+    "docx": "All XML parts parse; ZIP integrity passes; appendix pageBreakBefore present; Chinese summary precedes technical details; every original issue and affected identifier retained",
+    "new_browser_downloads": "All 4 new Word documents have identical document.xml and styles.xml to delivered copies",
+    "unit_tests": "44 passed in 2.89s",
+    "production_build": "PASS; existing buffer externalization and bundle-size warnings",
+    "diff_check": "PASS"
+  },
+  "browser_receipt": "data/real_acceptance/quality-workbench-browser-1795659268656/receipt.json",
+  "model_calls": 0,
+  "candidate_or_original_exports_modified": false,
+  "limitations": [
+    "Word and LibreOffice unavailable in this environment: no actual page rendering or Windows visual acceptance claimed.",
+    "No full Python/frontend suite rerun this round; targeted export tests and production build rerun.",
+    "Historical full-generation replay remains blocked by OTHER_FROZEN_TRIAL_FIELDS_CHANGED, as previously recorded; this acceptance does not clear that separate blocker.",
+    "Model scoring remains advisory; no new semantic certification or publication."
+  ]
+}

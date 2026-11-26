@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from packages.agent.indirect_relay import unquoted_prior_relay
 from packages.agent.speaker_evidence import explicit_speaker_ids
 from packages.agent.structure_normalization import (
     RawConfidence,
@@ -191,6 +192,7 @@ def normalize_dialogue_set(
 
     cast_ids, span_indexes = _validate_scene_context(scene, characters, source_spans)
     scene_span_ids = set(scene.source_span_ids)
+    spans_by_id = {span.id: span.normalized_text for span in source_spans}
     indexed_lines: list[tuple[int, RawDialogueLine]] = []
     for raw_index, line in enumerate(candidate.lines):
         _validate_raw_line(
@@ -200,6 +202,10 @@ def normalize_dialogue_set(
             cast_ids=cast_ids,
             span_indexes=span_indexes,
         )
+        if unquoted_prior_relay(line.text, [spans_by_id[sid] for sid in line.span_ids]):
+            # Speaker reassignment cannot turn indirect narration into a direct
+            # utterance. Stop the stage instead of silently dropping/relabeling it.
+            raise ValueError("INDIRECT_RELAY_NOT_DIRECT_SPEECH")
         indexed_lines.append((raw_index, line))
     indexed_lines.sort(
         key=lambda item: (
@@ -210,7 +216,6 @@ def normalize_dialogue_set(
 
     dialogue_lines: list[DialogueLine] = []
     review_payloads: list[DialogueReviewPayload] = []
-    spans_by_id = {span.id: span.normalized_text for span in source_spans}
     for ordinal, (_raw_index, raw_line) in enumerate(indexed_lines, start=1):
         line_id = make_dialogue_line_id(scene.id, ordinal)
         conflict = raw_line.speaker_type == "CHARACTER" and bool(

@@ -1,0 +1,275 @@
+{
+  "date": "2026-11-25",
+  "status": "PASS_FRESH_BROWSER_WORKFLOW_WITH_EXPLICIT_SOURCE_REVIEW",
+  "base_commit": "2e662f66a8261c5cf4a0d711afb2a87fdf4ee46c",
+  "merged_pr": 58,
+  "branch": "codex/a-fresh-workflow-20261125",
+  "evidence_directory": "data/real_acceptance/fresh-workflow-20261125-relay-fix",
+  "scope": "One authored 2129-character, three-chapter story, normal browser TXT import through fresh real analysis, explicit reviews, generation, process restarts and actual downloads. No previous analysis reused; no literary-quality generalization.",
+  "failure_and_fix": {
+    "predecessor": "notes/reviews/A_FRESH_WORKFLOW_RELAY_FAILURE_2026-11-25.json",
+    "failure": "Narrated earlier instructions were incorrectly extracted as a new direct utterance by an absent character.",
+    "fix": "dialogue_attribute@v0.1.3 distinguishes unquoted prior relay; a narrow source-based normalizer rejects captured misclassification regardless of confidence or relabelling. Quotes, thoughts and ambiguous forms abstain.",
+    "old_failure_preserved": true,
+    "production_autodrop_or_speaker_reassignment": false
+  },
+  "post_trial_change": {
+    "file": "packages/agent/indirect_relay.py",
+    "recorded_sha256": "edb4f5de4c56c18819a2ccac78f5a9318d7188ec732519e4aba91224a8762b09",
+    "current_sha256": "6670b6e28c197e5b394d06509d18f17567404689b49b1fc760b5525a5e214cdb",
+    "reason": "Narrowed past-relay markers to an earlier arrangement/instruction; a bare time setting such as 上午甲转告丙 no longer incorrectly rejects unquoted speech.",
+    "validation": "Offline counterexamples and captured real failure replay; saved successful candidate revalidated with current guard. No new live generation claimed for this subsequent change.",
+    "paid_calls": 0,
+    "frozen_plan_or_responses_edited": false,
+    "paid_server_resume": "Still rejects changed implementation. Only this read-only verifier recognizes the exact recorded/current guard hashes; other plan or implementation changes fail closed."
+  },
+  "workflow": {
+    "chapters": 3,
+    "scenes": 4,
+    "dialogues": 15,
+    "rolebooks": 3,
+    "restart_receipts": [
+      {
+        "before_epoch": "ee9dad5229024d4a8023b272ddf7513e",
+        "after_epoch": "3a36050f58cd4766a49a53ccc363600e",
+        "revision": 8,
+        "budget": {
+          "accounted_cny": 5.108636,
+          "prior_reserved_cny": 0.327868,
+          "new_attempts": 177,
+          "settled_attempts": 177,
+          "limit_cny": 10,
+          "actual_invoice_verified": false
+        },
+        "saved_state_identical": true,
+        "new_model_calls": 0
+      },
+      {
+        "before_epoch": "1538e26b27a64d1b8880cd9a3fbbe0b1",
+        "after_epoch": "ee9dad5229024d4a8023b272ddf7513e",
+        "revision": 3,
+        "budget": {
+          "accounted_cny": 4.956622,
+          "prior_reserved_cny": 0.327868,
+          "new_attempts": 169,
+          "settled_attempts": 169,
+          "limit_cny": 10,
+          "actual_invoice_verified": false
+        },
+        "saved_state_identical": true,
+        "new_model_calls": 0
+      }
+    ],
+    "browser_page_errors": [],
+    "downloads": {
+      "files": [
+        {
+          "file": "candidate.json",
+          "sha256": "7918898a424f2eb85b8c76a34fa76e21b899dada91704ac11eba327bdb1c24db"
+        },
+        {
+          "file": "screenplay.docx",
+          "sha256": "b6ef5de35fc6262305125118dc6c49359b3496eb8696ef60f3870646484f3b4d"
+        },
+        {
+          "file": "rolebook-1.docx",
+          "sha256": "39e1e3ea0347ea4a14e9bd05095898a296d5f4b77aadf3ef1a7f536df972e6d0"
+        },
+        {
+          "file": "rolebook-2.docx",
+          "sha256": "9d2c1e9cd4f55d144e68cc2af0fb903d1a8c699b466b29f5d8e75a6e36aed4d0"
+        },
+        {
+          "file": "rolebook-3.docx",
+          "sha256": "a4bfecf68e9d371ebb0c0db53cba67d61f78f1e0c0e41f0214a3220bc9c2e3ac"
+        }
+      ],
+      "revision": 8,
+      "scenes": 4,
+      "rolebooks": 3,
+      "published": false,
+      "windows_word_layout_verified": false
+    },
+    "actual_analysis_http_calls": 7,
+    "actual_generation_http_calls": 4,
+    "json_equals_saved_candidate": true,
+    "docx_xml_all_corresponding_text_checked_by_browser_driver": true
+  },
+  "content": {
+    "raw_automated_verdict": "REVIEW_REQUIRED",
+    "paragraph_counts": {
+      "EXACT": 32,
+      "NON_EXACT_REVIEW_REQUIRED": 7
+    },
+    "canonical_attribution_decisions": [
+      {
+        "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:3",
+        "omitted": "沈禾说：",
+        "decision": "PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY"
+      },
+      {
+        "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:7",
+        "omitted": "沈禾说：",
+        "decision": "PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY"
+      },
+      {
+        "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:10",
+        "omitted": "梁松说：",
+        "decision": "PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY"
+      },
+      {
+        "source_span_id": "src:chapter_experiment_txt_5ee86f53:1:22",
+        "omitted": "江岚说：",
+        "decision": "PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY"
+      },
+      {
+        "source_span_id": "src:chapter_experiment_txt_5ee86f53:2:34",
+        "omitted": "沈禾说：",
+        "decision": "PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY"
+      },
+      {
+        "source_span_id": "src:chapter_experiment_txt_5ee86f53:2:38",
+        "omitted": "沈禾说：",
+        "decision": "PURE_CANONICAL_SPEAKER_ATTRIBUTION_ONLY"
+      }
+    ],
+    "explicit_alias_review": {
+      "source_span_id": "src:chapter_experiment_txt_5ee86f53:1:18",
+      "source_text": "老梁说：“先别封。”",
+      "identity_source_span_id": "src:chapter_experiment_txt_5ee86f53:0:9",
+      "identity_source_text": "梁松随后推门进来，把湿伞放在门外的伞架上。江岚平时叫他老梁，沈禾也清楚老梁就是梁松。三个人都留在长桌旁，纸箱的位置没有改变。",
+      "speaker_id": "char:fresh-archive:0003",
+      "line_id": "line:scene:fresh-archive:0003:0001",
+      "block_id": "block:screenplay-scene:fresh-archive:0003:0004",
+      "omitted": "老梁说：",
+      "decision": "NONBLOCKING_PURE_REGISTERED_ALIAS_ATTRIBUTION",
+      "basis": "The exact utterance, source event and registered speaker remain. Only a pure speaker cue is omitted; no recipient, action, condition or negation is removed.",
+      "limits": "One-off A/Codex source-bound engineering review; not a general automatic exception, human signoff or full semantic certification."
+    },
+    "dialogue_events_exact": true,
+    "literal_event_anchors": 10,
+    "literal_order_edges": 9,
+    "source_order_nondecreasing": true,
+    "raw_candidate_exports_and_audit_unchanged": true,
+    "validation_warnings_preserved": [
+      "SOURCE_ORDER_PARTIAL",
+      "SOURCE_ORDER_SCOPE_LIMITED"
+    ]
+  },
+  "budget": {
+    "accounted_cny": 5.108636,
+    "prior_reserved_cny": 0.327868,
+    "new_attempts": 177,
+    "settled_attempts": 177,
+    "limit_cny": 10,
+    "actual_invoice_verified": false,
+    "active_ledger": "data/real_acceptance/fresh-workflow-20261125-relay-fix/currency.sqlite",
+    "remaining_cny": 4.891364,
+    "paid_calls_this_trial": 11,
+    "paid_calls_including_failed_predecessor": 13,
+    "new_accounted_cny_this_trial": 0.181204,
+    "new_accounted_cny_including_failed_predecessor": 0.207328
+  },
+  "same_candidate_diagnostic_inputs": {
+    "status": "SAME_SOURCE_INPUTS_VERIFIED_NOT_ASSESSED",
+    "binding": {
+      "project_id": "fresh-archive",
+      "run_id": "run:fresh-archive:20261117",
+      "source_sha256": "89eb2e2e5c3e94df41aeec100fad189f043af23146b05cb8169cafbdd9eebc19",
+      "revision": 8,
+      "candidate_sha256": "8f8004fcf9f31fdb376a6396fe8fd581adc0b91dd5480dfba6719088f9bc5362",
+      "structure_sha256": "0a22ae32fe88772f1a0adc3a5bc52e06fc282652f06ef4df4016765681bf6543",
+      "source_spans_sha256": "be6ff2753c699daef85182f45c12881baeea84080712c399d1fcb48a2594447e"
+    },
+    "manifest_sha256": "cdc356b59c85a4981cd0a162c186c950785a538f4626a6714b0264ef8a6fc669",
+    "scene_count": 4,
+    "model_calls": 0,
+    "prepared_scene_count": 3,
+    "no_dialogue_scene_count": 1,
+    "published": false,
+    "applied": false,
+    "automatic_publication_allowed": false,
+    "path": "data/real_acceptance/fresh-workflow-obligations-20261125/inputs.json",
+    "sha256": "60fcc057ece8da24f2ba94521b4f0ad9f64d7a020999c79c33be754605815bdd"
+  },
+  "published": false,
+  "human_signoff": false,
+  "semantic_approval": false,
+  "windows_word_layout_verified": false,
+  "verification_implementation_sha256": {
+    "scripts/check_fresh_workflow_content.py": "3884d9257f14fbbd97b66dd4b2bfcb0ca923fc0d5577a7f50b7da85f1201720d",
+    "scripts/verify_fresh_workflow_result.py": "5a3e0fe0283d1a1a5aa57d0010686eb279cfb3d6a321ed8e7e56302df55b7ac0"
+  },
+  "frozen_sha256": {
+    "browser-click-09d9c2b2-e13d-4e50-8d7e-5ee044b3d2e7.json": "c508667b29f773ecbd7626f698f0c54a73ecd4286da873f7ea46cb0c33fc5c92",
+    "browser-click-36f01f8d-318a-4e91-8221-4f2d2c6f18f6.json": "04778fdad02af457d1248f240d264795dcba9d156d49e318ef36e2b47f8f6c1c",
+    "browser-click-3f1e79c8-ffa1-4094-88ee-907d6766dd07.json": "a172b503cf18a24089f52f4f0ef8fb608fafd0dfd4c275e1e4c0f35b4adc93d1",
+    "browser-click-69530870-4aac-4ab8-b0e5-ab4e176ac8b9.json": "bc70b04941d270332932d3e0b53ef63291dd16b5ef7ac937e4d71a9d048d2558",
+    "browser-click-94d4120c-1ac5-4167-8400-26e961cc54e3.json": "5cb5e221f590f279ecba591d560f95854f60c106f83f533e690fdc1b999e8cd3",
+    "browser-click-b0c50e5f-e47f-412a-9b11-d959dceff723.json": "cd338750858e45c086e7d583684df70425ddfb4fdcdcb7cde94df5cd0be1ce77",
+    "browser-click-b4e29c09-99e8-42e8-9a3a-93177b0e0752.json": "28f7347505401a8a468efd08e8241c3dc1f6565a2b6bef835382c97e80364f93",
+    "browser-command-4dfaf47a-552c-4804-bf85-130b845e1fa5.json": "b91572505c56fd57956436d43db37b2608e8d528b8fa0e69b6dd74835453aa2a",
+    "browser-command-4f3a1d87-6e26-44ab-8bdc-5db1b13e5538.json": "92024522dc0ea7040afbcd68fa8af4cf28f4d9ceb3fe5fa5a667fda5ac11a234",
+    "browser-command-880524be-3d52-47fc-863e-7fc7241132a5.json": "3d8f56d549b6a3491664c2c358c86f0697ff966644050fbc15a092c988868a87",
+    "browser-command-93c497bf-a8cf-4bfa-b31c-b6dc99efec3a.json": "a0ee7ae85b0de8dfe91c37ab12ef1ab2fc9d989b5f6167fa926998c21fa68fa0",
+    "browser-command-cf6e75b3-82fd-4ffd-b9da-2bd37964485e.json": "9d5a6ece232c2ed009ed11353d31f2facc4570f4aad35a98432e37b15ee159d5",
+    "browser-command-d49d25e5-dffc-4187-ae9b-9fbd7496c40a.json": "7f4fd8f03dc76d4090c85c2b6e3cbda53544b52c86a06c3f321403a3c776f500",
+    "browser-command-f2cc0f75-2db3-4ec6-ab19-bfbc8ba3f3c5.json": "dee408cf485c4b1887b40c38b87641dbba8b36c8b4e820371cacdfdfdbe887d4",
+    "browser-connect-fdff9e9b-fb4b-41b3-96d2-3bc72c8e927d.json": "be1d1189ae9c9719922faddc80d06ee9c77716ba008b1ac96bd7473354d1ca12",
+    "browser-export-b1bfb05b-6522-4daf-8153-b2c9336cd637.json": "be1d1189ae9c9719922faddc80d06ee9c77716ba008b1ac96bd7473354d1ca12",
+    "browser-import-21b79bd1-891d-4321-8d04-4fe85c351a6f.json": "6dcfb10c942ba05693ae5b10c6c8def6bd13109448fe47de74419d29b8294589",
+    "browser-restart-3cd4c079-0b2c-48f4-9f92-afd762c1ed6d.json": "18d694f1301ffc64ca456cd08d0f901a1472794ee737b36ecb498cc7ce8341bf",
+    "browser-restart-dc203a44-deaa-421b-ade2-b46cc6aec63d.json": "0867c108b22587b4fcc157e4c76b8dd1970c7fee768d55e5b926226d322a5437",
+    "chapters.sqlite": "e933155138f008b3a7417b1e2795d4f95511258b315e68395cfc618311749793",
+    "content-audit-revision-2.json": "ee3744d1da0093dedbe1b7d2b4872aab791e82c28696e628aef9b754be538c2d",
+    "content-audit-revision-4.json": "65694949792e04da215f1886dd25f3ffa9a3734a22a62d98149fbdf6a74be6d7",
+    "content-audit-revision-6.json": "844e9c1f867553e6874c43e3048c9caa80bf50b0cb4f152764d6a5e76e18f83d",
+    "content-audit-revision-7.json": "e7d1ba12a8020aec5602108fd08983e738a2135894afb808b146f85c969c2bcf",
+    "content-audit-revision-8.json": "0881ce832949e9b6c68bb7279bff9ed3cad5bd422e4f805cfdbed9561b7477bf",
+    "currency.sqlite": "5c1d06a65940ad7fb577f9899c33435ad3c1cd2a5e5fefc30b8f4e004deb5d91",
+    "export-receipt.json": "ace33639c6a6680411f92c81656d1eb83e0c1d3442250042efa545da0f7e1851",
+    "exports/candidate.json": "7918898a424f2eb85b8c76a34fa76e21b899dada91704ac11eba327bdb1c24db",
+    "exports/rolebook-1.docx": "39e1e3ea0347ea4a14e9bd05095898a296d5f4b77aadf3ef1a7f536df972e6d0",
+    "exports/rolebook-2.docx": "9d2c1e9cd4f55d144e68cc2af0fb903d1a8c699b466b29f5d8e75a6e36aed4d0",
+    "exports/rolebook-3.docx": "a4bfecf68e9d371ebb0c0db53cba67d61f78f1e0c0e41f0214a3220bc9c2e3ac",
+    "exports/screenplay.docx": "b6ef5de35fc6262305125118dc6c49359b3496eb8696ef60f3870646484f3b4d",
+    "plan.json": "9652c8ce7a6160bfd7fcc75cc5888968ec66e7bf05aa4660bef1b5ad12fdfc29",
+    "request-1d010f0b10674f1b9136b8ebdbb2695c.json": "c8e051533b212af1a6f9ede31ed30501f8cdbc9c4976c6d559d816463edcda7d",
+    "request-1d99d08bd54848eb9385588be1f656c1.json": "69ac51aba43e1190ed2966b724a0c965e4717515177def9f7968a0db790e1e7a",
+    "request-877490d5e75a45fa8a6a70bc5c522875.json": "af68e9e94494648d8f4cb37a10ce6b9a4ac1984ac632fccffcae3bb0e2281e24",
+    "request-aa7fd9ae358c43888b31b7adf85c3183.json": "d5576da750581b52915cc41227574833ff7edd488bebd708588dcd909a652d31",
+    "request-c3bc95d0218d4393be81cc5c702dbd86.json": "42a1194a947851fd4506436a1e42f7f71e4258e043f1940d372ff527f3e7d799",
+    "request-cef64cbd60df463a85e95d4d8c35ca82.json": "ac3483f952620b7deb16f7be9132f66527d33d9d59e47b72e1fa02b03bcad63b",
+    "request-d9dd1c48947740ee87622f27a43eb270.json": "b55cf3f4f0febac1b4e52a06a0a93ac6774945e2b7273b0b7617b2ee87c864f4",
+    "request-f10d792fa4d44fe98974eceda65b44fa.json": "f0ef83b4a2893ad6455c97a840cf7d75ae3d7adeb75853e682aed1b05893e516",
+    "response-1d010f0b10674f1b9136b8ebdbb2695c.json": "f79b24560872a34fc1e55b4069ee9163c1f460db1dcedd3f60a5df4db3b1cf49",
+    "response-1d99d08bd54848eb9385588be1f656c1.json": "6ef85e47160508debd5b78eeca9afb988840e6ae06c9003c1d263c15d3e1ac6f",
+    "response-877490d5e75a45fa8a6a70bc5c522875.json": "0ee3701d26c6e1228376ad4632f92b219e96209778d4ec23d98ba937ccf0d959",
+    "response-aa7fd9ae358c43888b31b7adf85c3183.json": "cdf034444ee55888f623b297388f31291ce4fde6c490145d081f1d3ea880bc2d",
+    "response-c3bc95d0218d4393be81cc5c702dbd86.json": "60786585cb856d279dd8c7546ff196a24f3f927a90639bac9c86b37c049a09ce",
+    "response-cef64cbd60df463a85e95d4d8c35ca82.json": "798135a24f62f61352cda3196f85eb40dca940b071a2355976ffa4a14abcecd9",
+    "response-d9dd1c48947740ee87622f27a43eb270.json": "8cc8b05a59d5e04821bd434428ad30bd011d16f00880efe3945773ab3794b5d3",
+    "response-f10d792fa4d44fe98974eceda65b44fa.json": "3eac8033911592f8aef7064da877b2381ed01453ca70db86ae02e26e2fc5d520",
+    "restart-09548a52-6181-44ff-b4fa-3907f0b60c62.json": "c62591b650e9f99b3fdb2d93e0e93c43ecf82c66fe9d59241bb6ddbaf964e0cb",
+    "restart-9fa275e5-9441-4d33-9ff4-2c16d0c16c22.json": "236a28d2e2192319256d7b25d5e1181877f3d123607a3230216a7cf2e7068a4b",
+    "shutdown-1538e26b27a64d1b8880cd9a3fbbe0b1.json": "9b0a34c378634e1ca149f0876c81862b9a8204f22f510c2be73fb4c82e737c3f",
+    "shutdown-52cc907fe59241e88bda2a071caec185.json": "e10a5da06b4eab773517a12c051a127c0ac0d684a615f24c889f3fc5fa7aebde",
+    "shutdown-ee9dad5229024d4a8023b272ddf7513e.json": "1c85c81794be131a6d07a01daf5e8544c6180009688915a0825630c6de21703b",
+    "startup-1538e26b27a64d1b8880cd9a3fbbe0b1.json": "de9a5acbbe3db42ec0fa41fc8be1bff7458270e75636adaa051f9b9e04c3f3bc",
+    "startup-3a36050f58cd4766a49a53ccc363600e.json": "958644d6ca19963a797e4a7fc3e6ea07136c4a15d737f61cef463aa920ac2921",
+    "startup-52cc907fe59241e88bda2a071caec185.json": "f52c4b55646f081706566bfa3dd5ad35a40486c45e2e7826f1b81c2920ddbf77",
+    "startup-ee9dad5229024d4a8023b272ddf7513e.json": "fa8dff4411d4195ad1839d638ed09ccc87ac7d7007239a15d5cfb1931ddebcb0",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-001.json": "b6ffd18c6f0d90039224c45cd85176b061e211c04fb32c038fdd99f58f14a60c",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-002.json": "5d7d9cdb556b3e47361f3bb1549e38b28fc5a6067bec985c0e7f5944d2c87087",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-003.json": "17c291c743ccac11e3c212ff90b429e12fe1668cf789f91f5e6923d461d06920",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-004.json": "cf8b08ed3bdf3534b9cc671ab6ae2941c339c933913447c1be20081688ee7f34",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-005.json": "8e584a7139968e108fc4e82c1c75cb1ef76caa1a479b4b1a19c5be56823b683e",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-006.json": "5c9704056f70b7d8b9532d6e885e5479a27ed73c0b386434fcbf51f8eda65689",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-007.json": "1558bf01c1dc952c2ed2494b3dc084afbf2c19245744f5f2df64d862e2b4138d",
+    "structured-server-1fb81253a59e4c7d93925907bb9c67ed-008.json": "d9403647a8bf2af6c17fe72f185cc1d1e7225076803445b000bc5a5fc77633de",
+    "structured-server-e527115cb376495388a891f6e5cca784-001.json": "34da24d5ee46c4765b4210205af51dcf49f67d42327bfc064095fea56c82eaa7",
+    "structured-server-e527115cb376495388a891f6e5cca784-002.json": "1a0715de04f4468bca6c2abe5e78712bf0d90714f08069a11f0aca34064d7d8d",
+    "structured-server-e527115cb376495388a891f6e5cca784-003.json": "fad7089ec7d158f60b217e34dd244ae97a7cba48b19697185b883cdaf766b276"
+  },
+  "next": "Run a separately frozen currency-budgeted diagnostic on this exact saved candidate, then inspect whether any independent revision is justified. Input preparation is not a diagnostic or quality-improvement result."
+}

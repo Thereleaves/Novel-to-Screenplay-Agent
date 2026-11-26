@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-25",
+  "status": "STOPPED_CONTENT_FAILURE_BEFORE_ACCEPTANCE",
+  "evidence_directory": "data/real_acceptance/fresh-workflow-20261125",
+  "source_sha256": "89eb2e2e5c3e94df41aeec100fad189f043af23146b05cb8169cafbdd9eebc19",
+  "first_chapter": {
+    "expected_direct_dialogue_events": 5,
+    "actual_dialogue_events": 6,
+    "bad_line_id": "line:scene:fresh-archive:0001:0004",
+    "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:8",
+    "error": "Indirect narration relaying 梁松's earlier instructions was extracted as a direct CHARACTER utterance by 梁松. Source explicitly says he had not entered the room yet.",
+    "model_confidence": 0.82,
+    "model_review_reason": "suggested review while confidence routing left NOT_REQUIRED",
+    "accepted_units": 0,
+    "generation_started": false
+  },
+  "browser_import": "Actual TXT upload through normal import page and isolated real formal project API; saved 3 unanalyzed units; no mocked responses.",
+  "budget": {
+    "active_ledger": "data/real_acceptance/fresh-workflow-20261125/currency.sqlite",
+    "accounted_cny": 4.927432,
+    "remaining_cny": 5.072568,
+    "attempts": 166,
+    "settled_attempts": 166,
+    "new_cost_cny": 0.026124,
+    "new_http_attempts": 2,
+    "actual_invoice_verified": false
+  },
+  "frozen_sha256": {
+    "STOP.json": "290270fa1df36608a7a0dd3ca401fb95fc9baf43e065d22113c503edc3147aad",
+    "browser-click-f4c0d466-5826-48e9-950f-f72b44cc781d.json": "82abb7cec7eb331d8d981fe951af1280b7fe01a726adc683f6d6594f014b28e6",
+    "browser-import-f7a925f5-51e2-4f49-b3a0-3909eeb12255.json": "db9066043239a4becbfd5dd122fd09e6201b68ce86b7c8ba32aeb193f7944c38",
+    "chapters.sqlite": "ac977220d8d20215cefe5674a24e4173080cfeada8f2eae632326d5a18b3b50a",
+    "currency.sqlite": "5e184e5c50ee578b6141dadeda849b67c75a77e2b49ed3a390e5da23ca2fefcd",
+    "plan.json": "599c6b7361588aacb55b9e85dbaea3f221c56d5fae3ce6bb7a003577d6668e3d",
+    "structured-server-5d1e5daf7eba45b2a98f1b51dfd953e3-001.json": "255c87d9d6375d2357a8cf9b5628bbe66cffab0612d6d361354ee1c0d7203204",
+    "structured-server-5d1e5daf7eba45b2a98f1b51dfd953e3-002.json": "99895c4b1df84e908e51b07b37ef874ef1d1c3d14ff4157894820c32e119a06a"
+  },
+  "successor_protocol": {
+    "fix": "dialogue_attribute v0.1.3 adds generic indirect/direct relay examples; source-based narrow normalizer rejects unquoted prior-relay payloads regardless of label or confidence.",
+    "reuse": "New empty run from same unchanged source; inherit only failed trial currency ledger. Do not reuse old analysis or generation.",
+    "max_total_attempts": 180,
+    "max_new_attempts": 14,
+    "cumulative_limit_cny": 10,
+    "stop_policy": "Unchanged first-failure/content-discrepancy stop. No further paid successor in this turn if the successor fails."
+  },
+  "human_signoff": false,
+  "semantic_approval": false
+}

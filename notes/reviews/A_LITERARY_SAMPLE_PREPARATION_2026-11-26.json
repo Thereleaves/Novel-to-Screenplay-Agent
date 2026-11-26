@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-26",
+  "status": "SOURCE_PREPARED_OFFLINE_ONLY",
+  "source": "notes/fixtures/literary/kong_yiji_hui_20261126.txt",
+  "oracle": "notes/fixtures/literary/kong_yiji_hui_20261126.expected.json",
+  "author": "鲁迅",
+  "work": "孔乙己",
+  "source_url": "https://zh.wikisource.org/zh-hans/孔乙己",
+  "source_file_sha256": "d8d1a1f59a960d34273db1a6d20e2af02367b8f75db19ee19b8f3e3396844e96",
+  "source_characters_without_final_newline": 380,
+  "direct_speech_events": 5,
+  "thought_anchors": 2,
+  "ordered_action_anchors": 8,
+  "tests": "2 offline fixture tests passed in 0.32s; Ruff and git diff --check passed",
+  "runtime_rule_clarification": "screenplay_generate_v0_1.py requires exact text for line-bound QUOTE; explicitly marked PARAPHRASE/VISUALIZE is supported. Previous archive candidate preserved its 15 original quotes; this is not a global ban on rewriting.",
+  "next_stage": [
+    "Freeze a separate bounded trial with the latest cumulative ledger; do not resume or mutate the closed archive trial.",
+    "Import this raw text and analyze from scratch. Five direct quotes are expected; inner-voice representation must be explicitly distinguished rather than assuming the total extracted dialogue count must be five.",
+    "Review first-person identity, implicit references and unknown setting/time. Do not inject famous-story background from model memory.",
+    "Generate a source-faithful baseline and review role contrast, pacing and performability; unchanged strong original dialogue is not a failure.",
+    "Only propose separately tracked wording changes if there is a concrete defect; preserve baseline, line IDs and evidence. No forced score increase or automatic publication."
+  ],
+  "budget": {
+    "new_model_calls": 0,
+    "new_cost_cny": 0,
+    "last_recorded_accounted_cny": 5.256498,
+    "last_recorded_settled_attempts": 185,
+    "cumulative_limit_cny": 10,
+    "ledger_to_revalidate_before_any_paid_call": "data/real_acceptance/fresh-quality-20261125/budget.sqlite"
+  },
+  "limitations": [
+    "Prepared checklist is agent-authored and source-grounded, not independent human evaluation.",
+    "Classic prose may be memorized by models; not an unseen benchmark or modern spoken-dialogue benchmark.",
+    "No new analysis, generation, rating, Word export or literary-quality acceptance has been executed."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-25",
+  "scope": "Experimental candidate reading copy only; original candidate, rolebook cues, scores and frozen exports unchanged",
+  "changes": [
+    "Fold an adjacent ACTION attribution into its dialogue speaker label only when speaker and nonempty source span list match exactly.",
+    "Preserve named recipient or 两人; keep unknown recipient, tone, action, historical relay and mismatched source unchanged.",
+    "Put Chinese validation scope summary before technical details; preserve all original issue messages and affected identifiers."
+  ],
+  "browser_receipt": "data/real_acceptance/quality-workbench-browser-1795613394604/receipt.json",
+  "material_zip": "data/real_acceptance/a-personal-acceptance-polished-20261125.zip",
+  "checks": {
+    "targeted_unit": "44 passed",
+    "build": "PASS",
+    "eslint": "PASS",
+    "real_saved_candidate_browser": "PASS; 4 Word downloads, source evidence hashes unchanged",
+    "ooxml": "All 4 archives valid; 15 screenplay lines and rolebook 6/4/5 lines remain in order; all raw issues and affected identifiers retained",
+    "zip_integrity": "PASS",
+    "full_web": "521 passed, 1 skipped in 86.06s",
+    "chapter_browser": "9 passed in 54.4s"
+  },
+  "model_calls": 0,
+  "human_content_signoff": false,
+  "windows_word_layout_verified": false,
+  "submitted_or_pushed": false
+}

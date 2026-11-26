@@ -17,6 +17,16 @@ from packages.domain import SourceSpan
 from packages.infra.llm import ModelTier
 from packages.prompts import structure_extract_v0_1 as asset
 
+
+def test_narrative_layers_have_positive_and_negative_instructions():
+    # Contract coverage only: this does not prove a model follows the instructions.
+    assert "仅在背景中提及的人物不自动列入本场 cast_mentions" in asset.SYSTEM_MESSAGE
+    assert "背景概述" in asset.SYSTEM_MESSAGE and "回忆" in asset.SYSTEM_MESSAGE
+    assert "他平日常向邻居借书。这天独自在家读书" in asset.SYSTEM_MESSAGE
+    assert "今天也坐在窗前读书" in asset.SYSTEM_MESSAGE
+    assert "不得一律删掉过去发生的事" in asset.SYSTEM_MESSAGE
+    assert "不得改成已经完成" in asset.SYSTEM_MESSAGE
+
 DOC = "proj_golden"
 
 
@@ -97,7 +107,7 @@ def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "structure_extract"
-    assert asset.PROMPT_VERSION == "v0.1.5"
+    assert asset.PROMPT_VERSION == "v0.1.6"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "EXTRACT_STRUCTURE"
@@ -108,7 +118,7 @@ def test_model_tier_is_a_real_provider_tier() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.5"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.6"
 
 
 def test_title_rule_preserves_source_and_real_scene_boundaries():

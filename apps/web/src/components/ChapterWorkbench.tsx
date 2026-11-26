@@ -195,8 +195,10 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange }:
       {!!snapshot.scene_metadata_reviews?.length && <details><summary>场景信息复核记录</summary>
         {snapshot.scene_metadata_reviews.map((item, index) => <p key={index}>
           单元 {item.unit_index + 1} · {item.decision.scene_id} · {item.decision.field}：
-          {item.before_value ?? '未知'} → {item.decision.value ?? '未知'}；理由：{item.decision.reason}；
-          {item.decision.continuation_scene_id ? `续场依据：${item.decision.continuation_scene_id}；` : ''}
+          {Array.isArray(item.before_value) ? item.before_value.join('、') || '无' : item.before_value ?? '未知'} →
+          {Array.isArray(item.decision.value) ? item.decision.value.join('、') || '无' : item.decision.value ?? '未知'}；理由：{item.decision.reason}；
+          {item.decision.field === 'cast_ids' ? `复核者：${item.decision.reviewer}（非自动语义认证）；`
+            : item.decision.continuation_scene_id ? `续场依据：${item.decision.continuation_scene_id}；` : ''}
           {item.decision.citations.map(c => `${c.span_id}「${c.quote}」`).join('；')}
         </p>)}
       </details>}

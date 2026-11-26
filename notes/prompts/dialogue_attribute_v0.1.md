@@ -1,4 +1,4 @@
-# dialogue_attribute@v0.1.2
+# dialogue_attribute@v0.1.3
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 > Runtime asset: `packages/prompts/dialogue_attribute_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
@@ -6,7 +6,7 @@
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `dialogue_attribute` |
-| `prompt_version` | `v0.1.2` |
+| `prompt_version` | `v0.1.3` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
 | `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
 | `model_tier` | `fast` |
@@ -24,6 +24,10 @@
 针对性实测不再收录该招牌，但出现高置信度说话人 ID 错配，尚不能声称抽取质量已稳定。
 
 回答三个问题：**这句是谁说的？有多确定？要不要人看？**
+
+2026-11-25 v0.1.3：新文本真实分析将间接转述先前安排错误抽成被转述者直接台词。
+增加间接叙述与实际直接转述的通用正反例；窄范围原文校验拒绝未加引号的先前安排转述正文，
+不依赖模型置信度、reasoning 或 cue_before，不自动删行、改派或改成旁白。
 
 ## 2. 输入
 
@@ -210,6 +214,12 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
 3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
 4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
 5. 一句台词跨段时 span_ids 按段落顺序列全。
+6. 叙事概述、间接转述先前安排不是原始发言记录。比如“甲把乙昨天交代的事转告丙：
+   等手续办完再搬运。这是甲对先前安排的转述，乙此时不在场。”不产生任何 line；
+   不把冒号后的安排抽为乙或甲的新台词，也不能改标 NARRATOR / INNER_VOICE / UNKNOWN 收录。
+   保留整段 source_span，供下游作为叙述呈现。冒号、言说动词、被转述者姓名均不足以证明直接发言。
+   反之，“甲对丙说：‘乙昨天交代，等手续办完再搬运。’”是甲实际说出的完整台词，
+   保留“乙昨天交代”在台词内部，不另造乙的一条台词。具体内心话仍按 INNER_VOICE 抽取。
 ```
 
 **User message：** §2 输入 JSON 原样下发（`schema_version / scene / cast / source_spans`），一次一个场景。

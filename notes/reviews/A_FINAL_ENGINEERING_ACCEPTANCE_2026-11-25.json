@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-25",
+  "branch": "codex/a-fresh-workflow-20261125",
+  "scope": "Local uncommitted working tree; A will perform content and Windows Word acceptance personally. No team distribution package required.",
+  "status": "LOCAL_ENGINEERING_PASS_MANUAL_ACCEPTANCE_PENDING",
+  "checks": {
+    "python_full": "2727 passed, 46 skipped, 1 existing Starlette deprecation warning in 223.17s",
+    "python_real_readonly_targeted": "21 passed in 3.46s",
+    "web_unit": "513 passed, 1 skipped in 81.60s",
+    "browser_smoke": "11 passed in 36.6s",
+    "browser_chapter": "9 passed in 51.1s, isolated output directory",
+    "browser_decision": "1 passed in 9.5s; synthetic declaration, not human signoff",
+    "ruff": "PASS, entire repository",
+    "eslint": "PASS",
+    "production_build": "PASS",
+    "dependency_compatibility": "2 passed",
+    "pip_check": "No broken requirements found",
+    "npm_audit": "0 vulnerabilities reported at this check",
+    "compileall": "PASS",
+    "openapi_regeneration": "PASS, no tracked artifact diff",
+    "diff_check": "PASS"
+  },
+  "real_saved_quality_browser_receipt": "data/real_acceptance/quality-workbench-browser-1795608670793/receipt.json",
+  "test_execution_incident": "Initial chapter suite had 1 teardown failure and 8 passes: concurrent smoke/chapter commands shared Playwright output and removed trace files. All 9 chapter tests subsequently passed with an isolated output directory. No application code change or hidden retry.",
+  "known_warnings": [
+    "Production build: docx buffer externalization and large bundle warning.",
+    "Browser/unit tests: existing Ant Design and jsdom environment warnings."
+  ],
+  "model_calls": 0,
+  "candidate_and_budget_evidence_unchanged": true,
+  "committed": false,
+  "pushed": false,
+  "manual_acceptance": {
+    "owner": "A",
+    "content": "PENDING",
+    "windows_word_layout": "PENDING",
+    "checklist": "README.md, 本轮由 A 本人验收并负责期末展示"
+  },
+  "limitations": [
+    "Local validation is not remote GitHub CI certification.",
+    "Saved score integration is experimental read-only workbench functionality, not automatic model scoring on the ordinary project route.",
+    "Model scores and AGENT reservations are not calibrated quality certification or independent human acceptance."
+  ]
+}

@@ -6,7 +6,7 @@ A contract-first agent that converts one novel chapter into a traceable story st
 
 > 课程项目「人工智能应用实践（2026 秋）」。成员 C 负责运行期地基：文件解析、DeepSeek ProviderAdapter、SQLite、FastAPI、任务运行与部署。
 
-## 最新工程状态（2026-11-17）
+## 最新工程状态（2026-11-25）
 
 正式入口支持单章、多场景的分析、复核、生成和发布；多章及长章分段位于独立实验工作区。
 实验导入上限为 20 万字符。已有一份 20 万字符重复性合成样本完成分段分析及 41 场真实生成，
@@ -20,18 +20,126 @@ A contract-first agent that converts one novel chapter into a traceable story st
 一条原文章名被保留为动作行，已记作课程项目的非阻塞呈现项；自动报告仍为 `REVIEW_REQUIRED`。
 完整边界与证据见[最新浏览器验收](notes/reviews/A_V015_BROWSER_ACCEPTANCE_2026-11-17.json)。
 
-下一项验收是一份新文本从导入、分析、复核、生成到恢复和导出的连续运行，
-随后验证该候选与现有台词诊断、修订及对比功能的连接。上述浏览器记录的起点是已完成分析的检查点。
-Windows Word 实际分页和独立人工语义签收仍需分别记录。
-真实调用继续使用累计 10 元的原预算；截至最新记录已记账 4.901308 元，余额约 5.098692 元。
+新原创文本已完成从零连续验收：正常浏览器 TXT 导入 → 3 章真实分析及明确复核 →
+4 场剧本、15 条台词、3 份角色本 → 服务进程重启读回 → JSON 和 4 份 Word 实际下载。
+分析中途及生成后分别重启，保存状态一致，均未增加模型调用。没有复用旧分析或用假接口替代浏览器流程。
+首轮暴露了“把先前安排的叙事转述误作不在场人物的新台词”的问题；
+已更新台词归属提示词至 v0.1.3，并增加基于原文的窄范围拒绝规则，原失败记录保留。
+真实试验结束后又收紧了时间词边界：“上午”本身不能证明在转述先前安排；
+此后续小修完成离线反例及原始失败回放，没有额外付费重跑，索引明确区分试验版本与当前版本。
+修复后的新运行保留全部 15 个台词事件、10 个事件锚点及其 9 条顺序关系。
+39 段正文中 32 段精确保留，6 段仅省略既有规则允许的规范姓名提示语，
+另 1 段“老梁说：”根据明确别名、说话人和原文事件作单独工程复核，不改写自动 `REVIEW_REQUIRED`。
+这不是完整语义认证、独立人工签收或 Windows Word 分页验收。
+详见[新文本连续验收及证据索引](notes/reviews/A_FRESH_WORKFLOW_RESULT_2026-11-25.json)。
+
+同一候选的第 1 场已完成 2 次受累计货币预算约束的真实诊断，并通过零调用读回与浏览器绑定检查。
+本次仅检查受托传话与叙事性重复，不是五维质量评分或原改稿比较。
+诊断暴露了范围错配：原文要求覆盖叙事，候选观察却只看台词；被标记“缺少”的转述实际逐字保存在 ACTION 中。
+另附原文/动作对照页，保留原始 `BLOCKED`、`UNCERTAIN` 和原稿，不据此虚构台词，也不放宽发布检查。
+见[同候选真实诊断记录](notes/reviews/A_FRESH_CANDIDATE_DIAGNOSTIC_RESULT_2026-11-25.json)。
+下一步明确“应保留什么、允许以何种形式保留”，再连接五维评分和有依据的修订对比；不以本次技术连接通过冒充质量提升。
+后续新版呈现范围诊断已尝试 1 次真实原文请求，但引用偏移无效，被拒绝并停止，未调用候选观察器。
+同时暴露了把叙述转告强制判为台词要求的风险；原始响应未获接受，不能修正偏移后声称通过。
+见[新版真实失败记录](notes/reviews/A_PRESENTATION_DIAGNOSTIC_FAILURE_2026-11-25.json)。
+证据编号版随后完成 2 次真实请求和零调用重放，16 个候选块的完整回执均绑定成功。
+但原文模型没有引用说话事件却要求“必须对白”，候选模型把动作与对白理解成重复发言，语义分歧仍待复核。
+保持原稿，不自动采用这些意见；详见[编号版真实诊断记录](notes/reviews/A_PRESENTATION_REFERENCE_LIVE_RESULT_2026-11-25.json)。
+真实调用继续使用累计 10 元的原预算；截至最新记录已记账 5.256498 元，余额约 4.743502 元，185 次尝试均已结算。
+后续必须继承 `data/real_acceptance/fresh-quality-20261125/budget.sqlite`，不能回退到旧账本。
 运行数据库、原始模型响应和导出文件保存在本地 `data/real_acceptance`，公开仓库只包含代码及验收索引。
 
-下一轮新文本为 `notes/fixtures/original/fresh_archive_20261117.txt`，核对标准位于同名 `.expected.json`。
+同一候选的五维评分输入已离线准备：3 场、15 条台词，另 1 场无台词标为不适用。
+`python -m scripts.prepare_fresh_quality` 只捕获现有评分器的实际请求并重新绑定检查点，
+不连接模型、不伪造分数，也不向评分消息注入之前的诊断意见。
+首次加 `--export` 可生成私有输入文件；已有目录拒绝覆盖。
+随后已完成固定 3 次真实评分与零调用重放。原始模型分数总体偏高，但理由有可定位错误；
+`python -m scripts.review_fresh_quality` 可只读核验绑定异议，不改写原始分数。
+当前保留原稿：没有据此进行改稿或认证质量提升，亦未完成主工作台评分接线。
+详见[同候选评分输入与验收边界](notes/reviews/A_FRESH_QUALITY_INPUTS_2026-11-25.json)。
+最新[真实评分与复核结果](notes/reviews/A_FRESH_QUALITY_LIVE_RESULT_2026-11-25.json)明确区分模型意见与工程异议。
+现可通过 `python -m scripts.export_fresh_quality --export` 首次导出评分复核独立只读页，
+已有导出目录拒绝覆盖；不加参数仅零调用重验。页面并列保留模型分数/理由与工程异议，
+显示4场、15句、3条异议及1个无台词场，不计算总分、不提供采用按钮。
+桌面/窄屏验收见[只读展示记录](notes/reviews/A_FRESH_QUALITY_VIEW_2026-11-25.json)。
+该 HTML 仍不是主工作台接口或可导入格式；不要把页面验收误称为主应用集成完成。
+
+后续已将这组评分接入现有 `/chapter-experiment` 实验工作台及鉴权 `/quality` API：
+通过新的应用层适配器区分无台词/未评分，校验报告与复核异议绑定，保留模型原始意见。
+真实候选浏览器验收见[工作台接线记录](notes/reviews/A_FRESH_QUALITY_WORKBENCH_2026-11-25.json)。
+这不是普通项目剧本路由的产品化部署，也不提供自动调用模型或采用建议功能。
+
+本机持有私有证据时可运行 `python -m scripts.serve_fresh_quality` 零调用预检。
+若要启动，只在当前终端设置 `CHAPTER_ACCESS_TOKEN`（至少32位ASCII，不要提交到仓库），然后：
+
+```bash
+python -m scripts.serve_fresh_quality --execute --port 8001
+# 另开终端，在 apps/web 中启动前端：
+VITE_CHAPTER_EXPERIMENT=true npm run dev -- --host 127.0.0.1 --port 15174 --strictPort
+```
+
+打开 `http://127.0.0.1:15174/chapter-experiment`，填写项目 `fresh-archive`、
+运行 `run:fresh-archive:20261117`、原文 SHA256
+`89eb2e2e5c3e94df41aeec100fad189f043af23146b05cb8169cafbdd9eebc19` 和该令牌，
+先“读取操作状态”，再“读取已保存评分”。后端仅监听回环、拒绝所有写方法，不配置模型。
+两个终端使用 Ctrl+C 停止；这不是给缺少私有证据的组员直接使用的发布包。
+
+预检/启动失败时：`PRIVATE_EVIDENCE_MISSING` 表示缺少未入库的真实验收证据，
+仅拉取 GitHub 仓库无法重放本次评分；请联系证据持有人，不要付费重跑来补文件。
+`EVIDENCE_VERIFICATION_FAILED` 表示证据或运行代码绑定校验未通过，应核对冻结版本，
+不要删除校验或覆盖旧证据。`EVIDENCE_READ_FAILED` 表示本地文件权限/存储读取问题。
+上述错误均以非零退出码终止，不启动服务、不触发模型调用；无需提供模型 API Key。
+
+本轮由 A 本人验收并负责期末展示，不要求组员分发或异机验收。本人操作清单：
+
+最新阅读版导出仅合并同源、紧邻台词且说话人匹配的纯引语提示，例如
+“江岚对沈禾说：”合并到“江岚（对沈禾）”；不删除语气、动作或转述。
+附录先显示中文校验摘要，再完整保留原始报告及技术标识。候选 JSON、评分与角色本提示保持不变，
+旧 Word 是历史导出件，不会自动更新；验收请使用新导出的阅读版。
+
+- 按上述步骤打开实验工作台，读取 `fresh-archive` 的 revision 8，确认4场剧本、15句台词与3份角色本。
+- 读取已保存评分，确认3场评分和1场无台词；无台词不能显示为零分或满分。
+- 展开复核记录，确认3条工程异议与模型原理由分别保留，页面不宣称评分已获人工认可。
+- 切换运行 ID，确认旧候选和旧评分消失；改回后重新读取，确认内容一致。
+- 检查已有剧本及角色本 Word 导出件：Windows Word 打开无报错，中文、场景标题、台词和分页可读。
+- 对照原文核查重复台词所属人物、转述与直接对白、关键事件顺序；如有问题，记录场景和原文位置。
+
+该只读服务不支持生成、复核提交或发布；不要在此服务中验收写操作。
+成功生成与失败阻挡另由自动化关键链路测试覆盖，历史真实生成证据见下方索引。
+本人操作完成后记录日期、代码提交号及每项结果；未实际检查的项目保留“待验收”，
+自动测试通过不代替内容确认或 Windows Word 实际排版确认。
+
+本轮文本为 `notes/fixtures/original/fresh_archive_20261117.txt`，核对标准位于同名 `.expected.json`。
 运行 `python -m scripts.check_fresh_workflow_fixture` 可离线核对 3 章、15 条台词、重复台词及事件锚点；
-本地保留最新私有证据时，可加 `--with-budget` 只读核对累计账本。这两种方式均不调用模型、不写检查点。
-真实新文本验收尚未启动，后续需从该文本新建运行。
+该脚本的 `--with-budget` 固定核对本轮开始前的历史账本，不代表当前余额。
+本地保留私有证据时，运行 `python -m scripts.verify_fresh_workflow_result` 可零调用、零私有写入重验
+该次生成验收的账本、候选、原始内容报告、显式复核依据、导出件哈希和同源诊断输入；它不是后续诊断的最新余额。
+无私有证据时不能重验真实调用结果。
+`serve_fresh_workflow` 和浏览器驱动是固定协议的 Linux 验收工具，不是任意故事的通用启动器；
+不应重新使用旧目录付费重跑或把历史账本副本作为新预算。已生成或失败的运行仅允许读取。
+当前代码相对试验冻结版本有上述守卫小修，旧服务启动器会拒绝版本漂移；读取已保存证据使用只读核验器，
+它仅认可索引列出的这一对守卫哈希，不修改原计划，也不开放旧运行重新调用模型。
 
 ## 期末展示：展示什么，怎么操作
+
+### 当前真实候选：先看诊断范围（2026-11-25）
+
+本地有冻结证据时，运行 `python -m scripts.export_fresh_diagnostic_scope` 可只读核对真实诊断、
+当前候选及原文动作段；不调用模型、不修改原稿。已经生成的私有页面位于
+`data/real_acceptance/fresh-candidate-scope-view-20261125/review.html`。
+页面先展示原文与 ACTION 的逐字对应，再展示未经改判的模型报告。
+同目录 `review.json` 是原始单候选诊断，可导入现有工作台；额外 `scope.json` 是独立范围说明，
+**不会随 review.json 自动显示在工作台中，也不是可以解除阻挡的批准记录**。
+
+固定真实调用脚本 `scripts/diagnose_fresh_candidate.py` 的本轮额度已使用完毕，不能重新执行、
+换目录或从旧账本启动。`--execute` 以外默认仅预检原协议；默认输出中的起始余额不是当前余额。
+下次调用须另冻协议并继承上方最新账本。旧诊断脚本、原始响应、评分及导出器未改写。
+
+只读浏览器检查：在 `apps/web` 执行
+`PYTHON=/absolute/path/to/python node scripts/check-fresh-diagnostic.mjs`。
+真实候选与诊断来自实际 SQLite/HTTP；仅项目导航列表使用空列表桩，不替代候选响应。
+检查报告匹配、说话人错配拒绝、运行切换清空、零写请求、1280/390 宽度范围说明页及证据哈希不变。
+这些是自动 Chromium 技术检查，不是 Windows Word 或人工语义签收。
 
 ### 离线台词诊断复核（2026-11-14）
 
@@ -71,6 +179,29 @@ python scripts/export_dialogue_review.py --export-dir data/real_acceptance/dialo
 校验会从数据库重新构造内容，修改文件后重新计算哈希仍不能冒充原输入。
 这是同源输入准备工具，不调用模型、不产生诊断、不认证数据库来源真实性、不修改发布门禁。
 `inputs.json` 不是 `review.json`，不能导入上述浏览器诊断入口；后续按下方单场诊断 CLI 和只读导出步骤生成可导入报告。
+
+新增的 `python -m scripts.prepare_presentation_scope` 是呈现范围的离线输入准备器，
+使用同样的四个数据库/来源参数，但纳入所有场景及全部候选块（包括无台词场景），
+将原文与候选动作/台词分成两条独立输入流。当前只准备输入和校验引用，不调用模型或生成评分，
+不替换下面的历史诊断链路。详见[呈现范围契约与复验命令](notes/prompts/presentation_scope_v0.1.md)。
+“台词未观察到”不能自动升级为“整场遗漏”；动作覆盖也不能自动替代明确的说话事件。
+新版离线响应校验位于 `scripts/presentation_scope_protocol.py`：校验原文精确引用、
+候选逐块完整回执及当前检查点绑定，两条流任一失败不返回完整报告。
+回执齐全只是机械覆盖，不认证模型理解或语义正确；该旧协议的真实失败记录保留不变。
+详见[结构化响应契约](notes/prompts/presentation_scope_response_v0.1.md)。
+限额执行器为 `scripts/run_presentation_diagnostic.py`，默认只预检；固定目录禁止复用，
+执行须匹配预检计划摘要，最多 2 次 HTTP（含格式修复），继承累计账本。
+这一固定试验已因原文引用错误关闭，不能把尚余一次额度用于续跑或重开目录。
+`--replay` 只接受完整且可重建的成功记录，因此对当前失败记录会按预期拒绝。
+失败只读回放用 `LIVE_BROWSER_EVIDENCE=1 python -m pytest tests/test_presentation_live_failure.py`，
+不调用模型、不改写原始响应。旧试验没有完整报告。
+后续已新增[原文证据编号协议 v0.2](notes/prompts/presentation_source_references_v0.2.md)：
+模型只选程序分配的原文/说话事件编号，不手算引用位置；无已绑定说话事件的“必须对白”主张保留为待复核。
+独立执行器 `scripts/run_presentation_reference_diagnostic.py` 已完成固定的 2 次真实请求，
+`--replay` 可零调用重建报告；本轮额度已用尽，不允许续跑或换目录重试。
+`python -m scripts.export_reference_diagnostic --export` 可首次生成只读对照页，已有目录不覆盖。
+该页是独立 HTML，并非主工作台可导入报告；1280/390 宽度已验收，不代表 Windows Word 或真人内容签收。
+报告始终待复核、保留原稿；未进行本候选五维评分、改稿比较或质量提升认证。
 
 单场隔离执行内核现位于 `packages/agent/chapter_obligation_diagnostic.py`：
 `diagnose_saved_scene` 接收限额 Provider、重新读取当前存储的 loader、已准备 manifest 和

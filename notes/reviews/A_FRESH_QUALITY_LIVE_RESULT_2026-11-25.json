@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-25",
+  "status": "SAVED_NOT_ACCEPTED",
+  "decision": "KEEP_ORIGINAL",
+  "plan_sha256": "36835212b1d088f2c181d525dfb3e4dbe495736534819a3e7ab4146925258bfe",
+  "report_sha256": "5e18973075d9977dc4fe7c10c63de339cd829b1e1fc9cc9e84a133a38c2185af",
+  "scope": "Same revision 8 original candidate, three scenes / 15 dialogue lines; scene 2 is N/A. Baseline scores, not a rewrite comparison or quality improvement.",
+  "http_attempts": 3,
+  "repair_requests": 0,
+  "transport_retries": 0,
+  "zero_call_replay": "PASS",
+  "budget": {
+    "new_accounted_cny": "0.091688",
+    "cumulative_accounted_cny": "5.256498",
+    "remaining_cny": "4.743502",
+    "original_limit_cny": "10.000000",
+    "settled_attempts": 185,
+    "latest_inheritable_ledger": "data/real_acceptance/fresh-quality-20261125/budget.sqlite",
+    "invoice_verified": false,
+    "trial_closed": true
+  },
+  "raw_model_scores": {
+    "dimension_order": ["naturalness", "character_consistency", "context_fit", "performability", "economy_and_rhythm"],
+    "scene_1": [5, 5, 5, 5, 5],
+    "scene_3": [5, 4, 5, 4, 5],
+    "scene_4": [5, 5, 5, 5, 5],
+    "all_15_model_constraints": "PASS",
+    "warning": "These are uncalibrated model opinions, not accepted grades. No overall score or improvement rate is computed."
+  },
+  "agent_review": {
+    "sidecar": "data/real_acceptance/fresh-quality-review-20261125/review.json",
+    "review_sha256": "e9b78270c60d8b86a9039924c36feeb19a64004526d9f95784c313f40fc77174",
+    "states": ["NEEDS_REVIEW", "NEEDS_REVIEW", "AWAITING_HUMAN_CONFIRMATION"],
+    "findings": [
+      "Scene 1 says an existing direct quotation was converted from narration. The source explicitly attributes that identical quotation to Jiang Lan; the model explanation is false.",
+      "Scene 3 gives performability 4 but describes clear phrasing and no obstacle; the gap to the 5-point anchor is not adequately established.",
+      "Scene 3 deducts character score for lack of a more distinctive personal style. The rubric does not authorize inventing mannerisms, and extracted traits do not establish a specific original speaking style."
+    ],
+    "raw_scores_and_reasons_unchanged": true,
+    "independent_human_acceptance": false
+  },
+  "private_evidence": {
+    "directory": "data/real_acceptance/fresh-quality-20261125",
+    "sha256": {
+      "budget.sqlite": "aad53e33a0be6bfc6e0fd01f936268d684d4b993057265c98d11aaf0e12ff400",
+      "raw-1.json": "96a8eb038d397267d6959caacfa3fb82018fd68b58b1bcece440e742d518f061",
+      "manifest.json": "687e020bf04f6512b98193aed466a8135b4ecb1f006b11a76638e49400c040ca",
+      "raw-2.json": "6435ddf12b51b5edbbcf8e7dde005b5a590f45f5c419603fdc224f5359d62410",
+      "result.json": "71332c51f47a49a9f0b7779a4ee5e792dce8b675c6baee4f68f467091410b417",
+      "raw-3.json": "1136b29b1c64fbc58c9bb6aff8789be51bfff636acb4eaeb24fbe5104f7d2d98"
+    }
+  },
+  "verification": {
+    "precall_targeted": "87 passed",
+    "full_python": "2706 passed, 39 skipped, 1 existing Starlette deprecation warning in 202.97s",
+    "full_suite_scope": "Includes scoring runner and input preparation; review-sidecar tests were added after collection and verified separately below.",
+    "postcall_review_tests": "34 passed in 5.10s, including real evidence replay and review-sidecar tests",
+    "ruff": "PASS",
+    "public_evidence_hashes": "PASS",
+    "diff_check": "PASS"
+  },
+  "candidate_changed": false,
+  "automatic_publication_allowed": false,
+  "workbench_integration_complete": false,
+  "next": "Keep the original: no concrete wording defect justifies a rewrite in this baseline. Finish read-only quality display/N/A handling and show bound reservations without modifying frozen evidence. Any later paid stage requires a new plan inheriting the 185-attempt ledger."
+}

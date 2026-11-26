@@ -1,6 +1,8 @@
-# structure_extract@v0.1.5
+# structure_extract@v0.1.6
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
+
+v0.1.6（2026-11-26）：保留背景概述、惯常情况、回忆与本次事件的区别；不把背景人物自动列入现场，不把意图改成完成。正反例约束不等于确定性语义验证。历史冻结证据保持原版本，新调用须重新冻结。
 
 v0.1.5（2026-11-15）：明确别名冲突必须涉及至少两个不同实体；同一角色的姓名和别名不能充当冲突双方。跨章身份未确定时使用 ENTITY_UNSURE，不为凑冲突格式虚构人物。保留原始失败证据，尚未以真实模型验证此版本改善效果。
 
@@ -19,7 +21,7 @@ v0.1.1 明确纯标题不构成剧情场景，保留全部 span 覆盖和真实�
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `structure_extract` |
-| `prompt_version` | `0.1.4` |
+| `prompt_version` | `0.1.6` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawStoryStructure, model_tier="fast")` |
 | `stage` | `EXTRACT_STRUCTURE`（与 `packages.domain.Task.EXTRACT_STRUCTURE` 一致，Domain v0.1.3 已补入） |
 | `model_tier` | `fast` |
@@ -229,6 +231,13 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
    不要把“声音主人”或“说话的人”新增为角色，也不要仅因此输出 ENTITY_UNSURE。
    保留场内已知角色与原文证据，将这种台词归属歧义交由后续 ATTRIBUTE_DIALOGUE 处理。
    真正的人物身份不明、角色指代无法对应或别名冲突仍须如实报告，不得忽略。
+9. summary、beats 与 cast_mentions 必须保留叙事层次：惯常情况、背景概述、回忆、设想不等于本次现场事件。
+   若保留背景或回忆于 beats，须明确写明“背景概述”或“回忆”，不得写成当前动作；
+   仅在背景中提及的人物不自动列入本场 cast_mentions，characters 仍可保留有证据的人物。
+   例如“他平日常向邻居借书。这天独自在家读书”，不能把借书写成本场动作或把邻居列为现场人物。
+   反例：“他每天读书，今天也坐在窗前读书”明确含有当次动作，应保留今天读书，不能因“每天”而删除。
+   原文确实展开回忆场景时应保留其事件与叙事切换，不得一律删掉过去发生的事。
+   “想做、准备做、差点做、未做”不得改成已经完成；不能凭熟悉作品补出节选未给出的地点、时刻或事件。
 ```
 
 **User message：** §2 输入 JSON 原样下发（`schema_version / document_id / source_spans / local_canon`）。

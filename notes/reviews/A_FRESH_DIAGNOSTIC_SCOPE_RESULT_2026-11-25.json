@@ -1,0 +1,60 @@
+{
+  "status": "READ_ONLY_SCOPE_AND_BROWSER_VERIFIED_NOT_QUALITY_ACCEPTED",
+  "date": "2026-11-25",
+  "raw_diagnostic_report": "notes/reviews/A_FRESH_CANDIDATE_DIAGNOSTIC_RESULT_2026-11-25.json",
+  "raw_diagnostic_report_sha256": "dc6c2a11a59320c639c76b0b013cb3b3db5eb42ce46e1a4ee269fb227942702f",
+  "finding": "Source extraction included narrative, but candidate observation included dialogue only. The cited relay narrative remains verbatim in an ACTION block; dialogue-only absence does not establish full-scene omission.",
+  "source_span_id": "src:chapter_experiment_txt_5ee86f53:0:8",
+  "candidate_block_id": "block:screenplay-scene:fresh-archive:0001:0010",
+  "raw_verdict": "BLOCKED",
+  "decision": "KEEP_ORIGINAL",
+  "override_raw_diagnostic": false,
+  "applied": false,
+  "published": false,
+  "quality_accepted": false,
+  "scope_export": "data/real_acceptance/fresh-candidate-scope-view-20261125",
+  "scope_export_sha256": {
+    "receipt.json": "69db959c9d0d1de2a4541d28271884f8c6b460c49966578615706fbc06741260",
+    "review.html": "89d86b4426693dd7354d3e1ac8f16dbc84447090ad9ce0ae7da5e62cc8de0171",
+    "review.json": "416661180678eb57b70d6531391091b14b8460de9853b9353f2e714e8caac767",
+    "scope.json": "b4d9698ebc52fc8d10391769a673b48b69437cb5745a28df584330156ddaf124"
+  },
+  "browser_evidence": "data/real_acceptance/fresh-diagnostic-browser-1795576289890",
+  "browser_receipt_sha256": "100df85981d44d53717380c161baa65c85a534821fa99e1779108efa97c0f86c",
+  "browser_checks": {
+    "actual_candidate_revision": 8,
+    "actual_candidate_scenes": 4,
+    "project_navigation_only_stub": true,
+    "mismatched_speaker_rejected": true,
+    "run_change_clears_report": true,
+    "raw_blocker_preserved": true,
+    "evidence_unchanged": true,
+    "writes": 0,
+    "page_errors": 0,
+    "model_calls": 0,
+    "viewport_widths": [1280, 390]
+  },
+  "tests": {
+    "python_full": {"passed": 2576, "skipped": 31, "warnings": 1, "seconds": 193.90},
+    "private_evidence_targeted": {"passed": 30},
+    "warning": "Existing Starlette BlockingPortal deprecation"
+  },
+  "budget": {
+    "ledger": "data/real_acceptance/fresh-candidate-diagnostic-20261125/budget.sqlite",
+    "cumulative_cny": "5.127130",
+    "settled_attempts": 179,
+    "remaining_cny": "4.872870",
+    "diagnostic_http_calls": 2,
+    "diagnostic_increment_cny": "0.018494",
+    "invoice_verified": false,
+    "fixed_trial_closed": true
+  },
+  "limitations": [
+    "No automatic gate waiver or certification of the model's delegated-message interpretation",
+    "Scope note is a separate local HTML/JSON supplement, not integrated into the main workbench UI",
+    "No five-dimensional quality score, rewrite, or demonstrated improvement",
+    "Automated Chromium only; not Windows Word, human semantic acceptance, or remote CI",
+    "Private evidence is ignored by Git and requires separate transfer for reproduction"
+  ],
+  "next": "Define dialogue/action presentation scope before further scoring and independently compared rewrites; preserve original when no justified defect exists. Any further paid trial must inherit the 179-attempt ledger and original 10 CNY total cap."
+}

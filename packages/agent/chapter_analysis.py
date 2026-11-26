@@ -29,7 +29,7 @@ from packages.agent.entity_identity_review import (
 from packages.agent.multi_scene_execution import MultiSceneResult, execute_multi_scene
 from packages.agent.multi_scene_plan import build_multi_scene_plan
 from packages.agent.review import accept_dialogue_review
-from packages.agent.scene_metadata_review import SceneMetadataDecision, apply_metadata_decision
+from packages.agent.scene_metadata_review import apply_metadata_decision, parse_metadata_decision
 from packages.agent.single_scene_execution import SingleSceneCandidate, _validate
 from packages.agent.state import AgentState, RunLifecycleStatus
 from packages.agent.structure_review import (
@@ -496,7 +496,7 @@ class ChapterAnalysisSession:
                 or candidate.pending_review_ids or candidate.structure_core.pending_review_ids
                 or candidate.structure_core.unresolved):
             raise ValueError("LOCAL_REVIEW_REQUIRED")
-        parsed = SceneMetadataDecision.model_validate(decision)
+        parsed = parse_metadata_decision(decision)
         story, before = apply_metadata_decision(candidate.story_structure, parsed,
             current_spans=self._current_source()[0],
             previous=self._accepted.scenes[-1] if self._accepted.scenes else None, all_spans=self._spans)

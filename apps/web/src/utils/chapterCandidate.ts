@@ -1,11 +1,15 @@
 import type { CanonicalScreenplay, Rolebook, ValidationReport } from '@/api/types'
 import type { ChapterState } from '@/services/chapterExperimentService'
+import { validateReadingReview } from './chapterReadingReview'
 
 export interface ChapterCandidate {
   screenplay: CanonicalScreenplay; rolebooks: Rolebook[]; validation: ValidationReport
   source_artifact_id: string; target_format: string
 }
-export interface CandidateParagraph { text: string; heading?: 'title' | 'section'; appendix?: boolean }
+export interface CandidateParagraph {
+  text: string; heading?: 'title' | 'section'; appendix?: boolean
+  kind?: 'speaker' | 'dialogue' | 'narrative' | 'cue' | 'scene'
+}
 const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('候选字段缺失，禁止展示或导出')
   return value as Record<string, unknown>
@@ -143,9 +147,31 @@ export function readCandidate(state: ChapterState): ChapterCandidate {
 
 export function candidateParagraphs(state: ChapterState, characterId?: string): CandidateParagraph[] {
   const candidate = readCandidate(state)
+  const reading = validateReadingReview(state, candidate)
   const name = (id: string) => state.snapshot.accepted_structure.characters.find(c => c.id === id)?.canonical_name ?? id
   const paragraphs: CandidateParagraph[] = []
-  const add = (text: string, heading?: CandidateParagraph['heading'], appendix = false) => paragraphs.push({ text, heading, appendix })
+  const add = (text: string, heading?: CandidateParagraph['heading'], appendix = false,
+    kind?: CandidateParagraph['kind']) => paragraphs.push({ text, heading, appendix, kind })
+  // Fold only a complete attribution immediately before its own source-bound dialogue.
+  // Preserve recipient information; never fold actions, tone or historical relay.
+  const cueSuffix = (scene: NonNullable<CanonicalScreenplay['scenes']>[number], index: number): string | undefined => {
+    const cue = scene.blocks?.[index], next = scene.blocks?.[index + 1]
+    const cueSpans = cue?.source_span_ids ?? [], nextSpans = next?.source_span_ids ?? []
+    if (!cue || cue.block_type !== 'ACTION' || next?.block_type !== 'DIALOGUE'
+      || !cueSpans.length || cueSpans.length !== nextSpans.length
+      || cueSpans.some((id, i) => id !== nextSpans[i])) return
+    const speaker = state.snapshot.accepted_structure.characters.find(c => c.id === next.speaker_id)
+    if (!speaker) return
+    for (const alias of [speaker.canonical_name, ...(speaker.aliases ?? [])]) {
+      if (!alias || !cue.text.startsWith(alias)) continue
+      const rest = cue.text.slice(alias.length)
+      if (rest === '说：') return ''
+      const recipient = /^对(.+)说：$/.exec(rest)?.[1]
+      const known = state.snapshot.accepted_structure.characters.some(c =>
+        c.canonical_name === recipient || c.aliases?.includes(recipient ?? ''))
+      if (recipient && (known || recipient === '两人')) return `（对${recipient}）`
+    }
+  }
   add(characterId ? `${name(characterId)} 角色本（实验候选）` : '改编剧本（实验候选）', 'title')
   add('未正式发布；自动校验通过不代表完整语义保真。')
   if (state.replay_source) add('来源：真实模型响应的离线重放；不是一次新的在线生成成功，未获真人内容签收。')
@@ -159,26 +185,62 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
       const index = candidate.screenplay.scenes?.findIndex(s => s.id === entry.core.scene_id) ?? -1
       add(`第 ${index + 1} 场`, 'section')
       const heading = scene?.blocks?.find(b => b.block_type === 'SCENE_HEADING')
-      if (heading) add(heading.text)
+      if (heading) add(heading.text, undefined, false, 'scene')
       if (entry.enrichment?.scene_summary) add(`场景摘要：${entry.enrichment.scene_summary}`)
       if (entry.enrichment?.objective) add(`目标：${entry.enrichment.objective}`)
       if (entry.enrichment?.emotion) add(`情绪：${entry.enrichment.emotion}`)
       for (const line of entry.core.lines ?? []) {
-        if (line.cue_anchor) add(`提示：${line.cue_anchor.text}`)
-        add(line.text)
+        const blocks = scene?.blocks ?? []
+        const position = blocks.findIndex(b => b.block_type === 'DIALOGUE' && b.line_id === line.line_id)
+        const previous = position >= 0 ? blocks.slice(0, position).reverse().find(b => b.block_type === 'DIALOGUE') : undefined
+        if (previous?.speaker_id && previous.speaker_id !== characterId) {
+          add(`上一句对手台词（${name(previous.speaker_id)}）：${previous.text}`, undefined, false, 'cue')
+        }
+        if (line.cue_anchor) add(`提示：${line.cue_anchor.text}`, undefined, false, 'cue')
+        add(line.text, undefined, false, 'dialogue')
       }
     }
   } else {
     for (const [index, scene] of (candidate.screenplay.scenes ?? []).entries()) {
       add(`第 ${index + 1} 场`, 'section')
-      for (const block of scene.blocks ?? []) {
-        if (block.block_type === 'DIALOGUE' && block.speaker_id) add(name(block.speaker_id))
-        add(block.text)
+      for (const [i, block] of (scene.blocks ?? []).entries()) {
+        const split = reading?.splits.find(s => s.block_id === block.id)
+        if (split) {
+          for (const part of split.parts) add(`【${part.kind}】${part.text}`, undefined, false, 'narrative')
+          continue
+        }
+        if (cueSuffix(scene, i) !== undefined) continue
+        if (block.block_type === 'DIALOGUE' && block.speaker_id) add(name(block.speaker_id) + (cueSuffix(scene, i - 1) ?? ''), undefined, false, 'speaker')
+        const sourceLine = block.line_id ? state.snapshot.accepted_structure.dialogues.find(d => d.id === block.line_id) : undefined
+        const innerVoice = block.block_type === 'ACTION' && !block.speaker_id && sourceLine?.speaker_type === 'INNER_VOICE'
+        const owner = innerVoice ? reading?.inner_owners.find(o => o.line_id === block.line_id) : undefined
+        add(innerVoice ? `【${owner ? `${name(owner.character_id)}／内心` : '内心话'}（非现场对白）】${block.text}` : block.text, undefined, false, block.block_type === 'DIALOGUE' ? 'dialogue'
+          : block.block_type === 'SCENE_HEADING' ? 'scene' : 'narrative')
       }
     }
   }
   add('附录：候选来源与校验报告', 'section', true)
   add('本文件是实验候选的本地阅读副本，不是正式发布产物；下载不会更改服务器状态。')
+  add('阅读版仅合并可确认的重复说话人提示，并保留对话对象；原始候选、角色本提示和台词内容不变。')
+  if (characterId) add('上一句对手台词取自同场剧本中紧邻的前一条对白，仅供接话参考，不属于本角色台词；不跨越本角色自己的前一句追溯。')
+  if (reading) {
+    add(`阅读层复核者：${reading.reviewer}；理由：${reading.reason}；不是自动语义认证。`)
+    for (const row of [...reading.splits, ...reading.inner_owners]) add(`阅读复核依据：${row.span_id}「${row.quote}」`)
+  }
+  if (state.snapshot.accepted_structure.dialogues.some(d => d.speaker_type === 'INNER_VOICE')) {
+    add('【内心话】标记来自已保存的归属类型，仅提示阅读层次，不代表已选择画外音或已完成可表演化改写。')
+  }
+  add('校验摘要', 'section')
+  const codes = new Set(candidate.validation.issues?.map(i => i.issue_code))
+  if (!codes.size) add('自动校验未报告问题，仍需人工核对内容。')
+  if (codes.has('SOURCE_ORDER_PARTIAL')) add('部分引语提示或叙述无法唯一定位，自动程序尚未完成其顺序核验；这不等于已发现顺序错误。')
+  if (codes.has('SOURCE_ORDER_SCOPE_LIMITED')) add('顺序检查只覆盖可精确定位的原文片段，不保证完整语义或因果保真，也不代表台词质量已获认可。')
+  for (const issue of candidate.validation.issues ?? []) {
+    if (!['SOURCE_ORDER_PARTIAL', 'SOURCE_ORDER_SCOPE_LIMITED'].includes(issue.issue_code)) {
+      add(`${issue.severity === 'WARNING' ? '警告' : '说明'} · ${issue.issue_code}：${issue.message}`)
+    }
+  }
+  add('技术明细（用于追溯，保留原始报告）', 'section')
   add(`项目：${state.snapshot.project_id}`); add(`运行：${state.snapshot.run_id}`)
   add(`${state.replay_source || state.generation_source || state.continuation_source ? '只读展示格式版本（非数据库检查点）' : '检查点版本'}：${state.revision}`)
   add(`原文 SHA256：${state.snapshot.source_sha256}`)
@@ -222,7 +284,7 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
   if (!candidate.validation.issues?.length) add('自动校验未报告问题，仍需人工核对内容。')
   for (const issue of candidate.validation.issues ?? []) {
     add(`${issue.severity === 'WARNING' ? '警告' : '说明'} · ${issue.issue_code}`, 'section')
-    add(issue.message)
+    add(`原始说明：${issue.message}`)
     add(`涉及标识：${issue.affected_ids?.join('、') || '报告未指定'}`)
   }
   return paragraphs
@@ -230,6 +292,7 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
 
 export function candidateJson(state: ChapterState): string {
   const candidate = readCandidate(state)
+  const reading_review = validateReadingReview(state, candidate)
   return JSON.stringify({ kind: state.continuation_source ? 'REVIEWED_CONTINUATION_FILE_READING_COPY' : state.generation_source ? 'ONLINE_GENERATION_FILE_READING_COPY'
     : state.replay_source ? 'OFFLINE_REPLAY_CANDIDATE_READING_COPY' : 'EXPERIMENTAL_CANDIDATE_READING_COPY', published: false,
     project_id: state.snapshot.project_id, run_id: state.snapshot.run_id,
@@ -238,5 +301,6 @@ export function candidateJson(state: ChapterState): string {
       : state.generation_source ? { reading_view_version: state.revision, generation_source: state.generation_source }
       : state.replay_source ? { reading_view_version: state.revision, replay_source: state.replay_source } : { checkpoint_revision: state.revision }),
     characters: state.snapshot.accepted_structure.characters,
+    ...(reading_review ? { reading_review } : {}),
     ...(state.reviewed_version ? { reviewed_version: state.reviewed_version } : {}), candidate }, null, 2)
 }
