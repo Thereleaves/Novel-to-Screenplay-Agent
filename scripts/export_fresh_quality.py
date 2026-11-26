@@ -22,6 +22,11 @@ def p(value):
 
 async def prepare():
     await review.execute()
+    return view_from_saved()
+
+
+def view_from_saved():
+    """Assemble only after the caller has verified saved evidence and bindings."""
     record = trial.read(trial.OUTPUT / "result.json")
     plan = trial.read(trial.OUTPUT / "manifest.json")
     verified = review.review(record)
