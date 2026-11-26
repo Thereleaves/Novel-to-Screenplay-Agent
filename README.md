@@ -2,6 +2,16 @@
 
 面向小说 IP 改编的结构化、可追溯、可修正剧本生产工作台。
 
+### 实验候选的阅读稿／表演稿导出
+
+在“候选阅读与导出”中选择稿件模式和阅读范围，再下载 Word。默认阅读稿保留原候选；表演稿需要与当前 project/run/source/revision 和原块文本匹配的显式改编复核记录。
+
+该入口位于实验候选页面，启动/构建前需设置 `VITE_CHAPTER_EXPERIMENT=true`；不是普通完整剧本页面的导出菜单。沿用现有实验服务和访问令牌，不新增对外访问权限。
+
+若当前状态没有该记录，使用“导入表演稿复核 JSON”选择独立 `performance_review` 对象，或包含该字段的状态文件（不超过 2 MB，例如本地验收材料中的 `performance-state-v1.json`）。页面只抽取复核记录，不用文件中的候选或来源覆盖当前数据。缺失、过期、原文引用不匹配或改写决定不完整时，不可导出表演稿，仍可切回阅读稿。
+
+导入仅在浏览器内存生效；刷新、切换运行或点击清除即失效。不上传、不调用模型、不修改服务器产物，也不认证文件真实性或改编质量。JSON 下载始终为原始完整候选，不包含本地导入改编。网页预览不等于 Word 分页。未提供复核记录的其他样例不会自动套用《孔乙己》的改写。
+
 A contract-first agent that converts one novel chapter into a traceable story structure, a canonical screenplay, and derived rolebooks (P0 milestone).
 
 > 课程项目「人工智能应用实践（2026 秋）」。成员 C 负责运行期地基：文件解析、DeepSeek ProviderAdapter、SQLite、FastAPI、任务运行与部署。
