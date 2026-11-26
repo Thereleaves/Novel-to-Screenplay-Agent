@@ -7,6 +7,9 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import JSZip from 'jszip'
+import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { createServer as createNetServer } from 'node:net'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const base = resolve(root, 'data/real_acceptance/literary-kong-yiji-cast-review-20261126')
@@ -14,11 +17,18 @@ const files = ['reading-state-v2.json', 'performance-state-v1.json', 'budget.sql
 const hashes = async () => Object.fromEntries(await Promise.all(files.map(async name => [name,
   createHash('sha256').update(await readFile(resolve(base, name))).digest('hex')])) )
 const before = await hashes()
-const state = JSON.parse(await readFile(resolve(base, files[0]), 'utf8'))
+let state = JSON.parse(await readFile(resolve(base, files[0]), 'utf8'))
+const backendMode = process.argv.includes('--backend')
+if (backendMode && !process.env.PYTHON) throw new Error('Explicit project PYTHON required')
+const token = randomBytes(32).toString('hex')
+let backend
 const performance = JSON.parse(await readFile(resolve(base, files[1]), 'utf8'))
 const out = resolve(root, `data/real_acceptance/performance-web-${Date.now()}`)
 await mkdir(out, { mode: 0o700 })
-const vite = await createServer({ server: { host: '127.0.0.1', port: 0 }, plugins: [{
+const vite = await createServer({ define: { 'import.meta.env.VITE_CHAPTER_EXPERIMENT': '"true"' },
+  server: { host: '127.0.0.1', port: 0, proxy: backendMode ? {
+    '/experimental/chapters': { target: 'http://127.0.0.1:8001', changeOrigin: true },
+  } : {} }, plugins: [{
   name: 'isolated-performance-acceptance',
   configureServer(server) {
     server.middlewares.use('/__acceptance_state', (req, res) => {
@@ -40,6 +50,33 @@ const vite = await createServer({ server: { host: '127.0.0.1', port: 0 }, plugin
 let browser
 const errors = [], blocked = [], checks = []
 try {
+  if (backendMode) {
+    // Refuse to connect to or terminate an unrelated service already using this port.
+    const probe = createNetServer()
+    await new Promise((ok, fail) => { probe.once('error', fail); probe.listen(8001, '127.0.0.1', ok) })
+    await new Promise(ok => probe.close(ok))
+    backend = spawn(process.env.PYTHON, ['-m', 'scripts.serve_chapter_readback', '--execute', '--workdir', base], {
+      cwd: root, env: { ...process.env, CHAPTER_EXPERIMENT_TOKEN: token }, stdio: ['ignore', 'ignore', 'inherit'],
+    })
+    const path = `/experimental/chapters/${encodeURIComponent(state.snapshot.project_id)}/${encodeURIComponent(state.snapshot.run_id)}`
+    const url = `http://127.0.0.1:8001${path}?source_sha256=${state.snapshot.source_sha256}`
+    let response
+    for (let i = 0; i < 100; i++) {
+      if (backend.exitCode !== null) throw new Error('Read-only backend exited')
+      try { response = await fetch(url, { headers: { 'X-Chapter-Token': token } }); break } catch { /* startup */ }
+      await new Promise(ok => setTimeout(ok, 100))
+    }
+    expect(response?.status).toBe(200)
+    const actual = await response.json()
+    expect(actual.generation_result).toEqual(state.generation_result)
+    expect(actual.revision).toBe(state.revision)
+    state = actual
+    expect((await fetch(url)).status).toBe(401)
+    expect((await fetch(`http://127.0.0.1:8001${path}/commands`, {
+      method: 'POST', headers: { 'X-Chapter-Token': token, 'Content-Type': 'application/json' }, body: '{}',
+    })).status).toBe(403)
+    checks.push('real_database_readback', 'unauthorized_401', 'writes_403')
+  }
   await vite.listen()
   const origin = `http://127.0.0.1:${vite.httpServer.address().port}`
   browser = await chromium.launch({ headless: true })
@@ -73,7 +110,15 @@ try {
   const upload = value => page.getByLabel('导入表演稿复核 JSON').setInputFiles({
     name: 'review.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)),
   })
-  await page.goto(`${origin}/__acceptance`)
+  const connect = async () => {
+    await page.getByLabel('项目 ID', { exact: true }).fill(state.snapshot.project_id)
+    await page.getByLabel('运行 ID', { exact: true }).fill(state.snapshot.run_id)
+    await page.getByLabel('原文 SHA256', { exact: true }).fill(state.snapshot.source_sha256)
+    await page.getByLabel('访问令牌', { exact: true }).fill(token)
+    await page.getByRole('button', { name: '读取操作状态', exact: true }).click()
+  }
+  await page.goto(`${origin}/${backendMode ? 'chapter-experiment' : '__acceptance'}`)
+  if (backendMode) await connect()
   await expect(page.getByLabel('稿件模式')).toHaveValue('reading')
   await page.getByLabel('稿件模式').selectOption('performance')
   await expect(page.getByRole('alert')).toContainText('禁止导出')
@@ -85,7 +130,7 @@ try {
     if (damage === 'source') invalid.source_sha256 = '0'.repeat(64)
     if (damage === 'quote') invalid.actions[0].citations[0].quote = '这不是原文'
     await upload(invalid)
-    await expect(page.getByRole('status')).toContainText('禁止导出')
+    await expect(page.getByRole('region', { name: '候选阅读与导出' }).getByRole('status')).toContainText('禁止导出')
     await expect(page.getByLabel('稿件模式')).toHaveValue('reading')
     checks.push(`reject_${damage}`)
   }
@@ -98,7 +143,12 @@ try {
     await page.getByLabel('阅读范围').selectOption(id)
     const result = await download('下载候选 Word', name)
     expect(result.name).toContain('表演稿')
-    expect(await paragraphs(result.bytes)).toEqual(await paragraphs(await readFile(resolve(base, 'word-performance-v1', name))))
+    const content = await paragraphs(result.bytes)
+    const accepted = await paragraphs(await readFile(resolve(base, 'word-performance-v1', name)))
+    const body = rows => rows.slice(0, rows.indexOf('附录：表演改编说明'))
+    // DB has no local reading_review attachment; never inject it into backend responses.
+    expect(backendMode ? body(content) : content).toEqual(backendMode ? body(accepted) : accepted)
+    expect(content.some(p => p.includes('SOURCE_ORDER_PARTIAL'))).toBe(true)
     checks.push(`accepted_docx_paragraphs_match:${name}`)
   }
   const json = await download('下载完整候选 JSON', 'candidate.json')
@@ -109,7 +159,10 @@ try {
   await page.getByLabel('阅读范围').selectOption('')
   const reading = await download('下载候选 Word', 'reading.docx')
   expect(reading.name).toContain('阅读稿')
-  expect(await paragraphs(reading.bytes)).toEqual(await paragraphs(await readFile(resolve(base, 'word-reading-v2/孔乙己-剧本阅读稿.docx'))))
+  const { chapterCandidateDocx } = await vite.ssrLoadModule('/src/utils/chapterCandidateDocx.ts')
+  const expectedReading = backendMode ? Buffer.from(await (await chapterCandidateDocx(state)).arrayBuffer())
+    : await readFile(resolve(base, 'word-reading-v2/孔乙己-剧本阅读稿.docx'))
+  expect(await paragraphs(reading.bytes)).toEqual(await paragraphs(expectedReading))
   checks.push('reading_unchanged')
   await page.getByLabel('稿件模式').selectOption('performance')
   await page.screenshot({ path: resolve(out, 'desktop.png'), fullPage: true })
@@ -122,6 +175,7 @@ try {
   await upload(performance.performance_review)
   await expect(page.getByLabel('稿件模式')).toHaveValue('performance')
   await page.reload()
+  if (backendMode) await connect()
   await expect(page.getByLabel('稿件模式')).toHaveValue('reading')
   await page.getByLabel('稿件模式').selectOption('performance')
   await expect(page.getByText('下载候选 Word', { exact: true })).toBeDisabled()
@@ -129,8 +183,12 @@ try {
   expect(errors).toEqual([]); expect(blocked).toEqual([])
   expect(await hashes()).toEqual(before)
   await writeFile(resolve(out, 'receipt.json'), JSON.stringify({ status: 'PASS', checks,
-    scope: 'Real Chromium + actual component in isolated Vite harness; not backend E2E or Windows visual certification',
+    scope: backendMode ? 'Actual application route + real read-only API + saved database; not new generation or Windows certification'
+      : 'Real Chromium + actual component in isolated Vite harness; not backend E2E or Windows visual certification',
     model_calls: 0, server_writes: 0, page_errors: errors, blocked_requests: blocked,
     original_sha256_unchanged: before }, null, 2), { flag: 'wx', mode: 0o600 })
   console.log(JSON.stringify({ status: 'PASS', output: out, checks }))
-} finally { await browser?.close(); await vite.close() }
+} finally {
+  await browser?.close(); await vite.close()
+  if (backend && backend.exitCode === null) await new Promise(ok => { backend.once('exit', ok); backend.kill('SIGTERM') })
+}

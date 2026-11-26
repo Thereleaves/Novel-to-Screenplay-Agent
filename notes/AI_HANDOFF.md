@@ -4,6 +4,8 @@
 
 ## 当前结论
 
+2026-11-26 真实只读后端联调通过：基于PR60/main cf30050，check-performance-export.mjs新增--backend，正式实验页面经真实API读取原SQLite候选。401/403门禁、三份表演稿正文、原JSON、当前阅读稿、刷新/清除全部通过；零模型调用、原检查点及账本摘要不变。后端无离线reading_review，不伪造附件或声明整份Word一致。详见 A_PERFORMANCE_BACKEND_ACCEPTANCE_2026-11-26.md；业务代码未改，分支codex/a-performance-backend-acceptance-20261126未提交推送。
+
 2026-11-26 网页导出浏览器补验通过：实际组件+隔离Vite页+Chromium，三份表演Word与已签收样例逐段一致，阅读Word及原JSON不变；缺失/过期/错误引用均阻挡，清除/刷新失效。零外部或写请求、零页面异常、零模型调用；原状态/账本/检查点摘要不变。详见 A_PERFORMANCE_WEB_EXPORT_2026-11-26.md 与本地 performance-web-1795672414939/receipt.json。非后端联调或Windows视觉验收。ESLint/diff检查通过，分支尚未提交推送。
 
 2026-11-26 网页表演导出后继（基于 PR59/main 8abe711）：ChapterCandidateView 新增阅读稿/表演稿模式与本地复核 JSON 导入。仅抽取 performance_review，基于当前候选验证，不采用导入文件的候选/来源字段。缺失或无效复核禁止表演 Word，阅读稿和原始 JSON 仍可用。导入仅在本页内存保存，切换运行/刷新清除；不新增后端写入或模型调用。此条取代下方历史“无网页切换按钮”的当前状态描述。
