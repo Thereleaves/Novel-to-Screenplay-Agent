@@ -1,5 +1,7 @@
 # Novel-to-Screenplay-Agent
 
+> 当前版本入口（2026-11-26，已合并基线 PR61 / `8e74d6c`）：[功能与边界](notes/FINAL_VERSION_STATUS.md) · [启动与验收](notes/FINAL_RUNBOOK.md) · [冻结清单](notes/FINAL_RELEASE_CHECKLIST.md)。下文保留历史实验过程；旧“下一步”、预算及“未提交”描述不代表当前状态。预算仅以当前状态文档所指最新账本为准。
+
 面向小说 IP 改编的结构化、可追溯、可修正剧本生产工作台。
 
 ### 实验候选的阅读稿／表演稿导出
@@ -68,22 +70,25 @@ A contract-first agent that converts one novel chapter into a traceable story st
 当前保留原稿：没有据此进行改稿或认证质量提升，亦未完成主工作台评分接线。
 详见[同候选评分输入与验收边界](notes/reviews/A_FRESH_QUALITY_INPUTS_2026-11-25.json)。
 最新[真实评分与复核结果](notes/reviews/A_FRESH_QUALITY_LIVE_RESULT_2026-11-25.json)明确区分模型意见与工程异议。
-现可通过 `python -m scripts.export_fresh_quality --export` 首次导出评分复核独立只读页，
+历史冻结版本可通过 `python -m scripts.export_fresh_quality --export` 首次导出评分复核独立只读页，
 已有导出目录拒绝覆盖；不加参数仅零调用重验。页面并列保留模型分数/理由与工程异议，
 显示4场、15句、3条异议及1个无台词场，不计算总分、不提供采用按钮。
 桌面/窄屏验收见[只读展示记录](notes/reviews/A_FRESH_QUALITY_VIEW_2026-11-25.json)。
 该 HTML 仍不是主工作台接口或可导入格式；不要把页面验收误称为主应用集成完成。
+上述 prepare/review/export 命令依赖历史严格重放，当前实现可能因冻结指纹不符停止；
+当前展示请使用下方显式 `serve_fresh_quality --saved-readback`，不以改写旧摘要恢复旧命令。
 
 后续已将这组评分接入现有 `/chapter-experiment` 实验工作台及鉴权 `/quality` API：
 通过新的应用层适配器区分无台词/未评分，校验报告与复核异议绑定，保留模型原始意见。
 真实候选浏览器验收见[工作台接线记录](notes/reviews/A_FRESH_QUALITY_WORKBENCH_2026-11-25.json)。
 这不是普通项目剧本路由的产品化部署，也不提供自动调用模型或采用建议功能。
 
-本机持有私有证据时可运行 `python -m scripts.serve_fresh_quality` 零调用预检。
+本机持有私有证据时可运行 `python -m scripts.serve_fresh_quality --saved-readback` 零调用预检。
+此模式核对冻结评分文件及当前候选绑定，不代表历史执行完整重放；默认严格重放仍保留旧实现指纹检查。
 若要启动，只在当前终端设置 `CHAPTER_ACCESS_TOKEN`（至少32位ASCII，不要提交到仓库），然后：
 
 ```bash
-python -m scripts.serve_fresh_quality --execute --port 8001
+python -m scripts.serve_fresh_quality --saved-readback --execute --port 8001
 # 另开终端，在 apps/web 中启动前端：
 VITE_CHAPTER_EXPERIMENT=true npm run dev -- --host 127.0.0.1 --port 15174 --strictPort
 ```

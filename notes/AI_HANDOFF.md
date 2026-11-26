@@ -4,6 +4,18 @@
 
 ## 当前结论
 
+2026-11-26 提交前收口：重新fetch远端、检查私有材料未进入Git；评分读回与启动器关联29项通过，真实保存证据预检通过、零模型调用。目录绑定比较使用as_posix以避免Windows反斜杠差异；这不代表已经完成Windows实机验收。本轮准备提交推送到codex/a-final-release-readiness-20261126，不合并、不创建最终标签。
+
+本轮Python全量完成：2760通过、46跳过、1条依赖弃用警告（217.91秒）；新增私有评分负向用例在全量收集后加入，另以13项专项全部通过，不虚称已纳入该次全量。
+
+2026-11-26 交付后继：补评分只读路径真实材料副本负向测试13项通过（含读取中变化），不修改原证据；Web全量558通过/1跳过、生产构建及全仓Ruff/Web ESLint通过。三份已签收Word摘要一致。启动指南补明确私有备份范围与恢复步骤，并强调文学后端dry-run不校验DB；尚未实际异盘备份。README历史导出命令注明冻结重放限制，避免与新只读入口混用。尚未提交推送、创建发布标签。
+
+2026-11-26 评分展示后继修复：serve_fresh_quality 新增显式 --saved-readback，固定公开报告摘要与私有文件清单，从保存响应重建评分并验证当前候选/评分输入和工程复核；零模型调用。预检和真实只读浏览器联调通过，原证据不变。默认严格重放仍保留原失败，不自动回退。README 与最终启动/状态/冻结清单已同步。当前分支 codex/a-final-release-readiness-20261126 尚未提交推送；仍需最终环境彩排、证据备份和远端 CI。
+
+2026-11-26 启动预检发现新增收尾阻碍：serve_fresh_quality dry-run退出2/EVIDENCE_VERIFICATION_FAILED，追踪到export_chapter_diagnostic.load_view的FROZEN_IMPLEMENTATION_CHANGED（评分→历史诊断重放依赖链）。当前评分只读服务不可列为可启动，历史验收不改判。已在三个期末文档明确，下一步处理冻结证据与实现兼容读回，不删除守卫、不改旧hash、不付费重跑。文学稿只读链路与签收Word摘要仍有效。
+
+2026-11-26 期末交付整理：基于PR61/main 8e74d6c，新建FINAL_VERSION_STATUS、FINAL_RUNBOOK、FINAL_RELEASE_CHECKLIST作为当前入口，README顶端引导。历史记录不删改；明确20万合成容量、评分非认证、实验页边界和最新账本。用户已签收文件摘要再次匹配；不代表Windows环境签收或最终冻结，尚需目标环境彩排、私有备份和最终SHA确认。本轮无模型调用，不创建标签，不自动提交推送。
+
 2026-11-26 真实只读后端联调通过：基于PR60/main cf30050，check-performance-export.mjs新增--backend，正式实验页面经真实API读取原SQLite候选。401/403门禁、三份表演稿正文、原JSON、当前阅读稿、刷新/清除全部通过；零模型调用、原检查点及账本摘要不变。后端无离线reading_review，不伪造附件或声明整份Word一致。详见 A_PERFORMANCE_BACKEND_ACCEPTANCE_2026-11-26.md；业务代码未改，分支codex/a-performance-backend-acceptance-20261126未提交推送。
 
 2026-11-26 网页导出浏览器补验通过：实际组件+隔离Vite页+Chromium，三份表演Word与已签收样例逐段一致，阅读Word及原JSON不变；缺失/过期/错误引用均阻挡，清除/刷新失效。零外部或写请求、零页面异常、零模型调用；原状态/账本/检查点摘要不变。详见 A_PERFORMANCE_WEB_EXPORT_2026-11-26.md 与本地 performance-web-1795672414939/receipt.json。非后端联调或Windows视觉验收。ESLint/diff检查通过，分支尚未提交推送。

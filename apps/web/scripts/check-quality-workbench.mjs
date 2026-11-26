@@ -48,7 +48,8 @@ async function ready(url, child) {
   throw new Error('Server startup timeout')
 }
 try {
-  const api = start(process.env.PYTHON, ['-m', 'scripts.serve_fresh_quality', '--execute', '--port', '8001'],
+  const api = start(process.env.PYTHON, ['-m', 'scripts.serve_fresh_quality', '--execute', '--port', '8001',
+    ...(process.argv.includes('--saved-readback') ? ['--saved-readback'] : [])],
     { cwd: root, env: { ...process.env, CHAPTER_ACCESS_TOKEN: token } })
   await ready('http://127.0.0.1:8001/', api)
   const web = start(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '15174', '--strictPort'],
@@ -136,6 +137,7 @@ try {
   expect(await hashes()).toEqual(before)
   await writeFile(resolve(out, 'receipt.json'), JSON.stringify({
     status: 'REAL_QUALITY_WORKBENCH_BROWSER_PASS', model_calls: 0,
+    verification_mode: process.argv.includes('--saved-readback') ? 'saved-readback' : 'frozen-replay',
     project_navigation_only_stub: true, real_quality_http: true, run_change_clears_report: true,
     scored_scenes: 3, no_dialogue_scenes: 1, agent_findings: 3, candidate_revision: state.revision,
     browser_writes: writes, page_errors: errors, evidence_sha256_unchanged: before,
