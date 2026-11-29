@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-29",
+  "status": "CODE_COMMITTED_AND_PUSHED_CI_UNVERIFIED",
+  "repository": "Thereleaves/Novel-to-Screenplay-Agent",
+  "branch": "codex/a-natural-10k-preflight-20261126",
+  "code_commit": "b9b7f41f6161075c66e4cf3e4d613e4a07a8284e",
+  "code_commit_subject": "feat: strengthen source-bound multi-scene review and add literary performance exports",
+  "code_commit_files": 112,
+  "base_main_commit": "aa704e0ea3cc7b8342a42b699b08f7b43200773d",
+  "scope_note": "记录上述代码提交的推送；本报告及当前状态文档作为独立文档提交追加，不将文档提交冒充新的代码验收。",
+  "authorization_context": "上一轮明确下一步提交推送及检查远端CI，用户回复继续；本轮未合并或创建发布标签。",
+  "git": {
+    "fetch": "PASS",
+    "push": "PASS; new remote branch and upstream configured",
+    "remote_branch_code_commit_verified": true,
+    "main_changed": false,
+    "force_push": false,
+    "merged": false,
+    "release_tag_created": false
+  },
+  "pr_and_ci": {
+    "pull_request_created_by_this_turn": false,
+    "remote_pr_state": "UNKNOWN_API_ACCESS_DENIED",
+    "remote_ci_state": "UNVERIFIED",
+    "github_connector_repo_lookup": "404 Not Found",
+    "github_connector_pr_search": "422: repository cannot be searched or permission unavailable",
+    "github_connector_commit_workflow_lookup": "404 Not Found",
+    "gh_cli": "not authenticated; exit code 4",
+    "ssh_does_not_supply_api_authentication": true,
+    "workflow_triggers": ["pull_request", "push to main"],
+    "workflow_note": "单独推送功能分支不会由push事件触发当前CI；若没有PR，应先创建。不能根据API 404判断没有PR或CI成功。",
+    "create_pr_url": "https://github.com/Thereleaves/Novel-to-Screenplay-Agent/pull/new/codex/a-natural-10k-preflight-20261126",
+    "suggested_title": "feat: strengthen source-bound multi-scene review and add accepted Kong Yiji performance exports"
+  },
+  "verification": {
+    "readiness_report": "notes/reviews/A_FINAL_PR_READINESS_2026-11-29.json",
+    "accepted_implementation_manifest_sha256": "26668e472243166f889d1d5cba7853cf18c26ec24018c6ca778534501767731d",
+    "implementation_matches_pre_submission_checks": true,
+    "full_test_suites_rerun_this_turn": false,
+    "test_note": "沿用上一轮真实执行的Python3115通过/112跳过、独立源码副本同结果、Web558通过/1跳过、浏览器21项及保存材料37项；本轮核对实现摘要、材料摘要、Git差异和暂存范围，没有把历史结果记成新一次全量。",
+    "accepted_word_files_unchanged": true,
+    "accepted_archive_unchanged": true,
+    "historical_receipts_unchanged": true,
+    "budget_ledger_unchanged": true,
+    "private_data_committed": false,
+    "credentials_committed": false,
+    "new_model_calls": 0,
+    "new_accounted_cny": 0
+  },
+  "remaining": [
+    "通过网页创建或找到本分支对main的PR，核对当前头提交的Python/Web检查，不沿用旧PR结果。",
+    "如需Agent直接查询PR/CI，须让GitHub连接器获得本仓库API权限，或由用户在服务器交互式执行gh auth login；不要把令牌发到聊天或写进仓库。",
+    "最终Windows Microsoft Word逐文件排版确认仍待，不推定用户总体内容反馈涵盖实机检查。",
+    "没有合并、自动合并或发布标签；API访问问题不影响已完成的SSH分支推送。"
+  ]
+}

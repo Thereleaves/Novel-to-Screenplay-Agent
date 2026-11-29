@@ -1,8 +1,10 @@
 # 期末版本启动与验收指南
 
 提交前检查已通过，详见 `notes/reviews/A_FINAL_PR_READINESS_2026-11-29.json`。
-本轮只有验收和文档更新，已确认的Word不需要重新生成。Git提交与推送仍待用户指示；
-仅克隆源码不会获得下列私有演示材料，也不能把本地测试结果当成远端CI或Windows Word排版验收。
+用户回复继续后，代码提交b9b7f41已推送到 `codex/a-natural-10k-preflight-20261126`，main未合并。
+GitHub API仍不可读，需网页创建/检查PR与CI；记录及入口见 `notes/reviews/A_FINAL_BRANCH_PUBLICATION_2026-11-29.json`。
+已确认的Word不需要重新生成。仅克隆源码不会获得下列私有演示材料，
+也不能把本地测试结果当成远端CI或Windows Word排版验收。
 
 ## 2026-11-29 新全文材料：先做离线 Word 验收
 
