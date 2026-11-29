@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-29",
+  "status": "OFFLINE_SEVEN_SCENE_CANDIDATE_PERSISTED_NOT_FULL_STORY_ACCEPTED",
+  "scope": "将前两场新真实复测与后五场冻结旧响应按来源绑定整合；离线分析候选，不是新生成剧本",
+  "implementation": [
+    "新增dialogue_replay：每场保存原始捕获文本、SHA256、原提示词版本及场景/人物/原文上下文摘要；规范化与整合没有Provider。",
+    "场景必须完整、有序、无重复，响应哈希/阶段/上下文不一致拒绝，原错误转述仍由当前normalizer拒绝。",
+    "新增ChapterAnalysisSession.replay_saved_attribution，仅支持首分析单元的已复核、未归属边界；失败会话、重复导入、过期fingerprint拒绝，不重试、不接受、不生成。",
+    "检查点恢复及显式接受时重新从保存原响应规范化；混合版本保存在逐场捕获中，不添加伪造ATTRIBUTE_DIALOGUE调用trace，也不冒称所有场由v0.1.4生成。",
+    "未使用重放的旧VS1AResult不序列化新增空字段，历史检查点保持只读兼容。",
+    "新脚本check_kong_yiji_assembly默认仅内存校验，--save创建独立私有目录；原始数据库、STOP和账本不改写。"
+  ],
+  "candidate": {
+    "directory": "data/real_acceptance/kong-yiji-seven-scene-offline-20261129",
+    "checkpoint_revision": 6,
+    "source_non_whitespace_characters": 2601,
+    "source_paragraphs": 13,
+    "ordered_exactly_once_coverage": true,
+    "scenes": 7,
+    "dialogue_items": 37,
+    "character_utterances": 35,
+    "source_inner_thought_records": 2,
+    "counts_by_scene": [0, 8, 7, 2, 10, 8, 2],
+    "original_prompt_versions": ["v0.1.4", "v0.1.4", "v0.1.3", "v0.1.3", "v0.1.3", "v0.1.3", "v0.1.3"],
+    "normalization_pending_ids": [],
+    "accepted_chapters": 0,
+    "screenplay_generated": false,
+    "publication_allowed": false,
+    "source_file_sha256": "6efbfd5e1b9f4ef78193f914d7fd8e06354d2a6de1d6cb06e46a4604ab875cbb",
+    "sha256": {
+      "import.json": "18181d09ff23beb03c843e00f3f5db674bb9c9496c884ec41e7b5f4db74115fd",
+      "review.json": "60c95b0e689363672c0dbd16d17f42f3b03b660486e583236d0ffdaaacece66e",
+      "chapters.sqlite": "9c36caaa60657beee406b2115383f1e7b5cb26b6fcd969c5298943626bc8c637"
+    }
+  },
+  "explicit_metadata_changes": [
+    "第5场移除仅被转述提及的丁举人在场身份；人物实体保留，原始core/模型响应不改。",
+    "第6场DUSK改UNKNOWN：下半天不等于黄昏。",
+    "第7场摘要恢复整个原文结尾段，保留‘大约’与叙述视角，不再写‘终于断定’。",
+    "第1场DAY改UNKNOWN：开头是傍午傍晚反复活动与任职背景，不是一场明确的白天事件。",
+    "第5场DAY改UNKNOWN：中秋前两三天仅说明日期范围，不证明日夜时刻。"
+  ],
+  "content_checks": [
+    "逐句对照35句人物对白与2条有‘我想/我暗想’依据的内心记录，人物分配与原文字句一致；这不是全剧可演性或语义完整性签收。",
+    "两次‘温一碗酒’与末场两次‘孔乙己还欠十九个钱呢’保留，不做文本去重。",
+    "第1场无直接对白不等于删掉开头，三段来源仍完整保留。",
+    "第2场‘君子固穷/者乎’是来源中的引语片语，未另造完整台词，也未从原文删除。",
+    "结尾beats仍保留跨年经过及‘大约’，未发现摘要以外残留‘终于断定’；第2至4场分场后beats为空，后续生成必须仍使用完整原文，不能把空列表解释为无事件。"
+  ],
+  "next_presentation_review_plan": [
+    {"scene": 1, "paragraphs_zero_based": [0, 1, 2], "focus": "酒店格局、顾客习惯、任职经历作为非口播背景，非引语第一人称转换为叙述者/伙计；不捏造掌柜直接对白或单次时地。"},
+    {"scene": 2, "paragraphs_zero_based": [3, 4, 5], "focus": "区分现场争辩、抄书生计传闻与叙述所举片语；酒客的偷书指控仍是角色陈述，不改为画面证实。"},
+    {"scene": 3, "paragraphs_zero_based": [6], "focus": "将‘我’映射伙计的表演称谓；两条内心记录保留作改编依据，不自动口播或选画外音，只用原文已有可见动作形成明确表演建议。"},
+    {"scene": 4, "paragraphs_zero_based": [7, 8], "focus": "‘有几回’是多次分豆概述，需明确重复/代表性呈现决定；不可冒称一次实录，后段叙述评价不能当人物现场对白。"},
+    {"scene": 5, "paragraphs_zero_based": [9], "focus": "酒客转述丁举人家发生的事，不将被提及者写成在场或自动插入打人实景；‘许是死了’保留为酒客推测。"},
+    {"scene": 6, "paragraphs_zero_based": [10], "focus": "保留无人到后来聚集几人的时序、两次要酒、付四文及用手离去；匿名围观者不证明与此前某一酒客是同一个人。"},
+    {"scene": 7, "paragraphs_zero_based": [11, 12], "focus": "区分年关、第二年端午、之后不再提及的时间跳转；两句同文不同时间对白保留，结尾不证实死亡。"}
+  ],
+  "validation": {
+    "focused_replay_private_capture_integration": "27 passed in 3.95 seconds, including all five metadata decisions and private frozen captures",
+    "saved_short_excerpt_http_and_word_hashes": "2 passed",
+    "full_python": {"passed": 3053, "skipped": 73, "warnings": 1, "seconds": 198.60, "warning": "existing Starlette/AnyIO deprecation", "scope": "最终完整收集；私有材料测试默认条件跳过，已在27项专项显式启用验证，不把skip计作通过"},
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "new_web_or_windows_tests": false,
+    "negative_controls": ["过期fingerprint", "错序/缺场/重复场", "捕获哈希及源上下文变化", "错误阶段/提示版本前缀", "跨源引用", "截掉转述主语", "重算外层checksum的内部损坏", "待复核重开仍阻挡生成", "候选未接受即生成拒绝且零调用", "--save不覆盖已存在输出"],
+    "source_trials_unchanged": true,
+    "sqlite_reopen_snapshot_equal": true
+  },
+  "budget": {
+    "new_requests": 0,
+    "new_accounted_cny": 0,
+    "cumulative_accounted_cny": 5.556864,
+    "sample_total_requests": 10,
+    "sample_total_accounted_cny": 0.121388,
+    "latest_paid_ledger": "data/real_acceptance/kong-yiji-attribution-v014-20261129-v2/budget.sqlite",
+    "new_ledger_created": false,
+    "old_stop_preserved": true,
+    "generation_authorized": false
+  },
+  "boundaries": [
+    "捕获上下文来自冻结检查点/probe计划重建，不是原始HTTP请求体签名；哈希不是身份认证。",
+    "本接口只支持首单元，不新增实验HTTP/网页导入入口，也不宣称任意跨章缓存复用完成。",
+    "pending为空不是内容签收；新候选未接受、未生成、未发布。",
+    "原签收仍仅教写茴字选段及三份文件，不能扩大到全文或自然万字。",
+    "七场包含背景与跨时间概述，‘七场分析候选’不等于七个可直接表演的连续现场。"
+  ],
+  "next_step": "先按七场计划完成可执行的叙事层次/表演呈现复核，再显式接受候选、准备独立逐场生成试跑。两请求探针已经完成，剩余旧额度不授权自动调用；原样例只剩5次，不足至少7次场景生成，真实调用须另行明确授权。",
+  "committed": false,
+  "pushed": false
+}

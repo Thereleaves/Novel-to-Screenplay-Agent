@@ -5,8 +5,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
+from packages.agent.dialogue_source_form import reported_subject_was_cut, source_form_review_reasons
 from packages.agent.indirect_relay import unquoted_prior_relay
 from packages.agent.speaker_evidence import explicit_speaker_ids
 from packages.agent.structure_normalization import (
@@ -72,6 +73,17 @@ class DialogueReviewPayload(BaseModel):
     review_reason: str | None = None
     reasoning: str
     source_attribution_conflict: bool = False
+    source_form_review_reasons: list[Literal[
+        'NON_CHARACTER_LOW_CONFIDENCE', 'NON_CHARACTER_INFERRED_TYPE',
+        'INNER_VOICE_SOURCE_CUE_UNVERIFIED', 'UNQUOTED_SPEECH_FORM_UNVERIFIED',
+    ]] = Field(default_factory=list)
+
+    @model_serializer(mode='wrap')
+    def serialize_compatible(self, handler):
+        data = handler(self)
+        if not self.source_form_review_reasons:
+            data.pop('source_form_review_reasons', None)
+        return data
 
 
 class DialogueNormalizationResult(BaseModel):
@@ -206,6 +218,9 @@ def normalize_dialogue_set(
             # Speaker reassignment cannot turn indirect narration into a direct
             # utterance. Stop the stage instead of silently dropping/relabeling it.
             raise ValueError("INDIRECT_RELAY_NOT_DIRECT_SPEECH")
+        if reported_subject_was_cut(line.text, [spans_by_id[sid] for sid in line.span_ids]):
+            # Relabeling or speaker reassignment cannot restore a chopped subject.
+            raise ValueError("REPORTED_SPEECH_SUBJECT_TRUNCATED")
         indexed_lines.append((raw_index, line))
     indexed_lines.sort(
         key=lambda item: (
@@ -218,6 +233,9 @@ def normalize_dialogue_set(
     review_payloads: list[DialogueReviewPayload] = []
     for ordinal, (_raw_index, raw_line) in enumerate(indexed_lines, start=1):
         line_id = make_dialogue_line_id(scene.id, ordinal)
+        form_reasons = source_form_review_reasons(raw_line.text, raw_line.speaker_type,
+            raw_line.evidence_level, raw_line.confidence,
+            [spans_by_id[sid] for sid in raw_line.span_ids])
         conflict = raw_line.speaker_type == "CHARACTER" and bool(
             explicit_speaker_ids(
                 raw_line.text, [spans_by_id[sid] for sid in raw_line.span_ids],
@@ -236,7 +254,7 @@ def normalize_dialogue_set(
                 source_span_ids=list(raw_line.span_ids),
                 evidence_level=EvidenceLevel(raw_line.evidence_level),
                 confidence=raw_line.confidence,
-                review_status=ReviewStatus.PENDING if conflict else _review_status(raw_line),
+                review_status=ReviewStatus.PENDING if conflict or form_reasons else _review_status(raw_line),
             )
         )
         review_payloads.append(
@@ -245,10 +263,14 @@ def normalize_dialogue_set(
                 alternatives=[item.model_copy(deep=True) for item in raw_line.alternative_speakers],
                 review_reason=(
                     "SOURCE_SPEAKER_CONFLICT: 原文紧邻引文的明确说话人线索与人物 ID 不一致，请核对原文。"
-                    if conflict else raw_line.review_reason
+                    if conflict else (
+                        'SOURCE_FORM_REVIEW: ' + ', '.join(form_reasons) + '；请核对原文的话语类型，不能仅凭模型标签免复核。'
+                        if form_reasons else raw_line.review_reason
+                    )
                 ),
                 reasoning=raw_line.reasoning,
                 source_attribution_conflict=conflict,
+                source_form_review_reasons=form_reasons,
             )
         )
 
@@ -315,6 +337,8 @@ def assemble_story_structure(
         result = result_by_scene[scene.id]
         conflicts = {payload.line_id for payload in result.review_payloads
                      if payload.source_attribution_conflict}
+        form_pending = {payload.line_id for payload in result.review_payloads
+                        if payload.source_form_review_reasons}
         scene_span_ids = set(scene.source_span_ids)
         cast_ids = set(scene.cast_ids)
         for ordinal, line in enumerate(result.dialogue_lines, start=1):
@@ -342,6 +366,7 @@ def assemble_story_structure(
             expected_review = (
                 ReviewStatus.PENDING
                 if line.speaker_type is SpeakerType.UNKNOWN
+                or line.id in form_pending
                 or (
                     line.speaker_type is SpeakerType.CHARACTER
                     and (line.confidence < 0.70 or line.id in conflicts)

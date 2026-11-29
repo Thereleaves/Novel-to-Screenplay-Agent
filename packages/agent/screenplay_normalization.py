@@ -104,6 +104,11 @@ def normalize_duplicate_evidence(
 class QuoteFidelityError(ValueError):
     """Typed trigger for bounded correction; never includes source or model text."""
 
+    def __init__(self, message: str, *, block_ordinal: int, rule: str) -> None:
+        self.block_ordinal = block_ordinal
+        self.rule = rule
+        super().__init__(message)
+
 
 class BlockEvidenceRequiredError(ValueError):
     """Safe actionable diagnostic; does not authorize repair or fabricate evidence."""
@@ -304,7 +309,8 @@ def normalize_screenplay_scene(
                     quote in span_quotes[span_id] for span_id in raw.source_span_ids
                 ):
                     raise QuoteFidelityError(
-                        f"Unbound QUOTE is not a contiguous cited source excerpt: block {ordinal}"
+                        f"Unbound QUOTE is not a contiguous cited source excerpt: block {ordinal}",
+                        block_ordinal=ordinal, rule="UNBOUND_QUOTE_NOT_CONTIGUOUS",
                     )
         else:
             line = lines_by_id.get(raw.line_id)
@@ -320,7 +326,8 @@ def normalize_screenplay_scene(
                 # QUOTE 的语义承诺是逐字引用；改写内容不得冒充 QUOTE。
                 # 适用范围为任何引用 line_id 的块（含承载旁白的 ACTION 块）。
                 raise QuoteFidelityError(
-                    f"QUOTE block text does not match the input line: {raw.line_id}"
+                    f"QUOTE block text does not match the input line: {raw.line_id}",
+                    block_ordinal=ordinal, rule="BOUND_QUOTE_NOT_EXACT",
                 )
             if line.speaker_type is SpeakerType.CHARACTER:
                 if raw.block_type != ScreenplayBlockType.DIALOGUE.value:

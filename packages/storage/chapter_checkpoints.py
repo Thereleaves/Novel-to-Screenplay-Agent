@@ -221,7 +221,8 @@ class ChapterCheckpointStore:
         """Counts only, not an authorization to resume or a playable partial artifact."""
         checkpoint = session.checkpoint()["payload"]
         snapshot = checkpoint["snapshot"]
-        target = (checkpoint.get("generation") or {}).get("binding", {}).get("target_format", "short_drama")
+        binding = (checkpoint.get("generation") or {}).get("binding", {})
+        target = binding.get("target_format", "short_drama")
         total = len(snapshot["accepted_structure"]["scenes"])
         count = 0
         with self._connect() as db:
@@ -231,7 +232,7 @@ class ChapterCheckpointStore:
                 raise ValueError("CHECKPOINT_REVISION_CONFLICT")
             if profile is not None:
                 count = len(self._scene_candidates(db, snapshot["project_id"], snapshot["run_id"],
-                                                   session.generation_key(target, profile)))
+                                                   session.generation_key(target, profile, binding.get("narrative_reviews"))))
         if count > total:
             raise ValueError("SCENE_CHECKPOINT_CORRUPT")
         return {"profile_known": profile is not None, "cached_scene_count": count,

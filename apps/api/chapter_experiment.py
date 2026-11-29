@@ -20,10 +20,12 @@ from apps.api.chapter_quality_view import read_quality_view
 from packages.agent.chapter_analysis import ChapterAnalysisSession
 from packages.agent.chapter_runtime import ChapterRuntime
 from packages.agent.entity_identity_review import EntityIdentityDecision
+from packages.agent.entity_separation_review import EntitySeparationDecision
 from packages.agent.proposal_assessment import read_proposal_assessment
 from packages.agent.proposal_decision import ProposalDecision, build_decision, review_context
 from packages.agent.scene_beat_review import SceneBeatDecision
 from packages.agent.scene_metadata_review import SceneCastDecision, SceneMetadataDecision
+from packages.agent.scene_partition_review import ScenePartitionDecision
 from packages.agent.state import AgentState
 from packages.domain import ReassignSpeakerCorrectionRule, SourceSpan
 from packages.infra.llm import LLMProvider, scene_resume_profile
@@ -93,19 +95,28 @@ class EntityArgs(StrictBody):
     decision: EntityIdentityDecision
 
 
+class SeparationArgs(StrictBody):
+    decision: EntitySeparationDecision
+
+
+class PartitionArgs(StrictBody):
+    decision: ScenePartitionDecision
+
+
 class BeatArgs(StrictBody):
     decision: SceneBeatDecision
 
 
 class GenerateArgs(RetryArgs):
     target_format: str = Field(min_length=1, max_length=100, pattern=r"\S")
+    narrative_reviews: dict[str, dict] | None = None
 
 
 class Command(StrictBody):
     request_id: str = Field(min_length=1, max_length=200, pattern=r"\S")
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     expected_revision: StrictInt = Field(ge=1)
-    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "review_entity_identity", "review_scene_beat", "accept", "generate"]
+    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "review_entity_identity", "review_entity_separation", "review_scene_partition", "review_scene_beat", "accept", "generate"]
     arguments: dict[str, JsonValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -113,6 +124,8 @@ class Command(StrictBody):
         schema = {"analyze": RetryArgs, "continue": RetryArgs, "review_structure": StructureArgs,
                   "review_dialogue": DialogueArgs, "review_scene_metadata": MetadataArgs,
                   "review_entity_identity": EntityArgs,
+                  "review_entity_separation": SeparationArgs,
+                  "review_scene_partition": PartitionArgs,
                   "review_scene_beat": BeatArgs,
                   "accept": AcceptArgs, "generate": GenerateArgs}[self.action]
         self.arguments = schema.model_validate(self.arguments).model_dump(mode="json")
@@ -201,6 +214,7 @@ def create_chapter_experiment_app(*, enabled: bool = False,
             return {"revision": revision, "snapshot": session.snapshot(),
                     "proposal_decisions_enabled": decisions is not None and not store.read_only,
                     "generation_result": session.generation_result(),
+                    "narrative_output_review": session.narrative_output_review(),
                     "generation_progress": store.scene_progress(session, expected_revision=revision,
                                                                  profile=scene_resume_profile(provider)),
                     "source_spans": session.checkpoint()["payload"]["spans"]}

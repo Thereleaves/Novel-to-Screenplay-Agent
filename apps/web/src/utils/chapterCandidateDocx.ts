@@ -1,12 +1,17 @@
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx'
 import type { ChapterState } from '@/services/chapterExperimentService'
-import { candidateParagraphs } from './chapterCandidate'
+import { candidateParagraphs, type CandidateParagraph } from './chapterCandidate'
 import { performanceParagraphs } from './chapterPerformance'
 
 /** Separate experimental export: never fabricates a production COMPLETED run. */
 export async function chapterCandidateDocx(state: ChapterState, characterId?: string,
   mode: 'reading' | 'performance' = 'reading'): Promise<Blob> {
   const paragraphs = mode === 'performance' ? performanceParagraphs(state, characterId) : candidateParagraphs(state, characterId)
+  return candidateParagraphsDocx(paragraphs)
+}
+
+/** Formatting only. Callers must validate provenance/content before reaching this renderer. */
+export async function candidateParagraphsDocx(paragraphs: CandidateParagraph[]): Promise<Blob> {
   const children = paragraphs.map(item => {
     // eslint-disable-next-line no-control-regex
     if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/u.test(item.text)) {

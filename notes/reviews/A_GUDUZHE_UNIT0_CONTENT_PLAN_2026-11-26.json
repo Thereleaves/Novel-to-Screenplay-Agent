@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "status": "BLOCKED_CONTENT_PLAN_NOT_EXECUTABLE",
+  "scope": "analysis_unit_0_only",
+  "source_file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+  "runtime_source_sha256": "996e21b2edc9e6840cf983e2e2d4d56c7629c05e1a257252c335129a76fbcfdb",
+  "result_sha256": "16722df252185d0606d8a644d4b47ae191a96fc1052ac1b3e15eaaf0f318ac39",
+  "span_prefix": "src:chapter_experiment_txt_74e77b21:0:",
+  "paragraph_count": 81,
+  "acceptance_allowed": false,
+  "new_model_calls": 0,
+  "groups_are_not_final_scenes": true,
+  "groups": [
+    {
+      "start": 0, "end": 5,
+      "classification": "MIXED_RETROSPECTIVE",
+      "finding": "开篇回顾、人物背景、祖母病重及去世。不能将这些都作为叙述者与连殳同时在场的一次动作。",
+      "citations": [{"paragraph": 1, "quote": "回想起来倒也别致"}, {"paragraph": 5, "quote": "可是到四更天竟咽了气"}],
+      "remaining": "明确背景与转述的呈现；第5段祖母临终话不能遗漏，也不能归给叙述者。"
+    },
+    {
+      "start": 6, "end": 7,
+      "classification": "PREPARATION_AND_INTENTION",
+      "finding": "族人先商议条件，第7段的约定与预期不等于连殳已经到场。",
+      "citations": [{"paragraph": 7, "quote": "便约定在连殳到家的那一天"}],
+      "remaining": "保留族人议事与计划的区别，不提前让连殳参加。"
+    },
+    {
+      "start": 8, "end": 10,
+      "classification": "REPORTED_EVENT_WITH_INTERNAL_TIME_CHANGE",
+      "finding": "转述下午到家、谈判和同意条件；第10段又写到黄昏聚集。",
+      "citations": [{"paragraph": 8, "quote": "传说连殳的到家是下午"}, {"paragraph": 10, "quote": "黄昏之后，便欣欣然聚满了一堂前"}],
+      "remaining": "不能把叙述者标为下午谈判的现场见证人；段内黄昏转换需明确标注。"
+    },
+    {
+      "start": 11, "end": 14,
+      "classification": "FUNERAL_WITH_REPORTED_EXIT",
+      "finding": "叙述者参加送殓，连殳由沉默到恸哭；末段他走入祖母房间睡去是他人报告。",
+      "citations": [{"paragraph": 11, "quote": "我也是去看的一个"}, {"paragraph": 14, "quote": "接著就有前去窥探的人来报告"}],
+      "remaining": "祖母为死者而非现场发言者；亲丁与老太太等群体不能凭空实名化，也不能漏掉明确发言。"
+    },
+    {
+      "start": 15, "end": 17,
+      "classification": "LATER_VISIT_WITH_BACKGROUND",
+      "finding": "两日后的传闻与叙述者归途吊慰；不与送殓当晚合场。",
+      "citations": [{"paragraph": 15, "quote": "隔了两日"}, {"paragraph": 16, "quote": "我归途中经过他家的门口"}],
+      "remaining": "分开财物处置的传闻与这次门口会面，地点不能擅自确定为屋内。"
+    },
+    {
+      "start": 18, "end": 29,
+      "classification": "CURRENT_VISIT_WITH_INTERNAL_BACKSTORY",
+      "finding": "第19段先回顾书铺相遇和失业后常来，随后展开客厅交谈和孩子进入；同段混有不同时间地点。",
+      "citations": [{"paragraph": 19, "quote": "S城的一个书铺子里"}, {"paragraph": 19, "quote": "两间连通的客厅"}, {"paragraph": 21, "quote": "四个男女孩子闯进来了"}],
+      "remaining": "背景与本次动作需来源绑定；房东仅被介绍，不列现场；大良二良之外两名孩子不能凭熟悉作品补名。"
+    },
+    {
+      "start": 30, "end": 35,
+      "classification": "LATER_CONVERSATION_WITH_HABITUAL_BACKGROUND",
+      "finding": "第30段为常来客人、孩子习惯及患病传闻；第31段另一天展开孩子本性争论。",
+      "citations": [{"paragraph": 30, "quote": "听说有一回，三良发了红斑痧"}, {"paragraph": 31, "quote": "有一天特地乘机对我说"}],
+      "remaining": "不能把患病、客人和所有孩子当作争论当天在场；地点延续只能显式判断，不凭前场标题继承。"
+    },
+    {
+      "start": 36, "end": 52,
+      "classification": "CLEAR_NEW_EVENT_WITH_QUOTED_MEMORIES",
+      "finding": "三个月后在叙述者寓里交谈；街上小孩、堂兄父子、早年夺屋均为谈话内容。",
+      "citations": [{"paragraph": 36, "quote": "这仇恨是历了三月之久才消释的"}, {"paragraph": 36, "quote": "其时是在我的寓里的酒后"}, {"paragraph": 41, "quote": "我的寓里正有很讨厌的一大一小在那里"}],
+      "remaining": "该边界已离线验证；仍需台词归属复核，不把记忆里的小孩或堂兄列入当前cast。"
+    },
+    {
+      "start": 53, "end": 55,
+      "classification": "BACKGROUND_TO_STREET_ACTION",
+      "finding": "辞退背景、数月间隔，继而书摊发现书和买酒。第55段含背景与当前行动，不能直接挂在客厅场景下。",
+      "citations": [{"paragraph": 54, "quote": "但到春天，忽然听说他已被校长辞退了"}, {"paragraph": 55, "quote": "有一天，我路过大街"}],
+      "remaining": "保留原文事件次序，背景人物校长不自动成为演员；不将书摊与客厅伪装为同地。"
+    },
+    {
+      "start": 56, "end": 59,
+      "classification": "DOORWAY_CONVERSATION",
+      "finding": "叙述者门外叫门，大良们的祖母从对面窗口答话。连殳尚未返回。",
+      "citations": [{"paragraph": 56, "quote": "他的房门关闭著"}, {"paragraph": 57, "quote": "从对面的窗口探出她花白的头来了"}],
+      "remaining": "两位祖母身份必须拆开；不能把连殳列为这次门窗交谈的现场说话人。"
+    },
+    {
+      "start": 60, "end": 80,
+      "classification": "LIVING_ROOM_EVENT_WITH_BRIEF_EXIT_AND_MEMORY",
+      "finding": "叙述者进客厅等待，连殳归来对饮，短暂出门找孩子又返回，随后谈祖母。",
+      "citations": [{"paragraph": 60, "quote": "我便推开门走进他的客厅去"}, {"paragraph": 61, "quote": "正是连殳"}, {"paragraph": 70, "quote": "悄悄地回来"}, {"paragraph": 78, "quote": "我即刻记起他祖母大殓时候的情景来"}],
+      "remaining": "孩子门外声音不代表所有孩子都进客厅；原文大良们不证明二良特定在场；回忆祖母不等于死者回来。末段接下单元，不能标全文结束。"
+    }
+  ],
+  "remaining_capabilities": [
+    "来源绑定的段内叙事层次标注：背景、转述、当前动作、回忆、计划；不删除事件或改原文",
+    "匿名群体与被提及人物的呈现/归属复核；不能虚构姓名",
+    "首单元结尾与下一单元的场景延续校验"
+  ],
+  "next": "先验证段内叙事层次标注如何传递给生成及保真校验，再形成可执行复核决定。不得直接把本清单当场景产物或解除STOP。"
+}

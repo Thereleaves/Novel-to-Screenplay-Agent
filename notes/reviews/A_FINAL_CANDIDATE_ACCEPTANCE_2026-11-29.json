@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-29",
+  "status": "SERVER_ACCEPTANCE_PASS_WINDOWS_PENDING",
+  "scope": "Course-project release candidate; not arbitrary novel quality certification",
+  "git_head": "aa704e0ea3cc7b8342a42b699b08f7b43200773d",
+  "worktree_dirty": true,
+  "committed": false,
+  "pushed": false,
+  "remote_ci_verified": false,
+  "release_tag_created": false,
+  "code_manifest": {
+    "files": 602,
+    "sha256": "eb0bb47ea92722d94dc82c379d7407695451ed3ae2036eceef05a04bd1046e5a",
+    "algorithm": "git ls-files --cached --others --exclude-standard; sorted unique existing files in packages/, apps/, scripts/, tests/ plus pyproject.toml and uv.lock; SHA256 of newline-joined path:SHA256(bytes), no trailing newline; UTF-8"
+  },
+  "environment": {"os": "Linux", "python": "3.13.5", "node": "25.9.0", "browser": "Playwright Chromium", "windows_word_tested": false},
+  "target_confirmation": {"date": "2026-11-29", "user_statement": "仍用 Windows，尚未做这次最终检查", "status": "PENDING_USER_WINDOWS_REHEARSAL"},
+  "checks": {
+    "python_previous_full": {"passed": 2963, "skipped": 63, "warnings": 1, "seconds": 198.56, "scope": "After stale prompt assertion correction; before progress display patch and final private tests were included in collection"},
+    "python_final_full": {"status": "PASS", "passed": 2964, "skipped": 65, "warnings": 1, "seconds": 196.28},
+    "web_unit": {"passed": 558, "skipped": 1},
+    "web_build": "PASS_WITH_NONBLOCKING_BUNDLE_AND_BUFFER_WARNINGS",
+    "web_eslint": "PASS",
+    "python_ruff": "PASS",
+    "git_diff_check": "PASS",
+    "e2e_default": {"passed": 11, "scope": "route-mocked browser scenarios"},
+    "e2e_chapter": {"passed": 9, "scope": "real HTTP/SQLite with fake Provider"},
+    "e2e_decision": {"passed": 1, "scope": "synthetic reviewer declaration, no human signoff"},
+    "private_saved_quality_and_source_checks": {"passed": 34, "model_calls": 0},
+    "private_literary_readback_and_word_integrity": {"passed": 2, "model_calls": 0},
+    "annotation_progress_and_resume_regression": {"passed": 30}
+  },
+  "real_browser_evidence": {
+    "performance": "data/real_acceptance/performance-web-1795921460946/receipt.json",
+    "performance_result": "PASS: actual application route, real read-only API, stored candidate, three Word bodies equal accepted sample; no writes/model calls/page errors",
+    "quality": "data/real_acceptance/quality-workbench-browser-1795921486122/receipt.json",
+    "quality_result": "PASS: real saved-score API; project navigation stub only; three scored scenes, one no-dialogue scene; no writes/model calls/page errors"
+  },
+  "fixes": [
+    "VS1A integrated test updated from structure_extract v0.1.6 to already-declared v0.1.7; no weakening of semantic guards",
+    "scene_progress now uses stored narrative annotation binding instead of unannotated cache key"
+  ],
+  "real_v2_pilot": {
+    "directory": "data/real_acceptance/guduzhe-presentation-v2-20261129",
+    "calls": 1,
+    "new_accounted_cny": 0.015222,
+    "cumulative_accounted_cny": 5.435476,
+    "actual_invoice_verified": false,
+    "latest_budget_sha256": "8c7e1b88768e0b5f39ea516773342198a96d8b5d3e5e17e6ff506c26434bbe9b",
+    "result_sha256": "cda82606c83d5a4a61bbb65c5329e86c57b320faf8548c5850ce204c0321ba0a",
+    "format_result": "PASS",
+    "content_result": "PARTIAL_PRESENTATION_IMPROVEMENT_NOT_FINAL_SAMPLE",
+    "observations": [
+      "Background and current-scene labels are visible and separate",
+      "Major first-person narrative references became explicit narrator references",
+      "Awkward sentence about presenting a visiting card remains",
+      "Current-event block still mixes factual description and hearsay; no full semantic approval"
+    ],
+    "no_more_paid_calls_in_this_acceptance": true,
+    "old_stop_unchanged": true
+  },
+  "frozen_demo_scope": {
+    "primary": "Previously user-accepted Kong Yiji performance screenplay and two rolebooks, read-only saved real candidate",
+    "secondary": "Saved dialogue scoring with separately disclosed engineering disagreement",
+    "fallback": "Explicitly labeled fake-Provider success/review/failure demonstration",
+    "excluded_as_quality_claim": ["Natural 10k full-text success", "200k natural novel high-quality adaptation", "Narrative v0.2 generalized quality", "Automated score equals human quality approval"]
+  },
+  "remaining_external_acceptance": [
+    "User confirmation on actual Windows defense computer: startup and three Word files, font and pagination",
+    "Commit/push/PR and remote CI after user authorization",
+    "Independent private-evidence backup destination and verification; not performed by copying secrets or uploading data to GitHub"
+  ]
+}

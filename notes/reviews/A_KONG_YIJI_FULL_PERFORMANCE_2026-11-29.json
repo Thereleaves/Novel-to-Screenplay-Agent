@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-29",
+  "status": "FULL_PERFORMANCE_DRAFT_AND_FIVE_DOCX_SERVER_VERIFIED",
+  "scope": "孔乙己全文七个叙事单元的来源绑定表演副本；不是新模型全文运行或已发布ChapterSession，不代表任意小说自动动作化已解决",
+  "evidence_directory": "data/real_acceptance/kong-yiji-full-performance-20261129",
+  "parent_composite_sha256": "c169aef452024804d013b2b4c3fd9220e4ac603083ddc3b218088db9ac5dd6fd",
+  "result": {
+    "scene_units": 7,
+    "source_paragraphs": 13,
+    "explicit_non_dialogue_block_decisions": 51,
+    "unchanged_spoken_lines": 35,
+    "source_inner_records_retained": 2,
+    "inner_records_spoken_in_performance_body": 0,
+    "word_documents": 5,
+    "role_documents": 4,
+    "canonical_modified": false,
+    "chapter_session_written": false,
+    "published": false,
+    "human_full_text_signoff": false,
+    "windows_word_acceptance": false
+  },
+  "changes": [
+    "独立prepare_kong_yiji_performance默认免费预检；逐场重验历史原始绑定、来源/候选/角色本和旧Word摘要，51个非对白块分别记录before、明确改编部分、层次、理由及原文引证。",
+    "背景资料、本场动作、呈现说明分开；现场我称小伙计，不全局替换对白中的我，也不把成年回顾者放进十二岁现场。",
+    "两条内心文本不口播、不自动指定画外音；只使用已有回脸、不理会、懒懒回答、努嘴等动作和语气，未完整表达的心理命题在附录披露。",
+    "分豆保留多次往事的代表性呈现；年关和第二年端午分别出现欠款对白，重复台词保持独立line_id；结尾大约不改为确认死亡。",
+    "小伙计角色稿收入无本角色台词的第六场，保留温酒、端酒、接钱等动作和对手台词。酒客集合角色不证明跨场是同一人，第六场旁人不强行并入。",
+    "抽出共享Word段落渲染函数，仅复用现有字体/冒号/间距/分页逻辑；原chapterCandidateDocx仍先执行原有候选与复核门禁。独立离线包没有伪造ChapterState或生产READY状态。",
+    "生成一份全文稿、四份角色稿、验收说明、来源/改编JSON及压缩包；旧阅读候选、真实响应、STOP、账本和已签收三份短稿Word保持不变。"
+  ],
+  "files": [
+    {"name": "孔乙己·全文表演稿.docx", "sha256": "35e75efcb516fd98af45c8fbbf0d04e7e0ee859cc7121f2bf867d85edc27cbe3", "scenes": [1, 2, 3, 4, 5, 6, 7], "own_lines": 35},
+    {"name": "孔乙己·短衣主顾角色表演稿.docx", "sha256": "f3192797e492418a7f94af8cd9991051d613b892c12b826ff915881f28b3f1ba", "scenes": [2, 5], "own_lines": 10},
+    {"name": "孔乙己·孔乙己角色表演稿.docx", "sha256": "ce0c2c46b32ca8968efcb876454c47b4f75f39871565432c86055953731db1eb", "scenes": [2, 3, 4, 6], "own_lines": 14},
+    {"name": "孔乙己·小伙计角色表演稿.docx", "sha256": "e5c340c5e39026335a2a09203b5722d502bc021fa1e166976e5a9096c5e80abf", "scenes": [3, 6], "own_lines": 1},
+    {"name": "孔乙己·掌柜角色表演稿.docx", "sha256": "a5f4d2c6c91700ee2c8003cc9b47a2b16a838c598793120558fb9becb3f0e142", "scenes": [5, 6, 7], "own_lines": 10}
+  ],
+  "frozen_sha256": {
+    "performance-package.json": "9425cd23b19870318e1a032313618f59616d2393fe2ab2c130bb756769da02b8",
+    "preparation-receipt.json": "5af04b1e183888062dfdf4684234f5a5c7493caeb517a2415f424491c03741aa",
+    "word-v1/receipt.json": "28a1b6994f79269ba488851a62e419edb66a710b29c26cd5cc8736b2789acc3a",
+    "孔乙己-全文表演验收材料-v1.zip": "63a42580f4cbce704cf9fbd66657566a70bcc58f967ad1688bc8df3e3ab9d832"
+  },
+  "verification": {
+    "full_python": {"passed": 3115, "skipped": 112, "warnings": 1, "seconds": 205.42, "warning": "existing Starlette/AnyIO deprecation"},
+    "saved_evidence_targeted": {"passed": 37, "skipped": 0, "seconds": 6.93, "scope": "调用后保存原候选/来源/预算/旧Word、完整表演副本重建、新5份Word与ZIP保存读回；包含全量收集后扩充的私有Word检查，不混算全量次数"},
+    "web_export_targeted": {"passed": 68, "seconds": 2.25},
+    "full_web": {"passed": 558, "skipped": 1, "seconds": 69.89},
+    "web_build": "passed",
+    "ruff": "passed",
+    "eslint": "passed",
+    "git_diff_check": "passed",
+    "ooxml": "5份文档文字逐段一致、3类字体、角色冒号、人物keepNext、对白keepLines及段后360、附录新页；ZIP CRC与文件SHA保存后复验通过",
+    "known_web_warnings": ["jsdom getComputedStyle pseudo-element limitation", "Node localstorage-file warning", "buffer externalized", "large bundle chunk"],
+    "actual_microsoft_word_rendered": false,
+    "remote_ci_checked": false,
+    "committed_or_pushed": false
+  },
+  "budget": {
+    "new_model_calls": 0,
+    "new_accounted_cny": 0,
+    "cumulative_accounted_cny": 5.744232,
+    "sample_used_requests": 18,
+    "sample_request_limit": 18,
+    "latest_ledger": "data/real_acceptance/kong-yiji-generation-tail-20261129/budget.sqlite",
+    "latest_ledger_sha256": "4aa961b622ca0157446d6fe753241022b552b9eb5bcc8258e8546e82818118ed",
+    "further_live_calls_authorized": false
+  },
+  "remaining": [
+    "用户在最终Windows电脑以Microsoft Word打印布局打开新5份稿，检查人物/台词跨页、字体、间距与页边截字；服务器OOXML检查不能代替真实排版。",
+    "用户对全文与四份角色稿做本次独立内容签收，尤其背景非口播、多次往事、跨年、不确定结尾；旧教写茴字三份签收不扩大到全文。",
+    "若全文稿将作为主展示，另行确定网页展示或离线Word路线；本包没有接入生产发布或把混合版本候选冒充现有数据库运行。",
+    "按用户指示再提交推送、核验远端CI和冻结；保留原始失败、未完全动作化的含义与来源顺序警告。"
+  ]
+}

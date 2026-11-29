@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from packages.agent.multi_scene_plan import MultiScenePlan, build_multi_scene_plan
+from packages.agent.narrative_layer_review import prepare_reviews
 from packages.agent.screenplay_normalization import (
     RawBlock,
     RawScreenplayScene,
@@ -59,6 +60,7 @@ async def execute_multi_scene(
     after_scene: Callable[[str], Awaitable[None]] | None = None,
     resume_candidates: tuple[SingleSceneCandidate, ...] = (),
     save_scene: Callable[[SingleSceneCandidate], Awaitable[None]] | None = None,
+    narrative_reviews: dict | None = None,
 ) -> MultiSceneResult:
     """Run all scenes; hooks may fence execution but never publish partial output.
 
@@ -81,6 +83,7 @@ async def execute_multi_scene(
     spans = [SourceSpan.model_validate(s.model_dump(mode="python")) for s in source_spans]
     base = AgentState.model_validate(state.model_dump(mode="python"))
     scenes = {scene.id: scene for scene in story.scenes}
+    reviews, review_bindings = prepare_reviews(story, spans, target_format, narrative_reviews)
     # Fail closed even for corruption in a later cached scene, before spending
     # model budget. Rebuild models so a caller cannot mutate them across awaits.
     restored = tuple(SingleSceneCandidate.model_validate(c.model_dump()) for c in resume_candidates)
@@ -90,7 +93,8 @@ async def execute_multi_scene(
         scoped = StoryStructure(characters=story.characters, scenes=[scenes[item.scene_id]],
             dialogues=[line for line in story.dialogues if line.scene_id == item.scene_id])
         scoped_spans = [s for s in spans if s.id in item.source_span_ids]
-        if (saved.scene_id != item.scene_id or saved.run_id != base.run_id
+        if (saved.narrative_request_binding != review_bindings.get(item.scene_id)
+                or saved.scene_id != item.scene_id or saved.run_id != base.run_id
                 or saved.source_artifact_id != base.source_artifact_id
                 or saved.structure_artifact_id != structure_artifact_id
                 or saved.target_format != target_format
@@ -105,6 +109,12 @@ async def execute_multi_scene(
             source_spans=scoped_spans, project_id=base.project_id, target_format=target_format)
         if normalized != scene:
             raise ValueError("RESUME_CANONICAL_SCENE_MISMATCH")
+        if reviews.get(item.scene_id, {}).get("presentation"):
+            from packages.agent.narrative_layer_review import validate_narrative_review
+            from packages.agent.narrative_presentation import validate_presentation
+
+            validate_presentation(scene, validate_narrative_review(
+                scenes[item.scene_id], scoped_spans, reviews[item.scene_id]))
         books = [derive_rolebook(saved.screenplay, book.character_id) for book in saved.rolebooks]
         report = _validate(scoped, scoped_spans, saved.screenplay, books)
         if books != saved.rolebooks or not report.passed or report != saved.validation:
@@ -134,6 +144,7 @@ async def execute_multi_scene(
             [s for s in spans if s.id in item.source_span_ids],
             state=scene_state, structure_artifact_id=structure_artifact_id,
             scene_id=item.scene_id, target_format=target_format,
+            narrative_review=reviews.get(item.scene_id),
         )
         calls += result.logical_calls
         if result.outcome != "READY_TO_PUBLISH":

@@ -1,7 +1,7 @@
-"""``dialogue_attribute@v0.1.3`` runtime asset（B-owned，A 集成修订）。
+"""``dialogue_attribute@v0.1.4`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/dialogue_attribute_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2。v0.1.3 明确间接转述不能制造直接台词，不改 schema。
+逐字对齐该文档 §8 / §2。v0.1.4 区分直接话语、转述及内心话，不改 raw schema。
 
 本模块只做 ``canonical Scene + cast + SourceSpan[] → deterministic messages``：
 
@@ -18,7 +18,7 @@ import json
 from packages.domain import Character, Phase, Scene, SourceSpan, Task
 
 PROMPT_ID = "dialogue_attribute"
-PROMPT_VERSION = "v0.1.3"
+PROMPT_VERSION = "v0.1.4"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -49,8 +49,11 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
 3. 双人或多轮连续对白靠交替推断 → E3；问答方向（反驳/追问/应答）优先于机械轮换；
 4. 多人同场且无法判定说话个体 → speaker_type=UNKNOWN，speaker_id=null，confidence<0.70，
    并给出 alternative_speakers；禁止在候选里强行挑一个；
-5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null；这是明确的非人物归属，
-   下游标记 NOT_REQUIRED，不因 null 进入 Review。
+5. INNER_VOICE 必须是有具体内容的内心话，不是“旁白/不知归谁”的兜底类型。
+   原文“心想/暗想/在心里”等主体思考线索支持 INNER_VOICE；叙述者说明别人说得含混、
+   描述环境或转述往事，不等于该角色正在心想。叙述者评述可为 NARRATOR，纯动作环境不抽取。
+   NARRATOR / INNER_VOICE 的 speaker_id=null，但标签本身不保证免复核：
+   低置信度、E5 推断或 INNER_VOICE 缺少原文思考线索时，由下游进入 PENDING。
 
 硬性规则：
 1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
@@ -61,7 +64,7 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    中确实读出的完整话语应按人物对白抽取。不得删除原始 span，物件文字留供下游改编。
 2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
    CHARACTER 时必须非空且属于 cast；UNKNOWN 时必须为 null 并进入 PENDING；
-   NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。
+   NARRATOR / INNER_VOICE 时必须为 null；不要用该类型绕过复核。null 本身不决定 Review。
 3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
 4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
 5. 一句台词跨段时 span_ids 按段落顺序列全。
@@ -70,7 +73,13 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    不把冒号后的安排抽为乙或甲的新台词，也不能改标 NARRATOR / INNER_VOICE / UNKNOWN 收录。
    保留整段 source_span，供下游作为叙述呈现。冒号、言说动词、被转述者姓名均不足以证明直接发言。
    反之，“甲对丙说：‘乙昨天交代，等手续办完再搬运。’”是甲实际说出的完整台词，
-   保留“乙昨天交代”在台词内部，不另造乙的一条台词。具体内心话仍按 INNER_VOICE 抽取。"""
+   保留“乙昨天交代”在台词内部，不另造乙的一条台词。具体内心话仍按 INNER_VOICE 抽取。
+7. 无引号文字也要先区分直接说话与转述。明确的“甲说道：明天见。”可抽取“明天见。”；
+   但“店主又说他做不了这件事。”是转述，不得删掉“他”再抽成店主说“做不了这件事。”，
+   也不得把间接转述改写为第一人称直接对白。单有“说”或逗号不证明是逐字发言记录。
+   无法确定是否为直接话语时给出 review_reason 且 confidence<0.70，保留不确定性，不用高置信度掩盖。
+8. “她说了几句；这回都是含混的字眼，让人听不懂。”中的后半句是叙述说明，不是她的内心话。
+   “她暗想，今天不能再拖了。”才有明确思考线索。提示语必须来自原文，不得编造 cue_before。"""
 
 # §7 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = (

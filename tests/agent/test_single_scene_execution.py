@@ -289,6 +289,32 @@ def test_whitespace_only_quote_tolerance_preserved(inputs):
     assert result.candidate.rolebooks[0].scenes[0].core.lines[0].text == " 门 开 了。\n"
 
 
+def test_no_repair_policy_reports_quote_failure_without_a_second_dispatch(inputs):
+    inputs[3].blocks[1].text = 'PRIVATE_QUOTE_MISMATCH'
+    before = inputs[3].model_dump_json()
+    result, fake = run(inputs, allow_quote_repair=False)
+    assert_failure(result, fake, 'VS1B_QUOTE_FIDELITY_FAILED', 1)
+    assert result.state.errors[-1].detail == {
+        'logical_calls': 1, 'cause_type': 'QuoteFidelityError', 'block_ordinal': 2,
+        'quote_rule': 'BOUND_QUOTE_NOT_EXACT',
+    }
+    assert 'PRIVATE_QUOTE_MISMATCH' not in result.model_dump_json()
+    assert inputs[3].model_dump_json() == before
+
+
+def test_no_repair_policy_does_not_block_valid_first_response(inputs):
+    result, fake = run(inputs, allow_quote_repair=False)
+    assert result.outcome == 'READY_TO_PUBLISH'
+    assert result.logical_calls == len(fake.calls) == 1
+    assert result.state.screenplay_artifact_id is None
+
+
+@pytest.mark.parametrize('policy', [None, 0, 1, 'false'])
+def test_no_repair_policy_must_be_boolean(inputs, policy):
+    result, fake = run(inputs, allow_quote_repair=policy)
+    assert_failure(result, fake, 'SINGLE_SCENE_CONTEXT_INVALID', 0)
+
+
 def test_derive_exception_has_no_partial_bundle(inputs, monkeypatch):
     def broken(*args):
         raise RuntimeError("PRIVATE_TOKEN_OR_SOURCE")

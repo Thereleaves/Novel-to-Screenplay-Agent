@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-29",
+  "status": "USER_REPORTED_FULL_SAMPLE_CONTENT_REVIEW_PASS",
+  "user_statement": "审计发现没有什么问题",
+  "scope": "当前交付的孔乙己七场全文表演材料的总体内容审阅；用户未逐文件列出检查结果，不扩大为所有输入或模型输出质量认证",
+  "human_content_review_passed": true,
+  "all_five_files_individually_confirmed": false,
+  "windows_word_environment_verified": false,
+  "environment_note": "本条反馈没有明确确认最终Windows电脑、Microsoft Word或五份文件逐页排版检查；不自动标为完成。",
+  "previous_comment_handling": "以最新未发现问题的总体反馈为准；没有据先前重复台词疑问删除对白或更改原文，年关和次年端午的两个来源节点仍保留。",
+  "evidence_directory": "data/real_acceptance/kong-yiji-full-performance-20261129",
+  "delivery_report": "notes/reviews/A_KONG_YIJI_FULL_PERFORMANCE_2026-11-29.json",
+  "delivery_report_sha256": "5caa30237695404b5e2300ada675e64a68334b5d56c4ea59a9540328e9df582d",
+  "package_sha256": "9425cd23b19870318e1a032313618f59616d2393fe2ab2c130bb756769da02b8",
+  "archive_sha256": "63a42580f4cbce704cf9fbd66657566a70bcc58f967ad1688bc8df3e3ab9d832",
+  "delivered_files": [
+    {"name": "孔乙己·全文表演稿.docx", "sha256": "35e75efcb516fd98af45c8fbbf0d04e7e0ee859cc7121f2bf867d85edc27cbe3"},
+    {"name": "孔乙己·短衣主顾角色表演稿.docx", "sha256": "f3192797e492418a7f94af8cd9991051d613b892c12b826ff915881f28b3f1ba"},
+    {"name": "孔乙己·孔乙己角色表演稿.docx", "sha256": "ce0c2c46b32ca8968efcb876454c47b4f75f39871565432c86055953731db1eb"},
+    {"name": "孔乙己·小伙计角色表演稿.docx", "sha256": "e5c340c5e39026335a2a09203b5722d502bc021fa1e166976e5a9096c5e80abf"},
+    {"name": "孔乙己·掌柜角色表演稿.docx", "sha256": "a5f4d2c6c91700ee2c8003cc9b47a2b16a838c598793120558fb9becb3f0e142"}
+  ],
+  "actions": {
+    "recorded_feedback_only": true,
+    "canonical_changed": false,
+    "word_or_zip_regenerated": false,
+    "historical_receipts_rewritten": false,
+    "new_model_calls": 0,
+    "new_accounted_cny": 0,
+    "committed_or_pushed": false,
+    "published": false
+  },
+  "remaining": [
+    "最终Windows Word实机排版及逐文件检查仍待明确确认，不重复要求已完成的总体内容审阅。",
+    "按用户后续指示整理提交、推送并核验远端CI；本条验收反馈本身不构成提交、推送或发布许可。",
+    "若接入全文网页展示，另保留混合版本来源和只读边界；不能伪造原分析Session的生成状态。"
+  ]
+}

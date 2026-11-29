@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-29",
+  "status": "STOPPED_AT_SCENE_5_QUOTE_FIDELITY",
+  "scope": "孔乙己全文七场真实生成试跑；不是全文验收通过，也不是万字样例",
+  "evidence_directory": "data/real_acceptance/kong-yiji-seven-scene-generation-20261129",
+  "authorization": {
+    "basis": "用户对独立最多新增7请求、样例上限由15提升到17、费用上限不变的方案回复继续",
+    "trial_request_cap": 7,
+    "sample_request_cap": 17,
+    "sample_cost_cap_cny": 0.5,
+    "original_round_cost_cap_cny": 2,
+    "grand_cost_cap_cny": 10,
+    "stop_on_first_failure": true,
+    "automatic_retry_allowed": false,
+    "remaining_numeric_slots_are_not_restart_authorization": true
+  },
+  "result": {
+    "total_scenes": 7,
+    "real_generation_calls": 5,
+    "reading_candidates_verified_and_agent_reviewed": [1, 2, 3, 4],
+    "failed_scene": 5,
+    "not_called_scenes": [6, 7],
+    "candidate_checkpoint_revision": 1,
+    "accepted_analysis_units": 1,
+    "whole_generation_result": null,
+    "new_complete_screenplay_or_rolebooks_or_word": false,
+    "publication_allowed": false,
+    "human_full_text_signoff": false
+  },
+  "content_review_scope": [
+    "第1场为非口播酒店背景、任职经历与营业习惯，不伪造掌柜直接对白。",
+    "第2场保留8句直接对白；外貌习惯、传闻与还账背景仍需表演层明确区分，阅读候选通过不代表演员稿完成。",
+    "第3场保留5句人物对白及2条内心来源；仍须依据已有表演计划将内心退出表演正文，保留原文动作及未完全传达语义说明。",
+    "第4场保留有几回的反复事件性质与两句对白；多次往事及叙述评价尚须表演层标注。",
+    "前4场通过是AGENT对本次保存阅读候选的检查，不扩大用户此前对教写茴字短稿的签收。SOURCE_ORDER_PARTIAL/SCOPE_LIMITED等警示保留。"
+  ],
+  "failure": {
+    "phase": "ADAPT",
+    "block_ordinal": 5,
+    "block_type": "ACTION",
+    "source_text": "一个喝酒的人说道，",
+    "model_text": "一个喝酒的人说道：",
+    "reported_transformation_type": "QUOTE",
+    "root_error": "UNBOUND_QUOTE_NOT_CONTIGUOUS",
+    "explanation": "逗号变冒号后不是连续逐字原文，严格引用门禁正确阻挡；不是输入容量或输出token截断。",
+    "historical_result_code": "VS1B_RAW_VALIDATION_FAILED",
+    "historical_logical_dispatches": 2,
+    "actual_paid_calls_for_scene": 1,
+    "historical_diagnostic_masking": "VS1B尝试单次引用修复，试跑Provider在HTTP之前拒绝第二次逻辑调用；原始引用错误被外层ValueError分类遮蔽。没有发生第二次付费请求。",
+    "raw_response_or_stop_rewritten": false,
+    "failed_candidate_auto_relabelled": false
+  },
+  "offline_changes": [
+    "screenplay_generate@v0.1.16及契约文档同步：增加提示语逗号改冒号的反例与逐字符自检；严格QUOTE比较不变，不宣称提示已被真实模型验证。",
+    "run_vs1b_one_scene/execute_single_scene新增显式allow_quote_repair=False；在首个引用错误处返回VS1B_QUOTE_FIDELITY_FAILED与块序号/规则，不构造或派发第二次引用修复。兼容默认流程，Provider内部JSON修复和SDK重试仍须独立禁用。",
+    "原试跑脚本和冻结计划保持历史版本；当前提示变化使旧准备包校验失败是预期保护，不能改写旧包摘要或把旧4场候选冒充新提示生成。",
+    "真实保存响应仅做只读假Provider回放；不是新的模型输出、不是第5场被修成通过。",
+    "已有试跑的假Provider测试改为临时新准备目录，不修改真实保存包或历史STOP。"
+  ],
+  "budget": {
+    "prior_accounted_cny": 5.556864,
+    "new_accounted_cny": 0.118734,
+    "cumulative_accounted_cny": 5.675598,
+    "new_http_requests": 5,
+    "settled_requests": 5,
+    "sample_total_requests": 15,
+    "sample_total_accounted_cny": 0.240122,
+    "remaining_numeric_request_slots": 2,
+    "new_paid_requests_after_stop": 0,
+    "latest_ledger": "data/real_acceptance/kong-yiji-seven-scene-generation-20261129/budget.sqlite",
+    "invoice_verified": false,
+    "accounting": "按已验证峰时费率作保守记账，不是服务商账单核验"
+  },
+  "frozen_sha256": {
+    "plan.json": "ed087f7ff851172caff0710d12966dc677590be217a7bffa2dcccfe44c643b2e",
+    "budget.sqlite": "a8c23d80d731f8f7ea0ab9d803a8cc87f56ff4fecbb85a25600a0aaff32d8358",
+    "chapters.sqlite": "2bac2fa86afb4a09925aca2cc3e1e21938396c7f9c74a0c847dc62916267e7b8",
+    "STOP.json": "3fd94ddccf111bb56e777164912ce437ad96756b5a3cfeab2f9abb0c552b6345",
+    "result-scene-1.json": "86b892f5abf8d482ad9178c8f9386038a9fd5e69dfb50e3563f272b5e270f8ca",
+    "result-scene-2.json": "92332202d657b22120101479e7b00c560e8bbd8806b2b1f929af9cdd54f4fa8a",
+    "result-scene-3.json": "82bf288ca65dd282d2dfdb622dcce42e6d474570e9d34a116d7631a50b316b0c",
+    "result-scene-4.json": "02e9b2425bebebbc648c97682cc34899b52880120813e0ef7540d0bc960e43aa",
+    "result-scene-5.json": "3b1f48489e45c94b84c1805c21903d3ef410639ebbb6c4ad77eb3dc576051fac",
+    "structured-scene-1-001.json": "309daee81163e679df6ed8cfa69afc9959bbf9fc1a4db037b84bc866609c3d45",
+    "structured-scene-2-001.json": "fd3d6a0add76e36eb4e5948c4774cd9fcf942fc6ea1924a1f1b319897877bca2",
+    "structured-scene-3-001.json": "16ec1c6aa8d9c1bb368faefdbba886013e1390d8166bf64a6a2d19f499121787",
+    "structured-scene-4-001.json": "9ae1beeb0282358fb425dbdeee685535d28deec2de0ffbe78a1212edac06543d",
+    "structured-scene-5-001.json": "8a9bfe56fe131335c85a3ff237715d8cb9b65045f51bbfee957cb576fbe75d20",
+    "structured-scene-5-002.json": "c26fc04f1faf65bb4309833aebdcd9f73a05b69990e553354caebf0602ab69c3",
+    "review-scene-1.json": "8bef2d923a5e5b74f0f693b182ff9d731eb3a6b3af28208a7cba3bdca487a5f4",
+    "review-scene-2.json": "092060fd951171cc8eef993a2c2469a467b7ecc402f4438cee11485c2c911ebd",
+    "review-scene-3.json": "fe40ea33b8d7c6e3832f7805a583828aefb7f1718b858dc846758a21740aeca2",
+    "review-scene-4.json": "673732beb22d300b5f95ffbeea8fadca8196833c5bfc817b776cdd334bf371a3"
+  },
+  "verification": {
+    "status": "OFFLINE_REGRESSION_PASSED_LIVE_TRIAL_REMAINS_STOPPED",
+    "paid_trial_preflight_full_python": {"passed": 3071, "skipped": 89, "warnings": 1, "seconds": 207.03},
+    "post_fix_targeted": {"passed": 258, "skipped": 0, "seconds": 19.53, "scope": "引用修复策略/提示同步/严格规范化/真实保存五场响应/临时新准备假Provider七场流程/旧签收Word摘要"},
+    "post_fix_full_python": {"passed": 3086, "skipped": 97, "warnings": 1, "seconds": 199.34, "warning": "existing Starlette/AnyIO deprecation", "scope": "完整收集包含本轮全部新增测试；条件跳过不计作通过，真实保存材料另在258项专项中显式启用"},
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "new_windows_word_acceptance": false,
+    "remote_ci_checked": false,
+    "committed_or_pushed": false
+  },
+  "next_steps": [
+    "离线回归及原始账本、STOP、旧签收Word摘要检查已完成；新版提示仍无真实效果证明，不额外调用模型。",
+    "如需真实后继，先明确旧4场的来源/提示版本/复核与新场的混合来源策略，或另选全新生成；不能静默复用新请求摘要。",
+    "第5场未通过、第6和7场未调用；至少3次请求才可能补齐这3场，但样例17上限仅剩2次数值额度。独立后继必须重新明确授权与请求上限，保留旧STOP、从5.675598元最新账本继承，首次失败即停。",
+    "全文所有场景完成后才可整体验证/派生角色本；表演分层、人称、心理转动作与跨年结尾须完成输出绑定复核，再生成新的Word请用户验收。"
+  ]
+}

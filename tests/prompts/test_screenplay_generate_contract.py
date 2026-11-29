@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.15`` runtime asset 的 message builder contract tests。
+"""``screenplay_generate@v0.1.16`` runtime asset 的 message builder contract tests。
 
 对应 ``notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`` §5 B-owned tests：
 metadata / import-export 契约、确定性、精确 spans/cast 覆盖、PENDING 与非 canonical
@@ -162,7 +162,7 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "screenplay_generate"
-    assert asset.PROMPT_VERSION == "v0.1.15"
+    assert asset.PROMPT_VERSION == "v0.1.16"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ADAPT"
     assert asset.TASK == "ADAPT_SCENE"
@@ -170,7 +170,7 @@ def test_metadata() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.15"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "screenplay_generate@v0.1.16"
 
 
 def test_heading_does_not_require_unconfirmed_interior_exterior_choice():
@@ -197,6 +197,13 @@ def test_heading_evidence_rules_do_not_invent_anchors_or_facts():
     assert "仅格式化已确认场景元数据，当前分段无直接标题依据，不新增地点或时间事实" in asset.SYSTEM_MESSAGE
     assert "不允许跨段引用输入之外的 ID" in asset.SYSTEM_MESSAGE
     assert "也不改变未知须写未知的规则" in asset.SYSTEM_MESSAGE
+
+
+def test_quote_cue_punctuation_is_not_silently_normalized():
+    assert '不为排版把说话提示语末尾的逗号自动改成冒号' in asset.SYSTEM_MESSAGE
+    assert 'QUOTE 必须保留这个逗号' in asset.SYSTEM_MESSAGE
+    assert '只能如实标 PARAPHRASE' in asset.SYSTEM_MESSAGE
+    assert '语义近似不等于逐字引用' in asset.SYSTEM_MESSAGE
 
 
 def test_action_order_is_required_even_when_labels_are_correct():

@@ -127,14 +127,14 @@ def test_inner_voice_recall_instructions_include_positive_and_negative_examples(
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "dialogue_attribute"
-    assert asset.PROMPT_VERSION == "v0.1.3"
+    assert asset.PROMPT_VERSION == "v0.1.4"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "ATTRIBUTE_DIALOGUE"
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.3"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.4"
 
 
 def test_written_text_is_excluded_under_all_labels_but_reading_aloud_is_not():
@@ -143,6 +143,17 @@ def test_written_text_is_excluded_under_all_labels_but_reading_aloud_is_not():
     assert "中确实读出的完整话语应按人物对白抽取" in asset.SYSTEM_MESSAGE
     assert "不得删除原始 span" in asset.SYSTEM_MESSAGE
     assert "暂停营业" not in asset.SYSTEM_MESSAGE  # No acceptance answer injection.
+
+
+def test_source_form_contract_does_not_auto_exempt_non_character_labels():
+    assert "标签本身不保证免复核" in asset.SYSTEM_MESSAGE
+    assert "低置信度、E5 推断" in asset.SYSTEM_MESSAGE
+    assert "不是她的内心话" in asset.SYSTEM_MESSAGE
+    assert "不得删掉“他”" in asset.SYSTEM_MESSAGE
+    assert "明确的“甲说道：明天见。”可抽取" in asset.SYSTEM_MESSAGE
+    assert "review_reason 且 confidence<0.70" in asset.SYSTEM_MESSAGE
+    assert "不得编造 cue_before" in asset.SYSTEM_MESSAGE
+    assert "孔乙己" not in asset.SYSTEM_MESSAGE  # General rules, not a sample answer.
 
 
 def test_model_tier_is_a_real_provider_tier() -> None:

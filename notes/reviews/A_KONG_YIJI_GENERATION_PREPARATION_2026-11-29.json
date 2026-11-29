@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-29",
+  "status": "ANALYSIS_ACCEPTED_GENERATION_NOT_AUTHORIZED",
+  "scope": "孔乙己全文七场生成前的叙事层次与表演方案准备；不是全文生成结果",
+  "source": {
+    "non_whitespace_characters": 2601,
+    "paragraphs": 13,
+    "scenes": 7,
+    "narrative_fragments": 30,
+    "file_sha256": "6efbfd5e1b9f4ef78193f914d7fd8e06354d2a6de1d6cb06e46a4604ab875cbb",
+    "runtime_source_sha256": "d01e34ea061bb6eee181196e3e59c1651393ba1322b5684d47f2e87517e9987e",
+    "dialogue_items": 37,
+    "character_utterances": 35,
+    "source_inner_thought_records": 2,
+    "counts_by_scene": [0, 8, 7, 2, 10, 8, 2]
+  },
+  "changes": [
+    "新增离线脚本prepare_kong_yiji_generation；默认内存预检，--save只创建独立目录，不覆盖历史试验，不构造Provider。",
+    "13段全部按Unicode码点位置标注为30个连续片段，使用现有叙事复核接口生成真实运行时消息，不新增另一套生成提示词或改变默认规则。",
+    "仅无归属台词的第1场启用既有LABELED_PROSE_V1；其余6场保留每条line_id与人物归属，不套用纯叙述输出格式。",
+    "生成请求绑定完整场景/来源/标注；7个请求均通过准备检查，包含35句人物对白与2条内心来源，不按文字去重。",
+    "在新副本显式执行AGENT分析接受，7个人物保持原ID、不跨人合并；接受前后结构相同，SQLite保存重开可重新构建完全一致的7个请求。",
+    "表演计划仅绑定来源和分析结构，不伪造尚不存在的block_id/before，不是可直接导入网页的performance_review。"
+  ],
+  "presentation_decisions": [
+    {"scene": 1, "decision": "酒店格局、营业习惯、任职经历为非口播背景；不捏造掌柜直接对白，不统一成一次白天现场。"},
+    {"scene": 2, "decision": "外貌习惯、背地里传闻、店内还债概述与争辩分开；酒客的偷书指控仍是其说法，不用镜头替其证实。"},
+    {"scene": 3, "decision": "我在当时现场的表演称谓为小伙计；两条内心原文仍在阅读/来源记录中，表演正文不自动口播。复用原文已有回脸、不理会、懒懒回答等动作，保持原位置且不重复；等级距离等未被动作完全表达的语义须在改编说明披露。蘸酒不等于已经写字。"},
+    {"scene": 4, "decision": "有几回明确为多次往事，以注明性质的代表性表演段组织；两句台词仍只各出现一次。后段叙述评价不转成角色对白。"},
+    {"scene": 5, "decision": "酒店问答在场，丁举人家打人的内容是酒客转述；孔乙己和丁举人不会因被提及进入本场；许是死了不升级为事实。"},
+    {"scene": 6, "decision": "保留无人到后来聚集几人的先后、两次温酒、四文钱与用手离开；匿名围观者不视为此前某个具体酒客。"},
+    {"scene": 7, "decision": "年关与次年端午单列时间节点，保留同文不同line_id的两句欠款对白；后续未提及/未见不加新对白。结尾非口播说明保留大约，不证实死亡。"}
+  ],
+  "identity_boundary": "现场的我称小伙计；成年叙述者的现在/至今不机械移回十二岁现场，引语内的我不作全局替换。",
+  "saved_preparation": {
+    "directory": "data/real_acceptance/kong-yiji-seven-scene-prepared-20261129",
+    "revision": 1,
+    "accepted_chapters": 1,
+    "reviewer": "AGENT",
+    "accepted_fingerprint": "98e2eae64fc08f84b7ab9956fe505eb45c61f0985af3742b389fb110a90575db",
+    "sha256": {
+      "chapters.sqlite": "f1143523798842a875621fd67bf4cb0a3fec28da328b77959114b79e7b9bfc32",
+      "preparation.json": "2a8734b007d493c384d165502bccdbacd541d236274cb5eb090856126fea0ca3"
+    },
+    "parent_directory": "data/real_acceptance/kong-yiji-seven-scene-offline-20261129",
+    "parent_revision": 6,
+    "parent_accepted_chapters": 0,
+    "parent_unchanged": true,
+    "publication_allowed": false,
+    "screenplay_generated": false
+  },
+  "validation": {
+    "targeted": {"passed": 114, "skipped": 1, "seconds": 8.61, "scope": "新准备脚本、真实七场私有输入、叙事接口/恢复/输出检查、重放、旧短稿HTTP及已签收Word摘要；跳过的是自然万字私有试点"},
+    "full_python": {"passed": 3061, "skipped": 84, "warnings": 1, "seconds": 206.95, "warning": "existing Starlette/AnyIO deprecation", "scope": "包含本轮全部新增测试的完整收集；私有准备材料用例已在114项专项显式运行，不将条件跳过视为通过"},
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "negative_controls": ["缺失/重复/错序切片标记", "Unicode码点与UTF-16不混淆", "缺场/缺段标注", "过期场景绑定", "篡改末段结论", "末场UNRESOLVED在首调用前阻挡", "原文或父检查点摘要变化", "已有准备目录拒绝覆盖"],
+    "sqlite_reopen_and_request_rebuild": true,
+    "old_source_parent_ledger_and_signed_word_unchanged": true,
+    "new_live_or_windows_or_web_tests": false
+  },
+  "budget": {
+    "new_model_calls": 0,
+    "new_accounted_cny": 0,
+    "cumulative_accounted_cny": 5.556864,
+    "sample_total_requests": 10,
+    "sample_total_accounted_cny": 0.121388,
+    "sample_existing_request_cap": 15,
+    "sample_existing_cost_cap_cny": 0.5,
+    "minimum_generation_requests": 7,
+    "latest_ledger": "data/real_acceptance/kong-yiji-attribution-v014-20261129-v2/budget.sqlite",
+    "latest_ledger_sha256": "47a24b4b55cbcaadc89edf17f3d4b9f9fa1a08e29b1f0887cf3e2658e73cadfa",
+    "new_ledger_created": false,
+    "old_stop_preserved": true,
+    "generation_authorized": false,
+    "invoice_verified": false
+  },
+  "remaining": [
+    "新增真实生成需明确授权独立后继：至少7次请求，而原样例15次上限只余5次；不利用旧余额自动重启。",
+    "新试跑必须从最新账本继承全部费用，验证冻结准备材料与当前实际请求/输出schema绑定，保留原轮次2元和总10元上限；首次失败即停，不自动修复重试或发布部分成果。",
+    "生成后逐场审阅背景/传闻/时序/不确定性、台词与来源覆盖；不能把输入标注完整或测试通过当生成质量证明。",
+    "依据真实输出块建立表演稿改编记录，再导出全文剧本/角色本并验收；旧教字选段及其三份Word保持原签收范围。"
+  ],
+  "committed": false,
+  "pushed": false
+}

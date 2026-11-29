@@ -29,9 +29,11 @@ class ChapterRuntime:
             "review_dialogue": {"review_id", "decision_id", "expected_speaker_id", "correction"},
             "review_scene_metadata": {"decision"},
             "review_entity_identity": {"decision"},
+            "review_entity_separation": {"decision"},
+            "review_scene_partition": {"decision"},
             "review_scene_beat": {"decision"},
             "accept": {"decisions"},
-            "generate": {"target_format", "retry"},
+            "generate": {"target_format", "retry", "narrative_reviews"},
         }
         # Copy JSON command before the first await; callers cannot mutate a claim.
         args = json.loads(json.dumps(arguments if arguments is not None else {}, allow_nan=False))
@@ -73,13 +75,18 @@ class ChapterRuntime:
                 session.review_scene_metadata(expected_fingerprint=expected, **args)
             elif action == "review_entity_identity":
                 session.review_entity_identity(expected_fingerprint=expected, **args)
+            elif action == "review_entity_separation":
+                session.review_entity_separation(expected_fingerprint=expected, **args)
+            elif action == "review_scene_partition":
+                session.review_scene_partition(expected_fingerprint=expected, **args)
             elif action == "review_scene_beat":
                 session.review_scene_beat(expected_fingerprint=expected, **args)
             elif action == "generate":
                 # Opaque adapters get a per-attempt key: never reuse across unknown
                 # model configurations. Explicit profiles contain no credentials.
                 profile = scene_resume_profile(provider)
-                key = session.generation_key(args["target_format"], profile or {"unidentified_attempt": token})
+                key = session.generation_key(args["target_format"], profile or {"unidentified_attempt": token},
+                                             args.get("narrative_reviews"))
                 claim = {"project_id": project_id, "run_id": run_id, "source_sha256": source_sha256,
                          "expected_revision": revision, "request_id": request_id, "token": token}
                 cached = self.store.scene_candidates(generation_key=key, **claim)

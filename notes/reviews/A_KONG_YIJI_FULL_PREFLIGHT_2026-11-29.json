@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-29",
+  "status": "FULL_SOURCE_READY_PAID_TRIAL_AWAITING_AUTHORIZATION",
+  "source": "data/real_acceptance/kong-yiji-full-preflight-20261129/source.txt",
+  "source_sha256": "6efbfd5e1b9f4ef78193f914d7fd8e06354d2a6de1d6cb06e46a4604ab875cbb",
+  "non_whitespace_characters": 2601,
+  "paragraph_count": 13,
+  "model_calls": 0,
+  "generation_verified": false,
+  "quality_accepted": false,
+  "scope": "整篇短篇，不是万字验收；以下为原文检查清单，不是生成结构或已签收分场。段号从0开始。",
+  "source_review_groups": [
+    {"paragraphs": [0, 1, 2], "purpose": "酒店格局、伙计身份与日常背景", "guard": "不把多年习惯和十二岁起的经历演成同一时刻；背景说明非口播。"},
+    {"paragraphs": [3], "purpose": "孔乙己进店与偷书争辩", "guard": "外貌背景与本次动作区分；书名描红文字不是对白；匿名酒客不能凭空补姓名。"},
+    {"paragraphs": [4], "purpose": "抄书、生计和欠款习惯的传闻背景", "guard": "不凭传闻增加现场角色或演成见证事实，不能因非现场而静默遗漏。"},
+    {"paragraphs": [5], "purpose": "酒客嘲讽未进学", "guard": "与前述喝酒关联，但不得跨过背景后重复消费同一段原文。"},
+    {"paragraphs": [6], "purpose": "另一次教小伙计写茴字", "guard": "有一回是新的时间提示；内心不变成对白；旧选段稿不能直接覆盖本版本字词差异。"},
+    {"paragraphs": [7], "purpose": "多次给孩子分豆的概述", "guard": "有几回不能伪装为明确单次纪实；若压缩为代表性片段，必须显式记录改编决定。"},
+    {"paragraphs": [8], "purpose": "叙述评价与过渡", "guard": "不是角色台词，也不能捏造对应动作证明评价。"},
+    {"paragraphs": [9], "purpose": "中秋前掌柜与酒客谈久未出现、断腿传闻", "guard": "孔乙己不在现场，丁举人不列在场演员；许是死了仍是推测。"},
+    {"paragraphs": [10], "purpose": "近初冬伤后最后来店", "guard": "开头无顾客，后续才聚人；两次温一碗酒均保留；四文付款与用手离去不能遗漏。"},
+    {"paragraphs": [11], "purpose": "年关、次年端午、中秋再到年关", "guard": "同样的十九个钱对白发生两次，不去重、不合并成一次；转场方式需明确。"},
+    {"paragraphs": [12], "purpose": "不确定死亡的结尾", "guard": "保留叙述者未再见和推测，不添加死亡现场或确定死讯。"}
+  ],
+  "next": "新样例付费授权确认后，独立目录和最新预算账本继承；先分析并检查上述覆盖，再逐场生成，失败即停。旧孤独者STOP不变。",
+  "prior_sample_user_feedback": {
+    "statement": "我这边也验收过了，没发现问题，不过为什么剧本这么短，就一个场景",
+    "accepted_scope": "此前三份教写茴字选段Word；不代表本次全文稿通过",
+    "windows_word_version": "NOT_REPORTED"
+  }
+}

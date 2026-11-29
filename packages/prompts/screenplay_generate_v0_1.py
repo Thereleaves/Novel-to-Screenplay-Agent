@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.15`` runtime asset（B-owned，A 集成修订）。
+"""``screenplay_generate@v0.1.16`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -39,7 +39,7 @@ from packages.prompts.source_order_plan import (
 )
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1.15"
+PROMPT_VERSION = "v0.1.16"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -104,6 +104,9 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
    仅格式化已确认元数据且无当前原文依据时按第5条使用有理由的 ADDITION。
    对 line_id=null 的 QUOTE，text 去除空白后必须是所引某一个 source_span 的
    normalized_text 中的非空连续片段；不能跨段拼接、删去中间内容、改主语或标点。
+   不为排版把说话提示语末尾的逗号自动改成冒号。例如原文“一个来客说道，”
+   拆为独立 ACTION 时，QUOTE 必须保留这个逗号；“一个来客说道：”是改写，
+   只能如实标 PARAPHRASE。示例不是可复制的剧情，也不允许借改标删除或新增事实。
    删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
 7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
 8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
@@ -166,6 +169,7 @@ ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标
 中出现恰好一次；输出非空 line_id 的集合必须与输入完全一致。再核对每个绑定台词的
 QUOTE.text 与对应 dialogues.text 完全相同，不能把 cue_before 拼进去。
 再核对所有 line_id=null 的 QUOTE：能否在某一条所引原文中连续找到完整 text？
+逐字符检查提示语末尾的逗号、冒号、句号及省略号；语义近似不等于逐字引用。
 删除中间对白再合并动作不满足此条件，必须拆成连续片段或如实标注改写。
 最后沿 source_order_plan 再读一遍：每个 INPUT_LINE 前后的动作仍在它原来的两侧；
 输出顺序不得跨越该台词边界，改写标签不豁免顺序约束。

@@ -1,6 +1,8 @@
-# structure_extract@v0.1.6
+# structure_extract@v0.1.7
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
+
+v0.1.7（2026-11-26）：针对保存候选的场内跨时空合并、关系称谓误合并和谈及人物误列在场，补逐场内部转场、亲属归属及 cast 自检；同 span 内无法表达的真实转场进入低置信复核。只是提示词约束，未以新真实调用验证质量改善；旧冻结试验与 STOP 保持原样。
 
 v0.1.6（2026-11-26）：保留背景概述、惯常情况、回忆与本次事件的区别；不把背景人物自动列入现场，不把意图改成完成。正反例约束不等于确定性语义验证。历史冻结证据保持原版本，新调用须重新冻结。
 
@@ -21,7 +23,7 @@ v0.1.1 明确纯标题不构成剧情场景，保留全部 span 覆盖和真实�
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `structure_extract` |
-| `prompt_version` | `0.1.6` |
+| `prompt_version` | `0.1.7` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawStoryStructure, model_tier="fast")` |
 | `stage` | `EXTRACT_STRUCTURE`（与 `packages.domain.Task.EXTRACT_STRUCTURE` 一致，Domain v0.1.3 已补入） |
 | `model_tier` | `fast` |
@@ -216,6 +218,11 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
    输出前逐对核查相邻场景：boundary_reason 应说明这一场相对前一场真正发生的转场。
    若理由只有“开始检查”“收尾离开”等连续动作，且无时空或叙事转场，应合并区间与 beats。
    同地点出现明确时间跳跃或叙事切换时仍保留独立场景，不得仅凭地点名称相同机械合并。
+   还须逐场检查区间内部：summary 或 beats 若写出“数月后到另一处交谈”，应在有原文依据的
+   新事件起始 span 分场；不得仅检查场与场之间而漏掉场内转场，也不得把章节编号当作唯一边界。
+   只在台词中提到其他地点或往事，不等于现场转场；不能见到地名就拆场。
+   若真正转场发生于同一 span 内而当前区间格式无法无损表达，应降低该场 confidence 至低于0.70，
+   在 boundary_reason 说明表达限制，不得篡改 span 或把多个地点伪装成一个确定地点。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
    写入 unresolved（kind="ALIAS_CONFLICT"），不得任选其一。
    ALIAS_CONFLICT 的 candidates 必须指向 characters 中至少两个不同的角色实体，
@@ -225,6 +232,8 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
    应保留本章有依据的角色，使用 ENTITY_UNSURE 记录身份疑问、当前原文证据与原因；
    没有本章可辨认的其他实体候选时 candidates=[]，不得虚构第二个人来满足冲突格式。
    缺少 local_canon 映射本身不等于有冲突，也不授权自动合并；跨章复用仍由显式身份决策处理。
+   “祖母、父亲、堂兄、房东”等关系称谓不是唯一身份；须核对是谁的亲属、所属家庭与原文指代。
+   不同人的同类亲属不得只因称谓相同合并。尚未确认身份相同时，不要先合并再报 ENTITY_UNSURE。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
 7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。
 8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，
@@ -234,6 +243,7 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
 9. summary、beats 与 cast_mentions 必须保留叙事层次：惯常情况、背景概述、回忆、设想不等于本次现场事件。
    若保留背景或回忆于 beats，须明确写明“背景概述”或“回忆”，不得写成当前动作；
    仅在背景中提及的人物不自动列入本场 cast_mentions，characters 仍可保留有证据的人物。
+   对每个 cast_mentions 核查本场是否明确在场或参与当前动作/发言；仅被谈及的亲属、房东等不算在场。
    例如“他平日常向邻居借书。这天独自在家读书”，不能把借书写成本场动作或把邻居列为现场人物。
    反例：“他每天读书，今天也坐在窗前读书”明确含有当次动作，应保留今天读书，不能因“每天”而删除。
    原文确实展开回忆场景时应保留其事件与叙事切换，不得一律删掉过去发生的事。

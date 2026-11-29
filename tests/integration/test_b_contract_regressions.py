@@ -170,7 +170,7 @@ def test_dialogue_prompt_freezes_type_conditioned_null_policy():
     assert "speaker_type == UNKNOWN" in dialogue_prompt
     assert "unresolved / PENDING Human Review" in dialogue_prompt
     assert "speaker_type == NARRATOR 或 INNER_VOICE" in dialogue_prompt
-    assert "explicit non-character attribution / NOT_REQUIRED" in dialogue_prompt
+    assert "低置信度/E5/缺少内心线索时 PENDING，否则 NOT_REQUIRED" in dialogue_prompt
     assert "speaker_id == null                → unresolved / PENDING Human Review" not in dialogue_prompt
 
 

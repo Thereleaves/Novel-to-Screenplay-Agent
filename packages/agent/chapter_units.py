@@ -32,13 +32,19 @@ class ChapterUnit:
                 "source_span_ids": list(self.source_span_ids), "normalized_chars": self.normalized_chars}
 
 
-def _quote_groups(spans: list[SourceSpan]) -> list[list[SourceSpan]]:
+def _scan_quote_groups(spans: list[SourceSpan], *, continuation: bool) -> list[list[SourceSpan]]:
     stack: list[str] = []
     groups, current = [], []
     for span in spans:
         current.append(span)
         escaped = False
-        for char in span.normalized_text:
+        text = span.normalized_text
+        # Literary multi-paragraph quotations can repeat the opening mark at
+        # each paragraph. Only the first non-space mark at outer depth one can
+        # continue it; the whole group still needs a matching final close and
+        # remains atomic. Never modify text, infer a speaker, or close a quote.
+        first = len(text) - len(text.lstrip())
+        for index, char in enumerate(text):
             if escaped:
                 escaped = False
                 continue
@@ -46,7 +52,9 @@ def _quote_groups(spans: list[SourceSpan]) -> list[list[SourceSpan]]:
                 escaped = True
                 continue
             if char in _PAIRS:
-                stack.append(_PAIRS[char])
+                if not (continuation and index == first and len(stack) == 1
+                        and stack[0] == _PAIRS[char]):
+                    stack.append(_PAIRS[char])
             elif char in _PAIRS.values():
                 if not stack or stack.pop() != char:
                     raise ValueError("CHAPTER_QUOTE_BOUNDARY_AMBIGUOUS")
@@ -61,6 +69,17 @@ def _quote_groups(spans: list[SourceSpan]) -> list[list[SourceSpan]]:
     if stack:
         raise ValueError("CHAPTER_QUOTE_BOUNDARY_AMBIGUOUS")
     return groups
+
+
+def _quote_groups(spans: list[SourceSpan]) -> list[list[SourceSpan]]:
+    # Preserve every previously valid grouping (including same-mark nesting).
+    # Only retry a failed strict scan; no retry for oversized atomic groups.
+    try:
+        return _scan_quote_groups(spans, continuation=False)
+    except ValueError as exc:
+        if str(exc) != 'CHAPTER_QUOTE_BOUNDARY_AMBIGUOUS':
+            raise
+        return _scan_quote_groups(spans, continuation=True)
 
 
 def plan_chapter_units(spans: list[SourceSpan], *, max_chars: int,

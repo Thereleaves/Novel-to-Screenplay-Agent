@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-26",
+  "base_main": "aa704e0",
+  "status": "BLOCKED_BEFORE_MODEL_CALLS",
+  "model_calls": 0,
+  "paid_execution_authorized": false,
+  "scope": "Natural literary full-body input preflight; not generated screenplay acceptance",
+  "existing_evidence_gap": "The fresh three-chapter end-to-end real-model sample contains 2129 characters; the accepted Kong Yiji sample is an excerpt. Neither proves ten-thousand-character natural-text end-to-end completion.",
+  "rejected_for_length": {
+    "title": "祝福",
+    "author": "鲁迅",
+    "revision": 2523954,
+    "non_whitespace_characters": 9173,
+    "cjk_unified_ideographs": 7834,
+    "source_sha256": "3278f42c9016fd08e345ea9d2ab03b82240a765f0ea3c856c99b3b08c41448a3",
+    "directory": "data/real_acceptance/natural-10k-zhufu-preflight-20261126",
+    "reason": "Below strict 10000-character threshold; do not pad, duplicate or relabel as a ten-thousand-character pass."
+  },
+  "selected_source": {
+    "title": "孤独者",
+    "author": "鲁迅",
+    "url": "https://zh.wikisource.org/w/index.php?title=%E5%AD%A4%E7%8D%A8%E8%80%85&oldid=2943737&variant=zh-hans",
+    "revision": 2943737,
+    "source_kind": "HUMAN_AUTHORED_LITERARY_FULL_BODY",
+    "ai_authored_source": false,
+    "normalization": "Simplified source display, preserve paragraph text and five original section headings; blank-line separators; exclude work title, authorship date and site furniture.",
+    "unicode_characters_with_whitespace": 12196,
+    "non_whitespace_characters": 11893,
+    "cjk_unified_ideographs": 10237,
+    "source_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+    "parsed_paragraphs_including_section_headings": 152,
+    "directory": "data/real_acceptance/natural-10k-guduzhe-preflight-20261126"
+  },
+  "blocker": {
+    "error": "CHAPTER_QUOTE_BOUNDARY_AMBIGUOUS",
+    "unit_limit_chars": 6000,
+    "component": "packages/agent/chapter_units.py::_quote_groups",
+    "cause": "The source uses repeated opening quotation marks across consecutive paragraphs of speech and a letter. The current strict nesting stack retains unmatched openings and refuses segmentation.",
+    "production_guard_changed": false,
+    "source_punctuation_rewritten": false,
+    "accepted_analysis_units": 0,
+    "script_exit_code": 2
+  },
+  "checks": {
+    "new_preflight_tests": "10 passed",
+    "ruff": "passed",
+    "diff_check": "passed",
+    "generation_verified": false,
+    "word_export_verified": false
+  },
+  "next": [
+    "Define explicit, source-bound handling for literary multi-paragraph quotations, distinguishing repeated opening marks from malformed input; do not weaken the default rejection or rewrite original text.",
+    "Repeat full-span ordered coverage and boundary tests on the preserved exact source before model execution.",
+    "Authorize a new trial request ceiling within a confirmed currency budget; do not reuse the exhausted literary trial allowance.",
+    "Run real analysis, explicit source-based review, per-scene generation, restart readback and exports; stop and record the first failed stage.",
+    "Audit dialogue attribution, letters versus spoken words, first-person narration, repeated lines and narrative order. A classic known text is not a blind test or general quality guarantee."
+  ]
+}

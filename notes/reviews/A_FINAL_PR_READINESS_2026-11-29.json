@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-29",
+  "status": "LOCAL_PRE_SUBMISSION_CHECKS_PASS",
+  "recommendation": "本批变更可以进入提交与PR审查；不是远端CI通过、允许合并或最终版本已发布的声明。",
+  "branch": "codex/a-natural-10k-preflight-20261126",
+  "base_commit": "aa704e0ea3cc7b8342a42b699b08f7b43200773d",
+  "scope": {
+    "includes_accumulated_prior_work": true,
+    "pending_files_before_this_audit_record": 111,
+    "tracked_modified": 36,
+    "untracked": 75,
+    "categories": {
+      "application": 3,
+      "documentation": 26,
+      "runtime_and_contracts": 21,
+      "offline_experiment_scripts": 14,
+      "tests": 47
+    },
+    "pending_manifest_before_document_updates_sha256": "1361b5512df145b905b56c017a36c6d92ffe15386e95a0450a357cadcabfc9c0",
+    "implementation_file_count": 635,
+    "implementation_manifest_sha256": "26668e472243166f889d1d5cba7853cf18c26ec24018c6ca778534501767731d",
+    "implementation_manifest_algorithm": "对git ls-files --cached --others --exclude-standard列出的路径去重排序，取apps/、packages/、scripts/、tests/、.github/及pyproject.toml、.gitignore，生成[path,文件SHA256]数组；对ensure_ascii=False、separators=(',',':')的UTF-8 JSON计算SHA256。",
+    "implementation_changed_during_this_audit": false,
+    "new_report_and_status_document_updates_only": true
+  },
+  "checks": {
+    "python_worktree": {
+      "command": "python -m pytest",
+      "passed": 3115,
+      "skipped": 112,
+      "warnings": 1,
+      "seconds": 219.34
+    },
+    "python_public_source_copy": {
+      "command": "python -m pytest",
+      "passed": 3115,
+      "skipped": 112,
+      "warnings": 1,
+      "seconds": 218.11,
+      "candidate_public_file_count_before_this_record": 1034,
+      "private_data_copied": false,
+      "dotenv_copied": false,
+      "implementation_matches_worktree": true,
+      "note": "复制当前可入库文件到独立临时目录，不复制data/、.env或Git元数据；复用同一Python依赖环境。证明公共测试不依赖本机私有材料，不是全新机器安装或GitHub Actions验收。两次全量结果不相加。"
+    },
+    "saved_evidence": {
+      "command": "KONG_PERFORMANCE_EVIDENCE=1 KONG_PERFORMANCE_SAVED=1 KONG_ASSEMBLY_EVIDENCE=1 FINAL_SAVED_EVIDENCE=1 python -m pytest tests/test_prepare_kong_yiji_performance.py tests/test_kong_yiji_tail_evidence.py tests/test_kong_yiji_generation_evidence.py tests/test_final_saved_acceptance.py -ra",
+      "passed": 37,
+      "skipped": 0,
+      "seconds": 5.87,
+      "note": "独立启用私有保存材料；新旧Word、完整包、来源链和失败记录只读复核，不计作新的模型效果实验。"
+    },
+    "web_unit": {"command": "npm test -- --reporter=dot", "passed": 558, "skipped": 1, "seconds": 60.27},
+    "browser_smoke": {"command": "CI=1 npm run e2e -- --workers=1", "passed": 11, "seconds": 34.5, "provider": "route-mocked"},
+    "browser_chapter": {"command": "PYTHON=<project-python> CI=1 npm run e2e:chapter", "passed": 9, "seconds": 54.7, "provider": "explicit fake; real loopback HTTP/SQLite"},
+    "browser_decision": {"command": "PYTHON=<project-python> CI=1 npm run e2e:decision", "passed": 1, "seconds": 9.6, "provider": "explicit fake; synthetic human declaration, not actual human signoff"},
+    "dependency_compatibility": {"command": "npm run test:dependency-compat", "passed": 2},
+    "production_build": "PASS",
+    "ruff": "PASS",
+    "eslint": "PASS",
+    "python_compileall": "PASS",
+    "pip_check": "No broken requirements found",
+    "openapi_generation": "PASS; openapi.json and generated-schema.d.ts unchanged",
+    "npm_audit": {"command": "npm audit --audit-level=moderate", "reported_vulnerabilities": 0},
+    "limited_secret_pattern_scan": "No matches for private-key headers or common GitHub/OpenAI-style token patterns in candidate public files; not a comprehensive security guarantee",
+    "git_diff_check": "PASS"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "node": "25.9.0",
+    "ci_node": "24",
+    "note": "本地Node不是CI的Node 24；本地通过不替代提交后的远端CI。测试服务已退出，没有遗留本轮5173/8001/15174监听。"
+  },
+  "preserved_evidence": {
+    "user_acceptance_report": "notes/reviews/A_KONG_YIJI_FULL_USER_ACCEPTANCE_2026-11-29.json",
+    "user_acceptance_sha256": "2c2c4daaae8d0b4c771d474738016ff1126e4602d592fa0c504955aaa7a5ddb5",
+    "delivery_report_sha256": "5caa30237695404b5e2300ada675e64a68334b5d56c4ea59a9540328e9df582d",
+    "performance_package_sha256": "9425cd23b19870318e1a032313618f59616d2393fe2ab2c130bb756769da02b8",
+    "archive_sha256": "63a42580f4cbce704cf9fbd66657566a70bcc58f967ad1688bc8df3e3ab9d832",
+    "verified_word_files": 5,
+    "word_files_unchanged": true,
+    "historical_receipts_unchanged": true,
+    "ledger": "data/real_acceptance/kong-yiji-generation-tail-20261129/budget.sqlite",
+    "ledger_sha256": "4aa961b622ca0157446d6fe753241022b552b9eb5bcc8258e8546e82818118ed",
+    "ledger_unchanged": true,
+    "cumulative_accounted_cny": 5.744232,
+    "sample_requests_used": 18,
+    "new_model_calls": 0,
+    "new_accounted_cny": 0,
+    "remaining_paid_call_authorization": 0
+  },
+  "pr_preparation": {
+    "suggested_title": "feat: strengthen source-bound multi-scene review and add accepted Kong Yiji performance exports",
+    "summary": [
+      "补齐文学长段引号处理、来源绑定的人物拆分与分场复核、元数据修订和检查点重放。",
+      "加强间接转述与内心来源复核；接入显式叙事标注、请求绑定和受控引用修复，不降低校验门槛。",
+      "新增七场孔乙己来源整合及独立离线表演导出，保留35句对白、四份角色稿、历史失败和预算证据。",
+      "用户已通过本轮总体内容审阅；Word/ZIP与原始模型数据保持私有，不随Git提交。"
+    ],
+    "do_not_stage": [".env及凭证", "data/中的原文、原始响应、数据库和账本", "已签收Word/ZIP", "node_modules、构建和测试产物"],
+    "commit_created": false,
+    "pushed": false,
+    "pull_request_created": false,
+    "remote_ci_checked": false,
+    "merged": false,
+    "release_tag_created": false
+  },
+  "limits_and_remaining": [
+    "没有发现新的本地提交阻挡问题；仍须用户授权提交/推送并检查该提交的远端CI，不沿用旧PR绿灯。",
+    "用户总体内容审阅通过，不推定已逐一检查五份文件或最终Windows Microsoft Word排版。",
+    "全文材料是显式改编的独立离线副本，尚未作为完整ChapterSession发布，也未接入旧单场只读页面。",
+    "自然万字全文质量、任意小说自动保真仍未通过验收；合成20万字符容量结果不扩大为自然全文能力。",
+    "既有Starlette/AnyIO、jsdom、Ant Design、Node本地存储/颜色、buffer外置与大包警告保留。基础smoke有未模拟项目列表请求的本地代理拒绝日志，但断言通过；不声称无日志警告。",
+    "旧STOP、历史严格重放失败和顺序校验范围限制均保留；不得用余额启动新请求。"
+  ]
+}

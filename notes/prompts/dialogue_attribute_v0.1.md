@@ -1,4 +1,4 @@
-# dialogue_attribute@v0.1.3
+# dialogue_attribute@v0.1.4
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 > Runtime asset: `packages/prompts/dialogue_attribute_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
@@ -6,7 +6,7 @@
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `dialogue_attribute` |
-| `prompt_version` | `v0.1.3` |
+| `prompt_version` | `v0.1.4` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
 | `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
 | `model_tier` | `fast` |
@@ -23,11 +23,15 @@
 所有 speaker_type，同时保留人物真正朗读文字的对白；使用通用正反例，不注入验收答案。
 针对性实测不再收录该招牌，但出现高置信度说话人 ID 错配，尚不能声称抽取质量已稳定。
 
-回答三个问题：**这句是谁说的？有多确定？要不要人看？**
+先判断是否确为人物发言、具体内心话或叙述者评述，再回答：**这句是谁说的？有多确定？要不要人看？**
 
 2026-11-25 v0.1.3：新文本真实分析将间接转述先前安排错误抽成被转述者直接台词。
 增加间接叙述与实际直接转述的通用正反例；窄范围原文校验拒绝未加引号的先前安排转述正文，
 不依赖模型置信度、reasoning 或 cue_before，不自动删行、改派或改成旁白。
+
+2026-11-29 v0.1.4：全文多场景实测出现“说我……”截掉主语后变成直接对白、
+叙述评价误标 INNER_VOICE 且 E5 免复核。新增通用正反例与来源形式门禁，
+不写入验收样例的具体人物/答案。已有响应的离线回放有效，不代表新提示词真实生成已验收。
 
 ## 2. 输入
 
@@ -90,7 +94,7 @@ Character ID，或 `null`。它**不是**人物名字，**不是** alias。A5.1b
 
 ```text
 speaker_type == CHARACTER
-  + speaker_id 非空且在 scene.cast_ids 内 → accept；再按 confidence 判定 Review
+  + speaker_id 非空且在 scene.cast_ids 内 → 组合合法；再按 confidence / 来源守卫判定 Review
   + speaker_id 为空或不在 scene.cast_ids 内 → hard normalization error
 
 speaker_type == UNKNOWN
@@ -98,7 +102,7 @@ speaker_type == UNKNOWN
   + speaker_id 非空 → hard normalization error
 
 speaker_type == NARRATOR 或 INNER_VOICE
-  + speaker_id == null → explicit non-character attribution / NOT_REQUIRED
+  + speaker_id == null → 非人物归属；低置信度/E5/缺少内心线索时 PENDING，否则 NOT_REQUIRED
   + speaker_id 非空 → hard normalization error
 ```
 
@@ -131,7 +135,9 @@ speaker_type == NARRATOR 或 INNER_VOICE
 | 双人轮换推断 | `CHARACTER` | 必填 | 0.70–0.85 | `NOT_REQUIRED` |
 | 说话个体可分辨但文中无名 | `CHARACTER` | 填无名实体 | 0.60–0.70 | **PENDING** |
 | 多人同场、无法判定 | `UNKNOWN` | `null` | < 0.70 | **PENDING**，并填 `alternative_speakers` |
-| 心理活动 / 叙述声音 | `INNER_VOICE` / `NARRATOR` | `null` | — | `NOT_REQUIRED` |
+| 心理活动 / 叙述声音 | `INNER_VOICE` / `NARRATOR` | `null` | <0.70、E5、内心线索未验证 | `PENDING` |
+| 有依据的非人物话语，且未触发来源形式复核 | `INNER_VOICE` / `NARRATOR` | `null` | ≥0.70、非 E5 | `NOT_REQUIRED`（非语义认证） |
+| 无引号“说，/说他……”等来源形式仍有歧义 | `CHARACTER` | 保留模型原 ID | 不改置信度 | **PENDING**，优先于高置信度免复核 |
 | 原文明确姓名话语线索与 ID 冲突（A 规范化检查） | `CHARACTER` | 保留模型原 ID | 不改置信度 | **PENDING**，优先于上方高置信度免复核规则 |
 
 硬性要求：
@@ -140,7 +146,7 @@ speaker_type == NARRATOR 或 INNER_VOICE
 2. `speaker_type = CHARACTER` 时 `speaker_id` **必须非空且来自输入 cast**；无法给出合法
    cast Character 时必须改为 `UNKNOWN + null + PENDING`，不得输出 `CHARACTER + null`。
 3. `UNKNOWN` 时必须为 `null` 并进入 PENDING；`NARRATOR` / `INNER_VOICE` 仅在语义明确为
-   非人物对白时使用，必须为 `null` 且不因 null 进入 Review。任何不符合该组合的输出均视为
+   非人物对白时使用，必须为 `null`；不单凭 null 进入 Review，但仍受下述来源形式门禁。任何不符合该组合的输出均视为
    A5.1b hard normalization error。
 4. CHARACTER attribution 的 `confidence < 0.70` 进入 Review；`reasoning` 必填，否则视为
    输出不完整。
@@ -156,6 +162,21 @@ speaker_type == NARRATOR 或 INNER_VOICE
    未触发不等于语义正确；NARRATOR/INNER_VOICE 抽取完整性仍需单独验收。
    只作用于新分析，不迁移既有结构或重开人工 APPROVED 项；历史未复核产物需重新
    分析或人工核对，不能因升级代码自动追认为已校验。
+7. 2026-11-29 来源形式守卫（`dialogue_source_form.py`）：对唯一逐字匹配、引号平衡且位于
+   引号外的“说/表示/提到/声称 + 我/他/我们等代词 + 被抽片段”，若主语被截掉，拒绝该场，
+   错误码 `REPORTED_SPEECH_SUBJECT_TRUNCATED`；不自动删除或改写，不因换成其他 speaker_type 放行。
+   合法完整引文中的转述、明确无引号“说道：……”对白不据此拒绝；重复/破损引文不作硬性判断。
+8. `NARRATOR` / `INNER_VOICE` 的 confidence<0.70 或 evidence_level=E5，统一进入 PENDING。
+   `INNER_VOICE` 还需在引用的原文中唯一定位正文、找到紧邻的常见“心想/暗想/我想”等思考线索，
+   否则进入 PENDING；人物口头说“我想……”不据此证明内心话。只相信原文，不相信模型 cue_before。
+   此规则并不否认自由间接引语等文学写法，只将未覆盖句式交给显式复核。
+   `CHARACTER` 在唯一匹配的无引号“说，/说他”等含混上下文中进入 PENDING；
+   引号不是对白的必要条件，未触发此窄规则也不代表一定是直接发言。
+9. 专用原因放在 adapter-local `DialogueReviewPayload.source_form_review_reasons`，
+   不增加 Raw/Domain 字段。Chapter checkpoint 保存此字段；组装/恢复保留 PENDING，阻止 accept/generate。
+   空原因不序列化，旧 v0.1.3 检查点按历史状态读回，不自动重判或追认验收。冻结 STOP 不解除。
+   显式 review 可确认确实成立的归属；现有 review 仅确认/改派说话人，不能借确认把误标类型改正。
+   对已确认误抽的内容，应在新候选中修正并复核，不批准错误行来绕过门禁。
 
 ## 6. 证据行为
 
@@ -198,8 +219,11 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
 3. 双人或多轮连续对白靠交替推断 → E3；问答方向（反驳/追问/应答）优先于机械轮换；
 4. 多人同场且无法判定说话个体 → speaker_type=UNKNOWN，speaker_id=null，confidence<0.70，
    并给出 alternative_speakers；禁止在候选里强行挑一个；
-5. 心理活动/叙述声音 → INNER_VOICE / NARRATOR，speaker_id=null；这是明确的非人物归属，
-   下游标记 NOT_REQUIRED，不因 null 进入 Review。
+5. INNER_VOICE 必须是有具体内容的内心话，不是“旁白/不知归谁”的兜底类型。
+   原文“心想/暗想/在心里”等主体思考线索支持 INNER_VOICE；叙述者说明别人说得含混、
+   描述环境或转述往事，不等于该角色正在心想。叙述者评述可为 NARRATOR，纯动作环境不抽取。
+   NARRATOR / INNER_VOICE 的 speaker_id=null，但标签本身不保证免复核：
+   低置信度、E5 推断或 INNER_VOICE 缺少原文思考线索时，由下游进入 PENDING。
 
 硬性规则：
 1. 引号包裹但不是对白的内容（招牌、布告、店名、地名、绰号、拟声词、叙述中引用的词语）
@@ -210,7 +234,7 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    中确实读出的完整话语应按人物对白抽取。不得删除原始 span，物件文字留供下游改编。
 2. speaker_id 只能取输入 cast 中出现的 character_id，或 null；
    CHARACTER 时必须非空且属于 cast；UNKNOWN 时必须为 null 并进入 PENDING；
-   NARRATOR / INNER_VOICE 时必须为 null 且标记 NOT_REQUIRED。null 本身不决定 Review。
+   NARRATOR / INNER_VOICE 时必须为 null；不要用该类型绕过复核。null 本身不决定 Review。
 3. 每条台词必须给 reasoning（一句话判据），缺失视为输出不完整。
 4. 只允许引用输入 source_spans 中出现过的 span id，编造即失败。
 5. 一句台词跨段时 span_ids 按段落顺序列全。
@@ -220,6 +244,12 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    保留整段 source_span，供下游作为叙述呈现。冒号、言说动词、被转述者姓名均不足以证明直接发言。
    反之，“甲对丙说：‘乙昨天交代，等手续办完再搬运。’”是甲实际说出的完整台词，
    保留“乙昨天交代”在台词内部，不另造乙的一条台词。具体内心话仍按 INNER_VOICE 抽取。
+7. 无引号文字也要先区分直接说话与转述。明确的“甲说道：明天见。”可抽取“明天见。”；
+   但“店主又说他做不了这件事。”是转述，不得删掉“他”再抽成店主说“做不了这件事。”，
+   也不得把间接转述改写为第一人称直接对白。单有“说”或逗号不证明是逐字发言记录。
+   无法确定是否为直接话语时给出 review_reason 且 confidence<0.70，保留不确定性，不用高置信度掩盖。
+8. “她说了几句；这回都是含混的字眼，让人听不懂。”中的后半句是叙述说明，不是她的内心话。
+   “她暗想，今天不能再拖了。”才有明确思考线索。提示语必须来自原文，不得编造 cue_before。
 ```
 
 **User message：** §2 输入 JSON 原样下发（`schema_version / scene / cast / source_spans`），一次一个场景。
