@@ -18,7 +18,7 @@ class MetadataCitation(BaseModel):
 class SceneMetadataDecision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     scene_id: str = Field(min_length=1, max_length=200)
-    field: Literal["location", "time_of_day"]
+    field: Literal["location", "time_of_day", "summary"]
     value: str | None
     citations: list[MetadataCitation] = Field(default_factory=list, max_length=8)
     continuation_scene_id: str | None = Field(default=None, min_length=1, max_length=200)
@@ -29,6 +29,11 @@ class SceneMetadataDecision(BaseModel):
         if self.field == "time_of_day":
             if self.value not in {v.value for v in TimeOfDay}:
                 raise ValueError("INVALID_SCENE_TIME")
+        elif self.field == "summary":
+            if not self.value or not self.value.strip() or len(self.value) > 2000:
+                raise ValueError("INVALID_SCENE_SUMMARY")
+            if self.continuation_scene_id is not None:
+                raise ValueError("SUMMARY_CONTINUATION_NOT_ALLOWED")
         elif self.value is not None and (not self.value.strip() or self.value != self.value.strip()
                                          or len(self.value) > 200 or "\n" in self.value or "\r" in self.value):
             raise ValueError("INVALID_SCENE_LOCATION")
@@ -78,6 +83,15 @@ def apply_metadata_decision(story: StoryStructure, decision: SceneMetadataDecisi
     allowed = set(scene.source_span_ids)
     if not allowed <= {s.id for s in current_spans}:
         raise ValueError("METADATA_SOURCE_MISMATCH")
+    if isinstance(decision, SceneMetadataDecision) and decision.field == "summary":
+        # Narrow correction: restore one complete original paragraph rather than
+        # allowing an unsupported new interpretation through a metadata field.
+        if (len(decision.citations) != 1 or decision.citations[0].span_id not in allowed
+                or decision.value != decision.citations[0].quote
+                or decision.value != source[decision.citations[0].span_id].normalized_text):
+            raise ValueError("EXACT_SUMMARY_SOURCE_REQUIRED")
+        if decision.value == scene.summary:
+            raise ValueError("SUMMARY_REVIEW_NO_CHANGE")
     if isinstance(decision, SceneCastDecision):
         if scene.cast_ids != decision.expected_cast_ids:
             raise ValueError("STALE_SCENE_CAST")

@@ -107,7 +107,7 @@ def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "structure_extract"
-    assert asset.PROMPT_VERSION == "v0.1.6"
+    assert asset.PROMPT_VERSION == "v0.1.7"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "EXTRACT_STRUCTURE"
@@ -118,7 +118,7 @@ def test_model_tier_is_a_real_provider_tier() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.6"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.7"
 
 
 def test_title_rule_preserves_source_and_real_scene_boundaries():
@@ -130,6 +130,19 @@ def test_title_rule_preserves_source_and_real_scene_boundaries():
     assert [s["normalized_text"] for s in user_payload(messages)["source_spans"]] == [
         s.normalized_text for s in spans
     ]
+
+
+def test_internal_transitions_relationships_and_offstage_mentions_are_explicit():
+    spans = [make_span(0, "二人在客厅交谈，提到住在外地的叔父。"),
+             make_span(1, "三个月后，二人在书房再见。甲的祖母不在，乙的祖母正在院里浇花。")]
+    messages = asset.build_messages(spans)
+    system = messages[0]["content"]
+    for rule in ["还须逐场检查区间内部", "只在台词中提到其他地点或往事，不等于现场转场",
+                 "当前区间格式无法无损表达", "不要先合并再报 ENTITY_UNSURE",
+                 "仅被谈及的亲属、房东等不算在场"]:
+        assert rule in system
+    assert [s["normalized_text"] for s in user_payload(messages)["source_spans"]] == [
+        s.normalized_text for s in spans]
 
 
 # --- §6 边界：不生成 canonical ID、不触网、不读 key -------------------------

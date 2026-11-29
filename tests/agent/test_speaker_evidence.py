@@ -81,7 +81,7 @@ def test_high_confidence_conflict_preserves_output_and_assembles(speaker, expect
             assemble_story_structure(core, [result])
 
 
-def test_reasoning_alone_and_non_character_types_never_trigger_guard():
+def test_reasoning_does_not_trigger_speaker_guard_but_unverified_thought_needs_review():
     span = SourceSpan(id="src:d:0:0", document_id="d", chapter_index=0, paragraph_index=0,
                       original_text='“你好。”', normalized_text='“你好。”')
     scene = Scene(id="scene:p:0001", chapter_id="chapter:p:0001", source_span_ids=[span.id],
@@ -89,7 +89,7 @@ def test_reasoning_alone_and_non_character_types_never_trigger_guard():
     for kind, speaker, status in [("CHARACTER", A, "NOT_REQUIRED"),
                                   ("UNKNOWN", None, "PENDING"),
                                   ("NARRATOR", None, "NOT_REQUIRED"),
-                                  ("INNER_VOICE", None, "NOT_REQUIRED")]:
+                                  ("INNER_VOICE", None, "PENDING")]:
         raw = RawDialogueSet(lines=[RawDialogueLine(
             text="你好。", span_ids=[span.id], speaker_id=speaker, speaker_type=kind,
             evidence_level="E1", confidence=0.99, reasoning="周岑说，明确指向周岑。",

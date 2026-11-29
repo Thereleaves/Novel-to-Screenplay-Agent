@@ -241,7 +241,7 @@ def _resolved_dialogues() -> list[RawDialogueSet]:
     return [
         _dialogue(0, speaker_id=ALICE_ID),
         _dialogue(1, speaker_id=BOB_ID),
-        _dialogue(2, speaker_id=None, speaker_type="NARRATOR", confidence=0.30),
+        _dialogue(2, speaker_id=None, speaker_type="NARRATOR", confidence=0.95),
     ]
 
 
@@ -353,8 +353,8 @@ async def test_full_calls_each_scene_and_assembles_unchanged_structure_core() ->
     assert result.state.task is None
     assert result.state.lifecycle_status is RunLifecycleStatus.RUNNING
     assert result.state.prompt_versions == {
-        "structure_extract": "v0.1.6",
-        "dialogue_attribute": "v0.1.3",
+        "structure_extract": "v0.1.7",
+        "dialogue_attribute": "v0.1.4",
     }
     _assert_no_screenplay_calls(provider)
 

@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-29",
+  "status": "STOPPED_CONTENT_REVIEW_NOT_GENERATED",
+  "directory": "data/real_acceptance/kong-yiji-full-live-20261129",
+  "authorization": "本样例新增最多0.5元、8请求；原轮次累计最多2元、总累计最多10元；首次失败即停",
+  "request_status": "SUCCEEDED",
+  "model_calls": 1,
+  "new_accounted_cny": 0.027544,
+  "cumulative_accounted_cny": 5.46302,
+  "actual_invoice_verified": false,
+  "pricing_checked": "2026-11-29",
+  "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "accounting": "Conservative peak uncached rates; not invoice actual charge",
+  "candidate_scenes": 5,
+  "input_paragraphs_covered_once": 13,
+  "accepted_chapters": 0,
+  "generated_screenplay": false,
+  "publication_allowed": false,
+  "findings": [
+    {"code": "MENTIONED_PERSON_IN_CAST", "scene": 3, "paragraph": 9,
+     "evidence": "丁举人仅在酒客转述中出现，却列入cast_ids。",
+     "repair": "从该场在场列表移除丁举人；可保留被提及实体，不删除原文传闻；复核其他演员确有在场依据。"},
+    {"code": "DISTINCT_VISITS_MERGED", "scene": 2, "paragraphs": [3, 4, 5, 6, 7, 8],
+     "evidence": "有一回教字、有几回分豆与喝酒争辩合为一次现场，摘要未披露时间压缩。",
+     "repair": "按3至5、6、7至8作来源连续的候选拆分，分别复核背景与现场；分豆为多次概述，不能擅定某一天。不得直接将本建议当已签收场景。"},
+    {"code": "UNCERTAIN_ENDING_STRENGTHENED", "scene": 5, "paragraph": 12,
+     "evidence": "摘要写叙述者终于断定他大约的确死了；原文只给未再见与不确定结论。",
+     "repair": "移除断定措辞，保留未再见和推测；年关与端午相同台词须分开保留并明确时间变化。"},
+    {"code": "TIME_OVER_SPECIFIED", "scene": 4, "paragraph": 10,
+     "evidence": "原文下半天不能单独支持DUSK。",
+     "repair": "复核为DAY或保守UNKNOWN，并在说明保留下午；不擅定黄昏。"}
+  ],
+  "next_free_work": "在隔离检查点副本验证来源绑定的分场/在场与摘要修订；不修改冻结原始输出或解除本次STOP；后继付费必须使用最新账本且获得明确重启许可。",
+  "sha256": {
+    "budget.sqlite": "40480cf016b5433061c73f05f3402071bb6c3e9ea41defccb84e15974f5cb5c0",
+    "chapters.sqlite": "007f6604433aedcf819bd245589a9f82e839d37527b80f88abb797625b88ccc9",
+    "result-step-1-analyze.json": "542a34df083cc21dcc3cfb1a632d01caac68979108e8eff12a04a784c79697cb",
+    "structured-step-1-analyze-001.json": "944cde9bffb38881270fd854014566ba5c6c42f9c4fea48ac87ab1ee239e7af1"
+  }
+}

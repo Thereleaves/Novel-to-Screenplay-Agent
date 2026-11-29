@@ -42,12 +42,15 @@ class SingleSceneInputError(ValueError):
 class _BoundedInvocation:
     """Observe actual logical dispatch, including unclassified helper failures."""
 
-    def __init__(self, provider: LLMProvider) -> None:
+    def __init__(self, provider: LLMProvider, *, allow_quote_repair: bool = True) -> None:
+        if type(allow_quote_repair) is not bool:
+            raise ValueError("QUOTE_REPAIR_POLICY_MUST_BE_BOOLEAN")
         self.provider = provider
+        self.max_calls = 2 if allow_quote_repair else 1
         self.logical_calls: Literal[0, 1, 2] = 0
 
     async def generate_json(self, **kwargs: Any) -> BaseModel:
-        if self.logical_calls >= 2 or (
+        if self.logical_calls >= self.max_calls or (
             self.logical_calls == 1 and kwargs.get("prompt_version") != QUOTE_REPAIR_VERSION
         ):
             raise RuntimeError("Single-scene execution permits generation and one quote correction")
@@ -68,6 +71,7 @@ class SingleSceneCandidate(BaseModel):
     structure_artifact_id: NonEmptyStr
     scene_id: NonEmptyStr
     target_format: NonEmptyStr
+    narrative_request_binding: str | None = None
     screenplay: CanonicalScreenplay
     rolebooks: list[Rolebook]
     validation: ValidationReport
@@ -154,6 +158,7 @@ def _failure(
     logical_calls: Literal[0, 1, 2],
     cause_type: str | None = None,
     block_ordinal: int | None = None,
+    quote_rule: str | None = None,
     validation: ValidationReport | None = None,
 ) -> SingleSceneExecutionResult:
     # Do not persist str/repr(exc), raw responses, messages or original source text.
@@ -164,7 +169,8 @@ def _failure(
         task=state.task,
         retryable=False,
         detail={"logical_calls": logical_calls, "cause_type": cause_type,
-                **({"block_ordinal": block_ordinal} if block_ordinal is not None else {})},
+                **({"block_ordinal": block_ordinal} if block_ordinal is not None else {}),
+                **({"quote_rule": quote_rule} if quote_rule is not None else {})},
     )
     failed = _with_state(
         state,
@@ -207,12 +213,16 @@ async def execute_single_scene(
     structure_artifact_id: str,
     scene_id: str,
     target_format: str,
+    narrative_review: dict | None = None,
+    allow_quote_repair: bool = True,
 ) -> SingleSceneExecutionResult:
-    """Prepare a verified candidate after C's claim; no I/O or automatic repair.
+    """Prepare a verified candidate after C's claim; no I/O or silent relabeling.
 
     C must load the exact artifact named here and recheck its version before
     atomic publication. Typed inputs are copied before awaiting the Provider.
     Cancellation propagates to C's job cleanup, rather than becoming success.
+    The legacy bounded model QUOTE correction defaults to enabled; a trial with
+    first-failure-stop must explicitly disable it (and Provider-internal retries).
     """
     invalid_state = False
     try:
@@ -223,6 +233,8 @@ async def execute_single_scene(
         # Raise outside the handler so the error retains no sensitive exception context.
         raise SingleSceneInputError
     try:
+        if type(allow_quote_repair) is not bool:
+            raise ValueError("QUOTE_REPAIR_POLICY_MUST_BE_BOOLEAN")
         canonical = StoryStructure.model_validate(structure.model_dump(mode="python", warnings=False))
         spans = [
             SourceSpan.model_validate(span.model_dump(mode="python", warnings=False))
@@ -235,7 +247,7 @@ async def execute_single_scene(
             logical_calls=0,
             cause_type=type(exc).__name__,
         )
-    invocation = _BoundedInvocation(provider)
+    invocation = _BoundedInvocation(provider, allow_quote_repair=allow_quote_repair)
     calls: Literal[0, 1] = 0
     try:
         if (
@@ -307,6 +319,8 @@ async def execute_single_scene(
             scene_id=scene_id,
             state=current,
             target_format=target_format,
+            narrative_review=narrative_review,
+            allow_quote_repair=allow_quote_repair,
         )
         calls = invocation.logical_calls
         current = adapted.state
@@ -342,6 +356,8 @@ async def execute_single_scene(
             screenplay=screenplay,
             rolebooks=rolebooks,
             validation=report,
+            narrative_request_binding=(current.prompt_versions.get("narrative-request-binding")
+                                       if narrative_review is not None else None),
         )
         current = _with_state(current, task=None, validation_issues=report.issues)
         return SingleSceneExecutionResult(
@@ -357,6 +373,7 @@ async def execute_single_scene(
             logical_calls=invocation.logical_calls,
             cause_type=exc.cause_type,
             block_ordinal=exc.block_ordinal,
+            quote_rule=exc.quote_rule,
         )
     except Exception as exc:  # noqa: BLE001 -- Safe workflow boundary, not cancellation handling.
         return _failure(

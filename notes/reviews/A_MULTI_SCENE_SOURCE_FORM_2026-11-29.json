@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-29",
+  "status": "TARGETED_REAL_ATTRIBUTION_RETEST_PASSED_NOT_FULL_STORY_ACCEPTED",
+  "scope": "多场景 ANALYZE/ATTRIBUTE_DIALOGUE 的话语类型与转述来源检查；不是全文生成验收",
+  "prompt": "dialogue_attribute@v0.1.4",
+  "root_causes": [
+    "原检查主要验证说话人、ID和引用，未阻挡从‘说我/说他’转述中截掉主语再造直接对白。",
+    "NARRATOR/INNER_VOICE 原先按非人物归属直接 NOT_REQUIRED，低置信度和 E5 推断也能绕过复核。"
+  ],
+  "implementation": [
+    "唯一逐字来源、引号平衡且不在引号内的特定转述截句，报 REPORTED_SPEECH_SUBJECT_TRUNCATED；适用于所有 speaker_type。",
+    "非人物话语 confidence<0.70 或 E5、INNER_VOICE 无可验证原文思考线索时进入 PENDING。口头说‘我想’不作为内心话证明。",
+    "无引号‘说，’等含混形式进入复核；并非要求所有对白都有引号。",
+    "来源形式原因仅保存在 adapter-local review payload，Raw/Domain schema 不变；空字段不序列化，旧检查点保持原历史编码。",
+    "提示词补通用正反例，要求先区分直接话语、转述和叙述评价，再判人物；未注入孔乙己答案。"
+  ],
+  "saved_real_evidence": {
+    "directory": "data/real_acceptance/kong-yiji-full-successor-20261129",
+    "original_prompt": "dialogue_attribute@v0.1.3",
+    "original_scenes": 7,
+    "original_lines": 42,
+    "original_revision": 2,
+    "first_scene": "整场规范化拒绝：REPORTED_SPEECH_SUBJECT_TRUNCATED。另一条‘掌柜说，’形式单独检查为不确定，不自动批准。",
+    "scenes_two_to_seven": "40条全部保留原文字/人物/类型/置信度/来源；仅第2场第11条新增PENDING，两项原因是E5及缺少原文内心线索。",
+    "positive_controls": ["第3场两处有原文思考线索的内心话不误拦截", "两次温一碗酒均保留", "末场两次十九个钱均保留"],
+    "frozen_source_raw_database_ledger_stop_unchanged": true,
+    "old_checkpoint_readable": true,
+    "old_checkpoint_recertified": false
+  },
+  "workflow_tests": {
+    "provider": "fake only",
+    "three_scene_failure": "首场规范化失败即停止后续归属；保存重开后仍 FAILED，自动重试拒绝，无候选发布。",
+    "three_scene_review": "PENDING 经 ChapterRuntime 和 SQLite 重开保留，accept/generate 被拒绝且零生成调用；对有真实思考线索的合成案例显式确认后，三场接受及回执重放通过。",
+    "actual_semantic_acceptance": false
+  },
+  "real_retest": {
+    "directory": "data/real_acceptance/kong-yiji-attribution-v014-20261129-v2",
+    "authorization": "User explicitly approved two requests / 0.10 CNY inside all previous aggregate limits on 2026-11-29",
+    "model": "deepseek-flash",
+    "max_output_tokens": 4096,
+    "sdk_retries": 0,
+    "network_json_repair": false,
+    "requests": 2,
+    "settled_requests": 2,
+    "scene_one": "返回0行；没有把任职背景转述造为掌柜直接发言，三段原文完整保留给下游。仅负例归属检查通过，非场景剧本完成。",
+    "scene_two": "返回8句明确完整直接对白，逐句文字/偸字/标点、人物及引用段落核对通过；没有再把叙述说明标为INNER_VOICE。",
+    "quotation_fragments": "君子固穷/者乎未被单独制造为完整台词，仍保留在来源中供改编；不能将其未列入lines说成原文被删除。",
+    "normalization_pending_ids": [],
+    "content_review": "AGENT targeted review, PASS for both; not user signoff",
+    "one_response_per_scene": true,
+    "causal_or_general_quality_claim": false,
+    "profile_difference": "旧试跑输出上限8192，新小复测为4096以满足预留预算；不是仅改变提示词的受控实验。",
+    "applied_to_old_session": false,
+    "full_story_generated": false,
+    "frozen_sha256": {
+      "plan.json": "65a82b696e493a22a24f3cfaa0b074a452724582198c24830944456afe716c5f",
+      "budget.sqlite": "47a24b4b55cbcaadc89edf17f3d4b9f9fa1a08e29b1f0887cf3e2658e73cadfa",
+      "structured-scene-1-001.json": "5d3629ec626151551e0e2c11335674c0ebe86125c7f6ad19f3f44be5468329aa",
+      "structured-scene-2-001.json": "d0989576ef2e88ab543d839770a185490c6aa81f2c8722be86dbe0688f07f47c",
+      "result-scene-1.json": "3a74920d1d2a1f9e9eba9cdf63153c3fb175b5fb3dbf475a4fe9eaafcaa32cd1",
+      "result-scene-2.json": "8efef7ea74571aaf34bfd68e0f16c7f72935999eadc01872dab48d68b47d5590"
+    },
+    "precall_preparation": "无后缀目录在0调用初始化后为CLI异常边界补lint注释而停止，原plan/0调用账本保留；v2才发生两次实际请求，未重置付费额度。"
+  },
+  "validation": {
+    "focused_with_private_attribution": "130 passed",
+    "private_saved_readback_and_metadata": "14 passed, 1 existing dependency deprecation warning",
+    "probe_budget_sequencing_and_old_new_evidence": "16 passed, including opt-in read-only checks; source/parent STOP and both ledgers unchanged by replay",
+    "python_full": {"passed": 3031, "skipped": 71, "warnings": 1, "seconds": 194.08, "warning": "existing Starlette/AnyIO deprecation", "scope": "包含新预算/顺序12测试；新私有probe证据测试在该轮收集后加入，已在16项专项单独通过，不混计入此全量数字"},
+    "initial_full_failure": "首轮仅1处旧契约断言仍要求非人物标签一律NOT_REQUIRED；按新版契约更新并补行为测试后，全量重新通过。",
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "new_web_or_windows_tests": false
+  },
+  "boundaries": [
+    "门禁只覆盖明确窄句式，不是通用语义分类器。重复/破损引文不作硬拒绝，未命中不证明正确。",
+    "没有自动删行、改写台词、改派人物或将叙述变成演员动作。",
+    "现有 review 仅支持确认/改派说话人，不支持通过确认修正错误话语类型；真实错误不能批准后绕过。",
+    "新版提示词已真实小复测两场并通过本轮针对性检查；其余五场仅旧响应离线回放，未生成孔乙己完整七场剧本，不能宣称全文已验收。",
+    "冻结 STOP、旧真实响应和既有签收材料不改写；历史样例验收不扩大到新全文。"
+  ],
+  "budget": {
+    "new_paid_requests": 2,
+    "new_accounted_cny": 0.019424,
+    "cumulative_accounted_cny": 5.556864,
+    "sample_total_requests": 10,
+    "sample_total_accounted_cny": 0.121388,
+    "latest_ledger": "data/real_acceptance/kong-yiji-attribution-v014-20261129-v2/budget.sqlite",
+    "actual_invoice_verified": false,
+    "stopped_trial_not_restarted": true
+  },
+  "next_step": "先离线设计来源/版本绑定的七场候选整合与复核，处理在场人物、时间和结尾摘要，再安排逐场 ADAPT/DERIVE/VERIFY 及全文验收。不得直接替换旧数据库或冒称七场均由v0.1.4新生成。本探针两次请求已用尽；原样例10/15次仅剩5次，不足七场至少7次生成，后续须明确新授权而非自动消费余额。",
+  "committed": false,
+  "pushed": false
+}

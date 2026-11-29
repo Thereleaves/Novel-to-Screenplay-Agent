@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-26",
+  "status": "STOPPED_AT_SOURCE_CONTENT_REVIEW",
+  "prior_report": "notes/reviews/A_NATURAL_10K_PREFLIGHT_2026-11-26.json",
+  "source_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+  "source_changed": false,
+  "segmentation_fix": {
+    "policy": "Strict parse first; only on ambiguity, recognize paragraph-leading repeated asymmetric opener at outer depth one. Preserve the entire group until its final close. No source rewrite, inferred speaker, automatic closure or intra-group cut.",
+    "previous_valid_grouping_preserved": true,
+    "paragraphs_covered_exactly_once_in_order": 152,
+    "unit_characters": [5913, 5947, 331],
+    "offline_checkpoint_roundtrip_passed": true,
+    "does_not_certify_quote_semantics": true
+  },
+  "authorization": {
+    "additional_cny_limit": 2,
+    "new_request_limit": 40,
+    "cumulative_cny_limit": 10,
+    "stop_at_first_failure": true,
+    "sdk_retries": 0,
+    "automatic_json_repair": false
+  },
+  "live": {
+    "directory": "data/real_acceptance/natural-10k-guduzhe-live-20261126",
+    "http_requests": 1,
+    "settled_requests": 1,
+    "starting_accounted_cny": 5.348624,
+    "additional_accounted_cny": 0.046568,
+    "cumulative_accounted_cny": 5.395192,
+    "actual_invoice_verified": false,
+    "runtime_command_status": "SUCCEEDED",
+    "revision": 2,
+    "candidate_status": "WAITING_REVIEW",
+    "analysis_unit_index": 0,
+    "accepted_units": 0,
+    "generated_screenplay": false,
+    "published": false
+  },
+  "finding": {
+    "code": "DISTINCT_RELATIONS_MERGED_IN_CHARACTER_ALIASES",
+    "character_id": "char:natural-guduzhe:0003",
+    "canonical_name": "连殳的祖母",
+    "incorrect_alias": "大良们的祖母",
+    "model_also_flagged": "ENTITY_UNSURE",
+    "review_id": "structure-issue:natural-guduzhe:0",
+    "source_spans": ["src:chapter_experiment_txt_74e77b21:0:4", "src:chapter_experiment_txt_74e77b21:0:57"],
+    "source_reason": "The narrator attends the funeral of Wei Lianshu's grandmother; later the landlord children's grandmother speaks from the opposite window. Different family relation and contradictory life state rule out this alias merge.",
+    "decision": "Keep review blocked, do not confirm or silently edit the model output. A source-bound entity separation mechanism is needed before continuing this sample."
+  },
+  "evidence_sha256": {
+    "plan.json": "388b30f3ad71893e94009141a99ae6301c9fb2bd7d43e1f3b21d641987f4afef",
+    "budget.sqlite": "40b8443fe556f8cac1c8635587755211b05b02c8fbc1cff44fe1237d61d9f1e3",
+    "chapters.sqlite": "900f4456b2f7a184f895b83e5ffe21393df5c8678d95ef948a50f836586796ed",
+    "result-step-1-analyze.json": "16722df252185d0606d8a644d4b47ae191a96fc1052ac1b3e15eaaf0f318ac39",
+    "structured-step-1-analyze-001.json": "3e5a7af5783aa65525f3caab75c77c3f745da946c84bb8dbb58151d3a15ffe15"
+  },
+  "checks": {
+    "segmentation_api_and_real_private_input_tests": "50 passed, 1 dependency warning",
+    "analysis_runtime_resume_regression": "102 passed",
+    "budget_guard_tests": "4 passed",
+    "old_saved_quality_readback": "VERIFIED_READ_ONLY, zero model calls",
+    "ruff": "passed"
+  },
+  "next": "Implement and verify explicit source-bound entity separation, preserve the failed candidate and STOP record, and obtain an explicit successor plan before any resumed paid execution. This trial is not a natural ten-thousand-character full-generation pass."
+}

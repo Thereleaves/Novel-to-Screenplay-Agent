@@ -57,6 +57,53 @@ def test_nested_and_escaped_quotes_keep_group_intact():
     assert units[1].source_span_ids == (source[2].id, source[3].id)
 
 
+@pytest.mark.parametrize('opening,closing', [('“', '”'), ('「', '」'), ('『', '』'), ('‘', '’')])
+def test_literary_continuation_kept_atomic(opening, closing):
+    source = spans(['前' * 15, opening + '第一段', '  ' + opening + '第二段',
+                    opening + '末段' + closing, '后' * 15])
+    before = deepcopy(source)
+    units = plan_chapter_units(source, max_chars=22, split_long_chapters=True)
+    assert [u.source_span_ids for u in units] == [
+        (source[0].id,), tuple(s.id for s in source[1:4]), (source[4].id,)]
+    assert source == before
+
+
+@pytest.mark.parametrize('texts', [
+    ['“第一段', '“仍然没有结尾'],
+    ['“第一段', '“错配结尾』'],
+    ['“外层‘内层', '‘不能在嵌套层续段’。”'],
+    ['“第一段', '旁白“不能在段中当续段”'],
+])
+def test_continuation_does_not_repair_malformed_or_nested_quotes(texts):
+    source = spans([*texts, '后文' * 20])
+    with pytest.raises(ValueError, match='QUOTE_BOUNDARY_AMBIGUOUS'):
+        plan_chapter_units(source, max_chars=30, split_long_chapters=True)
+
+
+def test_continuation_larger_than_budget_is_not_split():
+    source = spans(['“' + '甲' * 20, '“' + '乙' * 20 + '”'])
+    with pytest.raises(ValueError, match='ATOMIC_GROUP_TOO_LARGE'):
+        plan_chapter_units(source, max_chars=30, split_long_chapters=True)
+
+
+def test_previously_balanced_same_mark_nesting_stays_unchanged():
+    source = spans(['前' * 20, '“外层', '“内层”', '结束”', '后' * 20])
+    units = plan_chapter_units(source, max_chars=20, split_long_chapters=True)
+    assert units[1].source_span_ids == tuple(s.id for s in source[1:4])
+
+
+def test_continuation_checkpoint_roundtrip_before_model_call(tmp_path):
+    source = spans(['前' * 15, '“第一段', '“第二段', '“末段”', '后' * 15])
+    original = session(source)
+    store = ChapterCheckpointStore(tmp_path / 'chapters.sqlite')
+    store.save(original, expected_revision=0, request_id='continuation-import')
+    restored, revision = ChapterCheckpointStore(tmp_path / 'chapters.sqlite', read_only=True).load(
+        project_id='book', run_id='run:book', expected_source_sha256=original.snapshot()['source_sha256'])
+    assert revision == 1
+    assert restored.snapshot() == original.snapshot()
+    assert restored.snapshot()['attempts'] == []
+
+
 @pytest.mark.parametrize("texts,code", [
     (["长段" * 20], "ATOMIC_GROUP_TOO_LARGE"),
     (["“" + "长话" * 6, "长话" * 6 + "”"], "ATOMIC_GROUP_TOO_LARGE"),

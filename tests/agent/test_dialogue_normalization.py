@@ -208,7 +208,7 @@ def test_unknown_speaker_is_pending_and_keeps_final_line_id() -> None:
 
 
 @pytest.mark.parametrize("speaker_type", ["NARRATOR", "INNER_VOICE"])
-def test_legal_non_character_speaker_is_not_sent_to_review(speaker_type: str) -> None:
+def test_low_confidence_non_character_speaker_requires_review(speaker_type: str) -> None:
     result = _normalize(
         RawDialogueSet(
             lines=[
@@ -223,8 +223,9 @@ def test_legal_non_character_speaker_is_not_sent_to_review(speaker_type: str) ->
         )
     )
 
-    assert result.dialogue_lines[0].review_status is ReviewStatus.NOT_REQUIRED
-    assert result.pending_review_ids == []
+    assert result.dialogue_lines[0].review_status is ReviewStatus.PENDING
+    assert result.pending_review_ids == [result.dialogue_lines[0].id]
+    assert 'NON_CHARACTER_LOW_CONFIDENCE' in result.review_payloads[0].source_form_review_reasons
 
 
 @pytest.mark.parametrize("speaker_type", ["UNKNOWN", "NARRATOR", "INNER_VOICE"])

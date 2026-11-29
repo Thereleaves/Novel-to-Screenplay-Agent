@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-29",
+  "status": "STOPPED_ATTRIBUTION_CONTENT_REVIEW",
+  "directory": "data/real_acceptance/kong-yiji-full-successor-20261129",
+  "successor_requests": 7,
+  "sample_total_requests": 8,
+  "successor_accounted_cny": 0.074420,
+  "sample_total_accounted_cny": 0.101964,
+  "cumulative_accounted_cny": 5.537440,
+  "actual_invoice_verified": false,
+  "scenes": 7,
+  "attributed_items": 42,
+  "pending_review_ids": [],
+  "content_accepted": false,
+  "screenplay_generated": false,
+  "positive_observations": ["两次温一碗酒均保留", "年关与端午两次欠十九个钱均保留", "真实归属请求全部返回，持久化revision2"],
+  "findings": [
+    {"line_id": "line:scene:full-kong-yiji:0001:0002", "source_paragraph": 1,
+     "source_quote": "掌柜又说我干不了这事。",
+     "output_text": "干不了这事。", "output_type": "CHARACTER",
+     "problem": "删掉叙述者指代后作为掌柜直接对白，原文间接转述被改成逐字口播；不应以E1高置信免复核。"},
+    {"line_id": "line:scene:full-kong-yiji:0002:0011", "source_paragraph": 5,
+     "output_text": "这回可是全是之乎者也之类，一些不懂了。", "output_type": "INNER_VOICE",
+     "problem": "这是叙述者对孔乙己言语的说明，不是有明确主体的内心独白；E5置信0.7却NOT_REQUIRED。"}
+  ],
+  "next_free_work": "将这两处冻结为回归负例，检查归属提示及门禁如何区分直接话语、转述和叙述评价；不简单删行、降阈值或将全部叙述转为演员动作。",
+  "authorization_boundary": "本后继已STOP；不会因未用完15次或0.5元而自动重跑。下一次付费须明确授权，继承累计5.537440元。"
+}

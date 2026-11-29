@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-29",
+  "status": "SEVEN_SCENE_READING_COMPOSITE_VERIFIED_PERFORMANCE_REVIEW_PENDING",
+  "scope": "孔乙己全文七场阅读候选与四份角色本，混合原始生成版本、来源逐场保留；不是一次新模型全文生成或发布的ChapterSession",
+  "evidence_directory": "data/real_acceptance/kong-yiji-generation-tail-20261129",
+  "authorization": {
+    "basis": "用户对独立第5至7场、最多新增3次、样例上限17提升到18且费用不变的方案回复继续",
+    "max_new_requests": 3,
+    "sample_max_requests": 18,
+    "sample_max_cny": 0.5,
+    "original_round_max_cny": 2,
+    "grand_max_cny": 10,
+    "first_failure_stop": true,
+    "automatic_quote_repair": false,
+    "automatic_json_repair": false,
+    "sdk_retries": 0,
+    "request_allowance_exhausted": true
+  },
+  "result": {
+    "source_non_whitespace_characters": 2601,
+    "source_paragraphs": 13,
+    "reading_scenes": 7,
+    "blocks_by_scene": [4, 20, 19, 8, 16, 18, 8],
+    "linked_source_lines_by_scene": [0, 8, 7, 2, 10, 8, 2],
+    "character_utterances": 35,
+    "source_inner_thought_records": 2,
+    "whole_rolebooks": ["短衣主顾", "孔乙己", "我", "掌柜"],
+    "new_paid_scenes": [5, 6, 7],
+    "historical_reviewed_scenes": [1, 2, 3, 4],
+    "new_scenes_prompt": "screenplay_generate@v0.1.16",
+    "historical_scenes_prompt": "screenplay_generate@v0.1.15",
+    "narrative_adapter": "screenplay-narrative-review@v0.2",
+    "aggregate_validation_passed": true,
+    "aggregate_model_calls": 0,
+    "published": false,
+    "human_full_text_signoff": false,
+    "new_performance_word_ready": false,
+    "chapter_session_generation_written": false
+  },
+  "what_changed": [
+    "独立后继脚本run_kong_yiji_generation_tail，默认免费预检；只允许5/6/7场，每场先技术校验、再显式AGENT内容复核，随后才允许下一请求。",
+    "旧报告、STOP、账本、准备包、原始响应与内容回执均摘要锁定；旧四场按原请求绑定重新规范化、派生和验证，没有重标为新提示生成。",
+    "新旧输入的原文、人物、台词与叙事标注完全相同；仅系统提示版本不同。当前严格缓存入口仍拒绝把旧绑定当新版缓存，未放宽核心恢复门禁。",
+    "所有七场成功后，在独立离线整合文件中重新派生完整角色本并执行整体校验；不是把每场角色本简单相加，也没有伪造ChapterSession生成记录或发布状态。",
+    "完整结果保存origins，逐场记录原响应/结果/复核摘要、原请求绑定与提示版本；旧候选及新原始响应不被改写。"
+  ],
+  "agent_content_review": [
+    {"scene": 5, "status": "PASS_READING_ONLY", "finding": "先前错误的提示语恢复原逗号，QUOTE与原文一致；10句问答完整且人物准确，丁举人/孔乙己未被加入现场，打人仅为酒客转述，许是死了仍不确定。"},
+    {"scene": 6, "status": "PASS_READING_ONLY", "finding": "8句对白逐字保留，两次温一碗酒分别绑定不同line_id；初时无人到后来聚集几人的顺序、十九文欠款/本次四文酒钱、蒲包草绳、用手行走与离开均保留；很像恳求未被改成确证内心。"},
+    {"scene": 7, "status": "PASS_READING_ONLY", "finding": "年关和次年端午两次同文欠款对白保留，不合并时间；中秋未提及与再到年关未见保留。结尾原句保留大约，不添加死亡镜头或确认死亡。"}
+  ],
+  "limits": [
+    "这是2601非空白字符的经典文学全文样例，不是自然万字小说验收，也不保证任意多场景小说稳定成功。",
+    "7场包含背景与跨年叙事单元，不等于7个独立物理地点或7场已经排练就绪的演员戏。",
+    "第2至7场仍有阅读性第一人称/背景/评价，第三场保留2条内心来源；演员稿须显式输出绑定复核后另行转换，不自动选择画外音，不伪造心理对应动作。",
+    "SOURCE_ORDER_PARTIAL与SOURCE_ORDER_SCOPE_LIMITED保留；自动段级引用/顺序检查不认证完整语义、因果保真或表演质量。",
+    "本次AGENT内容复核不是新增人工最终签收，旧教写茴字三份Word签收范围不扩大。"
+  ],
+  "budget": {
+    "new_http_requests": 3,
+    "new_settled_requests": 3,
+    "new_accounted_cny": 0.068634,
+    "prior_accounted_cny": 5.675598,
+    "cumulative_accounted_cny": 5.744232,
+    "scene_costs_cny": [0.027094, 0.026316, 0.015224],
+    "sample_total_http_requests": 18,
+    "sample_total_accounted_cny": 0.308756,
+    "sample_generation_calls_including_old_failed_scene_5": 8,
+    "latest_ledger": "data/real_acceptance/kong-yiji-generation-tail-20261129/budget.sqlite",
+    "latest_ledger_sha256": "4aa961b622ca0157446d6fe753241022b552b9eb5bcc8258e8546e82818118ed",
+    "invoice_verified": false,
+    "accounting": "已按官方2026-11-29可见峰时未命中输入2元/百万、输出8元/百万保守记账；未使用缓存/空闲折扣，不是实际账单核验。",
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "old_stop_and_ledger_preserved": true,
+    "further_live_calls_authorized": false
+  },
+  "frozen_sha256": {
+    "COMPLETE.json": "ff206a91424205990dc7d3c7f1707a17a57ee2b7e1acdd5cbc7c69db06d01e81",
+    "assembled-result.json": "c169aef452024804d013b2b4c3fd9220e4ac603083ddc3b218088db9ac5dd6fd",
+    "plan.json": "8732bd85e73653f2c8a4c06dd8b710a80e56765cd13edbdc4e1ba004d57cd51b",
+    "preparation.json": "604d7c5a21370505a5e092d77754a49fa5ae4448b2cb21df3f482e7f6e31a8cf",
+    "result-scene-5.json": "ee419cc432c11a5698145ff41f3f97584631a4c31b0eaa3c6421954fed3a1964",
+    "result-scene-6.json": "29c60aca1dba6ff2ec6f864800c84d776eca4242f0b88fcc0385a3d3975b1dd0",
+    "result-scene-7.json": "f48bab5edbe4e30b2d212907b738d698ce8506656400c7bd4cbee1f1f2d8c5fa",
+    "review-scene-5.json": "7d94d7254c5112dc90f3d9114c61f48b66a7d14204c4a770ff31d72934900f4e",
+    "review-scene-6.json": "9504c8c41e0b6fd3453bd173244b8f42600285e76cb38e2d9a864677fe6b8a16",
+    "review-scene-7.json": "af42287ee1dfbc498549b86a7c8aeb4f1ccb181767fe305f333e2e66b811ad3c",
+    "structured-scene-5-001.json": "093816d45c9d87a962146612bb3c67c458856914317f80f90a2cf510ffd992e0",
+    "structured-scene-6-001.json": "756c159469e93fa3e1c0f37d0492498c2c97104649c650dcf582f5ef4d67508b",
+    "structured-scene-7-001.json": "7a47d701ecf9ad05d8d53267ff0b249dff3db4f3531454ecf70ef7b03abdffab",
+    "budget.sqlite": "4aa961b622ca0157446d6fe753241022b552b9eb5bcc8258e8546e82818118ed"
+  },
+  "verification": {
+    "targeted_pre_live": {"passed": 75, "skipped": 0, "seconds": 39.01},
+    "full_python_pre_live": {"passed": 3094, "skipped": 106, "warnings": 1, "seconds": 205.51, "warning": "existing Starlette/AnyIO deprecation"},
+    "post_live_readback": {"passed": 14, "skipped": 0, "seconds": 4.84, "scope": "7场逐场原始请求绑定/响应/内容回执重验，完整角色本与校验报告重建，13段及37条来源覆盖、重复对白与结尾不确定性、3笔结算/COMPLETE/旧STOP、旧签收Word与只读HTTP；禁止创建模型Provider，前后摘要不变"},
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "remote_ci_checked": false,
+    "new_windows_word_acceptance": false,
+    "committed_or_pushed": false
+  },
+  "next_steps": [
+    "下一阶段无需模型付费：根据现有来源计划及真实输出块，补全文阅读/表演复核记录。明确背景非口播、现场我为小伙计、内心来源退出表演正文、复用已有原文动作并披露未完全传达的语义，保留跨年节点与不确定结尾。",
+    "之后生成全篇Word与四份演员稿，做服务端内容/结构验收，再由用户在最终Windows电脑完成真实字体与分页检查；不能把旧短稿验收当作新全文验收。",
+    "当前样例18请求额度已用完，不再启动新付费试验；后续若确需调用，须另行明确授权并从最新5.744232元账本继承。"
+  ]
+}

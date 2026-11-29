@@ -512,7 +512,7 @@ def test_review_gate_prepares_one_offline_prompt_when_clear() -> None:
     assert plan.messages is not None
     assert [item["role"] for item in plan.messages] == ["system", "user"]
     assert plan.state.phase is Phase.ADAPT
-    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1.15"
+    assert plan.state.prompt_versions["screenplay_generate"] == "v0.1.16"
 
 
 def test_a3_validation_rejects_invalid_input_evidence() -> None:

@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from enum import Enum
 from typing import Annotated, Protocol, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_serializer
 
 from packages.agent.dialogue_normalization import (
     DialogueNormalizationResult,
@@ -20,6 +20,7 @@ from packages.agent.dialogue_normalization import (
     assemble_story_structure,
     normalize_dialogue_set,
 )
+from packages.agent.dialogue_replay import AttributionReplay
 from packages.agent.state import AgentState, RunLifecycleStatus
 from packages.agent.structure_normalization import (
     RawStoryStructure,
@@ -103,6 +104,14 @@ class VS1AResult(BaseModel):
     state: AgentState
     final_phase: Phase
     structure_review_snapshot: StructureReviewSnapshot | None = None
+    attribution_replay: AttributionReplay | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_replay(self, handler):
+        value = handler(self)
+        if self.attribution_replay is None:
+            value.pop("attribution_replay", None)
+        return value
 
 
 def _prompt_version(prompt_id: str, version: str) -> str:

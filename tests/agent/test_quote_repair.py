@@ -6,7 +6,7 @@ import pytest
 
 from packages.agent.quote_repair import CALL_VERSION
 from packages.agent.single_scene_execution import _BoundedInvocation
-from packages.agent.vs1b import VS1BExecutionError
+from packages.agent.vs1b import VS1BExecutionError, run_vs1b_one_scene
 from tests.agent.test_vs1b import RecordingFakeProvider, _inputs, _raw, _run
 
 
@@ -112,3 +112,59 @@ def test_cancellation_during_correction_propagates_without_third_call():
     with pytest.raises(asyncio.CancelledError):
         _run(provider, state, structure, spans)
     assert len(provider.calls) == 2
+
+
+@pytest.mark.parametrize('bound', [False, True])
+def test_disabled_quote_repair_preserves_first_error_and_never_dispatches_again(bound, monkeypatch):
+    from packages.agent import quote_repair
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError('NO_REPAIR_FEEDBACK_SHOULD_BE_BUILT')
+
+    monkeypatch.setattr(quote_repair, 'repair_messages', forbidden)
+    state, structure, spans = _inputs()
+    raw = repaired()
+    if bound:
+        raw.blocks[1].text = 'PRIVATE_MISMATCH'
+    else:
+        raw.blocks[0].transformation_type = 'QUOTE'
+    before = raw.model_dump_json()
+    provider = SequenceProvider(raw)  # A second dispatch would fail this fake too.
+    with pytest.raises(VS1BExecutionError) as caught:
+        asyncio.run(run_vs1b_one_scene(provider, structure, spans,
+            scene_id=structure.scenes[0].id, state=state, target_format='short_drama',
+            allow_quote_repair=False))
+    error = caught.value
+    assert error.code == 'VS1B_QUOTE_FIDELITY_FAILED'
+    assert error.logical_calls == len(provider.calls) == 1
+    assert error.cause_type == 'QuoteFidelityError'
+    assert error.block_ordinal == (2 if bound else 1)
+    assert error.quote_rule == ('BOUND_QUOTE_NOT_EXACT' if bound else 'UNBOUND_QUOTE_NOT_CONTIGUOUS')
+    assert 'PRIVATE_MISMATCH' not in str(error)
+    assert raw.model_dump_json() == before
+
+
+@pytest.mark.parametrize('policy', [None, 0, 1, 'false', []])
+def test_invalid_quote_repair_policy_is_rejected_before_dispatch(policy):
+    state, structure, spans = _inputs()
+    provider = SequenceProvider(repaired())
+    with pytest.raises(VS1BExecutionError) as caught:
+        asyncio.run(run_vs1b_one_scene(provider, structure, spans,
+            scene_id=structure.scenes[0].id, state=state, target_format='short_drama',
+            allow_quote_repair=policy))
+    assert caught.value.code == 'VS1B_CONTEXT_INVALID'
+    assert caught.value.logical_calls == 0 and provider.calls == []
+
+
+def test_disabled_invocation_budget_denies_second_dispatch_even_with_repair_marker():
+    async def scenario():
+        provider = SequenceProvider(repaired())
+        bounded = _BoundedInvocation(provider, allow_quote_repair=False)
+        kwargs = {'stage': 'ADAPT_SCENE', 'messages': [], 'response_model': type(repaired()),
+                  'model_tier': 'quality', 'prompt_version': 'screenplay_generate@v0.1.16', 'trace': []}
+        await bounded.generate_json(**kwargs)
+        kwargs['prompt_version'] = CALL_VERSION
+        with pytest.raises(RuntimeError):
+            await bounded.generate_json(**kwargs)
+        assert len(provider.calls) == bounded.logical_calls == 1
+    asyncio.run(scenario())

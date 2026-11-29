@@ -1,17 +1,22 @@
-# screenplay_generate@v0.1.15
+# screenplay_generate@v0.1.16
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · VS1B 契约: `notes/reviews/A_VS1B_CONTRACT_REVIEW_GATE.md`
 
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `screenplay_generate` |
-| `prompt_version` | `v0.1.15` |
+| `prompt_version` | `v0.1.16` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawScreenplayScene, model_tier="quality")` |
 | `stage` | `ADAPT_SCENE`（与 `packages.domain.Task.ADAPT_SCENE` 一致） |
 | `model_tier` | `quality` |
 | 调用粒度 | **一次一个场景**，P0 不要求一次生成整章 |
 
 ## 1. 职责
+
+2026-11-29 A 修订（v0.1.16）：全文第5场真实响应把提示语末尾逗号改为冒号，仍标
+QUOTE，严格引用校验正确阻挡。新增通用标点反例与逐字符自检，不放宽引用规则，
+不自动修写旧响应或将其改标为通过。提示版本和完整请求绑定隔离旧候选缓存；
+已有冻结准备包不能冒充新版本请求，后继须新建准备记录。本版尚无真实模型复验。
 
 2026-11-16 A 修订（v0.1.13）：真实首场回归已保留“周岑问许宁”，但12/16正文段
 出现字面差异，其中漏掉封条未揭起、身份关系和记录范围等信息。不是所有差异都等同
@@ -337,6 +342,9 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
    仅格式化已确认元数据且无当前原文依据时按第5条使用有理由的 ADDITION。
    对 line_id=null 的 QUOTE，text 去除空白后必须是所引某一个 source_span 的
    normalized_text 中的非空连续片段；不能跨段拼接、删去中间内容、改主语或标点。
+   不为排版把说话提示语末尾的逗号自动改成冒号。例如原文“一个来客说道，”
+   拆为独立 ACTION 时，QUOTE 必须保留这个逗号；“一个来客说道：”是改写，
+   只能如实标 PARAPHRASE。示例不是可复制的剧情，也不允许借改标删除或新增事实。
    删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
 7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
 8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
@@ -399,6 +407,7 @@ ACTION“随后收起雨伞。”；两个 ACTION 各为连续原文时才可标
 中出现恰好一次；输出非空 line_id 的集合必须与输入完全一致。再核对每个绑定台词的
 QUOTE.text 与对应 dialogues.text 完全相同，不能把 cue_before 拼进去。
 再核对所有 line_id=null 的 QUOTE：能否在某一条所引原文中连续找到完整 text？
+逐字符检查提示语末尾的逗号、冒号、句号及省略号；语义近似不等于逐字引用。
 删除中间对白再合并动作不满足此条件，必须拆成连续片段或如实标注改写。
 最后沿 source_order_plan 再读一遍：每个 INPUT_LINE 前后的动作仍在它原来的两侧；
 输出顺序不得跨越该台词边界，改写标签不豁免顺序约束。
