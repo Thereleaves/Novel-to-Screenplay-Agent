@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 
 from packages.domain import DialogueLine, Scene, SourceSpan, SpeakerType, TimeOfDay
 
-CONTENT_CONTRACT = "screenplay-content-v6-registered-participant-alias"
+CONTENT_CONTRACT = "screenplay-content-v7-body-annotation-boundary"
 _TIME_LABELS = {
     TimeOfDay.DAWN: ("DAWN", "清晨", "黎明", "拂晓"),
     TimeOfDay.DAY: ("DAY", "白天", "日", "日间"),
@@ -31,6 +31,17 @@ class ScreenplayContentError(ValueError):
     def __init__(self, code: str):
         self.code = code
         super().__init__(code)
+
+
+def validate_body_annotations(text: str, *, cited_texts: Sequence[str], transformation: str) -> None:
+    """Reject newly generated engineering labels, not literal fictional quotations.
+
+    Narrow format guard only: absence does not prove semantic fidelity. Keep this
+    separate from character validation, which also checks review reasons/metadata.
+    """
+    marker = re.search(r"【(?:来源说明|工程说明|工程提示|校验说明|校验结果|复核说明)(?:[·｜][^】]*)?】", text)
+    if marker and not (transformation == "QUOTE" and any(text in source for source in cited_texts)):
+        raise ScreenplayContentError("VS1B_ENGINEERING_NOTE_IN_BODY")
 
 
 def validate_recipient_cues(

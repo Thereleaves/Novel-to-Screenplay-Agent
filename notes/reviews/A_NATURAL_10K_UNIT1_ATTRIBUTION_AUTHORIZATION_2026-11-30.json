@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "scope": "NATURAL_10K_UNIT1_ATTRIBUTION_20261130",
+  "granted": true,
+  "prepared_checkpoint_sha256": "068f14eee0416d5449605cd4c08e27d6af216c08a957806702d8e21d70d16ad1",
+  "parent_ledger_sha256": "3c67c31bc1b72862b74c0c04fc172c595c88ff6d4ef68eeef143b785e7d8beb0",
+  "carry_micro_cny": 5861092,
+  "max_new_requests": 5,
+  "additional_micro_cny_limit": 300000,
+  "original_round_ceiling_micro_cny": 7348624,
+  "cumulative_ceiling_micro_cny": 10000000,
+  "stage": "ATTRIBUTE_DIALOGUE",
+  "unit_index": 1,
+  "first_failure_stop": true,
+  "acceptance_allowed": false,
+  "generation_allowed": false,
+  "publication_allowed": false,
+  "approval_text": "2026-11-30，用户回答：允许，按上述上限试跑。对应完整问题：是否允许第二单元进行新的独立真实台词归属试跑：最多5次请求、最多新增0.30元，仍计入原轮次2元和总累计10元；逐处复核，首次失败即停，不接受单元、不生成或发布全文，保留旧STOP？额度内不保证全部完成。",
+  "pricing_checked": "2026-11-30核对 https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ ：deepseek-flash，最高输入2元/百万tokens、输出8元/百万tokens；采用此高峰未命中价保守结算，不扣缓存或空闲优惠；与历史PRICING一致，历史配置及账本不改。"
+}

@@ -25,7 +25,11 @@ from packages.agent.proposal_assessment import read_proposal_assessment
 from packages.agent.proposal_decision import ProposalDecision, build_decision, review_context
 from packages.agent.scene_beat_review import SceneBeatDecision
 from packages.agent.scene_metadata_review import SceneCastDecision, SceneMetadataDecision
-from packages.agent.scene_partition_review import ScenePartitionDecision
+from packages.agent.scene_partition_review import (
+    ScenePartitionDecision,
+    SceneRepartitionDecision,
+    SceneRepartitionWithEntitiesDecision,
+)
 from packages.agent.state import AgentState
 from packages.domain import ReassignSpeakerCorrectionRule, SourceSpan
 from packages.infra.llm import LLMProvider, scene_resume_profile
@@ -100,7 +104,7 @@ class SeparationArgs(StrictBody):
 
 
 class PartitionArgs(StrictBody):
-    decision: ScenePartitionDecision
+    decision: ScenePartitionDecision | SceneRepartitionDecision | SceneRepartitionWithEntitiesDecision
 
 
 class BeatArgs(StrictBody):

@@ -232,13 +232,16 @@ class ContentFailureProvider(ResumableProvider):
             if self.defect == "replacement":
                 result.blocks.append(RawBlock(block_type="ACTION", text="\ufffd",
                     transformation_type="ADDITION", rationale="test only"))
+            elif self.defect == "engineering":
+                result.blocks.append(RawBlock(block_type="ACTION", text="【来源说明·非口播】等待复核。",
+                    transformation_type="ADDITION", rationale="test only"))
             else:
                 result.blocks[0].text = "内景 - 书房 - NIGHT"
         return result
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("defect", ["replacement", "time"])
+@pytest.mark.parametrize("defect", ["replacement", "time", "engineering"])
 async def test_content_failure_does_not_expose_partial_candidate_and_explicit_resume_is_scoped(tmp_path, defect):
     store, runtime, common = await setup(tmp_path)
     provider = ContentFailureProvider(defect)

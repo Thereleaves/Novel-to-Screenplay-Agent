@@ -175,7 +175,7 @@ def test_one_scene_success_uses_exactly_one_quality_call() -> None:
     assert call.stage == "ADAPT_SCENE"
     assert call.response_model is RawScreenplayScene
     assert call.model_tier == "quality"
-    assert call.prompt_version == "screenplay_generate@v0.1.16"
+    assert call.prompt_version == "screenplay_generate@v0.1.17"
     assert [message["role"] for message in call.messages] == ["system", "user"]
     assert state.model_dump(mode="json") == before_state
     assert structure.model_dump(mode="json") == before_structure

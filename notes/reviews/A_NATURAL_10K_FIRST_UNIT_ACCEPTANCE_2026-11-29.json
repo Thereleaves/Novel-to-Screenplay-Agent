@@ -1,0 +1,151 @@
+{
+  "kind": "SOURCE_BOUND_PROFILE_RUNTIME_AND_FIRST_UNIT_ACCEPTANCE",
+  "date": "2026-11-29",
+  "owner": "A",
+  "status": "FIRST_UNIT_ACCEPTED_PROFILES_APPLIED",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "scope": "不收费的人物标签正式运行时接入、保存恢复及首容量单元显式接受；不分析后续单元、不生成或发布。",
+  "goal": "11893非空白字符《孤独者》生成完整剧本，仍未完成。",
+  "summary": {
+    "status": "FIRST_UNIT_ACCEPTED_PROFILES_APPLIED",
+    "accepted_units": 1,
+    "total_capacity_units": 7,
+    "remaining_units": 6,
+    "source_paragraphs_accepted": 19,
+    "source_ranges": 7,
+    "profile_decisions_applied": 9,
+    "remaining_traits_in_first_unit": 0,
+    "character_lines": 4,
+    "narrator_lines": 1,
+    "checkpoint_version": 11,
+    "profile_reviewed_checkpoint_sha256": "27133b4e6c257eb5015cb86751081dd05c44ee1c48f01480d1c358b45a38ce96",
+    "accepted_checkpoint_sha256": "48541474a9c88bd237b995ca65b79e61760d835aabefe70402660b2ef2a63d6a",
+    "project_id": "natural-guduzhe-structure-probe",
+    "run_id": "run:natural-guduzhe-structure-probe:20261129",
+    "source_sha256": "996e21b2edc9e6840cf983e2e2d4d56c7629c05e1a257252c335129a76fbcfdb",
+    "generated": false,
+    "published": false,
+    "human_signoff": false,
+    "new_model_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "accounted_micro_cny": 5829156,
+    "legacy_paid_executor": "UNCHANGED_GUARD_REJECTS_NEW_IMPLEMENTATION",
+    "next_step": "另行规划并授权余下6个容量单元的结构/归属；全部接受后才可生成全文。"
+  },
+  "real_evidence": {
+    "directory": "data/real_acceptance/natural-10k-unit0-accepted-20261129",
+    "revision": 3,
+    "files_sha256": {
+      "receipt.json": "b128253dcf194f6df97567e0fbe0f0bccc6fd2fecd29e60e2184756367613487",
+      "chapters.sqlite": "be1c3f1e4d972379ea56c90eea550b2a9b993e2bd665506c12e59ac38797d364",
+      "preparation.json": "1568d08ed8bd9365c4c8f9e560163f2571f4594d5d40e32d7a6d3203192a0a39"
+    },
+    "parent_report": "notes/reviews/A_NATURAL_10K_OFFLINE_UNIT_REVIEW_2026-11-29.json",
+    "parent_report_sha256": "61cb78f79b276ecadbd6e73defc897d100c479a84190ca08c85b239a59d0c9d6",
+    "protected_file_count": 92,
+    "protected_files_unchanged": true,
+    "old_stops_and_ledgers_unchanged": true,
+    "original_model_and_attribution_evidence_unchanged": true,
+    "copy_reuses_original_run_identity": true,
+    "new_model_run": false,
+    "permissions": "目录700，3文件600，均被Git忽略"
+  },
+  "runtime": {
+    "command": "review_character_profiles",
+    "checkpoint_version": 11,
+    "old_versions_preserve_encoding": true,
+    "applied_to_candidate_and_accepted_structure": true,
+    "profile_decisions": 9,
+    "remaining_tags_in_first_unit": 0,
+    "dialogue_text_source_identity_unchanged": true,
+    "generation_input_previews_match_prior_reviewed_projection": true,
+    "fake_provider_generation_reads_revised_profiles": true,
+    "real_model_generation_tested_this_turn": false,
+    "metadata_before_profiles": true,
+    "one_profile_batch_per_unit": true,
+    "removal_only_no_added_personality": true,
+    "judgment": "AGENT explicit review, not deterministic semantic certification or human signoff",
+    "runtime_requests_idempotent": true,
+    "revision_sequence": [
+      1,
+      2,
+      3
+    ],
+    "formal_domain_http_prompt_and_storage_schema_changed": false,
+    "experimental_python_runtime_command_added": true,
+    "frontend_review_control_added": false
+  },
+  "legacy_frozen_implementation": {
+    "changed_old_files_sha256": {
+      "packages/agent/chapter_analysis.py": "c9f15705a2d333e9e7a759368881d1d220de7fc182bbc881b899e36ac547f1f0",
+      "packages/agent/chapter_runtime.py": "1fa28abad5aa6e29a58340361a020c4cce162cb673c9bb2571c9bcc0c617478b"
+    },
+    "new_package_file": "packages/agent/character_profile_review.py",
+    "other_frozen_files_unchanged": true,
+    "old_paid_runner_guard": "EXPECTED_REJECTION_WITH_NEW_IMPLEMENTATION",
+    "guard_disabled": false,
+    "old_plan_rewritten": false,
+    "note": "旧离线脚本若通过旧冻结付费准备流程验证，也会遇到版本锁；新接线使用独立只读来源校验，不把旧STOP改为通过。"
+  },
+  "accounting": {
+    "new_provider_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "current_accounted_micro_cny": 5829156,
+    "latest_ledger": "data/real_acceptance/natural-10k-attribution-live-20261129/budget.sqlite",
+    "latest_ledger_sha256": "17f0ab4f47e340eb9cb5ab5a2cee6572aea910010a82f6a1f795d26631390682",
+    "new_paid_authority": false,
+    "actual_invoice_verified": false
+  },
+  "verification": {
+    "new_tests_including_private": {
+      "passed": 59,
+      "skipped": 0,
+      "seconds": 11.9
+    },
+    "related_regression": {
+      "passed": 206,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 11.45
+    },
+    "python_full": {
+      "passed": 3457,
+      "skipped": 174,
+      "warnings": 1,
+      "seconds": 246.40,
+      "warning": "既有Starlette TestClient对anyio.abc.BlockingPortal的弃用警告。"
+    },
+    "counts_not_additive": true,
+    "formal_openapi_contract_tests": {
+      "passed": 6,
+      "warnings": 1,
+      "seconds": 1.31
+    },
+    "saved_readback": "PASS_NO_CALLS_NO_MUTATION",
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "web_rerun": false,
+    "windows_word_checked": false,
+    "remote_ci_checked": false
+  },
+  "remaining": [
+    "其余6个容量单元的结构分析、分场、人物身份及台词归属复核，新增付费另行有界授权。",
+    "全部容量单元接受后才能生成全文；本轮不生成剧本/角色本/Word。",
+    "生成后的叙述分层、第一人称、内心来源和表演稿仍须按真实输出块复核，不把输入方案当成品签收。"
+  ],
+  "committed": false,
+  "pushed": false,
+  "merged": false,
+  "implementation_sha256": {
+    "packages/agent/chapter_analysis.py": "48e7f2f841d259766b05e50a34e5aaf041cb4ce7c8fb9b77b5cc074d14b3c75f",
+    "packages/agent/chapter_runtime.py": "c806ac26b0b514b6ca90961a66c97993b318edc5b755d74509cfa5ea25635d97",
+    "packages/agent/character_profile_review.py": "a26b1a27c7b796e3e499d11732f1a2f32ef5a02fb281f61116c5289a0d0e0aa6",
+    "scripts/accept_natural_10k_first_unit.py": "25c1211c8273b405d3f7f9fceb5a1acd2476515564451064d79cce2c99d87573",
+    "notes/contracts/character_profile_review_v0.1.md": "d86b5d6a5b025486d0c693a9f348b92eac626c4d62077cac7c0acf368e548a58",
+    "notes/contracts/natural_10k_first_unit_acceptance_v0.1.md": "bf2b47103a14924980f912eca99938876bd208bdd29bff400c8e0eaba32deb49",
+    "tests/agent/test_character_profile_review.py": "828f41c12f29dba5348f91a65fa5261289530725bf46d6179cd64a33da55b265",
+    "tests/test_accept_natural_10k_first_unit.py": "a19eaa7b513c4f09b1d4f28c30507aa3f1137b402b5364d9f02c283db12c49ee"
+  }
+}

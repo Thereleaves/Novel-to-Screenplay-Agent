@@ -1,0 +1,141 @@
+{
+  "kind": "GENERIC_STRUCTURE_SOURCE_CHECKS_AND_BOUNDED_REEXTRACTION",
+  "date": "2026-11-30",
+  "owner": "A",
+  "status": "OPT_IN_EXPERIMENT_OFFLINE_VALIDATED_REAL_QUALITY_UNPROVEN",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "scope": "把上一轮问题转为可复用来源检查与最多一次重做，而不是继续只为孤独者填写修订答案。",
+  "implementation": {
+    "entry": "scripts/structure_source_checks.py",
+    "check_version": "structure-source-checks@v0.1",
+    "recheck_prompt_adapter_version": "structure-source-recheck@v0.1",
+    "novel_names_character_names_paragraph_numbers_or_expected_answers_in_implementation": false,
+    "accepts": ["StructureReviewSnapshot", "ChapterAnalysisSession"],
+    "existing_domain_http_default_prompt_or_package_runtime_changed_this_step": false,
+    "default_session_http_flow_integrated": false,
+    "new_experimental_recheck_prompt_adapter": true,
+    "default_logical_structure_calls": 1,
+    "maximum_explicit_logical_structure_calls": 2,
+    "maximum_reextractions_after_risk_feedback": 1,
+    "feedback_serialized_character_limit": 16000,
+    "oversized_feedback_action": "NO_TRUNCATION_NO_SECOND_REQUEST_KEEP_REVIEW_REQUIRED",
+    "technical_failure_or_cancellation_action": "PROPAGATE_NO_SECOND_REQUEST",
+    "original_session_changed": false,
+    "returned_session": "DETACHED_IN_MEMORY_NOT_PERSISTED",
+    "first_and_second_raw_responses_preserved": true,
+    "same_original_source_and_prior_context_on_recheck": true,
+    "feedback_contains_hand_authored_expected_answers": false,
+    "actual_provider_log_records_forwarded_without_fabrication_or_duplication": true,
+    "request_limit_is_http_or_currency_limit": false,
+    "caller_must_supply_separate_bounded_provider_and_valid_authority": true,
+    "online_provider_constructor_or_key_loading_added": false
+  },
+  "checks": [
+    {"code": "LOCATION_LITERAL_ANCHOR_MISSING", "meaning": "候选地点在当前来源区间无逐字锚点；正确同义表达也可能命中。"},
+    {"code": "TIME_EXPLICIT_ANCHOR_MISSING", "meaning": "指定日夜缺少所支持时段词的非引语依据；不提供通用时间推理。"},
+    {"code": "CAST_ONLY_IN_QUOTES", "meaning": "人物称呼只在引语内；可能是谈及，也可能是现场呼语，不自动删cast。"},
+    {"code": "CAST_LITERAL_ANCHOR_MISSING", "meaning": "本场无称呼逐字锚点；代词指代仍可能成立，须复核。"},
+    {"code": "MODALITY_POSSIBLY_DROPPED", "meaning": "来源分句的推测或转述限定词可能在摘要或beat中丢失，仅检查短语复用。"},
+    {"code": "QUOTE_SCOPE_UNRESOLVED", "meaning": "引号无法独立确定时暂缓相关词法推断。"}
+  ],
+  "guards": {
+    "reports_bind_complete_structure_source_and_session_checkpoint": true,
+    "citations_use_original_span_unicode_exclusive_end_offsets": true,
+    "configured_risks_rechecked_before_checked_continue_provider_call": true,
+    "stale_report_rejected_before_attribution": true,
+    "recheck_character_removal_or_renaming_requires_review": true,
+    "recheck_reduced_cast_source_coverage_requires_review": true,
+    "automatic_character_deletion_acceptance_attribution_generation_or_publication": false,
+    "traits_notice": "TRAITS_NOT_ASSESSED",
+    "risk_free_status": "NO_CONFIGURED_RISKS_DETECTED",
+    "risk_free_status_is_semantic_or_human_signoff": false
+  },
+  "old_real_response_readonly_scan": {
+    "source_report": "notes/reviews/A_NATURAL_10K_SECOND_UNIT_TRIAL_2026-11-30.json",
+    "source_report_sha256": "31f1eaf87fc3d3f7eca379c83b7bcab3d0923b5f78c0f254190d42fb58a7ea48",
+    "private_report": "data/real_acceptance/structure-source-checks-v01-20261130/report.json",
+    "private_file_sha256": "5907bfef9f0f5be55df732072354f5fe4921acc55c595c4038b4d3d326995957",
+    "report_sha256": "5df0e360466a99eb5c381d1a7eac05c6b0a489f13fc3e06eb7cd1199ff6042f4",
+    "session_checkpoint_sha256": "e5c5c19815dcffea9ac285318ad28ef35b3825cd8530dde7970ae605f486ae04",
+    "revision": 2,
+    "status": "REVIEW_REQUIRED",
+    "risk_count": 9,
+    "counts_by_code": {
+      "LOCATION_LITERAL_ANCHOR_MISSING": 2,
+      "TIME_EXPLICIT_ANCHOR_MISSING": 1,
+      "CAST_ONLY_IN_QUOTES": 3,
+      "CAST_LITERAL_ANCHOR_MISSING": 1,
+      "MODALITY_POSSIBLY_DROPPED": 2
+    },
+    "known_problem_classes_detected": ["地点混合或无逐字锚点", "无依据设定DAY", "房主人被谈及却列为在场", "似乎等语气丢失"],
+    "known_lexical_false_positives_or_ambiguities": [
+      "大良、二良也只在引语内出现，但可构成现场呼语；不能将这两条视为已证实在场错误。",
+      "后一场人物可能通过代词出现，缺少称呼锚点不证明缺席。",
+      "地点的正确同义改写也可能触发无逐字锚点。"
+    ],
+    "nine_flags_are_nine_proven_errors": false,
+    "new_online_reextraction_or_quality_comparison": false,
+    "saved_report_recomputed_from_readonly_store": "PASS",
+    "permissions": "new directory700, report600, Git ignored",
+    "protected_parent_files_unchanged": 99,
+    "original_trial_files_unchanged": 10,
+    "old_stop_checkpoint_raw_responses_and_budget_unchanged": true
+  },
+  "verification": {
+    "source_checks_and_synthetic_orchestration_with_old_real_readonly_scan": {
+      "command": "STRUCTURE_SOURCE_CHECKS_REAL_EVIDENCE=1 python -m pytest tests/test_structure_source_checks.py -ra",
+      "passed": 35,
+      "seconds": 2.70,
+      "online_provider_construction_forbidden_by_autouse_fixture": true
+    },
+    "related_context_structure_first_dialogue_and_executor_regression": {
+      "command": "python -m pytest tests/agent/test_chapter_context.py tests/agent/test_required_structure_review.py tests/agent/test_dialogue_source_form.py tests/test_run_natural_10k_second_unit.py -ra",
+      "passed": 97,
+      "seconds": 10.47
+    },
+    "authored_cross_text_controls": "不同姓名、地点、中英文时间词的正反例；现场呼语、代词、坏引号及保留语气等边界；不是独立留出样本。",
+    "flow_controls": "真实Session入口、同一来源/前文上下文、两响应保留、单次默认、两次上限、失败取消即停、超长反馈不截断、删cast不自动放行、过期报告拒绝、日志不伪造或重复、CLI只读且不覆盖。",
+    "counts_not_additive": true,
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "full_python_web_windows_remote_ci_rerun": false,
+    "semantic_accuracy_rate_or_generalization_claim": false,
+    "new_real_model_quality_gain_claim": false
+  },
+  "accounting": {
+    "new_real_model_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "current_accounted_micro_cny": 5861092,
+    "latest_ledger": "data/real_acceptance/natural-10k-unit1-structure-live-20261130/budget.sqlite",
+    "latest_ledger_sha256": "3c67c31bc1b72862b74c0c04fc172c595c88ff6d4ef68eeef143b785e7d8beb0",
+    "old_one_request_allowance_exhausted": true,
+    "recheck_helper_is_new_paid_authority": false,
+    "actual_invoice_verified": false
+  },
+  "goal_progress": {
+    "natural_novel_nonwhitespace_characters": 11893,
+    "accepted_capacity_units": 1,
+    "total_capacity_units": 7,
+    "second_unit_content_stop_preserved": true,
+    "previous_sample_specific_five_range_proposal_applied": false,
+    "new_full_screenplay_rolebooks_or_word": false,
+    "final_natural_10k_goal_complete": false
+  },
+  "limitations": [
+    "这是可选实验Python入口，不是既有默认Session/HTTP全流程已经受保护。",
+    "词法依据不能解决同义表达、任意人物指代、段内时空转换、一般否定/因果或完整叙事语义；仍有误报与漏报。",
+    "删除人物或减小cast范围即暂停可能阻挡正确修订，须在后继来源绑定复核中处理。",
+    "人物traits只披露未审核，不能当全局性格批准。",
+    "未做新真实重做或独立留出文本质量验证，不能保证每部小说都无需复核。",
+    "返回对象尚未新增持久化编排/HTTP入口，CLI不提供付费执行。"
+  ],
+  "next_step": "先处理词法误报的通用语义复核与持久化/运行时接线，再在明确的新请求和费用范围内验证不同真实文本；不恢复旧STOP，不以删除人物或来源来追求无告警。",
+  "implementation_sha256": {
+    "scripts/structure_source_checks.py": "1c0c0e857ca33e4e62708d26cf72ec8b6ad3ae6ebe4bdec2a8856d2aa1e0ed67",
+    "tests/test_structure_source_checks.py": "3791453898a9d857833c562a20b3b1ccb807f83b62dee4b2b66064a45d32f631",
+    "notes/contracts/structure_source_checks_v0.1.md": "7a8c7d998fef5220a56504972b9c920b62252814baced20b0977ed0627cbe845"
+  },
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

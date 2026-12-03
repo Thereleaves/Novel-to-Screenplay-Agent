@@ -107,7 +107,7 @@ def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "structure_extract"
-    assert asset.PROMPT_VERSION == "v0.1.7"
+    assert asset.PROMPT_VERSION == "v0.1.8"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "EXTRACT_STRUCTURE"
@@ -118,7 +118,7 @@ def test_model_tier_is_a_real_provider_tier() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.7"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.8"
 
 
 def test_title_rule_preserves_source_and_real_scene_boundaries():
@@ -130,6 +130,20 @@ def test_title_rule_preserves_source_and_real_scene_boundaries():
     assert [s["normalized_text"] for s in user_payload(messages)["source_spans"]] == [
         s.normalized_text for s in spans
     ]
+
+
+def test_trailing_heading_cross_day_and_reported_action_rules_preserve_input():
+    spans = [make_span(0, "当夜在家中聚会。"),
+             make_span(1, "隔了两日，他来探望，听说女工似乎已经离开。"), make_span(2, "二")]
+    messages = asset.build_messages(spans)
+    system = messages[0]["content"]
+    for rule in ["本批末尾没有后续正文的纯标题", "末场到最后一个 span 结束",
+                 "仅在 evidence_span_ids 引用末尾标题不算覆盖", "相邻闭区间无空洞也不重叠",
+                 "后段应开启新场", "不能只给开头一句加标签", "“似乎、可能”不能改成确定事实"]:
+        assert rule in system
+    assert [s["normalized_text"] for s in user_payload(messages)["source_spans"]] == [
+        s.normalized_text for s in spans]
+    assert "魏连殳" not in system and "寒石山" not in system  # No sample answers in the prompt.
 
 
 def test_internal_transitions_relationships_and_offstage_mentions_are_explicit():

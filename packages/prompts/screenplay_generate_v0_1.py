@@ -1,4 +1,4 @@
-"""``screenplay_generate@v0.1.16`` runtime asset（B-owned，A 集成修订）。
+"""``screenplay_generate@v0.1.17`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/screenplay_generate_v0.1.md``（VS1B 修订版）。system message
 与输入 payload 逐字对齐该文档 §8 / §2。
@@ -39,7 +39,7 @@ from packages.prompts.source_order_plan import (
 )
 
 PROMPT_ID = "screenplay_generate"
-PROMPT_VERSION = "v0.1.16"
+PROMPT_VERSION = "v0.1.17"
 MODEL_TIER = "quality"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -108,7 +108,19 @@ target_format 指定形态的剧本场景（ScreenplayScene），要求块级可
    拆为独立 ACTION 时，QUOTE 必须保留这个逗号；“一个来客说道：”是改写，
    只能如实标 PARAPHRASE。示例不是可复制的剧情，也不允许借改标删除或新增事实。
    删改、拼接动作描写应如实使用 PARAPHRASE 或 COMPRESS；新增内容仍用 ADDITION。
-7. 动作描写使用可观察的外部表达；心理活动映射为动作、停顿或旁白。
+7. 动作描写仅使用原文已有的可观察行为；不得仅凭心理活动补出停顿、叹气、眼神、
+   走动或决定使用画外音。ACTION 是结构类型，不自动授权口播或演员执行。
+   已绑定 line_id 的心理/转述原句继续遵守 exactly-once 和逐字引用约束，不拼标签。
+   未绑定台词的背景、回忆、传闻、书信及意图保持其叙述层次；不得改成当前现场事实。
+   仅在已提供来源绑定呈现计划时按计划分层，不自行宣布已完成人工复核。
+   人称转换须逐句确认主语、所有者、时间和引语边界，不全局替换“我/他/这里”；
+   无法确认时保留原句，不猜姓名或亲属关系。对白及书信内的第一人称不机械替换。
+   若将书信改成间接转述，区分写信人与收信人所在地，保留否定、条件、反问和不确定性。
+   已确认的标题元数据仍逐字使用，不借第三人称规则绕过标题校验或静默更改地点。
+   不把来源完整性猜测、校验结果、复核说明写进剧本正文；不自称“缺文”并加省略号，
+   不据常识或记忆补原文。工程解释只放已有 rationale 字段或交由外部复核，不新增字段。
+   正文不得新增【来源说明】【工程说明】【工程提示】【校验说明】【校验结果】【复核说明】
+   这类工程标签；原文确实包含这些字样时，仅可从所引源段连续逐字 QUOTE。
 8. 对白保留角色口吻；只输出本场景内容，不输出 Rolebook，不发明任何 ID。
 9. 保持原文的动作—对白—反应先后次序，包括同一段内部；不得把整段动作集中放到
    对白前。命令后的执行、问话后的反应不能提前；PARAPHRASE/COMPRESS 也不得绕过

@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "task": "万字自然小说到完整剧本：独立后继准备与运行流程验收",
+  "status": "OFFLINE_SUCCESSOR_READY_AWAITING_HUMAN_BUDGET_AUTHORIZATION",
+  "natural_full_generation_goal_met": false,
+  "git": {
+    "branch": "codex/a-natural-10k-generation-20261129",
+    "base_commit": "eff9ad6ad887a954fb521453ef292038c4e05924",
+    "remote_main_observed_twice_via_ssh": "aa704e0ea3cc7b8342a42b699b08f7b43200773d",
+    "previous_feature_head": "eff9ad6ad887a954fb521453ef292038c4e05924",
+    "merge_observed": false,
+    "note": "用户报告已合并，但本轮 fetch 与两次 ls-remote 未观察到该提交进入 main；基于已验收功能提交继续，不修改 main。",
+    "this_work_committed_or_pushed": false,
+    "remote_ci_checked": false
+  },
+  "source": {
+    "title": "孤独者",
+    "author": "鲁迅",
+    "kind": "EXISTING_HUMAN_AUTHORED_LITERARY_FULL_BODY",
+    "path": "data/real_acceptance/natural-10k-guduzhe-preflight-20261126/source.txt",
+    "file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+    "runtime_source_sha256": "996e21b2edc9e6840cf983e2e2d4d56c7629c05e1a257252c335129a76fbcfdb",
+    "non_whitespace_characters": 11893,
+    "cjk_unified_ideographs": 10237,
+    "paragraphs": 152,
+    "parser_chapters": 1,
+    "new_source_downloaded_or_rewritten": false
+  },
+  "preparation": {
+    "directory": "data/real_acceptance/natural-10k-successor-prepared-20261129",
+    "project_id": "natural-guduzhe-v2",
+    "run_id": "run:natural-guduzhe-v2:20261129",
+    "max_unit_chars": 2000,
+    "unit_characters": [1974, 1986, 1949, 1889, 1808, 1738, 839],
+    "paragraph_ranges_zero_based_inclusive": [[0, 18], [19, 50], [51, 80], [81, 103], [104, 125], [126, 141], [142, 151]],
+    "largest_atomic_quotation_group_chars": 1008,
+    "ordered_exact_once_source_coverage": true,
+    "cross_paragraph_quotes_intact": true,
+    "source_ids_and_chapter_indexes_unchanged": true,
+    "source_import_revision": 1,
+    "saved_and_read_back": true,
+    "accepted_units": 0,
+    "candidate_scenes_confirmed": 0,
+    "generated_screenplay": false,
+    "published": false,
+    "created_paid_ledger": false,
+    "first_request_matches_runtime": true,
+    "later_requests_frozen": false,
+    "hashes": {
+      "preparation.json": "dc39ca344e4bc72f80927b48dfbc669626168a86a0952fb15d28761b57cbbc35",
+      "receipt.json": "f3a6b63db4461ac64baca0e9b94292a1f0bed9e14227fcd10307b571636fa83b",
+      "chapters.sqlite": "114354f4580a72bc7dc0820585e30dc8e41781d3c807964da39b16b424d949d6"
+    },
+    "scope": "7个容量单元不是7个剧情场景。第一请求按当前实际提示词冻结；后续请求依赖已接受的前文与显式人物映射，不预造。"
+  },
+  "implementation": {
+    "scripts/prepare_natural_10k_successor.py": "b866a016ddec5339ed477bfc6ec36b59d6c56a54d564afc04e2e52066677844f",
+    "scripts/run_natural_10k_successor.py": "28a7f98707291307c49b0c6d4722939b6384b0670cea8496f66dd75579cb3350",
+    "tests/test_prepare_natural_10k_successor.py": "ab422d83bc2d5afb9536b8a1278e01b7e73a65a83251a952395f3e057d9aa194",
+    "tests/test_run_natural_10k_successor.py": "b6608e994aa0185a5109df572ccea060b58ff626fec0737d8e661472d340d8b4"
+  },
+  "guards": [
+    "默认仅免费preflight；无本次人工批准记录不能初始化付费后继。测试夹具中的假授权不是许可。",
+    "授权绑定固定源文件、最新父账本、继承金额、请求/费用上限和首败停止；授权摘要也存入新账本，修改计划不能扩张旧额度。",
+    "独立目录独占创建，原始6000字符试跑、STOP、原预算不覆盖；旧分析/场景缓存不移植到新单元。",
+    "SDK重试为0；SDK JSON修复与VS1B逐字引用修复均在付费调用前阻止；首次失败保留STOP。",
+    "未结算请求或缺少结果的已开始命令阻止下一次调用；不自动续跑，不清空计数。",
+    "每步显式revision；保留实体拆分、场景分区、人物归属和跨单元身份映射复核；不自动接受或发布。",
+    "准备与旧证据只读检查，源文本和旧签收Word/ZIP不改；私有数据与模型凭证不进入Git。"
+  ],
+  "verification": {
+    "targeted_with_private_natural_source": {"passed": 91, "skipped": 0, "seconds": 28.13},
+    "python_full": {"passed": 3158, "skipped": 113, "warnings": 1, "seconds": 214.45},
+    "python_warning": "既有Starlette TestClient对AnyIO BlockingPortal别名的弃用警告",
+    "existing_private_literary_and_word_readback": {"passed": 37, "skipped": 0, "seconds": 5.67},
+    "synthetic_full_pipeline": {
+      "non_whitespace_characters": 10290,
+      "paragraphs": 100,
+      "units": 6,
+      "fake_calls_on_success": 18,
+      "dialogues": 100,
+      "rolebooks": 1,
+      "explicit_structure_review_and_identity_mapping": true,
+      "sqlite_reopened_after_every_command": true,
+      "generation_failure_at_scene_2_stops_later_calls": true,
+      "partial_candidate_not_exposed_as_complete": true,
+      "real_model_calls": 0,
+      "literary_quality_evidence": false
+    },
+    "isolated_source_only_probe": {
+      "status": "PASS",
+      "path": "/tmp/novel-natural-10k-ci-Ruxb86",
+      "passed": 43,
+      "skipped": 1,
+      "seconds": 15.22,
+      "scope": "git archive HEAD加本轮4个代码/测试文件，无私有验收data/.env；复用既有Python环境，只运行新增测试，不是独立全量或全新依赖安装。"
+    },
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "web_suite_rerun": false,
+    "shared_contract_or_default_production_pipeline_changed": false
+  },
+  "cost_and_authority": {
+    "new_real_requests": 0,
+    "new_accounted_micro_cny": 0,
+    "latest_carry_micro_cny": 5744232,
+    "latest_ledger": "data/real_acceptance/kong-yiji-generation-tail-20261129/budget.sqlite",
+    "latest_ledger_sha256": "4aa961b622ca0157446d6fe753241022b552b9eb5bcc8258e8546e82818118ed",
+    "proposed_new_request_limit": 40,
+    "proposed_additional_micro_cny_limit": 1000000,
+    "original_round_ceiling_micro_cny": 7348624,
+    "cumulative_ceiling_micro_cny": 10000000,
+    "new_human_authorization_received": false,
+    "actual_invoice_verified": false,
+    "current_pricing_rechecked_for_new_live_run": false,
+    "policy": "批准前不创建真实后继账本或授权文件。获批后先核对官方模型与价格；不复用已STOP轮次的授权，不保证40请求/1元能完成全文。"
+  },
+  "unresolved": [
+    "《孤独者》仍无真实模型全文剧本，缩小单元是否改善内容质量尚未验证。",
+    "跨单元场景连续性、同称不同人的两位祖母、未在场人物、转述/回忆/书信与现场对白仍须逐项核对。",
+    "原五个短节标记保留在SourceSpan中，解析仍是一章；容量边界不能冒充换章/换场。",
+    "准备包仅验证输入/恢复，合成流程仅验证工程行为，自动校验通过也不代表完整语义保真。",
+    "远端main合并状态与用户反馈尚不一致；没有GitHub CI成功证明。"
+  ],
+  "next_action": [
+    "等待本次独立后继预算确认；没有确认则只做离线工作，不付款。",
+    "获批后核价并记录绑定授权，以当前最新账本初始化独立运行。",
+    "从第1单元真实分析开始，逐单元按原文复核人物/场景/叙事层次/对白、显式身份映射；首个技术或内容失败即停。",
+    "全部分析通过后逐场生成并派生角色本，核对全文覆盖与内容，最后再做万字Word验收；不提前宣布目标完成。"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "kind": "NATURAL_10K_SECOND_UNIT_OFFLINE_REQUEST_PREPARATION",
+  "date": "2026-11-30",
+  "owner": "A",
+  "status": "SECOND_UNIT_REQUEST_PREPARED_REVIEW_REQUIRED",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "scope": "从已接受首单元的只读检查点准备第二单元真实入口请求、来源复核清单及独立读回材料。",
+  "goal": "11893非空白字符《孤独者》到完整剧本，仍未完成。",
+  "progress": {
+    "accepted_units": 1,
+    "total_capacity_units": 7,
+    "current_unit_index": 1,
+    "current_source_paragraphs": 32,
+    "current_source_range": [19, 50],
+    "current_normalized_chars_with_paragraph_separators": 1986,
+    "current_unit_model_response": false,
+    "generated": false,
+    "published": false,
+    "human_signoff": false,
+    "new_word": false
+  },
+  "request": {
+    "capture_entrypoint": "ChapterAnalysisSession.analyze_next on disposable in-memory clone",
+    "capture_boundary": "after ContextualAnalysisProvider, before online Provider",
+    "stage": "EXTRACT_STRUCTURE",
+    "prompt_version": "structure_extract@v0.1.8+chapter-context@v0.3-units",
+    "response_schema": "RawStoryStructure",
+    "request_sha256": "752516ae3b44d94ffdbcb6fb39b55ef779960d2efc5769ef56c0fb912b70fad5",
+    "transport_preview_sha256": "2c3e3774d753259cf9c302cda47aba684c555f19f942f587ffa047c4a7ea7dbe",
+    "transport_chars": 16971,
+    "transport_utf8_bytes": 29155,
+    "transport_preview_uses_existing_static_schema_injection": true,
+    "online_provider_constructed": false,
+    "synthetic_model_response_created": false,
+    "preview_process_state_or_trace_persisted": false,
+    "reviewer_checklist_sent_to_model": false,
+    "identity_decisions_created": false,
+    "require_structure_review": true
+  },
+  "context": {
+    "version": "chapter-context@v0.3-units",
+    "sha256": "b71a2949521df3638e7febfc95241a5810c1c3a3d81045f929a7794ff2fbde39",
+    "serialized_chars": 3960,
+    "serialized_char_limit": 4000,
+    "complete_prior_paragraphs": 17,
+    "omitted_prior_paragraphs": 2,
+    "identity_hints_included": 0,
+    "identity_hints_omitted": 5,
+    "source_excerpts_take_priority": true,
+    "identity_mapping_still_requires_explicit_review": true,
+    "token_limit_or_cost_claim": false
+  },
+  "source_bound_review": {
+    "items": 10,
+    "citation_binding": "span_id, paragraph_index, exact quote and Unicode start/end",
+    "allowed_sources": "current unit or accepted prior paragraphs only",
+    "coverage": [
+      "首段的冬初书铺、年底交往与客厅事件并存，同段时空边界需核对表达限制。",
+      "孩子来访、日常概述、有一天的争论及三月后寓里谈话分别核对。",
+      "我与连殳只能在实际local ID产生后显式映射。",
+      "孩子们的祖母与连殳的祖母不能合并。",
+      "现场孩子、被谈及三良、房主、堂兄父子及父亲的在场状态分别审阅。",
+      "未说出口的问题、推测、意图、街上小孩的转述以及两次丧事回忆保留叙事层次。"
+    ],
+    "automatic_semantic_certification": false,
+    "scene_count_predetermined": false
+  },
+  "real_evidence": {
+    "directory": "data/real_acceptance/natural-10k-unit1-prepared-20261130",
+    "files_sha256": {
+      "preparation.json": "360d44a09a0771ae021e42e9f1a50db2a5e89f6c43ea51534e4257f7020e9ac9",
+      "receipt.json": "c429b8d73b73d5c501dd1760db68a515c7df8f0172437b1e8301812ddd456815"
+    },
+    "parent_report": "notes/reviews/A_NATURAL_10K_FIRST_UNIT_ACCEPTANCE_2026-11-29.json",
+    "parent_report_sha256": "14835fb71c83d1a52f8fdf2f38d92cc818c5cc2183ecb939e9a4a5bcd24483cd",
+    "parent_revision": 3,
+    "parent_checkpoint_sha256": "48541474a9c88bd237b995ca65b79e61760d835aabefe70402660b2ef2a63d6a",
+    "protected_file_count": 96,
+    "protected_files_unchanged": true,
+    "permissions": "directory700, both files600, Git ignored",
+    "database_copy_created": false,
+    "saved_readback": "PASS_NO_CALLS_NO_MUTATION"
+  },
+  "accounting": {
+    "new_model_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "current_accounted_micro_cny": 5829156,
+    "latest_ledger": "data/real_acceptance/natural-10k-attribution-live-20261129/budget.sqlite",
+    "latest_ledger_sha256": "17f0ab4f47e340eb9cb5ab5a2cee6572aea910010a82f6a1f795d26631390682",
+    "new_paid_authority": false,
+    "actual_invoice_verified": false
+  },
+  "next_paid_proposal_not_authority": {
+    "scope": "仅第二单元一次EXTRACT_STRUCTURE；结构先审后暂停。",
+    "max_new_requests": 1,
+    "max_additional_micro_cny": 200000,
+    "original_round_ceiling_micro_cny": 7348624,
+    "cumulative_ceiling_micro_cny": 10000000,
+    "first_failure_stop": true,
+    "transport_retries": 0,
+    "automatic_json_repair": false,
+    "attribution_or_generation": false,
+    "pricing_and_reservation_bound_must_be_checked_before_live_execution": true,
+    "reason_for_new_authority": "此前首单元七次归属请求额度已耗尽。"
+  },
+  "verification": {
+    "new_tests_including_private": {"passed": 22, "skipped": 0, "seconds": 17.58},
+    "related_regression": {"passed": 161, "skipped": 6, "seconds": 23.37},
+    "related_skips": "首单元私有材料测试开关未在关联命令启用；新专项已显式启用私有准备材料。",
+    "ruff": "PASS",
+    "diff_check": "PASS",
+    "python_full_rerun": false,
+    "web_or_windows_rerun": false,
+    "remote_ci_checked": false
+  },
+  "shared_contract_changes": false,
+  "runtime_provider_or_prompt_modified_this_turn": false,
+  "implementation_sha256": {
+    "scripts/prepare_natural_10k_second_unit.py": "481fbdaa68f64b4a27707c89cbb0d852fe266b077585110874e222501d3d5081",
+    "tests/test_prepare_natural_10k_second_unit.py": "2fe0cd6c5b1a8560f301ca8f47537994ad993ed00195bcd3a4f4fe7b6f7256e4",
+    "notes/contracts/natural_10k_second_unit_preparation_v0.1.md": "0839d3c065cd1f24fb4b5347620ba2d65e064ae3379b2a5a36eded156103a6a8"
+  },
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

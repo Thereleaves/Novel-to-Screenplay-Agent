@@ -1,4 +1,4 @@
-# dialogue_attribute@v0.1.4
+# dialogue_attribute@v0.1.5
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 > Runtime asset: `packages/prompts/dialogue_attribute_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
@@ -6,7 +6,7 @@
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `dialogue_attribute` |
-| `prompt_version` | `v0.1.4` |
+| `prompt_version` | `v0.1.5` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
 | `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
 | `model_tier` | `fast` |
@@ -32,6 +32,10 @@
 2026-11-29 v0.1.4：全文多场景实测出现“说我……”截掉主语后变成直接对白、
 叙述评价误标 INNER_VOICE 且 E5 免复核。新增通用正反例与来源形式门禁，
 不写入验收样例的具体人物/答案。已有响应的离线回放有效，不代表新提示词真实生成已验收。
+
+2026-12-01 v0.1.5：真实长信被误抽为 CHARACTER 且 speaker_id=null，已有归属门禁正确阻挡。
+补充未朗读书面引文与实际朗读的通用边界，不注入样例人物、段号或期望答案。
+不变更 schema、来源数据、复核门槛；提示词版本变化使旧输入缓存失效，旧响应原样保留。
 
 ## 2. 输入
 
@@ -250,6 +254,11 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    无法确定是否为直接话语时给出 review_reason 且 confidence<0.70，保留不确定性，不用高置信度掩盖。
 8. “她说了几句；这回都是含混的字眼，让人听不懂。”中的后半句是叙述说明，不是她的内心话。
    “她暗想，今天不能再拖了。”才有明确思考线索。提示语必须来自原文，不得编造 cue_before。
+9. 信件、日记、短信、题署及落款中的书面引文，不因有引号、第一人称或逐段续引号就成为对白。
+   “信里写着：‘明天回来。’”不产生任何 line；原文留在 source_spans 供书面资料呈现。
+   只有明确写出某人出声朗读时，才抽取该人实际读出的部分；默读或拆信不等于朗读。
+   不把未朗读的信件改标 NARRATOR / INNER_VOICE / UNKNOWN 来收录，也不能让缺席作者出场。
+   若整场只有书面引文而没有发言、具体内心话或叙述者评述，输出 lines=[]。
 ```
 
 **User message：** §2 输入 JSON 原样下发（`schema_version / scene / cast / source_spans`），一次一个场景。

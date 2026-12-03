@@ -27,7 +27,12 @@ class ChapterRuntime:
             "analyze": {"retry"}, "continue": {"retry"},
             "review_structure": {"review_id", "alias", "target_character_id"},
             "review_dialogue": {"review_id", "decision_id", "expected_speaker_id", "correction"},
+            "review_dialogue_form": {"decision"},
             "review_scene_metadata": {"decision"},
+            "review_character_profiles": {"review"},
+            "enable_source_checks": set(),
+            "review_source_checks": {"review"},
+            "replay_saved_attribution": {"replay"},
             "review_entity_identity": {"decision"},
             "review_entity_separation": {"decision"},
             "review_scene_partition": {"decision"},
@@ -73,6 +78,16 @@ class ChapterRuntime:
                 session.review_dialogue(expected_fingerprint=expected, **args)
             elif action == "review_scene_metadata":
                 session.review_scene_metadata(expected_fingerprint=expected, **args)
+            elif action == "review_dialogue_form":
+                session.review_dialogue_form(expected_fingerprint=expected, **args)
+            elif action == "review_character_profiles":
+                session.review_character_profiles(expected_fingerprint=expected, **args)
+            elif action == "enable_source_checks":
+                session.enable_source_checks(expected_fingerprint=expected, **args)
+            elif action == "review_source_checks":
+                session.review_source_checks(expected_fingerprint=expected, **args)
+            elif action == "replay_saved_attribution":
+                session.replay_saved_attribution(expected_fingerprint=expected, **args)
             elif action == "review_entity_identity":
                 session.review_entity_identity(expected_fingerprint=expected, **args)
             elif action == "review_entity_separation":

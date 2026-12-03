@@ -1,0 +1,146 @@
+{
+  "status": "STOPPED_AFTER_AGENT_CONTENT_REVIEW",
+  "date": "2026-11-29",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "source_title": "孤独者",
+  "source_author": "鲁迅",
+  "source_file": "data/real_acceptance/natural-10k-guduzhe-preflight-20261126/source.txt",
+  "source_file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+  "runtime_source_sha256": "996e21b2edc9e6840cf983e2e2d4d56c7629c05e1a257252c335129a76fbcfdb",
+  "non_whitespace_characters": 11893,
+  "cjk_unified_ideographs": 10237,
+  "paragraphs": 152,
+  "analysis_units": 7,
+  "attempted_unit": 0,
+  "attempted_paragraph_range_zero_based": [0, 18],
+  "attempted_non_whitespace_characters": 1974,
+  "authorization": {
+    "basis": "User replied 继续 immediately after the proposal for one independent structure request, at most 0.2 CNY, no attribution or full generation, retaining the original 2-CNY round and 10-CNY cumulative ceilings and stopping at the first failure.",
+    "recorded_before_initialization": true,
+    "max_new_requests": 1,
+    "additional_micro_cny_limit": 200000,
+    "original_round_ceiling_micro_cny": 7348624,
+    "all_trials_ceiling_micro_cny": 10000000,
+    "old_40_request_authority_reused": false,
+    "new_request_allowance_remaining": 0,
+    "paid_continuation_authorized": false
+  },
+  "technical_result": {
+    "command_status": "SUCCEEDED",
+    "revision": 2,
+    "snapshot_status": "WAITING_REVIEW",
+    "prompt_version": "structure_extract@v0.1.8",
+    "configured_model": "deepseek-flash",
+    "require_structure_review": true,
+    "normalized_scene_intervals_zero_based": [[0, 17], [18, 18]],
+    "all_19_input_spans_covered_exactly_once": true,
+    "pending_review_ids": ["scene:natural-guduzhe-structure-probe:0002"],
+    "attribution_requests": 0,
+    "accepted_units": 0,
+    "screenplay_generated": false,
+    "rolebook_generated": false,
+    "publication_allowed": false,
+    "human_content_signoff": false,
+    "quality_passed": false,
+    "explanation": "FINISHED.json records completion of the one-request technical probe and explicitly requires content review. A separate immutable STOP records the subsequent AGENT rejection. Neither means the unit was accepted."
+  },
+  "accounting": {
+    "prior_accounted_micro_cny": 5768870,
+    "new_requests": 1,
+    "settled_requests": 1,
+    "unsettled_requests": 0,
+    "reserved_micro_cny": 147356,
+    "new_accounted_micro_cny": 21466,
+    "current_accounted_micro_cny": 5790336,
+    "latest_ledger": "data/real_acceptance/natural-10k-structure-probe-20261129/budget.sqlite",
+    "latest_ledger_sha256": "50ae43eb573dc699fa4aa0f65428f759fa1f33a74f7b1571074134b7d666e9d3",
+    "pricing_checked": "2026-11-29",
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "conservative_input_cny_per_million_tokens": 2,
+    "conservative_output_cny_per_million_tokens": 8,
+    "actual_invoice_verified": false,
+    "telemetry_limitation": "The one-call wrapper did not expose the delegate logger. The saved VS1A trace has null model/token/latency fields. One settled reservation and its charge are saved, but the exact input/output token split and latency cannot be reconstructed from this record and are not invented."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "MULTIPLE_EVENTS_MERGED_INTO_CHAPTER_SUMMARY",
+      "severity": "BLOCKING",
+      "source_paragraphs_zero_based": [2, 4, 8, 10, 11, 14, 15, 16, 17],
+      "detail": "First scene spans 0-17, location S城及寒石山, and combines introductory background, reported return, funeral evening, the later village discussion, and the narrator's departing visit. Paragraph 15 explicitly says 隔了两日 and that departure is the next day; paragraph 16 is that return journey. These are not one continuous same-time scene. The response acknowledges the time shift in a beat but does not partition it.",
+      "agent_decision": "REJECT_CURRENT_PARTITION"
+    },
+    {
+      "id": "F2",
+      "kind": "HEADING_ONLY_PSEUDO_SCENE",
+      "severity": "BLOCKING",
+      "source_paragraphs_zero_based": [18],
+      "detail": "The second scene contains only the chapter numeral 二, has no plot or cast, and confidence 0.6. Its boundary_reason says it belongs to the previous scene, but its actual interval is a separate scene. The old out-of-range citation is absent, yet this is not a usable event partition or full compliance with the revised prompt.",
+      "agent_decision": "REJECT_HEADING_AS_EXECUTABLE_SCENE"
+    },
+    {
+      "id": "F3",
+      "kind": "REPORT_ATTRIBUTION_DROPPED",
+      "severity": "BLOCKING",
+      "source_paragraphs_zero_based": [14],
+      "detail": "The beat 连殳哭罢径自回家躺下 drops that the later indoor action comes from a visitor's report. The source also makes sleep uncertain, so any future adaptation must retain both the report boundary and uncertainty instead of presenting confirmed observation. The model does mark some earlier reports, but not this one.",
+      "agent_decision": "PRESERVE_REPORTED_ACTION_BOUNDARY"
+    },
+    {
+      "id": "R1",
+      "kind": "DOWNSTREAM_CAST_AND_TRAIT_REVIEW_REQUIRED",
+      "severity": "FOLLOW_UP_RISK",
+      "source_paragraphs_zero_based": [2, 5, 10, 11, 12, 13, 16],
+      "detail": "A single cast list cannot describe presence across these events. The reported grandmother's last words, the funeral body, the narrator's observations, and the village group's quoted speech need distinct treatment. The raw character table contains only 我, 魏连殳 and 连殳的祖母; the village group is not independently represented. Labels such as 古怪/冷漠/孝顺 also need to remain source viewpoints rather than unqualified acting instructions. No downstream attribution was attempted, so no actual attribution failure is claimed."
+    }
+  ],
+  "offline_followup": {
+    "original_response_and_checkpoint_modified": false,
+    "original_stop_reopened": false,
+    "extra_paid_requests": 0,
+    "scene_partition_capability": "Existing partition_scene can split one original scene within its interval. It cannot consume the adjacent heading-only scene or add a missing character; metadata review can change only supported fields/cast of existing identities, not scene boundaries. Do not bypass this by editing raw output or pretending acceptance.",
+    "recommended_next_step": "Implement an explicit, source-bound adjacent-scene repartition review with exact coverage, quotation boundaries, immutable before/after receipts and checkpoint replay; validate using this saved failure without model calls. Then review event layers and missing/group identities before proposing any new paid attribution scope.",
+    "telemetry_fix": "After the trial, StructureOnly exposes only the delegate logger as a read-only property; no extra callable stages are forwarded. A logger-only synthetic provider regression verifies model, input/output tokens and latency propagation. The exact pre-fix runner is preserved as runner-at-call.py and matches the frozen plan. The historical null trace is not rewritten; no model rerun is authorized by this fix."
+  },
+  "verification": {
+    "before_call_targeted": {"passed": 130, "skipped": 1, "seconds": 24.11},
+    "python_full_before_telemetry_fix": {"passed": 3220, "skipped": 116, "warnings": 1, "seconds": 219.57},
+    "python_warning": "Existing Starlette TestClient / AnyIO BlockingPortal alias deprecation",
+    "parent_guarded_files_unchanged": 26,
+    "full_rerun_after_telemetry_fix": {"passed": 3220, "skipped": 120, "warnings": 1, "seconds": 227.10},
+    "targeted_with_saved_evidence": {
+      "passed": 100,
+      "skipped": 0,
+      "seconds": 9.88,
+      "scope": "New one-call runner, structure-review gate, partition foundation, four new private probe tests, three previous STOP tests, and the earlier private scene-partition regression. Real providers are forbidden during saved-response tests."
+    },
+    "new_evidence_files_unchanged": 10,
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "web_suite_rerun": false,
+    "remote_ci_checked": false,
+    "windows_word_checked": false,
+    "committed_or_pushed": false
+  },
+  "post_trial_implementation_sha256": {
+    "scripts/run_natural_10k_structure_probe.py": "f3b5dcf24eaf96121b1f796d61a1485a18d4fab4de06ab52931de0e9c19fffb7",
+    "tests/test_run_natural_10k_structure_probe.py": "c345d976d0d629ba8293916f51d537b233b90a1bc70c743bda652315e78ecebf",
+    "tests/test_natural_10k_structure_probe_evidence.py": "31ef19ad15f7db289a641ebb84b6c077469d47688f6e058212e4feb3ee4b5fa6"
+  },
+  "evidence_directory": "data/real_acceptance/natural-10k-structure-probe-20261129",
+  "evidence_sha256": {
+    "FINISHED.json": "4bd40d010b79103ef2b2dffb40684f87459869e55b7d0e69c905f8fc7d8685f6",
+    "STOP.json": "b9c52e59953935477fd079bf4f35a871562256c40370c5391e99ad7d1ab73a5d",
+    "budget.sqlite": "50ae43eb573dc699fa4aa0f65428f759fa1f33a74f7b1571074134b7d666e9d3",
+    "chapters.sqlite": "7eb7c6f29bba3e13610c83fa4bea7a08affa53f6ca42e99b928938f4fedc0236",
+    "import.json": "fd9f0b9857bc1b72ca7a8188d864ec5302f8d9523ce8ba664dac744888e23773",
+    "plan.json": "e3bff90298b7f08dc3a323dae82d5180575885c8ae0646d9d987290468aa7d45",
+    "result.json": "83193514dfe6a3fc5b781cca608a7f7e7535520642c31bb29f68338287e6e9eb",
+    "started.json": "b9a24234d3ee78bfa38da239f737287cb096b37823ea5e30bc7d134b9f222818",
+    "structured-structure-probe-001.json": "f5f80179c70a4cc3128c9a68b1f6bc741d80e7fe299a2f02d1569c7d67ebc720",
+    "runner-at-call.py": "dd2ee3be66f961b7e9641ac98b355c5923e19f1e9879f532960d9aa327fce57c"
+  },
+  "claim_boundary": "Natural 10k novel-to-screenplay acceptance remains incomplete. This probe used only the first 1974-character unit. Exact interval coverage and one-request isolation worked, but semantic scene partitioning failed. No generic quality improvement, complete novel result, accepted unit, new Word document, or publication is claimed."
+}
