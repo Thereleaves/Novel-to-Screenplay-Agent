@@ -1,0 +1,147 @@
+{
+  "kind": "SECOND_UNIT_NARRATIVE_INPUT_REVIEW_AND_AUTHORIZED_OFFLINE_ACCEPTANCE",
+  "date": "2026-11-30",
+  "owner": "A",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "status": "SECOND_UNIT_ACCEPTED_NOT_GENERATED",
+  "authorization": {
+    "record": "notes/reviews/A_NATURAL_10K_SECOND_UNIT_ACCEPTANCE_AUTHORIZATION_2026-11-30.json",
+    "record_sha256": "0ceb3587b70bb13380c81a9e3e8c1ef005bde60b1a0682a57128e36087ac7ae6",
+    "human_reply": "允许，通过验证后接受第二单元",
+    "scope": "仅在新私有副本中，来源标注和免费输入验证通过后接受第二单元；不新增模型调用、不生成/发布全文、不替代人工作品签收。",
+    "accepted_units_before": 1,
+    "accepted_units_after": 2,
+    "max_new_model_calls": 0,
+    "max_new_generation_calls": 0,
+    "publication_allowed": false
+  },
+  "source_narrative_review": {
+    "source": "冻结输入《孤独者》的第二容量单元，第19至50段",
+    "paragraphs": 32,
+    "normalized_characters_with_separators": 1986,
+    "reviewer": "AGENT",
+    "human_signoff": false,
+    "full_contiguous_unicode_offset_coverage": true,
+    "fragments": 63,
+    "layers": {"MEMORY": 4, "BACKGROUND": 16, "REPORTED_EVENT": 9, "CURRENT_EVENT": 32, "INTENTION": 2},
+    "unresolved_fragments": 0,
+    "source_ranges": [[19, 19], [20, 29], [30, 30], [31, 35], [36, 50]],
+    "physical_scene_count_certified": false,
+    "key_decisions": [
+      "19段的书铺相遇回忆、失业后常访、听说评价和客厅当次行为分层；书铺与客厅不合一处，不猜日夜。",
+      "21段想走、29段想问未开口均为意图，不提前离开、不虚构新问句或具体内心台词。",
+      "26/28段家人信息是连殳当前发言所述的转述，不撤销当前对白，不把房东或孩子祖母放到现场，大概/罢保留。",
+      "30段常态来客、标签和比喻为背景；三良患病及祖母传作笑柄来自听说，不变当次现场。",
+      "31至35段孩子天真/种子论为双方立场，不作系统事实，猜不出原因保持未知。",
+      "36段三月间隔、和解原因推测、似乎微露悲哀/并不介意与真实可见动作分开，不认定心理事实。",
+      "37段街上小孩、43/45/47段堂兄父子所述事件不移进当前现场；当前25条话语片段仍完整保留，不另造发言人。",
+      "49段仅说那年大哭，50段明言父亲死后，不因围劝文字类似合并成一件往事；凝视保留，仿佛寻出情景不生成幻象。"
+    ],
+    "source_quality_note": {
+      "paragraph_index": 19,
+      "quote": "但是世事升沉无定，失意人也不会我一投名片，他便接见了。",
+      "status": "SOURCE_JUNCTION_UNUSUAL_PRESERVED_NOT_EMENDED",
+      "matches_frozen_source_file": true,
+      "note": "发现输入原有语句衔接异常，原样保留，不补缺文或改source身份；此工程验收不认证该副本为校勘完整原著。"
+    },
+    "original_source_or_model_response_rewritten": false,
+    "automatic_semantic_fidelity_certification": false
+  },
+  "generation_input_validation": {
+    "builders": ["build_reviewed_messages", "prepare_reviews", "validate_narrative_review"],
+    "second_unit_local_previews": 5,
+    "second_unit_line_counts": [0, 7, 0, 4, 14],
+    "canonical_ids_rebound_via_explicit_acceptance_id_maps": true,
+    "only_context_fingerprints_rebound_fragments_quotes_and_reasons_unchanged": true,
+    "prior_seven_request_messages_and_bindings_unchanged": true,
+    "all_accepted_source_range_previews": 12,
+    "all_accepted_source_lines": 30,
+    "second_unit_prose_only_canonical_scene_ordinals": [8, 10],
+    "non_spoken_prose_not_voiceover_permission": true,
+    "spoken_first_person_not_globally_replaced": true,
+    "serialized_message_chars": [13914, 8461, 12069, 11322, 14248, 8724, 9495, 12029, 17270, 9524, 13073, 24163],
+    "not_wire_token_estimates_or_paid_budget_authorization": true,
+    "new_screenplay_rolebooks_word_or_output_bound_performance_review": false
+  },
+  "identity_acceptance": {
+    "explicit_decisions": 7,
+    "reuse": [
+      {"local_name": "连殳", "local_ordinal": 1, "project_name": "魏连殳", "project_ordinal": 2},
+      {"local_name": "我", "local_ordinal": 2, "project_name": "我", "project_ordinal": 1}
+    ],
+    "new_entities": [
+      {"name": "大良", "local_ordinal": 3, "project_ordinal": 6},
+      {"name": "二良", "local_ordinal": 4, "project_ordinal": 7},
+      {"name": "三良", "local_ordinal": 5, "project_ordinal": 8},
+      {"name": "房主人", "local_ordinal": 6, "project_ordinal": 9},
+      {"name": "堂兄", "local_ordinal": 7, "project_ordinal": 10}
+    ],
+    "same_number_auto_merge": false,
+    "mentioned_entity_not_claimed_present_or_speaking": true,
+    "second_unit_scene_ordinals": [8, 9, 10, 11, 12],
+    "second_unit_25_line_ids_and_speakers_remapped_text_and_evidence_unchanged": true,
+    "first_unit_structure_lines_and_input_messages_unchanged": true,
+    "global_traits_after_review": 0,
+    "raw_original_13_trait_labels_and_source_events_preserved": true
+  },
+  "persistence_and_provenance": {
+    "parent": "data/real_acceptance/natural-10k-unit1-offline-review-20261130/chapters.sqlite",
+    "parent_checkpoint_sha256": "e4c47b115800dbdc5a2d33d82f641067d747d069f90b48704a132279251ec47a",
+    "directory": "data/real_acceptance/natural-10k-unit1-accepted-20261130",
+    "same_logical_run_independent_store_not_new_model_run": true,
+    "revisions": {"import_parent": 1, "runtime_accept": 2},
+    "checkpoint_version": 12,
+    "checkpoint_sha256": "e1b96cf3ef55d442b0fcc967ba012b2c3c222a163d63b89bbdbe7c18c57e87d1",
+    "permissions": "directory700, three files600, Git ignored",
+    "actual_runtime_accept_and_idempotent_replay": true,
+    "readonly_restore_and_reconstructed_command_history": true,
+    "guarded_parent_old_response_stop_and_budget_files_unchanged": 145,
+    "files_sha256": {
+      "preparation.json": "7b8ddfd5da25e166774d087c981d40c77cecb90b96dc1cac6c73bcbacc3596eb",
+      "chapters.sqlite": "9d6881d5c5e8f0ac5ac09e3e595affe55c06e4ccb8d4a7f3a740de8ef692eee3",
+      "receipt.json": "c6a8870102b48e004fa0e95fd2e85577363ef08b8ee14601ae0893f4c580b6c9"
+    }
+  },
+  "verification": {
+    "new_source_narrative_authority_and_private_runtime_tests": {"passed": 41, "skipped": 0, "seconds": 171.53},
+    "related_narrative_context_capacity_regression": {"passed": 117, "skipped": 1, "seconds": 15.51},
+    "full_python": {"passed": 3730, "skipped": 201, "warnings": 1, "seconds": 246.71},
+    "warning_note": "既有 Starlette/anyio BlockingPortal 依赖弃用警告，无测试失败。",
+    "counts_not_additive": true,
+    "ruff_full_repository": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "formal_domain_http_default_prompt_or_package_runtime_modified_this_step": false,
+    "new_web_windows_or_remote_ci": false
+  },
+  "implementation_sha256": {
+    "scripts/accept_natural_10k_second_unit.py": "823045c8592351cef98b77d1357bb587beed220ac2105b7f6bf7a205e43fc0fd",
+    "tests/test_accept_natural_10k_second_unit.py": "af6edc417e8f35848d5c6f2a5700b7dc3415ee7f008996d635ceb99e8f039eac",
+    "notes/contracts/natural_10k_second_unit_narrative_acceptance_v0.1.md": "7185a6bf15d8320fcf032febd5946fe123030da968c15afb5fdfde046acadcd1"
+  },
+  "accounting_and_goal": {
+    "new_real_model_calls": 0,
+    "new_generation_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "current_accounted_micro_cny": 5939492,
+    "latest_ledger": "data/real_acceptance/natural-10k-unit1-attribution-live-20261130/budget.sqlite",
+    "latest_ledger_sha256": "83622d5ca9852e3b02bf5922b87c5810c6e19f8b37ba89c325a6b83b5210367f",
+    "accepted_units": 2,
+    "total_units": 7,
+    "remaining_unanalysed_units": 5,
+    "accepted_source_paragraphs": 51,
+    "next_unit_index": 2,
+    "candidate": null,
+    "generation_allowed_by_this_step": false,
+    "natural_10k_full_screenplay_completed": false
+  },
+  "remaining": [
+    "先免费准备第三容量单元的输入、前文边界与来源审阅清单，再单独确认下一真实调用的范围、请求数、金额及首败停。旧请求已耗尽，余额不授权追加。",
+    "其余五单元未分析，全部接受后才能全文生成；12来源区间/30来源话语不等于已生成12场剧本。",
+    "仍待真实生成后的逐块内容/视角/心理呈现/时序验收，以及未来表演稿和Word输出验收，输入分层通过不能代替成品签收。"
+  ],
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

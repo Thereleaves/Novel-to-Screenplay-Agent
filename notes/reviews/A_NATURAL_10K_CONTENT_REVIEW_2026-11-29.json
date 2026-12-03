@@ -1,0 +1,125 @@
+{
+  "kind": "FREE_SOURCE_BOUND_CHARACTER_AND_NARRATIVE_REVIEW",
+  "date": "2026-11-29",
+  "owner": "A",
+  "status": "ENGINEERING_VERIFIED_SOURCE_CONTENT_DRAFT_NOT_APPLIED",
+  "goal": "11893非空白字符《孤独者》全文转剧本；本目标仍未完成。",
+  "scope": "角色补录与来源区间修订的版本3回执、实验HTTP接线、保存恢复，以及已保存首单元响应的免费内容草案。",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "base_commit": "eff9ad6ad887a954fb521453ef292038c4e05924",
+  "committed": false,
+  "pushed": false,
+  "merged": false,
+  "remote_merge_rechecked": false,
+  "contract": "notes/contracts/scene_cast_additions_v0.1.md",
+  "implementation": [
+    "新增SceneRepartitionWithEntitiesDecision，角色必须使用所选来源中明确出现的名称、精确引文及参与依据；仅追加，不修改旧角色或ID。",
+    "禁止已有名称/别名冲突、绕过raw.cast/unresolved问题、选区外引文、未参与角色及补造别名/性格/置信度。",
+    "新增角色confidence固定0.0作为必须复核的占位；群体/个体类型仅记录在审阅决定中，不挪用Domain.role_type。",
+    "版本3回执额外绑定decision_fingerprint以保留角色类型与理由；不是身份认证签名。旧版本1/2编码与回执不变。",
+    "沿用版本9/10检查点及严格回放，HTTP无Provider修订、revision与幂等检查通过；仍须显式确认、归属和接受。",
+    "复用现有NarrativeLayerReview，以原文Unicode码点逐字覆盖并绑定修订后的Scene；不修改SourceSpan、默认Prompt或Domain。"
+  ],
+  "real_evidence": {
+    "parent_report": "notes/reviews/A_NATURAL_10K_REPARTITION_2026-11-29.json",
+    "original_directory": "data/real_acceptance/natural-10k-structure-probe-20261129",
+    "draft_directory": "data/real_acceptance/natural-10k-content-draft-20261129",
+    "source_file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+    "original_revision": 2,
+    "source_paragraph_count": 19,
+    "source_ranges": [[0, 4], [5, 5], [6, 7], [8, 10], [11, 14], [15, 15], [16, 18]],
+    "added_characters": [
+      {"name": "族长", "kind": "GROUP", "confidence": 0.0},
+      {"name": "村人", "kind": "GROUP", "confidence": 0.0}
+    ],
+    "pending_review_ids": [
+      "char:natural-guduzhe-structure-probe:0004",
+      "char:natural-guduzhe-structure-probe:0005",
+      "scene:natural-guduzhe-structure-probe:0007"
+    ],
+    "narrative_review_count": 7,
+    "narrative_fragment_count": 45,
+    "narrative_full_source_coverage": true,
+    "reviewer": "AGENT",
+    "semantic_verification": "EXPLICIT_REVIEWER_JUDGMENT",
+    "expected_direct_speech_count": 4,
+    "speech_status": "SOURCE_REVIEW_EXPECTATIONS_NOT_ATTRIBUTION_RESULT",
+    "attribution_preview_count": 7,
+    "attribution_executed": false,
+    "oracle_included_in_requests": false,
+    "narrative_annotations_included_in_attribution_requests": false,
+    "content_checks": [
+      "祖母临终话保留消息叙述来源；不编造魏连殳赶到应答。",
+      "村人完整转引话语只列一条来源预期；内嵌的都可以不另造魏连殳发言。",
+      "事前商议和预想谈判与传说中的实际到家区分，不把预期当已执行。",
+      "大殓中的狼是比喻；回房睡觉属于窥探者报告，似乎的不确定性保留。",
+      "隔日处置器具出自村人议论，二仍是章节编号；不冒充现场动作。"
+    ],
+    "gate": "OTHER_STRUCTURE_REVIEW_REQUIRED",
+    "accepted_units": 0,
+    "generated": false,
+    "published": false,
+    "human_signoff": false,
+    "protected_file_count": 42,
+    "protected_files_unchanged": true,
+    "original_checkpoint_mutated": false,
+    "old_stops_preserved": true,
+    "permissions": "新目录700，7个JSON均600；拒绝覆盖、伪造确认、修改标注或注入审阅答案后导出。",
+    "draft_sha256": {
+      "attribution_previews.json": "ff79327a780a5845241b3ee0ca6d65967f5bfb22f0e17a4c073d5db70c1e1f7b",
+      "decision.json": "2e300bf85a5aa8c9611ac9c0e0bb76dabe1a48d3aec8f0571ce25e26b406f543",
+      "draft.json": "62f4ce0459693ddef62bdefd23b8bbea3f819e8acc4ff58fbd70f075558fa67a",
+      "narrative_reviews.json": "d144306f5e7f3c6e2c909df34358a03671bcf6708351e2d5dc68add3678869d0",
+      "receipt.json": "be24ecfd7ba597ef4b1477a27dfa9f6aa33c7f81acf0c8fb2f81b327f8c0f83d",
+      "speech_audit.json": "3249c44047d2e636fa83aeb2cb21f44b0ec141d8ef110d1010908702d325761a",
+      "summary.json": "269480e8e829b3c64c2cb9f5cbb9fc2e8c2fa788efce0bf83111b98720d96093"
+    }
+  },
+  "accounting": {
+    "new_provider_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "current_accounted_micro_cny": 5790336,
+    "latest_ledger": "data/real_acceptance/natural-10k-structure-probe-20261129/budget.sqlite",
+    "latest_ledger_sha256": "50ae43eb573dc699fa4aa0f65428f759fa1f33a74f7b1571074134b7d666e9d3",
+    "actual_invoice_verified": false,
+    "new_paid_authority": false,
+    "original_round_absolute_ceiling_micro_cny": 7348624,
+    "total_ceiling_micro_cny": 10000000,
+    "note": "未续跑旧STOP；金额余额不代表新的请求或试跑授权。"
+  },
+  "verification": {
+    "python_full": {"passed": 3321, "skipped": 136, "warnings": 1, "seconds": 231.31},
+    "targeted_including_private_evidence": {"passed": 228, "skipped": 0, "warnings": 1, "seconds": 16.68},
+    "counts_are_not_additive": true,
+    "warning": "既有Starlette TestClient引用AnyIO已弃用BlockingPortal别名。",
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "production_openapi": "BYTE_IDENTICAL",
+    "diff_check": "PASS",
+    "additional_readonly_checks": [
+      "版本2到版本3的混合纯函数回执链重放一致。",
+      "新7个私有JSON可逐项重建且模式均600；父级42文件摘要未变。",
+      "旧4文件草案仍可逐项精确重建；旧实现报告与runner-at-call摘要没有改写。"
+    ],
+    "web_rerun": false,
+    "windows_word_checked": false,
+    "remote_ci_checked": false
+  },
+  "limits_and_next": [
+    "仅首单元AGENT草案，尚未接受，不是全文生成、内容认证或用户签收。",
+    "当前只补两类群体，既有模型人物traits未在本轮校正；须连同三项待审继续来源复核。",
+    "叙述标注并未接入默认归属Prompt，预览也不是模型遵从性证明；4条预期不能冒充已生成台词。",
+    "同段可分层但未实现段内拆场；不能把7个来源区间称为7个已签收现场。",
+    "先免费形成显式确认的独立候选并验证保存恢复，再另行确认后继归属请求数、费用和首败停止。",
+    "归属通过并显式接受后才准备首单元生成，之后逐步处理其余六个容量单元；旧请求额度不自动恢复。"
+  ],
+  "implementation_sha256": {
+    "packages/agent/scene_partition_review.py": "112625b14fd4667ade0797ae20f49510e59a518988ee7450bab30a1abcb3bed1",
+    "apps/api/chapter_experiment.py": "151d072ec042a911ac07f39d8b54ad45effc1bd205da65a155b0743aa651304e",
+    "scripts/prepare_natural_10k_content_review.py": "e502c726d985d31e0a979c6ee8e5d03e8202b11f74611a269794c1172fa7986b",
+    "tests/agent/test_partition_character_additions.py": "13c7d4155443ee5d325e0859cce93bee4f163c6de5a3eae7ec69f2c120dcdd3e",
+    "tests/test_prepare_natural_10k_content_review.py": "70ba398abe9470d5459db5a9784eab35ddd0c8de73105a3509d5d734d8feff8f",
+    "notes/contracts/scene_cast_additions_v0.1.md": "88b5926e4fb0e7f74bd8a8ce794e177d219989c4b7f69c574659d05e79752ad2"
+  }
+}

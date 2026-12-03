@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "scope": "NATURAL_10K_SECOND_UNIT_OFFLINE_ACCEPTANCE_20261130",
+  "granted": true,
+  "parent_checkpoint_sha256": "e4c47b115800dbdc5a2d33d82f641067d747d069f90b48704a132279251ec47a",
+  "unit_index": 1,
+  "accepted_units_before": 1,
+  "accepted_units_after": 2,
+  "max_new_model_calls": 0,
+  "max_new_generation_calls": 0,
+  "publication_allowed": false,
+  "approval_text": "2026-11-30，用户对以下完整问题回答：允许，通过验证后接受第二单元。问题：第二单元的来源标注和免费输入验证通过后，是否允许仅在新私有副本中显式接受第二单元？不新增模型调用、不生成或发布全文，也不替代你的人工作品签收。"
+}

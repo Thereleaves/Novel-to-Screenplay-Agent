@@ -127,14 +127,22 @@ def test_inner_voice_recall_instructions_include_positive_and_negative_examples(
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "dialogue_attribute"
-    assert asset.PROMPT_VERSION == "v0.1.4"
+    assert asset.PROMPT_VERSION == "v0.1.5"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "ATTRIBUTE_DIALOGUE"
 
 
+def test_unspoken_letter_stays_source_material_not_an_attributed_line():
+    assert "默读或拆信不等于朗读" in asset.SYSTEM_MESSAGE
+    assert "不把未朗读的信件改标 NARRATOR / INNER_VOICE / UNKNOWN" in asset.SYSTEM_MESSAGE
+    assert "输出 lines=[]" in asset.SYSTEM_MESSAGE
+    assert "申飞" not in asset.SYSTEM_MESSAGE
+    assert "魏缄" not in asset.SYSTEM_MESSAGE
+
+
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.4"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.5"
 
 
 def test_written_text_is_excluded_under_all_labels_but_reading_aloud_is_not():

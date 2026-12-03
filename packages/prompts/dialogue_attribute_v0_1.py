@@ -1,7 +1,7 @@
-"""``dialogue_attribute@v0.1.4`` runtime asset（B-owned，A 集成修订）。
+"""``dialogue_attribute@v0.1.5`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/dialogue_attribute_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2。v0.1.4 区分直接话语、转述及内心话，不改 raw schema。
+逐字对齐该文档 §8 / §2。v0.1.5 排除未朗读的书信正文，不改 raw schema。
 
 本模块只做 ``canonical Scene + cast + SourceSpan[] → deterministic messages``：
 
@@ -18,7 +18,7 @@ import json
 from packages.domain import Character, Phase, Scene, SourceSpan, Task
 
 PROMPT_ID = "dialogue_attribute"
-PROMPT_VERSION = "v0.1.4"
+PROMPT_VERSION = "v0.1.5"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -79,7 +79,12 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    也不得把间接转述改写为第一人称直接对白。单有“说”或逗号不证明是逐字发言记录。
    无法确定是否为直接话语时给出 review_reason 且 confidence<0.70，保留不确定性，不用高置信度掩盖。
 8. “她说了几句；这回都是含混的字眼，让人听不懂。”中的后半句是叙述说明，不是她的内心话。
-   “她暗想，今天不能再拖了。”才有明确思考线索。提示语必须来自原文，不得编造 cue_before。"""
+   “她暗想，今天不能再拖了。”才有明确思考线索。提示语必须来自原文，不得编造 cue_before。
+9. 信件、日记、短信、题署及落款中的书面引文，不因有引号、第一人称或逐段续引号就成为对白。
+   “信里写着：‘明天回来。’”不产生任何 line；原文留在 source_spans 供书面资料呈现。
+   只有明确写出某人出声朗读时，才抽取该人实际读出的部分；默读或拆信不等于朗读。
+   不把未朗读的信件改标 NARRATOR / INNER_VOICE / UNKNOWN 来收录，也不能让缺席作者出场。
+   若整场只有书面引文而没有发言、具体内心话或叙述者评述，输出 lines=[]。"""
 
 # §7 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = (

@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from packages.agent.screenplay_content import (
     ScreenplayContentError,
     separate_cue_open_quote,
+    validate_body_annotations,
     validate_generated_text,
     validate_recipient_cues,
     validate_scene_heading,
@@ -272,6 +273,9 @@ def normalize_screenplay_scene(
     # Run content checks on all blocks before QUOTE repair can spend another
     # request. A later corrupt block must not hide behind an earlier quote error.
     for ordinal, raw in enumerate(candidate.blocks):
+        validate_body_annotations(raw.text,
+            cited_texts=[spans_by_id[sid].normalized_text for sid in raw.source_span_ids if sid in spans_by_id],
+            transformation=raw.transformation_type)
         validate_generated_text(raw.text,
             cited_texts=[spans_by_id[sid].normalized_text for sid in raw.source_span_ids if sid in spans_by_id],
             transformation=raw.transformation_type)

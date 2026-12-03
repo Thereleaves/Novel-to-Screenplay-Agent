@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scope": "NATURAL_10K_ATTRIBUTION_20261129",
+  "granted": true,
+  "source_file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+  "prepared_snapshot_fingerprint": "57c8e3254e7bef86efece856ef39a5b6226b50a0df7a6faac8ba2ceb49185e07",
+  "parent_ledger_sha256": "50ae43eb573dc699fa4aa0f65428f759fa1f33a74f7b1571074134b7d666e9d3",
+  "carry_micro_cny": 5790336,
+  "max_new_requests": 7,
+  "additional_micro_cny_limit": 200000,
+  "original_round_ceiling_micro_cny": 7348624,
+  "cumulative_ceiling_micro_cny": 10000000,
+  "stage": "ATTRIBUTE_DIALOGUE",
+  "unit_index": 0,
+  "first_failure_stop": true,
+  "approval_text": "2026-11-29，助手明确提案：仅复测首单元台词归属，最多7次请求、0.2元，首次失败即停，继续遵守原轮次2元及累计10元上限，不启动全文生成，询问是否同意。用户随后直接回复：继续。此处为操作员对上下文授权的记录，不是自动授权或身份签名；不授权重启旧STOP、自动接受或发布。",
+  "pricing_checked": "2026-11-29核对https://api-docs.deepseek.com/zh-cn/quick_start/pricing/：DeepSeek Flash高峰未缓存输入2元/百万token、输出8元/百万token；不假定缓存或空闲折扣，账本为保守计费而非服务商发票。"
+}

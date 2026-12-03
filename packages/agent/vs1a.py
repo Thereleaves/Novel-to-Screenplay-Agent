@@ -320,11 +320,14 @@ async def run_vs1a(
     single_scene_only: bool = False,
     reject_structure_review: bool = False,
     pause_structure_review: bool = False,
+    require_structure_review: bool = False,
 ) -> VS1AResult:
     """Run one VS1A checkpoint and stop before any screenplay task."""
 
     mode = VS1AMode(mode)
-    if pause_structure_review and (reject_structure_review or single_scene_only):
+    if type(require_structure_review) is not bool:
+        raise ValueError("require_structure_review must be a bool")
+    if (pause_structure_review or require_structure_review) and (reject_structure_review or single_scene_only):
         raise ValueError("pause and reject structure-review policies are mutually exclusive")
 
     structure_prompt_version = _prompt_version(
@@ -371,7 +374,12 @@ async def run_vs1a(
         )
 
     call_traces = [structure_trace]
-    if pause_structure_review and (structure_core.pending_review_ids or structure_core.unresolved):
+    # A high confidence score is not approval of scene boundaries or narrative
+    # layers. Opt-in callers inspect even a technically valid core before paying
+    # for per-scene attribution. Do not invent low-confidence review IDs.
+    if require_structure_review or (pause_structure_review and (
+        structure_core.pending_review_ids or structure_core.unresolved
+    )):
         snapshot = StructureReviewSnapshot(
             project_id=working_state.project_id, chapter_id=chapter_id,
             raw=structure_raw.model_copy(deep=True),
@@ -380,7 +388,8 @@ async def run_vs1a(
         structure_core = snapshot.normalized()
         pending = list(structure_core.pending_review_ids)
         paused = working_state.model_copy(deep=True, update={
-            "phase": Phase.REVIEW, "lifecycle_status": RunLifecycleStatus.WAITING_REVIEW,
+            "phase": Phase.REVIEW,
+            "lifecycle_status": RunLifecycleStatus.WAITING_REVIEW if pending else RunLifecycleStatus.PENDING,
             "pending_review_ids": pending,
         })
         return VS1AResult(

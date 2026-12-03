@@ -1,0 +1,145 @@
+{
+  "kind": "CONTEXT_BOUND_ATTRIBUTION_IMPORT_AND_SECOND_UNIT_PROFILE_REVIEW",
+  "date": "2026-11-30",
+  "owner": "A",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "status": "SECOND_UNIT_ATTRIBUTED_PROFILE_REVIEWED_NOT_ACCEPTED",
+  "scope": "免费接线：绑定已接受前文与真实请求，导入保存的5份归属响应，通过既有Runtime审阅13项全局标签；不接受单元、不生成或发布。",
+  "reusable_runtime": {
+    "session_entry": "replay_saved_attribution",
+    "new_later_unit_binding": ["project_id", "run_id", "source_artifact_id", "source_sha256", "unit_index", "accepted_structure_sha256", "prior_chapter_context"],
+    "each_record_preserves_exact_capture_json_and_sha256": true,
+    "each_later_record_binds_actual_request_messages_and_original_composite_version": true,
+    "local_scene_cast_source_and_prior_context_payload_checked": true,
+    "complete_accepted_prefix_hash_checked_even_when_bounded_prompt_unchanged": true,
+    "checked_at_import_profile_review_acceptance_and_restore": true,
+    "accepted_history_checked_in_original_unit_order": true,
+    "legacy_first_unit_optional_fields_omitted_and_old_checkpoint_fingerprint_preserved": true,
+    "source_review_pending_failure_and_generation_gates_preserved": true,
+    "failed_import_does_not_reset_error_or_apply_partial_candidate": true,
+    "runtime_action_added": "replay_saved_attribution(replay)",
+    "runtime_cas_claim_idempotent_history_and_reopen_used": true,
+    "no_fake_attribute_dialogue_call_traces_or_model_token_usage": true,
+    "formal_domain_http_default_prompt_or_storage_tables_changed": false,
+    "authentication_or_full_semantic_certification": false
+  },
+  "generic_local_executor": {
+    "entry": "scripts/apply_attribution_import_plan.py",
+    "default_memory_preview": true,
+    "new_private_directory_only": true,
+    "parent_file_checkpoint_and_identity_bound": true,
+    "optional_existing_source_bound_profile_review": true,
+    "first_await_input_capture_and_reconstructed_command_history_verified": true,
+    "novel_names_fixed_paragraphs_expected_answers_or_provider_in_generic_executor": false,
+    "paid_accept_generate_or_publication_options": false
+  },
+  "source_specific_real_evidence": {
+    "source": "鲁迅《孤独者》第二容量单元，第19至50段，共32段",
+    "preparation_entry": "scripts/prepare_natural_10k_second_unit_review.py",
+    "parent": "data/real_acceptance/natural-10k-unit1-source-reviewed-20261130/chapters.sqlite",
+    "parent_file_sha256": "bbcef3206cc19d8799f4c4bad900925071b2b0a058e50ab990bc2b0aa3d34279",
+    "parent_checkpoint_sha256": "068f14eee0416d5449605cd4c08e27d6af216c08a957806702d8e21d70d16ad1",
+    "captured_directory": "data/real_acceptance/natural-10k-unit1-attribution-live-20261130",
+    "all_five_raw_captures_requests_bound_pass_reviews_and_settled_ledger_rechecked": true,
+    "current_normalized_results_equal_saved_real_results": true,
+    "lines_per_source_range": [0, 7, 0, 4, 14],
+    "character_speech_fragments": 25,
+    "no_pending_review_ids": true,
+    "raw_structure_characters_traits_aliases_role_types_and_source_unchanged": true,
+    "current_candidate_live_call_traces": ["EXTRACT_STRUCTURE"],
+    "context_receipts_preserved": 1,
+    "attribution_provenance_is_explicit_offline_replay_not_new_live_call": true,
+    "prior_and_old_files_verified_unchanged": 140,
+    "old_stops_and_latest_budget_unchanged": true,
+    "old_paid_runner_new_code_lock": "EXPECTED_REJECTION_AFTER_RUNTIME_CHANGE",
+    "old_frozen_implementation_manifest_or_trial_plan_edited_to_bypass": false,
+    "old_paid_verifier_not_claimed_to_pass_under_new_runtime": true
+  },
+  "profile_review": {
+    "reviewer": "AGENT",
+    "human_signoff": false,
+    "applied_via_runtime_command": "review_character_profiles",
+    "decisions": 13,
+    "raw_model_traits_preserved": 13,
+    "global_traits_after_review": 0,
+    "all_thirteen_traits_not_claimed_factually_wrong": true,
+    "reasons": [
+      "冷峭等为局部说话方式；吸烟及对孩子的态度保留在对应事件，不用全局标签授权新增动作或持续表情。",
+      "被称新党为他人称谓；失业、看佛经为阶段状态或活动，不扩展成永久人格。",
+      "我爱发议论缺少稳定依据，议论非常多主要指连殳；孩子天真来自争论立场，不能认证为客观心理事实。",
+      "爱争吵为孩子群体行为，不无依据分配给大良；三良患病为听说的过去事件，不能当本场病态。",
+      "房主人婚姻及妻子去世来自带大概/罢的转述，保留来源及不确定性，不升级成全局确定事实。"
+    ],
+    "names_roles_dialogues_source_events_or_raw_traits_deleted": false
+  },
+  "identity_draft": {
+    "applied": false,
+    "complete_decisions": 7,
+    "reuse": [
+      {"local_ordinal": 1, "local_name": "连殳", "project_ordinal": 2, "project_name": "魏连殳", "source_paragraphs": [1, 19, 21]},
+      {"local_ordinal": 2, "local_name": "我", "project_ordinal": 1, "project_name": "我", "source_paragraphs": [1, 16, 19, 40]}
+    ],
+    "explicit_new": ["大良", "二良", "三良", "房主人", "堂兄"],
+    "not_same_number_automatic_merging": true,
+    "mentioned_entity_does_not_imply_present_actor_or_new_dialogue": true,
+    "full_source_reasons_available_in_preparation_summary": true
+  },
+  "saved_evidence": {
+    "directory": "data/real_acceptance/natural-10k-unit1-offline-review-20261130",
+    "permissions": "new directory700, four files600, Git ignored",
+    "revisions": {"parent_import": 1, "attribution_replay": 2, "profile_review": 3},
+    "checkpoint_version": 12,
+    "checkpoint_sha256": "e4c47b115800dbdc5a2d33d82f641067d747d069f90b48704a132279251ec47a",
+    "plan_canonical_sha256": "a420990397f9a33a849469f3de41170206d19a7214652af277c3e82bfdf5cc44",
+    "files_sha256": {
+      "plan.json": "7d943cca8e16ea1bb61d2854134656db6b5305ed398cd4bca22ebee36a71300f",
+      "chapters.sqlite": "3b4034aaa8d0309340986bda02fa899e040f0ecd0e51504fc3a3496c525484af",
+      "result.json": "fbf0b5c510aaf3bbdf4caeabad16c4e85132ca9b5dd75e061ef04896462449bc",
+      "receipt.json": "93c8d8b3741e4baf170abd100977f1b5b99c2413c731c43167a4a78db1925cdc"
+    },
+    "each_runtime_command_reopened_and_idempotently_replayed": true,
+    "verify_saved_reconstructs_from_parent_and_explicit_plan": true
+  },
+  "verification": {
+    "focused_with_private_evidence": {"passed": 177, "skipped": 0, "seconds": 12.96},
+    "full_python": {"passed": 3699, "skipped": 191, "warnings": 1, "seconds": 259.17},
+    "warning": "既有Starlette/anyio BlockingPortal弃用提示，非新增失败。",
+    "counts_not_additive": true,
+    "ruff_full_repository": "PASS",
+    "compileall_changed_files": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "new_web_windows_or_remote_ci": false
+  },
+  "implementation_sha256": {
+    "packages/agent/dialogue_replay.py": "cc35301233bfb35038af92d9a92851e3226a52aa5d9c3fed24a7ed07e968399b",
+    "packages/agent/chapter_analysis.py": "5bce93decf04317d18f21afc1b084a746bd35000cb9429829e2b5644f3f3b6df",
+    "packages/agent/chapter_runtime.py": "c27838a8874b3756dafdd9eae9e81a209e5759e06ac31ac9e6871e389acdb22d",
+    "scripts/apply_attribution_import_plan.py": "6fdd1133b808cc245e4e9f3be6caa9497b1bd9651c1ab80295a2069946a789d4",
+    "scripts/prepare_natural_10k_second_unit_review.py": "9dd91dd4f93727c95dcbcf593e1a79e7712c1cfb03b77874b907deea266394e6",
+    "tests/test_apply_attribution_import_plan.py": "a6c45d70d2912b5fbd501d93fdd5f512abbb69215ecd0dabde565df7b949bc08",
+    "tests/agent/test_context_bound_attribution_replay.py": "6a8666bc4b90d576862c8955fa9d72af28bd8c475d44c817fbf4e901a6ee524f",
+    "notes/contracts/context_bound_attribution_replay_v0.1.md": "752bcd4cb259b9fa49af2b68aec3aba4f24da5254bbf0e400c86748e70aa213f",
+    "notes/contracts/offline_attribution_import_plan_v0.1.md": "b91cd280de70744bfb73cdc72a0315792f63a01c4296756fd6ca97516ba2d253"
+  },
+  "accounting_and_goal": {
+    "new_real_model_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "current_accounted_micro_cny": 5939492,
+    "latest_ledger": "data/real_acceptance/natural-10k-unit1-attribution-live-20261130/budget.sqlite",
+    "latest_ledger_sha256": "83622d5ca9852e3b02bf5922b87c5810c6e19f8b37ba89c325a6b83b5210367f",
+    "previous_five_request_allowance_exhausted": true,
+    "accepted_units": 1,
+    "total_units": 7,
+    "new_full_screenplay_rolebooks_or_word": false,
+    "natural_10k_final_goal_complete": false
+  },
+  "remaining": [
+    "第二单元第19/30段等混合叙述仍需完整来源绑定的叙事层次/呈现审核，五来源区间不是五个物理场景。",
+    "七项身份决定目前为草案，需后续显式接受时使用；本轮不合并人物、不接受单元。",
+    "余下五个容量单元未分析，当前没有万字全文剧本；后续新付费阶段需新的明确有界授权。"
+  ],
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}

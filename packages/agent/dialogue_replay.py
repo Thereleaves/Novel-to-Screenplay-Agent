@@ -10,7 +10,7 @@ import hashlib
 import json
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_serializer
 
 from packages.agent.dialogue_normalization import (
     DialogueNormalizationResult,
@@ -21,11 +21,14 @@ from packages.agent.dialogue_normalization import (
 from packages.agent.state import RunLifecycleStatus
 from packages.agent.structure_normalization import StructureCoreNormalizationResult
 from packages.domain import Phase, SourceSpan, Task
+from packages.prompts.dialogue_attribute_v0_1 import build_payload
 
 if TYPE_CHECKING:
     from packages.agent.vs1a import VS1AResult
 
 Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+AttributionVersion = Annotated[str, StringConstraints(pattern=(
+    r'^dialogue_attribute@v\d+\.\d+\.\d+(\+chapter-context@v0\.(1|2-units|3-units))?$'))]
 
 
 def _digest(value: dict) -> str:
@@ -37,9 +40,28 @@ class CapturedAttribution(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: Literal["UNNORMALIZED_MODEL_OUTPUT"]
     stage: Literal["ATTRIBUTE_DIALOGUE"]
-    prompt_version: str = Field(pattern=r"^dialogue_attribute@v\d+\.\d+\.\d+$")
+    prompt_version: AttributionVersion
     response: RawDialogueSet
     published: Literal[False]
+
+
+class AttributionRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    scene_id: str = Field(min_length=1)
+    prompt_version: AttributionVersion
+    messages: list[dict[str, str]] = Field(min_length=2, max_length=2)
+
+
+class AttributionUnitContext(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    version: int = Field(ge=1, le=1)
+    project_id: str = Field(min_length=1)
+    run_id: str = Field(min_length=1)
+    source_artifact_id: str = Field(min_length=1)
+    source_sha256: Digest
+    unit_index: int = Field(ge=1)
+    accepted_structure_sha256: Digest
+    prior_chapter_context: dict
 
 
 class SavedSceneAttribution(BaseModel):
@@ -50,6 +72,16 @@ class SavedSceneAttribution(BaseModel):
     capture_sha256: Digest
     capture_json: str = Field(min_length=1)
     context_sha256: Digest
+    request: AttributionRequest | None = None
+    request_sha256: Digest | None = None
+
+    @model_serializer(mode='wrap')
+    def serialize_legacy(self, handler):
+        data = handler(self)
+        for key in ('request', 'request_sha256'):
+            if getattr(self, key) is None:
+                data.pop(key, None)
+        return data
 
     def captured(self) -> CapturedAttribution:
         if hashlib.sha256(self.capture_json.encode("utf-8")).hexdigest() != self.capture_sha256:
@@ -63,6 +95,14 @@ class AttributionReplay(BaseModel):
     model_calls: Literal[0] = 0
     publication_allowed: Literal[False] = False
     records: list[SavedSceneAttribution] = Field(min_length=1)
+    unit_context: AttributionUnitContext | None = None
+
+    @model_serializer(mode='wrap')
+    def serialize_legacy(self, handler):
+        data = handler(self)
+        if self.unit_context is None:
+            data.pop('unit_context', None)
+        return data
 
 
 def scene_context_sha256(core: StructureCoreNormalizationResult, spans: list[SourceSpan],
@@ -92,6 +132,24 @@ def normalize_saved_attribution(core: StructureCoreNormalizationResult, spans: l
         if record.context_sha256 != scene_context_sha256(core, spans, scene.id):
             raise ValueError("SAVED_ATTRIBUTION_CONTEXT_CHANGED")
         captured = record.captured()
+        if replay.unit_context is None:
+            if '+' in captured.prompt_version or record.request is not None or record.request_sha256 is not None:
+                raise ValueError('SAVED_ATTRIBUTION_UNIT_CONTEXT_REQUIRED')
+        else:
+            request = record.request
+            context = replay.unit_context.prior_chapter_context
+            if (request is None or record.request_sha256 != _digest(request.model_dump(mode='json'))
+                    or request.scene_id != scene.id or request.prompt_version != captured.prompt_version
+                    or not isinstance(context.get('version'), str)
+                    or not captured.prompt_version.endswith('+' + context.get('version', ''))
+                    or any(set(m) != {'role', 'content'} or not m['content'].strip() for m in request.messages)
+                    or [m['role'] for m in request.messages] != ['system', 'user']):
+                raise ValueError('SAVED_ATTRIBUTION_REQUEST_BINDING_CHANGED')
+            characters = [c for c in core.structure.characters if c.id in scene.cast_ids]
+            expected = build_payload(scene, characters, [s for s in spans if s.id in scene.source_span_ids])
+            expected['prior_chapter_context'] = context
+            if json.loads(request.messages[1]['content']) != expected:
+                raise ValueError('SAVED_ATTRIBUTION_REQUEST_PAYLOAD_CHANGED')
         results.append(normalize_dialogue_set(captured.response, scene, core.structure.characters, spans))
     return results
 

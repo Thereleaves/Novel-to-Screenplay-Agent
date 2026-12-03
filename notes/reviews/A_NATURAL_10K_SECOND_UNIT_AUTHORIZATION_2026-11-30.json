@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scope": "NATURAL_10K_UNIT1_STRUCTURE_20261130",
+  "granted": true,
+  "parent_checkpoint_sha256": "48541474a9c88bd237b995ca65b79e61760d835aabefe70402660b2ef2a63d6a",
+  "request_sha256": "752516ae3b44d94ffdbcb6fb39b55ef779960d2efc5769ef56c0fb912b70fad5",
+  "parent_ledger_sha256": "17f0ab4f47e340eb9cb5ab5a2cee6572aea910010a82f6a1f795d26631390682",
+  "carry_micro_cny": 5829156,
+  "max_new_requests": 1,
+  "additional_micro_cny_limit": 200000,
+  "original_round_ceiling_micro_cny": 7348624,
+  "cumulative_ceiling_micro_cny": 10000000,
+  "stage": "EXTRACT_STRUCTURE",
+  "unit_index": 1,
+  "first_failure_stop": true,
+  "approval_text": "2026-11-30，用户对上一条明确提案“是否允许下一步仅对第二单元进行1次真实结构分析，最多新增0.2元，首次失败即停，继续遵守原轮次2元、累计10元上限”回复：继续。仅此结构请求，不包含归属、接受、重试或生成。",
+  "pricing_checked": "2026-11-30核对DeepSeek官方https://api-docs.deepseek.com/zh-cn/quick_start/pricing/：deepseek-flash，峰值输入缓存未命中2元/百万token、输出8元/百万token；按峰值保守记账，忽略缓存和空闲折扣。当前请求预留190348微元，小于200000微元。"
+}

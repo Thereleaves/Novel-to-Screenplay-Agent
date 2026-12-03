@@ -1,8 +1,195 @@
 # AI 交接 A 候选编排主线同步
 
-更新时间：2026-11-29；Owner：A。
+更新时间：2026-12-03；Owner：A。
 
-## 当前结论
+## 最新：Web CI 依赖审计修复（2026-12-03）
+
+上一批工程改动已提交并推送为 `a2f1e1e`；下方“未提交推送”属于当时的历史记录。
+用户反馈 `npm audit --audit-level=moderate` 失败，本轮仅修复依赖及兼容性测试，未改剧本内容或生成规则。
+锁文件更新：cross-spawn 7.0.6→7.1.2、minimatch 11.0.1→11.0.10、
+react-router/react-router-dom 7.18.4→7.18.7、ws 8.22.0→8.23.1；相关 set-cookie-parser 更新为2.7.3。
+同步更新 scoped minimatch override 及版本断言，增加字面 glob 转义测试；保留实际 parser project-service 边界测试。
+未使用 `--force`，未降低审计门禁。重新 `npm ci` 后在线 audit 为0漏洞。
+本地 Node25.9.0：3项依赖兼容测试、lint、558项单测（1跳过）、build、11项Chromium E2E全部通过。
+已有 JSDOM/AntD/包体积等提示仍存在；这不是零警告认证，也不等于远端 Node24 CI 已通过。
+本轮未重新跑Python全套、未调用模型。用户随后要求继续，依赖修复进入当前分支提交推送流程；
+推送状态以Git远端为准，远端CI尚未验证，不执行合并。以下历史记录不代表最新提交状态。
+
+## 最新：用户确认拜访片段样式，已扩展独立全文试排初稿
+
+后续状态（2026-12-03）：用户已回复“这版可以”，记录为全文试排内容认可；Word实机分页仍待单独确认。
+历史验收失败已修复：旧脚本原本调用实时session恢复，v0.1.16→v0.1.17系统提示更新导致请求指纹不符。
+诊断进程仅换回旧系统提示即可恢复revision52，未改磁盘提示词或旧checkpoint。
+新增`packages/storage/checkpoint_evidence.py`只读档案读取，要求外部固定整体hash、内部payload hash、
+project/run/source/revision全部一致，返回普通dict而非可继续运行的session。
+v1/v2历史复现脚本改走该通道，保留原冻结输入及父证据检查；实时resume仍拒绝不匹配指纹。
+新增测试覆盖提示升级、档案篡改、来源/归属/版本不符、缺失库不创建及零额外provider调用。
+相关79项测试全部通过，Ruff、diff检查和已认可试排包复验通过；ZIP哈希不变。未提交推送、无新增付费调用。
+
+提交前全量检查（2026-12-03）：Python3874通过/210跳过/1失败，唯一失败为
+`test_review_gate_prepares_one_offline_prompt_when_clear`旧版本断言，已改为v0.1.17。
+修正后118项提示/归一化相关测试及`--lf`单项复测通过；不是第二次完整全量重跑。
+Web558通过/1跳过、lint/build、11项E2E、2项依赖兼容、OpenAPI无diff、全仓Ruff/compileall/pip check通过。
+未跑本轮npm在线audit或远端CI；保留已知JSDOM/大包体积/弃用提示，不冒称零警告。
+当前仍在`codex/a-natural-10k-generation-20261129`，累计未提交改动较多；未git add/commit/push。
+真实data证据与交付ZIP为ignored，不自动进入源码PR；工程文件凭证模式检查未命中，非完整安全认证。
+
+用户认为v3叙述标签过多，确认局部样例后要求继续；本次不是默认生成能力验收。
+新增`rehearsal_projection.py`显式分流及`prepare_rehearsal_full.py`全文编排，原v3不变。
+产物位于`data/real_acceptance/natural-10k-final-20261201/rehearsal-full-draft-20261203/`，
+同级ZIP为`孤独者-全文试排初稿-20261203.zip`，SHA256
+`e167f5774b5c1a5b7ba5870df6729f190e0f0bcae4ff1d6156d97e481e6c789b`。
+286块明确去向，76对白原文/归属/顺序保留；必要背景选择字幕，书信15原段选择投影，未新增VO。
+全文和5角色稿均有HTML/TXT/DOCX；来源附件与父状态随包，`python -I verify_package.py`可复验。
+17项新测试、Ruff和6份Word文字/配对/间隔检查通过；不等于语义、演出时长或Windows分页验收。
+有损压缩及长信投影待内容验收；未接默认UI/生成流程、未提交推送、零模型调用。
+当时用户确认的是先前局部样式；后续全文认可见上方更新。以下开发方向记录保留，不能把编辑成果计作首次生成改进。
+
+扩展回归结果：41项中40通过、1失败。失败为
+`test_real_final_edits_preserve_checkpoint_budget_and_dialogue`，在旧v1复现脚本调用当前运行时
+恢复历史checkpoint时抛出`NARRATIVE_GENERATION_BINDING_MISMATCH`；不是本次新稿的文本绑定失败。
+以上为修复前记录；已按上方更新解决，未绕过实时resume校验或改写历史checkpoint。79项相关回归不等于全仓回归。
+新包在临时目录解压后以`python -I verify_package.py`独立复验通过。
+
+## 当前开发方向：提升首次直接生成，而非继续修订展示稿
+
+用户已同意将常见修复转成通用约束，再测未调试样例。默认提示升级v0.1.17，
+新增工程标签正文阻挡，内容契约v7隔离旧缓存；未修改v3交付。
+已冻结《祝福》项目留出候选：9173非空白字符/109段/5分析单元，输入预检通过，未调用模型。
+不是严格模型盲测或新万字容量证明；首次结果和修订结果必须分开记录。
+详见[直接生成改进记录](reviews/A_DIRECT_GENERATION_GUARDS_2026-12-02.md)。累计仍7.308718元，未提交推送。
+
+## v3 初次内容验收完成（最新）
+
+已逐段阅读152段原文/最终稿并核对76对白归属；两处叙述表达修订和一处转引提示形成`final-performance-v3/`。
+未发现明确重大情节增删或非预期对白重复；AGENT_REVIEWED_WITH_LIMITATIONS，不等于人工签收或语义证明。
+包内152条语义阅读决定绑定v3状态，独立校验、24相关测试、Ruff/Web lint通过。
+仍待Windows Word与用户最终签收，未重跑全仓或提交推送，零新增调用。
+详见[语义复核记录](reviews/A_NATURAL_10K_SEMANTIC_REVIEW_2026-12-02.md)。以下v2/v1为历史。
+
+## 2026-12-02 v2 补证（优先于下方v1结论）
+
+组员反馈后已生成`final-performance-v2/`独立交付，v1保留。冻结文件/checkpoint已入包，
+新增可脱离仓库运行的`verify_bundle.py`及最终稿覆盖/顺序报告；20项相关测试、Web lint及孤立解压复验通过。
+第19段撤回缺文断言、保留原文引用；第12单元标题改“申飞的寓里”。
+最终语义签收和Windows Word实机仍待完成，不将旧候选报告当作最终稿PASS。
+零新增调用，累计7.308718元，未提交推送。详见[本轮记录](reviews/A_NATURAL_10K_DELIVERY_V2_2026-12-02.md)。
+
+## 2026-12-02 当前交付（优先于下方历史状态）
+
+用户已明确免除后续逐次调用申请，仅限制总累计不超过10元。新私有运行
+`data/real_acceptance/natural-10k-final-20261201/` 从旧账本5.939492元承接，旧STOP及150份父级证据保持原样。
+《孤独者》152段、11893非空白字符/10237汉字的7/7容量单元已接受，真实Runtime revision52，
+全文生成已达READY_CANDIDATE，29个顺序叙事单元、76条人物对白和7条非口播记录、5份角色本。
+29单元包括背景/回忆/书信，不是29个物理舞台场景。已交付独立AGENT复核表演稿Word、5份角色稿、
+离线HTML/TXT及追溯ZIP，位于同目录 `final-performance/`；原阅读候选仅供追溯，不是本版纠错后的表演稿。
+181个非对白块逐块来源绑定；38处显式修订、4个章节数字不入正文。原候选祖母归属错误在独立表演层纠正，
+润色草案抄入相邻内容/指代错误不采用；原响应、原候选和旧STOP不覆盖。第19段输入疑有缺文如实标记。
+这证明本自然万字样例经AGENT复核可完成，不证明任意小说无需编辑或模型一次请求自动成功。
+本轮新增70次已结算调用、保守记账1.369226元，累计7.308718元；不是供应商实扣账单认证。
+入口：`python -m scripts.run_natural_10k_final status`；最新总额以同目录budget.sqlite为准。
+当前工程修订包括来源绑定角色/话语形式复核、书信非口播边界、精确输入缓存、显式归属重试、
+来源绑定块顺序复核。禁止静默删台词、编造响应、放宽校验或把旧阶段授权恢复为新调用依据。
+只读交付复验：`python -m scripts.verify_natural_10k_delivery`，不重新导出或调用模型。
+最终记录：`notes/reviews/A_NATURAL_10K_FINAL_ACCEPTANCE_2026-12-02.json`。
+12月2日Python最终全量3819通过/210条件跳过/1既有依赖警告；12月1日Web558通过/1跳过，Lint/构建通过。
+6份Word和ZIP只读读回通过，字体/冒号/间隔/分页属性及正文绑定核对通过；不等于Windows视觉分页。
+仍待这批新文件的用户内容签收和Windows Word实机分页；未正式发布、提交或推送。
+以下历史“等待逐次授权/2元子轮次/2单元”均不是当前权限与进度。
+
+## 历史记录（2026-11-30及以前）
+
+2026-11-30 最新：第三容量单元免费准备完成并保存读回，当前仍 **2/7已接受**，未调用第三单元模型。51–80共30段/1949字符，12项精确引文来源清单；开头续谈不误判转场，53编号不独立成场，祖母身份/欲言未说/回忆/转述及也许傍晚均须保留限定。没有预先定场数、local ID或REUSE/NEW答案，清单不发模型，不等于生成内容通过。
+
+新增可复用 `scripts.prepare_analysis_unit_request`：真实analyze_next/上下文adapter后仅捕获一份结构请求即终止，不返回假响应、不持久化克隆失败日志，原Session不变。实际4000字符前文使用3999，23段入选、28段/10人物提示遗漏；完整前缀摘要和独立人物清单供后续审阅，不扩大模型上下文、不自动合并。
+
+新私有 `natural-10k-unit2-prepared-20261130` 两文件700/600/Git忽略，150份旧证据/STOP/账本/父库保持；零新调用/费用、累计5.939492元。专项含私有材料39通过，关联92通过，静态/依赖检查通过；全量回归执行中。未改生产包/Domain/HTTP/默认Prompt，未新增Web/Windows/远端CI验收，未提交推送。报告 `notes/reviews/A_NATURAL_10K_THIRD_UNIT_PREPARATION_2026-11-30.json`；只读入口 `python -m scripts.prepare_natural_10k_third_unit --verify-saved data/real_acceptance/natural-10k-unit2-prepared-20261130`。下一次真实调用须另明确授权，建议仅第三单元结构1请求/最多0.20元、首败停、原轮次2元/总10元，归属/接受/全文生成不在范围内；尚未获批。以下为此前时点。
+
+2026-11-30 最新：第二容量单元已在用户“允许，通过验证后接受第二单元”的明确范围内，通过来源标注及免费输入验证后实际接受。32段/63叙事片段完整连续覆盖，回忆、背景、转述、现场和意图区分，25条人物话语逐字保留，不将转述者放进现场或自动选择画外音。第19段原有语句衔接异常保留并记录，不补原文，不认证为校勘完整原著。
+
+七项人物映射已应用，不再仅草案：连殳→项目魏连殳、我→项目我；大良/二良/三良/房主人/堂兄显式NEW（项目6–10），原首单元7份请求及身份不变。新私有 `data/real_acceptance/natural-10k-unit1-accepted-20261130/` 三文件700/600，真实Runtime revision1→2、检查点v12，保存/重开/幂等及从父级重建历史通过；145份旧证据/STOP/预算不变。
+
+当前 **2/7容量单元已接受**，51来源段、12来源区间（不是12场成品）、30来源话语、10人物实体，candidate=null、下一单元索引2。12份生成输入预览不是生成授权；尚无万字全文新剧本/角色本/Word，也不是用户作品签收。本轮调用/新增费用0，累计仍5.939492元，旧请求用尽；下一步免费准备第三单元，再单独取得有界真实调用范围，不能自动用余额。
+
+新专项含私有材料41通过/零跳过，关联117通过/1条件跳过，全量Python3730通过/201条件跳过/1既有依赖警告（246.71秒），不相加；Ruff/compileall/pip check/diff通过。本轮未改生产包/Domain/HTTP/默认Prompt，未重跑Web/Windows/远端CI，未提交推送。报告 `notes/reviews/A_NATURAL_10K_SECOND_UNIT_ACCEPTANCE_2026-11-30.json`；只读 `python -m scripts.accept_natural_10k_second_unit --verify-saved data/real_acceptance/natural-10k-unit1-accepted-20261130`。下文“1/7/尚待接受”为此前时点。
+
+2026-11-30 最新免费进展：已实现通用后续单元离线归属导入，绑定完整已接受前缀+实际有界context+run/source/unit身份+原请求及复合Prompt版本，恢复/接受时独立验证，不能把同编号或相同裁剪context当成同一前缀。实验Runtime新增无Provider replay_saved_attribution命令，旧首单元序列化及检查点摘要兼容，正式Domain/HTTP/默认Prompt/物理表不变。
+
+第二单元25条真实话语片段已通过实际Runtime进入新独立natural-10k-unit1-offline-review-20261130，revision1导入父状态→2保存归属→3来源绑定标签复核，四文件700/600。13标签从全局设定移除，原raw/core及事件/角色/引用/台词不改；不是认定13标签全部错误。逐步重开、重复命令不写库、verify-saved重建完整命令历史通过，140份旧证据/STOP/预算及父库字节保持。真实调用日志留在前轮证据；新候选只保留原结构轨迹，不伪造归属调用或前文上下文回执。
+
+七项完整身份草案为两REUSE、五NEW：local1连殳→项目2魏连殳、local2我→项目1；大良/二良/三良/房主人/堂兄拟独立NEW，未合并。接受仍1/7，无全文新剧本/角色本/Word。第19/30段混合回顾/背景/当次动作仍需叙事层次审核，不能把五来源区间都当五物理场景；下一步免费补完整来源呈现审核再验收该单元，本轮不接受。费用/模型调用0，累计5.939492元不变，前轮5请求已耗尽。
+
+专项含私有材料177通过，全量Python3699通过/191条件跳过/1既有依赖警告（259.17秒），不相加；全仓Ruff/compileall/pip check/diff通过，无新Web/Windows/远端CI，未提交推送。旧付费verify因代码锁按设计拒绝，不修改旧计划/清单放行；当前只读入口为prepare_natural_10k_second_unit_review --verify-saved data/real_acceptance/natural-10k-unit1-offline-review-20261130。报告A_NATURAL_10K_SECOND_UNIT_OFFLINE_IMPORT_2026-11-30.json，契约context_bound_attribution_replay_v0.1.md和offline_attribution_import_plan_v0.1.md。下列归属未导入/13标签未处理为历史时点。
+
+2026-11-30 最新：获明确独立5请求/0.30元授权后，第二单元5份真实ATTRIBUTE_DIALOGUE均完成，逐处AGENT复核后才继续；0/7/0/4/14，共25条人物原话片段，逐字/人物/顺序/无漏重通过，无重试、引文修复或新结构请求。不把小孩的内嵌转述、被谈及人物、背景标签或未说出口的问题另造对白。第40段reasoning措辞不严谨与局部emotion限制写入复核，原返回不改；不是人类签收或自动语义认证。
+
+新目录natural-10k-unit1-attribution-live-20261130共22私有文件700/600，116份旧证据/STOP/父候选库不变。新增保守记账0.078400元，累计 **5.939492元**；最新budget.sqlite SHA83622d5ca9852e3b02bf5922b87c5810c6e19f8b37ba89c325a6b83b5210367f。按当日官方最高2/8元每百万token保守记账，未核实账单。5请求已耗尽，旧/新余额都不是追加权限。
+
+归属独立保存未导入Session，接受仍1/7，第二单元候选dialogue_results=[]，无全文新剧本/角色本/Word。本轮授权明确不接受单元。下一步免费实现来源绑定的跨单元已存归属导入与回执重放；现有replay_saved_attribution仅允许首单元，禁止直接改库或伪造调用。随后复核13traits、叙事层次及local0001→项目0002/local0002→项目0001显式映射。专项与私有读回157通过/零跳过，Ruff/compileall/diff通过；无本轮包/正式HTTP/默认Prompt改动，无全量/Web/Windows/远端CI重跑，未提交推送。报告A_NATURAL_10K_UNIT1_ATTRIBUTION_TRIAL_2026-11-30.json，契约natural_10k_second_unit_attribution_v0.1.md。下列“第二单元无真实归属/累计5.861092”为历史时点。
+
+2026-11-30 最新：第二单元已在新独立natural-10k-unit1-source-reviewed-20261130通过实际Runtime保存来源修订和3项误报复核。32段、五来源区间19/20–29/30/31–35/36–50，地点与日夜不猜，房主人留实体但不列在场，原错误beats去掉，推测来源保留。大良/二良是现场呼语、后段连殳通过代词延续；逐项AGENT理由与位置引文保存，原3条词法提示仍保留但remaining_risk_ids=[]。不是五个物理场景或完整语义签收。
+
+通用离线工具scripts.apply_structure_source_plan不含作品/人物/固定段号，仅接受显式分区/来源复核方案，绑定父库/检查点，调用Runtime保存并逐步重开/幂等重放；默认只预览，--output新私有副本，--verify-saved只读重建。新四文件700/600、revision3/v12；111份父级/旧试跑材料及STOP/账本保持。接受仍1/7，第二单元无真实归属/生成；13traits和local0001/0002倒置后续处理。一次性合成空响应克隆已投影5份真实构造器/上下文请求，不保存克隆或假归属，不能计为真实模型交付。
+
+本轮0真实调用/费用，累计5.861092元；专项23、关联104通过（关联1既有依赖警告，计数不相加），Ruff/compileall/diff通过，未重跑全量/Web/Windows/远端CI、未提交推送。报告A_NATURAL_10K_SECOND_UNIT_SOURCE_REVIEW_2026-11-30.json，契约offline_structure_source_plan_v0.1.md；启动指南首节有只读命令。下一步准备有界真实归属后继并另限请求/费用/首败停，不沿用耗尽的旧额度或恢复旧STOP。下文修订未落库/9风险未处理为历史时点。
+
+2026-11-30 最新：来源风险门禁已进入实验ChapterAnalysisSession/ChapterRuntime。显式require_source_checks=True或enable_source_checks启用，当前未接受单元起生效并延续后续单元，不追认过去、不允许关闭；原continue/离线归属导入/accept受保护。review_source_checks保存完整逐项KEEP_WITH_SOURCE理由和位置绑定引文，不自动判语义通过。无风险直接保存零决定边界，不多强制一次人工确认。来源复核必须在最终结构修订后；下游台词/元信息/人物标签流程仍沿用原复核。
+
+检查点v12恢复重建风险和逐项回执，来源边界须与原structure_core一致。检查器迁入agent包供脚本兼容导入，旧算法/只读报告一致；本轮未接默认HTTP/前端、未接Runtime自动重做、不改Domain/默认Prompt/SQLite表。旧未启用会话保留原编码。由于包集/实现改变，旧第二单元inspect实际以UNREVIEWED_PACKAGE_FILE_SET拒绝；不能改旧hash放行，不能再套用上轮冻结执行器的私有测试开关验证新版。
+
+新独立structure-source-runtime-20261130已实际保存revision1→启用2→continue被阻挡3；零Provider调用、9风险待审、原候选不变、接受仍1/7，无新Word。两文件700/600，109份父级/旧试跑证据及账本/STOP保持；累计仍5.861092元。本轮专项47通过，Python全量3577通过/187条件跳过/1既有依赖警告（257.11秒），计数不相加；完整记录见A_STRUCTURE_SOURCE_RUNTIME_2026-11-30.json，Ruff/compileall/pip check/diff通过，未新增Web/Windows/远端CI，未提交推送。契约structure_source_runtime_v0.1.md，FINAL_RUNBOOK首节有操作入口。下一步先在新流程中完成来源修订，再另限真实多文本验证，不把词法检查或合成测试当生成质量提升。以下为此前状态。
+
+2026-11-30 最新优先项转为通用改进：`scripts.structure_source_checks` 提供任意结构候选的来源风险检查和独立Session分析，有界重做默认关闭、显式最多一次。反馈作为user数据发送，保留原响应/来源/前文上下文与复合版本；不能靠删人物消除风险。checked_continue重新校验整个检查点绑定报告，在归属调用前阻挡剩余风险。它是**显式实验入口，既有默认Session/HTTP尚未统一接线**；无风险不等于语义通过，traits与段内分场不由此认证。
+
+旧真实第二单元扫描9条风险，包含已知错误和现场呼语/代词误报；原候选、STOP、账本不变，上轮五区间修订未落库。当前仍1/7接受、无万字全文剧本。专项35通过（含旧材料只读），关联97通过，Ruff/diff通过；无新真实请求/费用，累计5.861092元。99份父级与10份本轮旧证据均保持；未重跑全量/Web/Windows/远端CI、未提交推送。报告A_STRUCTURE_SOURCE_CHECKS_2026-11-30.json，契约structure_source_checks_v0.1.md。下一步先补词法误报的语义复核及运行时接线，再在明确的新范围内做真实样例验证；不要把合成Provider测试当真实质量改善，不能直接复用旧付费执行器/请求额度。以下是此前历史时点及当时计划。
+
+2026-11-30 最新：获用户“继续”批准后，第二单元一次真实结构请求完成；7人物/3来源区间覆盖32段，结构先审暂停revision2、接受仍1/7，归属/生成0。内容STOP已落盘：混合书铺/客厅并设DAY、房东误列在场、似乎不介意被确定化。13标签和当前/项目ID倒置另须审阅。保留实际响应与调用日志，不自动接受。
+
+新目录 `natural-10k-unit1-structure-live-20261130` 十文件700/600；新增记账0.031936元、累计5.861092元，账本SHA3c67c31bc1b72862b74c0c04fc172c595c88ff6d4ef68eeef143b785e7d8beb0。99份父级证据不变，本次唯一请求已耗尽。免费修订已在内存克隆用既有review_scene_partition验证：五来源区间保留背景/现场/转述及不确定性，未写入保存Session，仍需独立Runtime保存；五区间不是五物理场景。下一步完成这项免费落地，再整理人物/叙述材料，新的付费归属另行限定。只读 `python -m scripts.run_natural_10k_second_unit inspect`；不要analyze/init重跑。执行器25、真实材料4、关联77、父级私有33及分区94项通过（分区1条件跳过/1既有警告，不相加），Ruff/diff通过，无正式契约或Prompt改动，未提交推送。报告A_NATURAL_10K_SECOND_UNIT_TRIAL_2026-11-30.json。以下为历史时点。
+
+2026-11-30：第二单元实际结构请求已离线捕获并保存在 `natural-10k-unit1-prepared-20261130`，含32段/1986规范化字符、复合Prompt、响应Schema、Schema注入预览及十项来源绑定复核清单。清单不进入模型消息，不创建身份决定或响应。前文3960字符/17段，遗漏2段及5个人物提示，人物衔接仍需显式映射。96份父级证据及旧库/STOP/账本不改；仍1/7接受，第二单元未分析，零调用/累计5.829156元。
+
+只读入口 `python -m scripts.prepare_natural_10k_second_unit --verify-saved data/real_acceptance/natural-10k-unit1-prepared-20261130`。新专项含私有材料22通过，相关161通过/6条件跳过，Ruff/diff通过；本轮不重跑全量或Web/Windows。报告A_NATURAL_10K_SECOND_UNIT_PREPARATION_2026-11-30.json；无运行时/正式契约/Prompt修改，未提交推送。下一步提案为第二单元仅1次结构/最多0.2元、首败停、原轮次2元/累计10元，授权及实时价格/预留检查仍待；不恢复耗尽的七次归属，不自动归属或生成。以下为历史时点。
+
+2026-11-29 最新：人物traits删除已通过新review_character_profiles命令接入实验Session和Runtime，并以v11检查点来源重放。旧core/raw/归属证据保留，修订进入候选与accepted_structure；旧无修订检查点编码不变。每单元先台词与元信息、后一次人物批量复核，再接受。无回执人物改动不能接受；只删指定标签、不造新性格，不把软件校验当语义认证。
+
+真实首单元已在全新 `natural-10k-unit0-accepted-20261129` 保存revision1→人物复核2→接受3；9项标签实际删除，生成预览与上轮投影逐字一致，4句人物原话及1条NARRATOR保留。当前1/7容量单元接受、剩余6单元未分析，无全文剧本/角色本/Word，不是用户签收。副本沿用原run/source身份但不是新模型运行。92份父级证据与旧STOP/账本未改，新3文件700/600，累计仍5.829156元，零新增调用/费用。
+
+旧付费执行器继续严格绑定旧实现，新运行时会被其版本锁拒绝；不更新旧计划/报告，不以新readback冒充旧运行可续跑。新的免费只读入口scripts.accept_natural_10k_first_unit，--verify-saved读上述目录。新增59项（含私有材料）、关联206项通过，计数不相加；Python全量3457通过/174条件跳过/1既有依赖警告（246.40秒），Ruff/compileall/pip check/diff通过。无正式Domain/HTTP/Prompt/数据库列变化，无新前端入口，未提交推送或外部CI/Windows验收。报告A_NATURAL_10K_FIRST_UNIT_ACCEPTANCE_2026-11-29.json。
+
+下一步免费准备第二单元及跨单元身份材料，再另行明确真实分析请求/费用/首败停止范围；已耗尽的七次归属不能重用。当前未授权自动推进其余单元或生成全文。以下为历史时点，人物修订未接线/接受0单元的描述已被上述结果取代。
+
+2026-11-29 最新：七份已审真实归属已通过现有离线回放接口接入独立Session，保存/重开revision1一致。新目录natural-10k-unit0-offline-review-20261129有preparation.json、receipt.json、chapters.sqlite（700/600）；4句人物原话及1条NARRATOR保留，未修改原响应、造新trace或接受单元。88份父级证据未变、零调用、累计仍5.829156元；最新ledger仍在natural-10k-attribution-live-20261129，不新建或重置账本。
+
+九项traits逐项形成来源绑定移除决定，仅应用于独立生成输入投影与七份预览，**尚未应用到Session**。不把他人评价、局部行为、时点状态与推断当稳定性格；原文依据不删除，角色身份/role_type、场景、台词不改。19段45片段标注完整，四个无对白区间启用LABELED_PROSE_V1；额外NARRATOR有解释/事件的来源呈现计划，非口播、无输出签收。状态PROFILE_APPLICATION_REQUIRED，不要把预览当正式生成参数或直接替换检查点。现有accept不会自动消费sidecar，不能宣传为新全局语义门禁。
+
+下一项免费开发为来源绑定的人物traits审阅命令及Session/检查点回执重放；之后才能按本任务计划显式接受首单元并推进剩余6个容量单元。不要重跑7次归属，不恢复旧STOP。冻结实现未改，旧只读验证入口继续有效。专项33通过，关联117通过/1跳过；Python全量3404通过/168条件跳过/1既有依赖警告（230.90秒），计数不相加。Ruff/compileall/pip check/diff通过，本轮无正式Domain/API/Prompt或前端改动，未提交推送或重查远端。报告A_NATURAL_10K_OFFLINE_UNIT_REVIEW_2026-11-29.json；契约natural_10k_offline_unit_review_v0.1.md。以下为此前状态。
+
+2026-11-29 最新：首单元独立归属试跑7次已完成并逐区间AGENT审阅通过，4句完整人物原话与调用前来源预期一致，内嵌转引未重复提取；另1条NARRATOR只确认来源/类型，不批准口播或画外音。未向模型发送预期答案、叙述标注或traits。不是万字全文生成成功、自动语义认证或人类签收。
+
+授权为用户对“首单元最多7请求/0.2元、首败停、原轮次2元/总10元、不全文生成”提案回复继续；7次已耗尽，不能追加。新目录 `natural-10k-attribution-live-20261129` 保存32份私有记录（700/600），实际用量逐次结算。新增0.038820元、累计 **5.829156元**，最新ledger为此目录的budget.sqlite，SHA256 `17f0ab4f47e340eb9cb5ab5a2cee6572aea910010a82f6a1f795d26631390682`。不从5.790336元或更早历史账本继续，旧STOP及55份父级证据均未改。
+
+独立候选副本仍revision1、接受0单元、未注入归属；本轮只新增执行器/测试/契约与记录，不修改生产Prompt。9项不当全局traits和NARRATOR的解释/事件分层仍须在生成前处理。下一步免费完成已保存响应的来源绑定导入/重放，保持本次冻结实现不动；需要实现调整时建立后继，不改脚本后继续已冻结试跑。再显式接受首单元、处理其余6容量单元；当前必须全部接受后才可generate_candidate。无新剧本、角色本或Word。
+
+本轮实现Python全量3376通过/154条件跳过/1既有警告（259.00秒），新安全测试44项和保存后证据回读9项通过，不相加；Ruff/compileall/pip check/OpenAPI字节一致通过。报告A_NATURAL_10K_ATTRIBUTION_TRIAL_2026-11-29.json；只读 `python -m scripts.run_natural_10k_attribution verify`，私有证据测试开关NATURAL_10K_ATTRIBUTION_EVIDENCE=1。未做新的Web/Windows/远端CI，未提交推送或重查main。以下为此前状态。
+
+2026-11-29 最新免费阶段：首单元char0004/0005及scene0007已通过引文与AGENT理由，在全新副本显式确认。族长/村人仍是群体，末区间仍为探访/道谢及章节号，0.0/0.6置信度原值保留。新副本pending为空，不代表人类签收；原模型/旧STOP/原SQLite和两轮草案不改。19段、7来源区间、45叙述片段、4条完整话语预期不变，预期不是DialogueLine或真实归属结果。
+
+新私有目录natural-10k-attribution-prepared-20261129含preparation/result/receipt及独立chapters.sqlite，700/600。沿用原project/run/source身份，使用既有无Provider的版本3复核命令保存revision2；重复命令、恢复和请求一致性通过。每次verify-saved从父级独立重建，不接受篡改材料重算外层摘要。接受0单元、归属0、无生成/发布/Word；默认命令只读，无付费CLI/预算库。
+
+原始9项traits已审计但未改值或批准为稳定性格：古怪等属旁人评价，神色不动为局部行为，孝顺为动机推断，年老病重为时点状态。归属请求只读ID/名称/别名，改变traits/role_type后7预览逐字不变；生成Prompt则读取这些设定，生成前须显式限定/移除。该待办不是新增自动语义门禁，也不能据此删掉原文行为。未向模型发送叙述标注或审阅答案。
+
+本轮0调用/0新增记账，累计仍 **5.790336元**。50份父级证据摘要不变；Python全量3332通过/154条件跳过/1既有警告（275.89秒），新增专项29项、含私有材料关联专项178项通过（计数不相加），详见A_NATURAL_10K_ATTRIBUTION_PREPARATION_2026-11-29.json。Ruff/compileall/pip check/diff和正式OpenAPI字节一致检查通过；未重跑Web/Windows/远端CI，未提交推送或重查远端。本轮无生产代码/Domain/API/Prompt改动，前序实现及报告哈希不改。
+
+只读入口 `python -m scripts.prepare_natural_10k_attribution`；已有独立目录可--verify-saved，私有测试沿用NATURAL_10K_STRUCTURE_PROBE_EVIDENCE=1。契约natural_10k_attribution_preparation_v0.1.md。下一步先明确独立有界真实归属权限，保留旧STOP；归属及人物设定复核后显式接受首单元，再处理其余六单元。现有generate_candidate要求全部单元接受，不能直接生成首单元；上轮文档关于先生成首单元的顺序在本轮纠正。万字目标未完成，预览不证明模型效果。以下为前序时点。
+
+2026-11-29 最新：独立首单元1请求/0.2元复测已获准并完成，未沿用旧40请求额度。v0.1.8覆盖19段通过、revision2/WAITING_REVIEW；但把段0–17背景/大殓/隔日探访混为一场，段18“二”单独成场，且回房躺下丢失转述来源，AGENT内容复核失败即STOP。结构先审策略已实际生效，未调用归属/生成，接受0单元、无万字全文剧本。报告 `A_NATURAL_10K_STRUCTURE_PROBE_2026-11-29.json`；旧失败报告保留历史状态。
+
+新增保守记账0.021466元，总累计 **5.790336元**；最新ledger `natural-10k-structure-probe-20261129/budget.sqlite`，SHA `50ae43eb573dc699fa4aa0f65428f759fa1f33a74f7b1571074134b7d666e9d3`。原轮次绝对上限7.348624元、总10元仍有效，一次请求已用尽，不再从5.768870元旧账本启动。技术FINISHED明确待内容审阅，不能覆盖后来STOP。预算结算已保存，但调用封装漏透传logger导致本次trace详细模型/token/耗时为空；不补造。现已离线补logger只读属性及模拟回归，runner-at-call.py保留调用时字节，新代码因冻结摘要不同不能重跑旧计划。
+
+最终Python全量3220通过/120条件跳过/1既有警告（227.10秒）；显式启用私有证据的专项100通过/零跳过（9.88秒），不与全量相加。26份父级文件及本次10份证据摘要未改；Ruff/compileall/pip check/diff通过，未做新增Web/Windows/远端CI。分支仍为 `codex/a-natural-10k-generation-20261129`（eff9ad6起），最近SSH观察main=aa704e0是前轮记录，不是本轮确认；未提交推送。
+
+下一步免费补显式相邻场景区间重划及重放：现有partition只允许单场内拆分，不能合回相邻纯标题场，metadata也不能改边界。使用已保存失败响应做离线验收，不直接改raw、不确认低置信标题以绕过；再审查转述/跨日/群体角色后才提新付费方案。不能因区间合法就声称内容通过，不能恢复旧STOP或旧40请求权限。以下为历史时点。
 
 2026-11-29 最新提交：用户在“下一步提交推送、检查CI”后回复继续，已将累计112文件提交为b9b7f41并通过SSH推送到codex/a-natural-10k-preflight-20261126，远端main仍aa704e0，未合并。代码/验收稿/账本摘要与上轮一致，本轮0调用，未重跑全量。GitHub插件查仓库及提交workflow均404、PR搜索422，gh未登录，故远端PR/CI状态未知，不能称绿灯。当前CI仅由PR或main推送触发，功能分支单独推送不触发push检查。推送记录与PR入口见A_FINAL_BRANCH_PUBLICATION_2026-11-29.json；本状态说明作为独立文档提交，不修改已冻结报告。下一步由用户网页创建/查看PR或修复API授权，再检查对应头提交；Windows Word实机仍待。以下“尚未提交推送”为此前时点。
 

@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-02",
+  "status": "FINAL_CANDIDATE_DELIVERED_SERVER_ACCEPTANCE_PASS",
+  "reviewer": "AGENT",
+  "scope": "Natural 10k novel frozen source to actual runtime full candidate and detached source-bound performance edition; not universal one-click quality certification",
+  "authority": {
+    "date": "2026-12-01",
+    "per_call_permission_not_required": true,
+    "cumulative_limit_cny": 10,
+    "historical_stop_records_unchanged": true,
+    "publication_authorized": false
+  },
+  "source": {
+    "title": "孤独者",
+    "author": "鲁迅",
+    "nonwhitespace_characters": 11893,
+    "han_characters": 10237,
+    "paragraphs": 152,
+    "file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+    "runtime_normalized_spans_sha256": "996e21b2edc9e6840cf983e2e2d4d56c7629c05e1a257252c335129a76fbcfdb",
+    "authoritative_edition_certified": false,
+    "caveat": "Frozen paragraph 19 has an apparent missing-text junction. Retained as a source caveat, not reconstructed from model memory."
+  },
+  "runtime": {
+    "directory": "data/real_acceptance/natural-10k-final-20261201",
+    "revision": 52,
+    "analysis_status": "COMPLETE_ANALYSIS",
+    "accepted_units": 7,
+    "total_units": 7,
+    "generation_outcome": "READY_CANDIDATE",
+    "narrative_units": 29,
+    "units_are_not_all_physical_stage_scenes": true,
+    "attributed_records": 83,
+    "spoken_records": 76,
+    "nonspoken_records": 7,
+    "rolebooks": 5,
+    "checkpoint_sha256": "3d97836a7504007b1cf7916f24fa6a405f4d36eacc511b0f175463fb1bf3a709",
+    "restoration": "PASS",
+    "original_parent_guarded_files": 150,
+    "parent_guards": "PASS"
+  },
+  "budget": {
+    "carry_cny": 5.939492,
+    "new_accounted_cny": 1.369226,
+    "cumulative_accounted_cny": 7.308718,
+    "limit_cny": 10,
+    "new_http_calls": 70,
+    "settled_http_calls": 70,
+    "pending_http_calls": 0,
+    "closing_audit_new_http_calls": 0,
+    "actual_invoice_verified": false,
+    "ledger": "data/real_acceptance/natural-10k-final-20261201/budget.sqlite"
+  },
+  "engineering": {
+    "general_changes": [
+      "Source-bound scene-partition character exclusions and label/alias review, preserved original snapshots and replay validation",
+      "Explicit correction of high-confidence wrong speaker and source-bound nonspoken dialogue-form review",
+      "Validated attribution retry boundary before downstream edits; exact-input cache and no silent live retries",
+      "dialogue_attribute@v0.1.5 excludes unspoken letter/diary material, while preserving explicit read-aloud exceptions",
+      "Generation order reviews bind original capture and request, preserve the exact block multiset and all fields, then revalidate",
+      "Cumulative budget authority and carry binding, conservative transactional reservation, settlement-once and unresolved-call blocking"
+    ],
+    "case_specific_work": [
+      "Seven units and scene identities reviewed against this frozen source; no sample-specific production heuristic",
+      "Four generation order reviews for units 9, 11, 13 and 16; original captures retained",
+      "181 non-dialogue editorial decisions, including 38 explicit corrections and four chapter-number omissions",
+      "Twelve paid performance-note batches were drafts, not accepted output; context duplication and mistaken referents rejected explicitly"
+    ],
+    "not_claimed": [
+      "New dialogue-form review is not a completed HTTP/UI workflow",
+      "No automatic human content signoff or publication",
+      "No proof that arbitrary novels need no source review or editorial correction"
+    ]
+  },
+  "content_review": {
+    "spoken_text_speaker_order": "PASS",
+    "original_literal_coverage_status": "REVIEW_REQUIRED",
+    "paragraphs_with_nonheading_citations": 151,
+    "uncited_paragraph": "93: chapter marker 四 only",
+    "citation_narrowing": "多谢你的好意。 remains text/speaker/order-identical; source citation narrowed from paragraphs 16+17 to actual dialogue paragraph 17; paragraph 16 narrative retained.",
+    "original_candidate_error": "Unit 3 block 2 assigned the grandmother to the narrator instead of Wei Lianshu. Corrected only in the detached performance edition; original candidate remains unchanged for traceability.",
+    "editorial_layer": "Third-person narrator name 申飞, nonspoken background/memory/letter/intent layers, no invented voiceover or unsupported gestures",
+    "rolebook_scope": "Speaking units with preceding opponent line and intervening actions; not a complete director blocking book or all non-speaking appearances"
+  },
+  "delivery": {
+    "directory": "data/real_acceptance/natural-10k-final-20261201/final-performance",
+    "bundle": "孤独者-万字全文最终候选包-v1.zip",
+    "bundle_sha256": "e37ee53cf1b59e74155f8931142763c28cb16cdb9e97eac078f6f630e4ec929d",
+    "main_word": "word/孤独者-万字全文表演稿-v1.docx",
+    "main_word_sha256": "9d8c969c04ba07b6977a8711226fe18dd4a8d638086845c8830740a007f7d881",
+    "word_files": 6,
+    "offline_html_and_text": true,
+    "raw_candidate_and_source_bound_editorial_json_included": true,
+    "read_only_verification": "python -m scripts.verify_natural_10k_delivery"
+  },
+  "verification": {
+    "previous_python_full": {"passed": 3808, "skipped": 210, "warnings": 1},
+    "editorial_checks": {"passed": 11},
+    "final_python_full": {"status": "PASS", "passed": 3819, "skipped": 210, "warnings": 1, "seconds": 283.89, "junit": "data/real_acceptance/natural-10k-final-20261201/final-python-20261202.xml"},
+    "interrupted_run": "The December 1 final re-run was interrupted before a complete JUnit record; it is not counted as a pass.",
+    "web": {"passed": 558, "skipped": 1, "lint": "PASS", "build": "PASS", "date": "2026-12-01"},
+    "word_ooxml": "PASS: six documents, exact paragraphs, dialogue/actor text, fonts, colon, keepNext, keepLines, dialogue after-spacing, appendix page break",
+    "delivery_readback": "PASS on 2026-12-02: all six Word documents and both text/HTML files match hashes and ZIP bytes; Word actor/dialogue sequence and all reviewed narrative blocks match the source-bound state",
+    "static_checks": "PASS: full Ruff, compileall, pip check and git diff --check; private delivery files remain Git-ignored",
+    "offline_html": "PASS: 29 unit headings plus appendix, 76 dialogue blocks, speaker colon, no horizontal overflow at 1200px; two browser screenshots inspected",
+    "warnings_retained": ["Starlette/AnyIO deprecation", "jsdom getComputedStyle and Ant Design warnings", "Node localStorage warning", "Vite buffer externalization and large chunk notices"],
+    "test_counts_are_separate_runs_not_additive": true
+  },
+  "human_content_signoff": false,
+  "windows_word_visual_acceptance": false,
+  "production_publication": false,
+  "committed": false,
+  "pushed": false,
+  "remote_ci_checked": false,
+  "next": "User reads the delivered full Word and five rolebooks on the final Windows machine; address concrete feedback, then request commit/push if desired. No additional paid generation required for this delivery."
+}

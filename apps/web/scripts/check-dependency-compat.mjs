@@ -10,13 +10,22 @@ const require = createRequire(import.meta.url)
 const scoped = createRequire(require.resolve('@typescript-eslint/typescript-estree'))
 
 test('parser resolves the patched CommonJS minimatch without changing glob boundaries', () => {
-  assert.equal(scoped('minimatch/package.json').version, '11.0.1')
+  assert.equal(scoped('minimatch/package.json').version, '11.0.10')
   const { minimatch } = scoped('minimatch')
   for (const [path, pattern, expected] of [
     ['sample.ts', '*.ts', true], ['.hidden.ts', '*.ts', true],
     ['src/sample.ts', '*.ts', false], ['src/sample.ts', 'src/*.ts', true],
     ['src/nested/sample.ts', 'src/*.ts', false],
   ]) assert.equal(minimatch(path, pattern, { dot: true }), expected)
+})
+
+test('escaped glob metacharacters match literal names only', () => {
+  const { minimatch, escape } = scoped('minimatch')
+  for (const literal of ['scene[1].ts', 'scene*.ts', 'scene?.ts', 'scene{a,b}.ts', '!scene.ts', '#scene.ts']) {
+    const pattern = escape(literal, { magicalBraces: true })
+    assert.equal(minimatch(literal, pattern), true, literal)
+    assert.equal(minimatch('scene1.ts', pattern), false, literal)
+  }
 })
 
 test('actual parser project service accepts only the allowlisted out-of-project file', () => {

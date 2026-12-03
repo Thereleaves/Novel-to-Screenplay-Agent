@@ -1,0 +1,160 @@
+{
+  "status": "STOPPED_FIRST_STRUCTURE_RESPONSE",
+  "date": "2026-11-29",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "source_title": "孤独者",
+  "source_author": "鲁迅",
+  "source_file": "data/real_acceptance/natural-10k-guduzhe-preflight-20261126/source.txt",
+  "source_file_sha256": "74e77b212ff7f53dae6689b60584d28712d08296a607ee83e19dcae2fbd86800",
+  "non_whitespace_characters": 11893,
+  "cjk_unified_ideographs": 10237,
+  "paragraphs": 152,
+  "analysis_units": 7,
+  "attempted_unit": 0,
+  "attempted_paragraph_range_zero_based": [0, 18],
+  "accepted_units": 0,
+  "screenplay_generated": false,
+  "publication_allowed": false,
+  "human_content_signoff": false,
+  "live_model": "deepseek-flash",
+  "live_prompt_version": "structure_extract@v0.1.7",
+  "authorization": {
+    "basis": "User replied 继续 immediately after a request specifying this independent trial's limits. Approval was recorded before initialization and the first call.",
+    "max_new_requests": 40,
+    "additional_micro_cny_limit": 1000000,
+    "round_cumulative_ceiling_micro_cny": 7348624,
+    "all_trials_ceiling_micro_cny": 10000000,
+    "first_technical_or_content_failure_stops": true,
+    "remaining_allowance_is_not_retry_authorization": true
+  },
+  "accounting": {
+    "new_requests": 1,
+    "settled_requests": 1,
+    "unsettled_requests": 0,
+    "prior_accounted_micro_cny": 5744232,
+    "new_accounted_micro_cny": 24638,
+    "current_accounted_micro_cny": 5768870,
+    "latest_ledger": "data/real_acceptance/natural-10k-successor-live-20261129/budget.sqlite",
+    "latest_ledger_sha256": "706ed333f8cf5e80f66ac8d3ba7bf14c01699a0d55c6fae64aa4597540197f15",
+    "pricing_checked": "2026-11-29",
+    "pricing_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "conservative_input_cny_per_million_tokens": 2,
+    "conservative_output_cny_per_million_tokens": 8,
+    "actual_invoice_verified": false
+  },
+  "findings": [
+    {
+      "kind": "DETERMINISTIC_INTERVAL_FAILURE",
+      "detail": "Raw scene 3 ends at paragraph 17 but cites paragraph 18, the standalone heading 二. Paragraph 18 is not included in any scene interval.",
+      "error": "scenes[2].evidence_span_ids fall outside the scene boundary: ['src:chapter_experiment_txt_74e77b21:0:18']",
+      "dropping_bad_evidence_still_fails": "scene boundaries must cover every provided SourceSpan exactly once",
+      "raw_output_changed": false,
+      "automatic_interval_repair": false
+    },
+    {
+      "kind": "AGENT_SOURCE_CONTENT_REVIEW",
+      "detail": "Scene 3 merges the funeral evening (paragraphs 11-14) and the visit two days later (paragraphs 15-17), although paragraph 15 explicitly says 隔了两日. The shared location does not remove the temporal transition.",
+      "source_paragraphs_zero_based": [11, 12, 13, 14, 15, 16, 17],
+      "semantic_approval": false
+    },
+    {
+      "kind": "AGENT_SOURCE_CONTENT_REVIEW",
+      "detail": "Background and reported events are promoted into co-present cast/actions: scene 1 includes 魏连殳 before his return, scene 3 includes 女工 during a visit where her presence is not established, and reported or uncertain actions need their attribution preserved. These issues remain even if the heading interval alone is fixed.",
+      "source_paragraphs_zero_based": [2, 4, 5, 8, 14, 15, 16],
+      "semantic_approval": false
+    },
+    {
+      "kind": "RUNTIME_REVIEW_GAP",
+      "detail": "The historical pause_structure_review flag pauses only for unresolved or low-confidence items. A technically valid high-confidence result could continue into multiple attribution calls without an intervening scene inspection. This particular call stopped earlier at interval validation, so no attribution was sent."
+    }
+  ],
+  "offline_changes": {
+    "new_prompt_version": "structure_extract@v0.1.8",
+    "prompt_scope": "Clarify trailing headings, closed-interval evidence, same-location multi-day transitions, and reported/uncertain actions. No input/output schema changes or weakened normalizer.",
+    "opt_in_structure_review": "ChapterAnalysisSession(require_structure_review=True) and run_vs1a(require_structure_review=True) pause valid structures before attribution regardless of confidence. Explicit continue is required; actual unresolved items still require their existing reviews.",
+    "checkpoint_version": 10,
+    "legacy_checkpoint_versions_readable": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "default_runtime_policy_changed": false,
+    "stopped_trial_policy_rewritten": false,
+    "new_prompt_live_quality_verified": false,
+    "new_paid_calls_after_stop": 0,
+    "verification": "OFFLINE_REGRESSION_PASSED_LIVE_QUALITY_NOT_RETESTED"
+  },
+  "verification": {
+    "current_python_full": {"passed": 3184, "skipped": 116, "warnings": 1, "seconds": 220.53},
+    "python_warning": "Existing Starlette TestClient / AnyIO BlockingPortal alias deprecation",
+    "current_natural_source_and_gate_targeted": {"passed": 119, "skipped": 0, "seconds": 35.79},
+    "clean_source_only_targeted": {
+      "passed": 94,
+      "skipped": 4,
+      "seconds": 22.98,
+      "directory": "/tmp/novel-structure-gate-ci-xSKt9U",
+      "scope": "HEAD archive plus tracked/untracked source changes, no private data or .env; reuses the existing Python environment, not a fresh dependency installation or a second full suite. Four skips require private evidence."
+    },
+    "historical_literary_and_word_readback": {
+      "passed": 37,
+      "skipped": 0,
+      "seconds": 5.86,
+      "baseline": "eff9ad6ad887a954fb521453ef292038c4e05924",
+      "directory": "/tmp/novel-frozen-readback-AB9DTX",
+      "scope": "Read-only historical tests in the original source baseline against unchanged private files; NOT a current-runtime or Windows Word layout certification."
+    },
+    "historical_frozen_tests_on_changed_runtime": {
+      "passed": 125,
+      "failed": 2,
+      "setup_errors": 4,
+      "seconds": 33.27,
+      "explanation": "The initial mixed opt-in run reached the old exact-implementation guards: two performance tests and four tail fixture setups rejected changed runtime hashes. These historical guards were not disabled, expected hashes were not replaced, and the six cases were verified with their original baseline instead. All 37 historical tests passed there."
+    },
+    "frozen_successor_preparation_readback": "SUCCESSOR_PREPARATION_CHANGED expected after the versioned runtime/prompt edits; all three saved preparation files and four prior preparation/runner/test files remain byte-identical",
+    "historical_artifact_hash_guards_passed": 17,
+    "new_trial_files_hash_guards_passed": 8,
+    "synthetic_10k_required_gate": {
+      "non_whitespace_characters": 10290,
+      "units": 6,
+      "high_confidence_still_pauses_every_unit": true,
+      "all_commands_reopen_sqlite": true,
+      "fake_calls_on_complete_success": 18,
+      "dialogues": 100,
+      "generation_failure_at_scene_2_has_no_complete_candidate": true,
+      "network_calls": 0,
+      "literary_quality_evidence": false
+    },
+    "ruff": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "web_suite_rerun": false,
+    "remote_ci_checked": false,
+    "windows_word_checked": false,
+    "committed_or_pushed": false
+  },
+  "changed_implementation_sha256": {
+    "packages/agent/vs1a.py": "641da4c6d839805551b4ca5e7567061bcb9d8b90b68fa486c12dc548d7eb4950",
+    "packages/agent/chapter_analysis.py": "f9342005b4e6b6352b338338b9fdb9aa7334130d7f5fa5fa9b940ecb5568f63a",
+    "packages/prompts/structure_extract_v0_1.py": "35d323b2e4672af2c55d73df3d2a2d6754d1f49c4d544ba35d3defb698dd9e90",
+    "tests/agent/test_required_structure_review.py": "549eb3bf1fe4ae266287ef2cabba3fcdeb0d15245a5a5e073833b9fe3f5d6e90",
+    "tests/test_natural_10k_successor_evidence.py": "de6d454a7a726c1fe7e8a781d1560e27736e9c22caa2e719cda6914ad8dc60d4"
+  },
+  "evidence_directory": "data/real_acceptance/natural-10k-successor-live-20261129",
+  "evidence_sha256": {
+    "STOP.json": "5c1fffc47c9ef5d70c99dbee1270417e897006b31b818fd59bb3886e647d09ea",
+    "budget.sqlite": "706ed333f8cf5e80f66ac8d3ba7bf14c01699a0d55c6fae64aa4597540197f15",
+    "chapters.sqlite": "3fe10c837d724c508d33f551fd7b4f5d2dc6d31d0e10203ec26d7128d09d26bb",
+    "import.json": "3265d938f0f9f92b51ef516f06257854bc1b94230f0f662330a6493e12ccd55e",
+    "plan.json": "60da9da741059755fd46a9eb0d5b6bc0789317467f368773fc153542e3b03b27",
+    "result-step-1-analyze.json": "9f85a36a71104f3d96b0d907c97c408b32582622c968d64996f82e95b4d3b952",
+    "started-step-1-analyze.json": "8cc499e6852694fe352d0dcb24d7befc3c7f3dafb396626e94ec3097f2d6fe04",
+    "structured-step-1-analyze-001.json": "1395b5b9b544341485a3cfe9c33820a1cdb3d64a964d522aee4326e584251ccf"
+  },
+  "next_step": "Do not resume the old STOP or reuse its frozen preparation. Before another live call: freeze a fresh preparation using the revised prompt and explicit structure-first policy, inherit 5768870 micro-CNY from the latest ledger, and obtain a new bounded successor approval. Inspect the first structure before any attribution; remaining allowance is not permission to retry.",
+  "proposed_next_probe_not_authorized": {
+    "max_new_requests": 1,
+    "additional_micro_cny_limit": 200000,
+    "scope": "EXTRACT_STRUCTURE for the first input unit only; no attribution or full screenplay generation",
+    "same_round_and_total_ceilings_apply": true,
+    "first_failure_stop": true,
+    "authorized": false
+  },
+  "claim_boundary": "The natural 10k novel-to-screenplay goal has NOT been achieved. Synthetic end-to-end tests and saved-response replays do not establish live literary quality. Accepted 孔乙己 files remain the existing short-text result, not evidence of this natural 10k trial succeeding."
+}

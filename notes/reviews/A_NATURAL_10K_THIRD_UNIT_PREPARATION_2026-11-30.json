@@ -1,0 +1,149 @@
+{
+  "kind": "THIRD_CAPACITY_UNIT_FREE_REQUEST_AND_SOURCE_REVIEW_PREPARATION",
+  "date": "2026-11-30",
+  "owner": "A",
+  "branch": "codex/a-natural-10k-generation-20261129",
+  "status": "THIRD_UNIT_REQUEST_PREPARED_REVIEW_REQUIRED",
+  "scope": "仅免费重建并保存第三容量单元结构请求、前文遗漏和来源清单；不调用模型，不归属、不接受、不生成/发布。",
+  "parent": {
+    "report": "notes/reviews/A_NATURAL_10K_SECOND_UNIT_ACCEPTANCE_2026-11-30.json",
+    "report_sha256": "a8bdfdb28c07c1b5940d77fd73f047195d6200eafc97e2addcb3d35f414a8bf6",
+    "directory": "data/real_acceptance/natural-10k-unit1-accepted-20261130",
+    "revision": 2,
+    "checkpoint_version": 12,
+    "checkpoint_sha256": "e1b96cf3ef55d442b0fcc967ba012b2c3c222a163d63b89bbdbe7c18c57e87d1",
+    "full_accepted_prefix_sha256": "07dcf6697990716a054c4d4199246300551b919da41dd824a6b2fe9691b3e188",
+    "structure_review_required": true,
+    "source_checks_enabled_from_unit_index": 1,
+    "candidate": null,
+    "accepted_units": 2,
+    "total_capacity_units": 7,
+    "old_reports_raw_responses_stops_authority_database_and_ledger_guarded": 150,
+    "guards_unchanged": true
+  },
+  "current_source": {
+    "title": "冻结输入《孤独者》",
+    "unit_index": 2,
+    "paragraph_range": [51, 80],
+    "paragraphs": 30,
+    "normalized_characters_with_separators": 1949,
+    "planned_scene_count": null,
+    "source_rewritten": false,
+    "edition_completeness_certified": false
+  },
+  "actual_request_preview": {
+    "entry": "ChapterAnalysisSession.analyze_next -> ContextualAnalysisProvider -> local capture",
+    "reusable_capture": "scripts/prepare_analysis_unit_request.py",
+    "disposable_clone_no_synthetic_response_or_saved_attempt": true,
+    "stage": "EXTRACT_STRUCTURE",
+    "model_tier": "fast",
+    "prompt_version": "structure_extract@v0.1.8+chapter-context@v0.3-units",
+    "schema": "RawStoryStructure",
+    "request_sha256": "f5bcba462c9446a3a3f3009cd022c02cc94b6a5c0e7c6ae55e0ce9c847085ada",
+    "transport_preview_sha256": "d98066f4711188918dbcc577defb548128c1eb65b3eab9419b9d150e46e91080",
+    "transport_chars": 16805,
+    "transport_utf8_bytes": 27721,
+    "not_actual_token_usage_or_price_estimate": true,
+    "local_canon_empty": true,
+    "model_client_constructed": false,
+    "api_key_read": false
+  },
+  "context_disclosure": {
+    "serialized_char_limit": 4000,
+    "context_chars": 3999,
+    "context_sha256": "e6768ad1416b5969dc5f71bdd08496f2f255d3c8b86bf5c0071bd78b2f7f9e36",
+    "accepted_prior_paragraphs": 51,
+    "included_prior_paragraphs": 23,
+    "included_paragraph_indices": [0, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50],
+    "omitted_prior_paragraphs": 28,
+    "identity_hints": 0,
+    "omitted_identity_hints": 10,
+    "reviewer_roster_not_sent_to_model": 10,
+    "last_scene_source_range": {
+      "chapter_index": 0,
+      "start_paragraph_index": 36,
+      "end_paragraph_index": 50,
+      "adjacent_same_chapter": true
+    },
+    "not_automatic_scene_continuation_location_time_or_identity_inheritance": true,
+    "omissions_not_evidence_of_absence_or_proof_of_model_error": true
+  },
+  "review_checklist": {
+    "items": 12,
+    "reviewer": "AGENT",
+    "citations_unique_with_unicode_offsets": true,
+    "citations_current_or_accepted_only": true,
+    "sent_to_model": false,
+    "identity_decisions": null,
+    "key_risks": [
+      "51至52接续上一单元谈话，问婚姻后未回答；容量边界不等于剧情换场。",
+      "53章节编号不可单独成场；54匿名攻击、流言、原因解释和辞退听说须保留叙事层次。",
+      "55秋季山阳教职仍在接洽，不是到任；辞退近三月后书摊发现书、买酒菜和到门口不混地点。",
+      "57大良们祖母不同于魏连殳已故祖母，也不等于房主人；无同称谓自动合并。",
+      "61也许傍晚不确定，阴影是比喻；80点灯不能单独证明深夜。",
+      "60带引号成语不抽成对白，常态来客不放到当前现场；感受不自动转成画外音。",
+      "69欲发话未说，70孩子没有应答原话，不补反驳或儿童台词。",
+      "人物观点、比喻和心理不作为系统事实或永久性格。",
+      "77/80父亲继母与父亲生母分开，三岁指父亲，不误作连殳或大良们祖母。",
+      "78内心回忆不变成当前丧礼，80话中往事与点灯吃鱼现场分层，不导入未来单元。"
+    ],
+    "technical_quote_validation_not_semantic_quality_or_human_signoff": true
+  },
+  "saved_evidence": {
+    "directory": "data/real_acceptance/natural-10k-unit2-prepared-20261130",
+    "directory_permission": "700",
+    "files_permission": "600",
+    "git_ignored": true,
+    "files_sha256": {
+      "preparation.json": "bcd500fb1d94cfbdd656fdd994e48053ffc824fcac14e15d0022e635f54d752e",
+      "receipt.json": "b8fe47993556ae4f3bd7176c2849cb37f65e127ca6eb1bceea4b510cf57fa9cc"
+    },
+    "fresh_parent_reconstruction_and_readback": "PASS_NO_CALLS_NO_MUTATION",
+    "no_new_database": true,
+    "no_overwrite_or_permission_relaxation": true,
+    "implementation_entries_bound": 96
+  },
+  "verification": {
+    "new_tests_including_private_evidence": {"passed": 39, "skipped": 0, "seconds": 77.98},
+    "context_capacity_attribution_regression": {"passed": 92, "skipped": 0, "seconds": 15.44},
+    "full_python": {"passed": 3760, "skipped": 210, "warnings": 1, "seconds": 253.46},
+    "counts_not_additive": true,
+    "ruff_whole_repository": "PASS",
+    "compileall": "PASS",
+    "pip_check": "PASS",
+    "diff_check": "PASS",
+    "new_domain_http_default_prompt_production_package_or_storage_changes": false,
+    "new_web_windows_or_remote_ci": false
+  },
+  "implementation_sha256": {
+    "scripts/prepare_analysis_unit_request.py": "82c69b430a98acbeaa5a5855f7dcb5bfb6b5a6bbb46cb64f8bf12ecb246459f2",
+    "scripts/prepare_natural_10k_third_unit.py": "a78a5e3275093978eb3392b6e0a6715d6009033ff478e67245139b3f0d292edd",
+    "tests/test_prepare_natural_10k_third_unit.py": "1982bf29653ab4b4eb7e85a6e27cb8141b824e034e1ffa3b5246d2effb295e80",
+    "notes/contracts/natural_10k_third_unit_preparation_v0.1.md": "7a674906e54c5d189cca48a7b5f42a7686da64ec4d45e8e54ede206b1a190f80"
+  },
+  "accounting_and_goal": {
+    "new_model_calls": 0,
+    "new_accounted_micro_cny": 0,
+    "accounted_micro_cny": 5939492,
+    "latest_ledger": "data/real_acceptance/natural-10k-unit1-attribution-live-20261130/budget.sqlite",
+    "latest_ledger_sha256": "83622d5ca9852e3b02bf5922b87c5810c6e19f8b37ba89c325a6b83b5210367f",
+    "accepted_units": 2,
+    "total_capacity_units": 7,
+    "remaining_unanalysed_units": 5,
+    "natural_10k_full_screenplay_completed": false,
+    "new_screenplay_rolebooks_or_word": false,
+    "new_paid_authority": false
+  },
+  "next_proposal_not_authorized": {
+    "scope": "第三单元独立一次真实结构请求，保留结构先审和来源检查；不归属/接受/全文生成或发布。",
+    "max_requests": 1,
+    "max_new_micro_cny": 200000,
+    "original_round_limit_micro_cny": 2000000,
+    "cumulative_limit_micro_cny": 10000000,
+    "stop": "首次运行或内容失败即停，不自动重试，不恢复旧STOP；调用前核对价格/预留上界和最新账本。",
+    "granted": false
+  },
+  "committed": false,
+  "pushed": false,
+  "merged": false
+}
