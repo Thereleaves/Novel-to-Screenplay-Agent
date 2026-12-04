@@ -4,6 +4,24 @@
 
 ## 最新：主线合并后《祝福》首次分析验证
 
+### 2026-12-04 当前：修复 CI 上传字段 OpenAPI 漂移
+
+用户提供的 Web CI 日志显示重新生成后仅上传字段新增 `format: binary`，因此契约 diff 检查退出 1。
+本机 FastAPI 0.141.1 的 UploadFile schema 只有 type/contentMediaType；项目允许未锁定的 FastAPI 升级。
+CI 的具体依赖版本未取得，不编造版本号；上一轮本机既有环境通过不代表新安装依赖的 CI 输出一致。
+
+在 `apps/api/routers/sources.py` 用 Pydantic `WithJsonSchema` 对真实上传字段显式声明
+type=string、contentMediaType=application/octet-stream、format=binary；仍使用 UploadFile 的实际校验。
+不是导出后删字段，也没有关闭 CI diff 检查。运行时 `/openapi.json` 与导出快照同步。
+重新生成 `apps/web/openapi.json`，只有预期一行变化；生成 TypeScript 类型无变化。
+新增 5 项回归，覆盖上游仅 contentMediaType、仅 binary、两者并存三种形式，
+文件/None 校验、非文件拒绝，以及运行时完整 OpenAPI 与仓库快照一致。
+与实际上传、粘贴、runtime 契约、上传分析链组合共 53 项通过；全仓 Ruff、diff 检查通过；
+连续两次完整 openapi:generate 的 JSON/TS SHA256 一致，TypeScript 检查与 Web 生产构建通过。
+该修复固定上传字段约定，不保证未来所有依赖变动都不会产生其他 schema 差异；CI 继续负责发现这些变化。
+参考：https://docs.pydantic.dev/latest/concepts/json_schema/#withjsonschema-annotation 。
+未修改剧本、冻结包或预算，无模型调用；远端是否转绿仍须新提交的 CI 结果确认。
+
 ### 2026-12-04 当前：本地提交收尾
 
 用户在提交准备完成后要求继续，本次将已验收的 86 个工程文件纳入本地提交。
