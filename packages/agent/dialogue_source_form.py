@@ -12,9 +12,30 @@ from collections.abc import Sequence
 from packages.agent.indirect_relay import _quoted_ranges
 
 _SUBJECT = r"(?:我们|你们|他们|她们|我|你|他|她|它)"
+_MISSING_SPEECH_PLACEHOLDER = re.compile(
+    r"(?:原文|原段|文本)(?:中)?(?:未|没有|并未)(?:引出|给出|提供|写出|说明|交代|包含)"
+    r"(?:具体)?(?:内容|台词|话语|对白)|(?:台词|对白|发言内容)(?:未提供|缺失|待补充)"
+)
+
+
+def invented_speech_placeholder(line_text: str, source_texts: Sequence[str]) -> bool:
+    """Reject recognizable model commentary only when absent from cited source.
+
+    This is not a general hallucination detector. Literal source dialogue about
+    missing text remains valid; no absent source text is silently discarded.
+    """
+    return bool(_MISSING_SPEECH_PLACEHOLDER.search(line_text)) and not any(
+        line_text in text for text in source_texts)
+
 _REPORT_FRAGMENT = re.compile(rf"(?:说|表示|提到|声称){_SUBJECT}\s*$")
 _REPORT_CUE = re.compile(rf"(?:说|表示|提到|声称)(?:{_SUBJECT})?\s*[，,]?\s*$")
 _THOUGHT = re.compile(r"(?:心想|暗想|想道|默念|在心里想|我想|他想|她想)\s*[:：，,]?\s*[“「『\"]?\s*$")
+# A sentence-initial reflexive thought marker is explicit about form, not owner.
+# Keep a clause boundary and punctuation: do not accept '别人让自己想' or
+# '自己想象/自己想要' merely because a model labels the following prose inner voice.
+_REFLEXIVE_THOUGHT = re.compile(
+    r"(?:^|[。！？!?；;\n])\s*(?:我|他|她)?自己想\s*[:：，,]\s*[“「『\"]?\s*$"
+)
 
 
 def _unique_match(line_text: str, source_texts: Sequence[str]) -> tuple[str, int] | None:
@@ -29,7 +50,7 @@ def _source_thought_cue(match: tuple[str, int] | None) -> bool:
     if match is None:
         return False
     source, start = match
-    cue = _THOUGHT.search(source[:start])
+    cue = _THOUGHT.search(source[:start]) or _REFLEXIVE_THOUGHT.search(source[:start])
     ranges = _quoted_ranges(source)
     # A thought may itself be quoted, but an "I think" spoken inside someone
     # else's quotation does not establish internal speech. Broken quotes abstain.

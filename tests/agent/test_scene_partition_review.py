@@ -8,6 +8,7 @@ import pytest
 
 from packages.agent.scene_partition_review import (
     ScenePartitionDecision,
+    parse_partition_decision,
     partition_scene,
     replay_scene_partition,
 )
@@ -43,6 +44,53 @@ def inputs():
 def resolve(snapshot, spans, decision):
     return partition_scene(snapshot, source_spans=spans, decision=decision,
                            expected_fingerprint=snapshot.fingerprint())
+
+
+def restatement():
+    snapshot, spans, decision = inputs()
+    raw = decision.model_dump(mode='json')
+    raw['revision_kind'] = 'RESTATE_SINGLE_SCENE'
+    raw['parts'] = [raw['parts'][0]]
+    raw['parts'][0]['end_span_id'] = spans[-1].id
+    raw['parts'][0]['location'] = None
+    return snapshot, spans, raw
+
+
+def test_single_scene_restatement_preserves_coverage_and_binds_review_reason():
+    snapshot, spans, raw = restatement()
+    before = deepcopy(snapshot)
+    after, receipt = resolve(snapshot, spans, parse_partition_decision(raw))
+    assert snapshot == before
+    assert len(after.raw.scenes) == 1
+    assert after.raw.scenes[0].time_of_day == 'UNKNOWN'
+    assert after.raw.scenes[0].confidence == snapshot.raw.scenes[0].confidence
+    assert after.normalized().structure.scenes[0].source_span_ids == [s.id for s in spans]
+    assert receipt['version'] == 6
+    assert replay_scene_partition(snapshot, source_spans=spans, receipt=receipt) == after
+    receipt['decision']['reason'] += 'changed'
+    with pytest.raises(ValueError, match='PARTITION_RECEIPT_MISMATCH'):
+        replay_scene_partition(snapshot, source_spans=spans, receipt=receipt)
+
+
+@pytest.mark.parametrize('change', ['omit', 'split', 'location', 'kind', 'range', 'legacy'])
+def test_single_scene_restatement_rejects_invalid_or_implicit_revision(change):
+    snapshot, spans, raw = restatement()
+    before = deepcopy(snapshot)
+    if change == 'omit':
+        raw['parts'][0]['end_span_id'] = spans[0].id
+    elif change == 'split':
+        raw['parts'].append(deepcopy(raw['parts'][0]))
+    elif change == 'location':
+        raw['parts'][0]['location'] = '不存在的地点'
+    elif change == 'kind':
+        raw['revision_kind'] = 'AUTO_APPROVE'
+    elif change == 'range':
+        raw['end_scene_index'] = 1
+    elif change == 'legacy':
+        raw.pop('revision_kind')
+    with pytest.raises(ValueError):
+        resolve(snapshot, spans, parse_partition_decision(raw))
+    assert snapshot == before
 
 
 @pytest.mark.parametrize('invalid', [None, 'duplicate', 'quote', 'foreign', 'not_pending'])

@@ -4,12 +4,24 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
+import process from 'node:process'
+import { Buffer } from 'node:buffer'
 import JSZip from 'jszip'
 import { JSDOM } from 'jsdom'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-const base = resolve(root, 'data/real_acceptance/natural-10k-final-20261201/rehearsal-full-draft-20261203')
+// Optional independent draft directory; default historical target is unchanged.
+const base = process.argv[2] ? resolve(process.argv[2])
+  : resolve(root, 'data/real_acceptance/natural-10k-final-20261201/rehearsal-full-draft-20261203')
 const documents = JSON.parse(await readFile(resolve(base, 'documents.json'), 'utf8'))
+assert.ok(Array.isArray(documents) && documents.length > 0)
+assert.equal(new Set(documents.map(d => d.name)).size, documents.length)
+for (const document of documents) {
+  assert.ok(typeof document.name === 'string' && document.name.trim()
+    // eslint-disable-next-line no-control-regex
+    && !/[\\/\u0000-\u001f]/u.test(document.name) && !['.', '..'].includes(document.name))
+  assert.ok(Array.isArray(document.paragraphs) && document.paragraphs.length > 0)
+}
 const out = resolve(base, 'word')
 await mkdir(out) // Deliberately refuse to overwrite an earlier rendering.
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })

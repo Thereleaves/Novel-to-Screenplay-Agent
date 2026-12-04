@@ -118,6 +118,44 @@ async def test_no_risks_needs_no_extra_review_command_and_legacy_encoding_stays_
     assert reopen(legacy).checkpoint() == saved
 
 
+async def test_day_transition_blocks_attribution_without_automatically_splitting():
+    run = session(texts=['林夏在书房等候。第二天林夏仍在书房等候。'])
+    provider = Provider(vocative=False)
+    await run.analyze_next(provider)
+    risks = run.snapshot()['structure_source_checks']['current']['report']['risks']
+    assert any(r['code'] == 'SCENE_DAY_TRANSITION_REVIEW' for r in risks)
+    before = run.checkpoint()
+    assert len(provider.calls) == 1
+    with pytest.raises(ValueError, match='STRUCTURE_SOURCE_REVIEW_REQUIRED'):
+        await run.continue_current(provider, expected_fingerprint=run.snapshot()['fingerprint'])
+    assert len(provider.calls) == 1
+    assert run.checkpoint() == before
+    assert reopen(run).checkpoint() == before
+
+
+async def test_pre_attribution_restatement_replays_but_does_not_clear_day_risk():
+    text = '林夏在书房等候。第二天林夏仍在书房等候。'
+    run, provider = session(texts=[text]), Provider(vocative=False)
+    await run.analyze_next(provider)
+    span = run._current_source()[0][0]
+    cite = {'span_id': span.id, 'quote': text}
+    run.review_scene_partition(expected_fingerprint=run.snapshot()['fingerprint'], decision={
+        'revision_kind': 'RESTATE_SINGLE_SCENE', 'scene_index': 0,
+        'reviewer': 'AGENT', 'reason': '本段跨日，不沿用单一时段；保留来源风险待复核。',
+        'parts': [{'start_span_id': span.id, 'end_span_id': span.id,
+            'summary': text, 'location': '书房', 'boundary_reason': '完整保留原段范围',
+            'citations': [cite], 'cast': [{'name': '林夏', 'citations': [cite],
+                                        'reason': '原文明示在场'}]}]})
+    run = reopen(run)
+    assert run.snapshot()['scene_partition_reviews'][0]['receipt']['version'] == 6
+    assert any(r['code'] == 'SCENE_DAY_TRANSITION_REVIEW' for r in
+               run.snapshot()['structure_source_checks']['current']['report']['risks'])
+    saved = run.checkpoint()
+    with pytest.raises(ValueError, match='STRUCTURE_SOURCE_REVIEW_REQUIRED'):
+        await run.continue_current(provider, expected_fingerprint=run.snapshot()['fingerprint'])
+    assert len(provider.calls) == 1 and run.checkpoint() == saved
+
+
 async def test_explicit_reattribution_reuses_reviewed_structure_and_roundtrips():
     run, provider = session(), Provider()
     await run.analyze_next(provider)
@@ -372,6 +410,22 @@ async def test_stale_policy_review_low_confidence_and_busy_state_do_not_clear_ri
     await low.analyze_next(Low())
     with pytest.raises(ValueError, match='SOURCE_REVIEW_REQUIRES_READY_STRUCTURE'):
         review(low)
+
+    low.review_structure(expected_fingerprint=low.snapshot()['fingerprint'],
+                         review_id=low._candidate.pending_review_ids[0])
+    review(low)
+    reopened = reopen(low)
+    assert reopened.snapshot() == low.snapshot()
+    # Restoration may replay an earlier confirmation, but live mutation after
+    # the source boundary remains forbidden.
+    with pytest.raises(ValueError, match='SOURCE_REVIEW_MUST_BE_LAST_STRUCTURE_REVIEW'):
+        reopened.review_structure(expected_fingerprint=reopened.snapshot()['fingerprint'],
+                                  review_id='char:checks:0001')
+    damaged = low.checkpoint()
+    damaged['payload']['snapshot']['review_receipts'].clear()
+    damaged['sha256'] = fingerprint(damaged['payload'])
+    with pytest.raises(ValueError):
+        ChapterAnalysisSession.from_checkpoint(damaged)
 
 
 def test_old_real_scan_is_unchanged_after_package_extraction():

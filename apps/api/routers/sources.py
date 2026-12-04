@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from pydantic import WithJsonSchema
 from sqlalchemy import select
 
 from apps.api.config import settings
@@ -14,11 +16,19 @@ from packages.storage.models import Project, SourceDocument
 
 router = APIRouter(prefix="/api/projects", tags=["sources"])
 
+# Own this wire contract instead of inheriting version-dependent UploadFile
+# schema hints. This changes documentation only, not multipart validation.
+SourceUpload = Annotated[UploadFile, WithJsonSchema({
+    "type": "string",
+    "contentMediaType": "application/octet-stream",
+    "format": "binary",
+})]
+
 
 @router.post("/{project_id}/sources")
 async def create_source(
     project_id: str,
-    file: UploadFile | None = File(default=None),
+    file: SourceUpload | None = File(default=None),
     text: str = Form(default=""),
     filename: str = Form(default="pasted.txt"),
     db=Depends(get_db),

@@ -127,7 +127,7 @@ def test_inner_voice_recall_instructions_include_positive_and_negative_examples(
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "dialogue_attribute"
-    assert asset.PROMPT_VERSION == "v0.1.5"
+    assert asset.PROMPT_VERSION == "v0.1.6"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "ATTRIBUTE_DIALOGUE"
@@ -142,7 +142,7 @@ def test_unspoken_letter_stays_source_material_not_an_attributed_line():
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.5"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.6"
 
 
 def test_written_text_is_excluded_under_all_labels_but_reading_aloud_is_not():

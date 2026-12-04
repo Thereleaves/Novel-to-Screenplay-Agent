@@ -19,6 +19,56 @@ def reserve(b):
                      response_format={'type': 'json_object'})
 
 
+def test_pure_quote_matches_actual_reservation_without_touching_ledger(budget):
+    before = budget.path.read_bytes()
+    args = {'model': 'deepseek-flash', 'messages': [{'role': 'user', 'content': 'test'}],
+            'response_format': {'type': 'json_object'}}
+    quote = budget.request_quote(**args)
+    assert budget.path.read_bytes() == before
+    call = budget.reserve(**args)
+    with budget.connect() as db:
+        assert db.execute('SELECT reserved,input_bound FROM calls WHERE id=?', (call,)).fetchone() == (
+            quote['reservation_micro_cny'], quote['input_token_bound'])
+    assert quote['max_output_tokens'] == 8192
+
+
+@pytest.mark.parametrize('damage', ['none', 'hash', 'amount', 'authority', 'error'])
+def test_conservative_closure_never_refunds_or_claims_known_usage(budget, tmp_path, damage):
+    from scripts.run_natural_10k_final import sha
+    call = reserve(budget)
+    before = budget.status()['accounted_cny']
+    with budget.connect() as db:
+        amount = db.execute('SELECT reserved FROM calls WHERE id=?', (call,)).fetchone()[0]
+        if damage == 'authority': db.execute("UPDATE authority SET digest='changed'")
+    evidence = tmp_path / 'error.json'
+    evidence.write_text(json.dumps({'status': 'NO_STRUCTURED_RESPONSE',
+        'error_type': 'OtherError' if damage == 'error' else 'APIConnectionError'}))
+    args = {'expected_reserved': amount + (damage == 'amount'), 'evidence_path': evidence,
+            'evidence_sha256': 'changed' if damage == 'hash' else sha(evidence), 'reason': 'Audited lost response'}
+    if damage != 'none':
+        with pytest.raises(ValueError): budget.close_unknown_at_full_reservation(call, **args)
+        assert budget.status()['settled_attempts'] == 0
+    else:
+        receipt = budget.close_unknown_at_full_reservation(call, **args)
+        assert receipt['refund_micro_cny'] == 0 and not receipt['actual_usage_known']
+        assert budget.status()['usage_settled_attempts'] == 0
+        assert budget.status()['conservatively_closed_attempts'] == 1
+        with pytest.raises(ValueError): budget.close_unknown_at_full_reservation(call, **args)
+        with pytest.raises(ValueError): budget.settle(call, 1, 1)
+    assert budget.status()['accounted_cny'] == before
+
+
+def test_closed_unknown_still_counts_toward_total_cap(budget, tmp_path):
+    from scripts.run_natural_10k_final import sha
+    with budget.connect() as db:
+        db.execute('INSERT INTO calls VALUES(1,4060000,4060000,1,0)')
+    evidence = tmp_path / 'error.json'
+    evidence.write_text(json.dumps({'status': 'NO_STRUCTURED_RESPONSE', 'error_type': 'APIConnectionError'}))
+    budget.close_unknown_at_full_reservation(1, expected_reserved=4060000,
+        evidence_path=evidence, evidence_sha256=sha(evidence), reason='Audited unknown usage')
+    with pytest.raises(ValueError, match='BUDGET_EXHAUSTED'): reserve(budget)
+
+
 def test_balance_settlement_and_no_recreate(budget):
     call = reserve(budget)
     with pytest.raises(ValueError, match='UNSETTLED'):

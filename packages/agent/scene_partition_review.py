@@ -80,6 +80,16 @@ class SceneRepartitionDecision(ScenePartitionDecision):
         return self
 
 
+class SceneRestatementDecision(ScenePartitionDecision):
+    """Source-bound revision before attribution without pretending to split a scene.
+
+    Coverage stays identical. Time becomes UNKNOWN, not an assertion that all
+    source events happen together. Source-risk checks still run afterwards.
+    """
+    revision_kind: Literal["RESTATE_SINGLE_SCENE"]
+    parts: list[ScenePartitionPart] = Field(min_length=1, max_length=1)
+
+
 class PartitionAddedCharacter(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     name: str = Field(min_length=1, max_length=120, pattern=r"\S")
@@ -120,7 +130,9 @@ class SceneRepartitionWithLabelReviewsDecision(SceneRepartitionDecision):
 def parse_partition_decision(value: dict) -> ScenePartitionDecision:
     model = ScenePartitionDecision
     if isinstance(value, dict):
-        if "character_reviews" in value:
+        if "revision_kind" in value:
+            model = SceneRestatementDecision
+        elif "character_reviews" in value:
             model = SceneRepartitionWithLabelReviewsDecision
         elif "excluded_characters" in value:
             model = SceneRepartitionWithExclusionsDecision
@@ -341,7 +353,8 @@ def partition_scene(snapshot: StructureReviewSnapshot, *, source_spans: list[Sou
     encoded = decision.model_dump(mode="json")
     if not confirmations:
         encoded.pop("character_confirmations")  # Preserve existing frozen receipts.
-    receipt_version = (5 if isinstance(decision, SceneRepartitionWithLabelReviewsDecision)
+    receipt_version = (6 if isinstance(decision, SceneRestatementDecision)
+                       else 5 if isinstance(decision, SceneRepartitionWithLabelReviewsDecision)
                        else 4 if isinstance(decision, SceneRepartitionWithExclusionsDecision)
                        else 3 if isinstance(decision, SceneRepartitionWithEntitiesDecision)
                        else 2 if isinstance(decision, SceneRepartitionDecision) else 1)
@@ -349,7 +362,7 @@ def partition_scene(snapshot: StructureReviewSnapshot, *, source_spans: list[Sou
                "before": original_snapshot.model_dump(mode="json"),
                "decision": encoded, "after_fingerprint": updated.fingerprint(),
                "semantic_verification": "EXPLICIT_REVIEWER_JUDGMENT"}
-    if receipt_version in (3, 4, 5):
+    if receipt_version in (3, 4, 5, 6):
         # Group/individual interpretation and reasons do not change raw schema.
         # Bind them separately without changing any legacy receipt bytes.
         receipt["decision_fingerprint"] = hashlib.sha256(json.dumps(
@@ -362,10 +375,10 @@ def replay_scene_partition(snapshot: StructureReviewSnapshot, *, source_spans: l
     if not isinstance(receipt, dict) or "version" not in receipt:
         raise ValueError("INVALID_PARTITION_RECEIPT")
     keys = {"version", "before", "decision", "after_fingerprint", "semantic_verification"}
-    if receipt.get("version") in (3, 4, 5):
+    if receipt.get("version") in (3, 4, 5, 6):
         keys.add("decision_fingerprint")
     if (set(receipt) != keys or type(receipt["version"]) is not int
-            or receipt["version"] not in (1, 2, 3, 4, 5)):
+            or receipt["version"] not in (1, 2, 3, 4, 5, 6)):
         raise ValueError("INVALID_PARTITION_RECEIPT")
     updated, expected = partition_scene(
         snapshot, source_spans=source_spans,
