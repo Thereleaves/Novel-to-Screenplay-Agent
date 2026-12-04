@@ -194,6 +194,30 @@ async def test_async_caller_cannot_mutate_the_captured_plan(tmp_path, monkeypatc
     assert subject.verify_saved(parent, original, output)['model_calls'] == 0
 
 
+async def test_new_time_condition_is_preserved_without_changing_legacy_null_fields(tmp_path):
+    from tests.agent.test_required_narrative_review import setup_review
+
+    run, _, annotation, review = await setup_review()
+    parent = tmp_path / 'parent.sqlite'
+    ChapterCheckpointStore(parent).save(run, expected_revision=0, request_id='conditional-parent')
+    plan = {'version': 1, 'parent_file_sha256': subject.sha(parent),
+        'parent_checkpoint_sha256': fingerprint(run.checkpoint()),
+        'identity': {k: run.snapshot()[k] for k in ('project_id', 'run_id', 'source_sha256')},
+        'partition_decision': None, 'source_review': review}
+    original = deepcopy(plan)
+    output = tmp_path / 'conditional'
+    await subject.save(parent, plan, output)
+    saved = subject.read(output / 'plan.json')
+    assert saved == original and 'partition_decision' in saved and saved['partition_decision'] is None
+    assert saved['source_review']['decisions'][0]['required_narrative_review'] == annotation
+    assert subject.verify_saved(parent, original, output)['model_calls'] == 0
+    restored, _ = ChapterCheckpointStore(output / 'chapters.sqlite', read_only=True).load(
+        project_id=plan['identity']['project_id'], run_id=plan['identity']['run_id'],
+        expected_source_sha256=plan['identity']['source_sha256'])
+    required = restored.snapshot()['structure_source_reviews'][0]['receipt']['review']['decisions'][0]
+    assert required['required_narrative_review'] == annotation
+
+
 def test_real_saved_plan_roundtrip_and_residual_dispositions_are_source_bound():
     if os.environ.get('OFFLINE_SOURCE_PLAN_REAL_EVIDENCE') != '1':
         pytest.skip('opt-in saved real candidate; no online requests')
@@ -221,7 +245,7 @@ def test_real_saved_plan_roundtrip_and_residual_dispositions_are_source_bound():
         'CAST_ONLY_IN_QUOTES', 'CAST_LITERAL_ANCHOR_MISSING'}
     restored = ChapterAnalysisSession.from_checkpoint(reviewed.checkpoint())
     assert restored.snapshot() == snapshot
-    with pytest.raises(ValueError, match='LOCAL_REVIEW_REQUIRED'):
+    with pytest.raises(ValueError, match='LEGACY_SOURCE_CHECKS_REQUIRE_INDEPENDENT_REVIEW'):
         restored.accept_current({c['id']: None for c in after['characters']},
                                 expected_fingerprint=restored.snapshot()['fingerprint'])
     assert restored.snapshot() == snapshot  # No fake attribution or acceptance to advance the counter.

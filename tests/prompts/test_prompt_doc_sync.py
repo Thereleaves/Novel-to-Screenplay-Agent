@@ -36,7 +36,7 @@ DRIFT_MSG = (
         (
             REPO_ROOT / "notes" / "prompts" / "dialogue_attribute_v0.1.md",
             dialogue_asset,
-            "dialogue_attribute@v0.1.5",
+            "dialogue_attribute@v0.1.6",
         ),
         (
             REPO_ROOT / "notes" / "prompts" / "screenplay_generate_v0.1.md",

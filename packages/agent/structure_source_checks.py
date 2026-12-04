@@ -8,7 +8,8 @@ import re
 from packages.agent.indirect_relay import _quoted_ranges
 from packages.agent.structure_review import StructureReviewSnapshot
 
-VERSION = 'structure-source-checks@v0.1'
+VERSION = 'structure-source-checks@v0.2'
+LEGACY_VERSION = 'structure-source-checks@v0.1'
 
 
 def fingerprint(value):
@@ -24,6 +25,7 @@ _TIME = {
 }
 _QUALIFIER = re.compile(r'似乎|仿佛|也许|或许|可能|大概|大约|据说|传说|听说')
 _CLAUSE = re.compile(r'[^。！？!?；;，,\n]+')
+_DAY_TRANSITION = re.compile(r'^\s*(?:第[二三四五六七八九十\d]+天|第二日|次日|翌日|隔天|数日后|几天后)')
 
 
 def _citation(span, start=0, end=None):
@@ -40,7 +42,10 @@ def _outside(text, pattern):
             if not any(left < m.start() and m.end() <= right for left, right in ranges)]
 
 
-def inspect_structure(value):
+def inspect_structure(value, *, version=VERSION):
+    """Replay a known report version; new checks always default to the current policy."""
+    if version not in (VERSION, LEGACY_VERSION):
+        raise ValueError('UNSUPPORTED_SOURCE_CHECK_VERSION')
     review = StructureReviewSnapshot.model_validate(
         value.model_dump(mode='json') if isinstance(value, StructureReviewSnapshot) else value)
     review.normalized()  # Reject malformed source/ranges/aliases before lexical checks.
@@ -69,6 +74,24 @@ def inspect_structure(value):
             add('TIME_EXPLICIT_ANCHOR_MISSING', index, 'time_of_day', scene.time_of_day, full,
                 '未找到所支持时段词的非引语锚点；不自动从季节或人物发言推断日夜。')
         if balanced:
+            # Flag lexical transitions only when prior scene content exists.
+            # A scene beginning '次日' is not itself evidence of merged days.
+            # Citations retain the full clause; never choose split points or dates.
+            transitions = []
+            prior = False
+            for span in source:
+                ranges = _quoted_ranges(span.normalized_text)
+                for clause in _CLAUSE.finditer(span.normalized_text):
+                    marker = _DAY_TRANSITION.match(clause.group())
+                    if (prior and marker and not any(left < clause.start() + marker.start()
+                            < right for left, right in ranges)):
+                        transitions.append(_citation(span, clause.start(), clause.end()))
+                    if clause.group().strip():
+                        prior = True
+            if transitions and version == VERSION:
+                add('SCENE_DAY_TRANSITION_REVIEW', index, 'source', None, transitions,
+                    '同一场来源在已有叙述后出现跨日提示；可能为概述、回忆或连续多日，'
+                    '需复核时间层次及是否分场，不自动判错或切场。')
             for name in scene.cast_mentions:
                 char = chars.get(name) or next((c for c in review.raw.characters if name in c.aliases), None)
                 if char is None:
@@ -109,7 +132,7 @@ def inspect_structure(value):
                 notices.append({'code': 'TRAITS_NOT_ASSESSED', 'character': char.mention,
                                 'traits': list(char.traits)})
     unique = {row['id']: row for row in risks}
-    report = {'version': VERSION, 'input_sha256': review.fingerprint(),
+    report = {'version': version, 'input_sha256': review.fingerprint(),
         'status': 'REVIEW_REQUIRED' if unique else 'NO_CONFIGURED_RISKS_DETECTED',
         'risks': list(unique.values()), 'notices': notices,
         'semantic_fidelity_certified': False, 'automatic_publication_allowed': False}

@@ -91,6 +91,77 @@ def test_unresolved_can_be_recorded_but_cannot_build_generation_prompt():
         build_reviewed_messages(scene, cast, [], spans, target_format="话剧", review=review)
 
 
+def temporal_fixture():
+    scene, cast, spans, review = fixture()
+    text = '第二天他访友。第三天他回家。'
+    spans[0].normalized_text = spans[0].original_text = text
+    review['context_fingerprint'] = narrative_context_fingerprint(scene, spans)
+    cut = text.index('第三天')
+    review['paragraphs'][0]['fragments'] = [
+        {'start': start, 'end': end, 'quote': text[start:end], 'layer': 'BACKGROUND',
+         'time_anchor': {'start': start, 'end': start + 3, 'quote': text[start:start + 3]}}
+        for start, end in [(0, cut), (cut, len(text))]]
+    return scene, cast, spans, review
+
+
+def test_time_anchors_reach_opt_in_prompt_without_source_or_metadata_changes():
+    scene, cast, spans, review = temporal_fixture()
+    before = deepcopy((scene, cast, spans, review))
+    messages = build_reviewed_messages(scene, cast, [], spans, target_format='话剧', review=review)
+    parsed = json.loads(messages[1]['content'])['narrative_layer_review']
+    assert [f['time_anchor']['quote'] for f in parsed['review']['paragraphs'][0]['fragments']] == ['第二天', '第三天']
+    assert '不把跨日概述压成同一现场' in messages[0]['content']
+    assert (scene, cast, spans, review) == before
+
+
+@pytest.mark.parametrize('change', ['wrong_quote', 'outside_fragment', 'gap', 'reverse', 'bool_offset'])
+def test_time_anchor_rejects_wrong_quote_offsets_or_fragment_coverage(change):
+    scene, _, spans, review = temporal_fixture()
+    first, second = review['paragraphs'][0]['fragments']
+    if change == 'wrong_quote':
+        first['time_anchor']['quote'] = '第四天'
+    elif change == 'outside_fragment':
+        first['time_anchor'] = second['time_anchor'].copy()
+    elif change == 'gap':
+        second['start'] += 1
+    elif change == 'reverse':
+        first['time_anchor']['end'] = 0
+    else:
+        first['time_anchor']['start'] = False
+    with pytest.raises(ValueError):
+        validate_narrative_review(scene, spans, review)
+
+
+def test_time_anchor_changes_generation_request_binding():
+    from packages.agent.narrative_layer_review import request_fingerprint
+    scene, cast, spans, review = temporal_fixture()
+    with_anchor = build_reviewed_messages(scene, cast, [], spans, target_format='话剧', review=review)
+    for fragment in review['paragraphs'][0]['fragments']:
+        fragment.pop('time_anchor')
+    without = build_reviewed_messages(scene, cast, [], spans, target_format='话剧', review=review)
+    assert request_fingerprint(with_anchor) != request_fingerprint(without)
+
+
+def test_time_anchor_unicode_offsets_are_codepoints_not_utf16_or_bytes():
+    scene, _, spans, review = fixture()
+    text = '😀次日他回来。'
+    spans[0].normalized_text = spans[0].original_text = text
+    review['context_fingerprint'] = narrative_context_fingerprint(scene, spans)
+    fragment = {'start': 0, 'end': len(text), 'quote': text, 'layer': 'BACKGROUND',
+                'time_anchor': {'start': 1, 'end': 3, 'quote': '次日'}}
+    review['paragraphs'][0]['fragments'] = [fragment]
+    validate_narrative_review(scene, spans, review)
+    fragment['time_anchor'].update(start=2, end=4)
+    with pytest.raises(ValueError, match='NARRATIVE_TIME_ANCHOR_MISMATCH'):
+        validate_narrative_review(scene, spans, review)
+
+
+def test_legacy_annotation_does_not_gain_empty_time_fields():
+    scene, _, spans, review = fixture()
+    result = validate_narrative_review(scene, spans, review)
+    assert 'time_anchor' not in result['review']['paragraphs'][0]['fragments'][0]
+
+
 def test_full_paragraph_character_offsets_are_not_substring_search():
     scene, _, spans, _ = fixture()
     spans[0].normalized_text = "我😀我😀"

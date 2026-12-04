@@ -114,6 +114,30 @@ def test_report_is_deterministic_and_changes_when_source_or_candidate_changes():
     assert first['report_sha256'] != subject.inspect_structure(value)['report_sha256']
 
 
+@pytest.mark.parametrize('marker', ['第二天', '第三天', '次日', '翌日', '数日后', '几天后'])
+def test_scene_day_transition_requires_review_with_exact_citation(marker):
+    value = review(['林夏回到家中。', f'{marker}林夏再去书铺。'])
+    before = value.model_dump()
+    risks = [r for r in subject.inspect_structure(value)['risks']
+             if r['code'] == 'SCENE_DAY_TRANSITION_REVIEW']
+    assert len(risks) == 1
+    cite = risks[0]['citations'][0]
+    assert cite['quote'] == f'{marker}林夏再去书铺'
+    assert value.source_spans[1].normalized_text[cite['start']:cite['end']] == cite['quote']
+    assert not risks[0]['semantic_error_certified']
+    assert value.model_dump() == before
+
+
+@pytest.mark.parametrize('texts', [
+    ['次日林夏到书铺。'], ['第三天林夏到书铺。', '林夏坐下。'],
+    ['林夏说：“第二天我会再来。”'], ['林夏回家。她说：“次日我再来。”'],
+    ['林夏回家。如果第二天下雨就不去了。'], ['林夏回家。她盼望第二天的会面。'],
+    ['林夏说：“第二天我会再来。'],
+])
+def test_transition_check_does_not_split_initial_time_dialogue_or_hypothetical(texts):
+    assert 'SCENE_DAY_TRANSITION_REVIEW' not in codes(review(texts))
+
+
 class Responses:
     def __init__(self, modes):
         self.modes = iter(modes)

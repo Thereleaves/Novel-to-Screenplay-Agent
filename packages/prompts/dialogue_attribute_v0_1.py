@@ -18,7 +18,7 @@ import json
 from packages.domain import Character, Phase, Scene, SourceSpan, Task
 
 PROMPT_ID = "dialogue_attribute"
-PROMPT_VERSION = "v0.1.5"
+PROMPT_VERSION = "v0.1.6"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -84,7 +84,12 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
    “信里写着：‘明天回来。’”不产生任何 line；原文留在 source_spans 供书面资料呈现。
    只有明确写出某人出声朗读时，才抽取该人实际读出的部分；默读或拆信不等于朗读。
    不把未朗读的信件改标 NARRATOR / INNER_VOICE / UNKNOWN 来收录，也不能让缺席作者出场。
-   若整场只有书面引文而没有发言、具体内心话或叙述者评述，输出 lines=[]。"""
+   若整场只有书面引文而没有发言、具体内心话或叙述者评述，输出 lines=[]。
+10. 单元末尾只有“甲对乙说：”等说话提示、没有发言正文时，不产生 line。
+   不补写“原文未引出具体内容”“台词待补充”等占位说明，也不能改标 UNKNOWN / NARRATOR 收录。
+   不从前章摘要、常识或未提供的下一单元补出台词。提示语保留在 source_spans 中供跨单元复核。
+   同场其他已有完整发言仍须抽取；若本场只有动作与悬空说话提示，输出 lines=[]。
+   反例：“甲对乙说：明天见。”已有具体正文，仍应抽取“明天见。”，不能见到冒号就跳过。"""
 
 # §7 失败与 repair：由 C 的 generate_json() 在做一次 repair 时固定追加。
 REPAIR_HINT = (

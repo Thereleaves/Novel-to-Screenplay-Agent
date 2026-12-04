@@ -29,6 +29,24 @@ ALICE_ID = "char:proj_test:0001"
 BOB_ID = "char:proj_test:0002"
 
 
+@pytest.mark.parametrize('kind', ['CHARACTER', 'UNKNOWN', 'NARRATOR', 'INNER_VOICE'])
+def test_invented_placeholder_is_rejected_for_every_speaker_type(kind):
+    line = _line('（甲说的话，原文未引出具体内容）', 0,
+                 speaker_type=kind, speaker_id=ALICE_ID if kind == 'CHARACTER' else None)
+    with pytest.raises(ValueError, match='INVENTED_SPEECH_PLACEHOLDER'):
+        _normalize(RawDialogueSet(lines=[line]))
+
+
+def test_literal_source_discussion_of_missing_text_is_not_rejected():
+    text = '原文未引出具体内容'
+    spans = [_span(i) for i in range(3)]
+    spans[0].normalized_text = f'甲说：“{text}”。'
+    spans[0].original_text = spans[0].normalized_text
+    result = normalize_dialogue_set(RawDialogueSet(lines=[_line(text, 0)]),
+                                    _scene(), _characters(), spans)
+    assert result.dialogue_lines[0].text == text
+
+
 def _span(index: int) -> SourceSpan:
     return SourceSpan(
         id=f"src:doc_test:0:{index}",

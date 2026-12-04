@@ -41,6 +41,29 @@ async def test_high_confidence_can_be_corrected_and_replayed_without_rewriting_s
     run.accept_current({c.id: None for c in run._candidate.story_structure.characters},
                        expected_fingerprint=run.snapshot()['fingerprint'])
     assert ChapterAnalysisSession.from_checkpoint(run.checkpoint()).snapshot() == run.snapshot()
+    checkpoint = run.checkpoint()
+    assert checkpoint['payload']['candidate_base'] is None
+    assert checkpoint['payload']['candidate_review_offset'] == 1
+    assert ChapterAnalysisSession.from_checkpoint(checkpoint).checkpoint() == checkpoint
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('offset', [-1, True, 2, '1'])
+async def test_accepted_boundary_rejects_invalid_review_offset(offset):
+    from packages.agent.chapter_analysis import fingerprint
+
+    run = session()
+    await run.analyze_next(TwoSpeakers())
+    line = run._candidate.story_structure.dialogues[0]
+    run.review_dialogue(expected_fingerprint=run.snapshot()['fingerprint'], review_id=line.id,
+        decision_id='review:explicit', expected_speaker_id=line.speaker_id, correction=correction(line))
+    run.accept_current({c.id: None for c in run._candidate.story_structure.characters},
+                       expected_fingerprint=run.snapshot()['fingerprint'])
+    checkpoint = run.checkpoint()
+    checkpoint['payload']['candidate_review_offset'] = offset
+    checkpoint['sha256'] = fingerprint(checkpoint['payload'])
+    with pytest.raises(ValueError, match='INVALID_REVIEW_OFFSET'):
+        ChapterAnalysisSession.from_checkpoint(checkpoint)
 
 
 @pytest.mark.asyncio

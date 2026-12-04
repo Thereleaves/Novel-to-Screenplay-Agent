@@ -101,3 +101,38 @@ def test_old_payload_encoding_is_unchanged():
     result = normalize_dialogue_set(raw, _scene(), _characters(), [_span(i) for i in range(3)])
     assert 'source_form_review_reasons' not in result.model_dump()['review_payloads'][0]
     assert DialogueNormalizationResult.model_validate_json(result.model_dump_json()) == result
+
+
+@pytest.mark.parametrize('prefix', ['自己想，', '她自己想：', '他停下来。自己想，', '我自己想：“'])
+def test_reflexive_thought_requires_explicit_adjacent_source_marker(prefix):
+    suffix = '”' if '“' in prefix else ''
+    assert source_form_review_reasons('不能放弃。', 'INNER_VOICE', 'E1', .95,
+                                     [prefix + '不能放弃。' + suffix]) == []
+
+
+@pytest.mark.parametrize('source', [
+    '她说：“自己想，不能放弃。”', '她说：“先等一等。自己想，不能放弃。”',
+    '不是自己想，不能放弃。', '假如自己想，不能放弃。', '别人让自己想，不能放弃。',
+    '自己想象，不能放弃。', '自己想要，不能放弃。', '自己想不能放弃。',
+    '自己想：“不能放弃。', '自己想，不能放弃。她说：“不能放弃。”',
+    '自己想，明天再说。不能放弃。',
+])
+def test_reflexive_cue_does_not_accept_spoken_negated_hypothetical_or_ambiguous_text(source):
+    assert 'INNER_VOICE_SOURCE_CUE_UNVERIFIED' in source_form_review_reasons(
+        '不能放弃。', 'INNER_VOICE', 'E1', .95, [source])
+
+
+def test_reflexive_cue_neither_assigns_owner_nor_removes_other_review_reasons():
+    source = '自己想，不能放弃。'
+    line = _line('不能放弃。', 0, speaker_type='INNER_VOICE', speaker_id=None)
+    line.evidence_level, line.confidence = 'E5', .65
+    raw = RawDialogueSet(lines=[line])
+    span = _span(0).model_copy(update={'original_text': source, 'normalized_text': source})
+    before = raw.model_dump()
+    result = normalize_dialogue_set(raw, _scene(), _characters(), [span, _span(1), _span(2)])
+    assert raw.model_dump() == before
+    assert result.dialogue_lines[0].speaker_id is None
+    assert result.dialogue_lines[0].speaker_type.value == 'INNER_VOICE'
+    assert result.pending_review_ids == [result.dialogue_lines[0].id]
+    assert result.review_payloads[0].source_form_review_reasons == [
+        'NON_CHARACTER_LOW_CONFIDENCE', 'NON_CHARACTER_INFERRED_TYPE']

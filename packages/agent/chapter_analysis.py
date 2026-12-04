@@ -53,6 +53,8 @@ from packages.agent.structure_review import (
     confirm_structure_item,
     resolve_alias_conflict,
 )
+from packages.agent.structure_source_checks import LEGACY_VERSION
+from packages.agent.structure_source_checks import VERSION as SOURCE_CHECK_VERSION
 from packages.agent.structure_source_review import (
     replay_source_risks,
     review_source_risks,
@@ -182,6 +184,8 @@ class ChapterAnalysisSession:
         self._require_structure_review = require_structure_review or require_source_checks
         self._source_checks_from_unit = 0 if require_source_checks else None
         self._source_reviews: list[dict] = []
+        self._source_check_version = SOURCE_CHECK_VERSION
+        self._restoring_checkpoint = False
         self._state = AgentState.model_validate(state.model_dump())
         self._spans = [SourceSpan.model_validate(s.model_dump()) for s in spans]
         coordinates = [(s.chapter_index, s.paragraph_index) for s in self._spans]
@@ -297,6 +301,12 @@ class ChapterAnalysisSession:
         allowed = {sid for unit in self._units[:index + 1] for sid in unit.source_span_ids}
         return [s for s in self._spans if s.id in allowed]
 
+    def _require_current_source_policy(self) -> None:
+        # Historical verification may reconstruct local decisions, but is never
+        # authorization for new inference, unit acceptance or generation.
+        if not self._restoring_checkpoint and self._source_check_version != SOURCE_CHECK_VERSION:
+            raise ValueError('LEGACY_SOURCE_CHECKS_REQUIRE_INDEPENDENT_REVIEW')
+
     def _source_boundary(self) -> dict | None:
         return next((r for r in self._source_reviews if r['unit_index'] == len(self._receipts)), None)
 
@@ -309,7 +319,8 @@ class ChapterAnalysisSession:
             if record is None:
                 raise ValueError('MISSING_SOURCE_REVIEW_BOUNDARY')
             review = StructureReviewSnapshot.model_validate(record['snapshot'])
-        context = source_review_context(review, self._source_scope(len(self._receipts)))
+        context = source_review_context(review, self._source_scope(len(self._receipts)),
+                                        version=self._source_check_version)
         context['reviewed'] = record is not None
         context['remaining_risk_ids'] = [] if record is not None else [r['id'] for r in context['report']['risks']]
         return context
@@ -327,7 +338,8 @@ class ChapterAnalysisSession:
                 or review.chapter_id != unit.chapter_id(self._state.project_id)
                 or review.source_spans != [spans[sid] for sid in unit.source_span_ids]):
             raise ValueError('SOURCE_REVIEW_OWNER_OR_SOURCE_MISMATCH')
-        replay_source_risks(review, self._source_scope(index), record['receipt'])
+        replay_source_risks(review, self._source_scope(index), record['receipt'],
+                            version=self._source_check_version)
         return review
 
     def review_source_checks(self, *, expected_fingerprint: str, review: dict) -> dict:
@@ -338,7 +350,8 @@ class ChapterAnalysisSession:
                 or candidate.pending_review_ids or candidate.structure_core.unresolved):
             raise ValueError('SOURCE_REVIEW_REQUIRES_READY_STRUCTURE')
         self._validate_entity_identity(candidate)
-        receipt = review_source_risks(boundary, self._source_scope(len(self._receipts)), review)
+        receipt = review_source_risks(boundary, self._source_scope(len(self._receipts)), review,
+                                     version=self._source_check_version)
         self._source_reviews.append({'unit_index': len(self._receipts),
             'snapshot': boundary.model_dump(mode='json'), 'receipt': receipt})
         return self.snapshot()
@@ -351,13 +364,15 @@ class ChapterAnalysisSession:
             review = candidate.structure_review_snapshot
             if review is None:
                 raise ValueError('MISSING_SOURCE_REVIEW_BOUNDARY')
-            context = source_review_context(review, self._source_scope(len(self._receipts)))
+            context = source_review_context(review, self._source_scope(len(self._receipts)),
+                                            version=self._source_check_version)
             if context['report']['risks']:
                 raise ValueError('STRUCTURE_SOURCE_REVIEW_REQUIRED')
             if not capture:
                 raise ValueError('MISSING_SOURCE_REVIEW_BOUNDARY')
             receipt = review_source_risks(review, self._source_scope(len(self._receipts)),
-                {'context_sha256': context['context_sha256'], 'decisions': []})
+                {'context_sha256': context['context_sha256'], 'decisions': []},
+                version=self._source_check_version)
             record = {'unit_index': len(self._receipts), 'snapshot': review.model_dump(mode='json'),
                       'receipt': receipt}
             self._source_reviews.append(record)
@@ -367,6 +382,7 @@ class ChapterAnalysisSession:
             raise ValueError('SOURCE_REVIEW_CORE_MISMATCH')
 
     async def analyze_next(self, provider: LLMProvider, *, retry: bool = False) -> dict:
+        self._require_current_source_policy()
         if self._busy or self._candidate or len(self._receipts) == len(self._chapters):
             raise ValueError("NOT_READY_FOR_ANALYSIS")
         if self._error and not retry:
@@ -410,6 +426,7 @@ class ChapterAnalysisSession:
         Only the command runtime supplies fenced internal scene checkpoints.
         A failed scene never exposes a partial screenplay as a whole-run result.
         """
+        self._require_current_source_policy()
         if self._busy or len(self._receipts) != len(self._chapters) or self._candidate is not None:
             raise ValueError("ALL_CHAPTERS_MUST_BE_ACCEPTED")
         if expected_fingerprint != self.snapshot()["fingerprint"]:
@@ -422,6 +439,7 @@ class ChapterAnalysisSession:
             raise ValueError("INVALID_TARGET_FORMAT")
         from packages.agent.narrative_layer_review import prepare_reviews
         reviews, review_bindings = prepare_reviews(self._accepted, self._spans, target_format, narrative_reviews)
+        self._enforce_narrative_requirements(reviews)
         artifact_id = f"experimental-structure:{self._state.project_id}:{generation_key or expected_fingerprint}"
         state = self._state.model_copy(deep=True, update={
             "phase": Phase.ADAPT, "task": None, "lifecycle_status": RunLifecycleStatus.PENDING,
@@ -464,13 +482,15 @@ class ChapterAnalysisSession:
         Bump the contract when generation/normalization/validation semantics change.
         Provider identity is an explicit non-secret allowlist, never its __dict__.
         """
+        self._require_current_source_policy()
         from packages.agent.narrative_layer_review import prepare_reviews
         from packages.agent.quote_repair import CALL_VERSION
         from packages.agent.screenplay_content import CONTENT_CONTRACT
         from packages.agent.screenplay_normalization import EVIDENCE_NORMALIZATION_VERSION
         from packages.prompts import screenplay_generate_v0_1 as prompt
 
-        _, bindings = prepare_reviews(self._accepted, self._spans, target_format, narrative_reviews)
+        reviews, bindings = prepare_reviews(self._accepted, self._spans, target_format, narrative_reviews)
+        self._enforce_narrative_requirements(reviews)
         payload = {"contract": "chapter-scene-resume-v3", "content_contract": CONTENT_CONTRACT,
             "evidence_normalization": EVIDENCE_NORMALIZATION_VERSION,
             "prompt": [prompt.PROMPT_VERSION, prompt.SYSTEM_MESSAGE, CALL_VERSION],
@@ -481,6 +501,10 @@ class ChapterAnalysisSession:
         if bindings:
             payload["narrative_bindings"] = bindings
         return fingerprint(payload)
+
+    def _enforce_narrative_requirements(self, reviews):
+        from packages.agent.structure_source_review import enforce_narrative_requirements
+        enforce_narrative_requirements(self._source_reviews, self._accepted, reviews)
 
     def _reviewable(self, expected_fingerprint: str) -> VS1AResult:
         if self._busy or self._candidate is None:
@@ -674,6 +698,7 @@ class ChapterAnalysisSession:
 
     async def continue_current(self, provider: LLMProvider, *, expected_fingerprint: str,
                                retry: bool = False) -> dict:
+        self._require_current_source_policy()
         candidate = self._reviewable(expected_fingerprint)
         snapshot = candidate.structure_review_snapshot
         if snapshot is None and retry:
@@ -906,6 +931,7 @@ class ChapterAnalysisSession:
         return self.snapshot()
 
     def accept_current(self, decisions: dict[str, str | None], *, expected_fingerprint: str) -> dict:
+        self._require_current_source_policy()
         candidate = self._reviewable(expected_fingerprint)
         self._validate_entity_identity(candidate)
         self._check_source_gate(candidate)
@@ -1029,6 +1055,7 @@ class ChapterAnalysisSession:
                 binding["target_format"], binding["narrative_reviews"])
             if not reviews or bindings != binding["narrative_bindings"]:
                 raise ValueError("NARRATIVE_GENERATION_BINDING_MISMATCH")
+        self._enforce_narrative_requirements(binding.get('narrative_reviews'))
         self._generation_binding = deepcopy(binding)
         self._generation_attempted = True
         raw = generation["result"]
@@ -1111,6 +1138,7 @@ class ChapterAnalysisSession:
                        split_long_chapters=payload.get("segmentation") == UNIT_VERSION,
                        require_structure_review=payload.get("require_structure_review", False))
         snapshot = payload["snapshot"]
+        restored._restoring_checkpoint = True
         if version == 12:
             start = payload['source_checks_from_unit']
             records = snapshot.get('structure_source_reviews')
@@ -1124,6 +1152,27 @@ class ChapterAnalysisSession:
                 raise ValueError('INVALID_SOURCE_REVIEW_HISTORY')
             restored._source_checks_from_unit = start
             restored._source_reviews = deepcopy(records)
+            current = snapshot.get('structure_source_checks', {}).get('current')
+            versions = set()
+            if current is not None:
+                versions.add(current['report']['version'])
+            # Completed units have no current report. Recover the version from
+            # the full, source-bound receipt, never from a timestamp or heuristic.
+            for record in records:
+                matches = []
+                for policy in (SOURCE_CHECK_VERSION, LEGACY_VERSION):
+                    try:
+                        replay_source_risks(record['snapshot'], restored._source_scope(record['unit_index']),
+                                            record['receipt'], version=policy)
+                    except ValueError:
+                        continue
+                    matches.append(policy)
+                if len(matches) != 1:
+                    raise ValueError('SOURCE_RISK_RECEIPT_MISMATCH')
+                versions.add(matches[0])
+            if len(versions) > 1 or versions - {SOURCE_CHECK_VERSION, LEGACY_VERSION}:
+                raise ValueError('UNSUPPORTED_OR_MIXED_SOURCE_CHECK_VERSION')
+            restored._source_check_version = next(iter(versions), SOURCE_CHECK_VERSION)
             for record in records:
                 restored._validate_source_record(record)
         entity_reviews = snapshot.get("entity_identity_reviews", [])
@@ -1230,13 +1279,18 @@ class ChapterAnalysisSession:
         restored._review_receipts = deepcopy(snapshot["review_receipts"])
         restored._context_receipts = deepcopy(snapshot["context_receipts"])
         restored._error = snapshot["error"]
+        if version in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+            offset = payload["candidate_review_offset"]
+            if type(offset) is not int or not 0 <= offset <= len(restored._review_receipts):
+                raise ValueError("INVALID_REVIEW_OFFSET")
+            # Even an accepted/no-candidate boundary retains this cursor. Dropping
+            # it preserves the snapshot but changes the next exported checkpoint.
+            restored._candidate_review_offset = offset
         if version in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) and payload["candidate_base"] is not None:
             base = VS1AResult.model_validate(payload["candidate_base"])
             restored._validate_review_base(base)
             restored._validate_entity_identity(base)
             offset = payload["candidate_review_offset"]
-            if type(offset) is not int or not 0 <= offset <= len(restored._review_receipts):
-                raise ValueError("INVALID_REVIEW_OFFSET")
             decisions = deepcopy(restored._review_receipts[offset:])
             restored._review_receipts = restored._review_receipts[:offset]
             restored._candidate = base
@@ -1247,9 +1301,19 @@ class ChapterAnalysisSession:
                     raise ValueError("REVIEW_CHAPTER_MISMATCH")
                 expected = restored.snapshot()["fingerprint"]
                 if decision["kind"] == "STRUCTURE":
-                    restored.review_structure(expected_fingerprint=expected,
-                                              review_id=decision["review_id"], alias=decision["alias"],
-                                              target_character_id=decision["target_character_id"])
+                    # Source review was recorded AFTER these confirmations. Do
+                    # not install that later boundary ahead of historical replay.
+                    # Receipts were validated above; the rebuilt core must still
+                    # match the source boundary at the final gate below.
+                    source_records = restored._source_reviews
+                    restored._source_reviews = [r for r in source_records
+                        if r['unit_index'] != len(restored._receipts)]
+                    try:
+                        restored.review_structure(expected_fingerprint=restored.snapshot()['fingerprint'],
+                            review_id=decision["review_id"], alias=decision["alias"],
+                            target_character_id=decision["target_character_id"])
+                    finally:
+                        restored._source_reviews = source_records
                 elif decision["kind"] == "DIALOGUE":
                     correction = decision["correction"]
                     restored.review_dialogue(expected_fingerprint=expected,
@@ -1292,6 +1356,7 @@ class ChapterAnalysisSession:
             restored._restore_generation(payload["generation"])
         if restored.snapshot() != snapshot:
             raise ValueError("CHECKPOINT_STATE_MISMATCH")
+        restored._restoring_checkpoint = False
         return restored
 
     def _validate_review_base(self, candidate: VS1AResult) -> None:

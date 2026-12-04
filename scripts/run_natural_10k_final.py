@@ -48,6 +48,52 @@ def read(path):
 
 class FinalBudget(SettledBudget):
     """Bind the carried balance and authority as well as the price configuration."""
+    def close_unknown_at_full_reservation(self, reservation, *, expected_reserved,
+                                          evidence_path, evidence_sha256, reason):
+        """Explicit conservative closure, never a claim of measured usage.
+
+        Keep every reserved micro-yuan charged. The closure journal distinguishes
+        this accounting decision from settlement using provider token counts.
+        """
+        if (type(reservation) is not int or reservation <= 0
+                or type(expected_reserved) is not int or expected_reserved <= 0
+                or not reason.strip()):
+            raise ValueError('INVALID_CONSERVATIVE_CLOSURE')
+        if sha(evidence_path) != evidence_sha256:
+            raise ValueError('FAILURE_EVIDENCE_CHANGED')
+        evidence = read(evidence_path)
+        if evidence != {'status': 'NO_STRUCTURED_RESPONSE', 'error_type': 'APIConnectionError'}:
+            raise ValueError('EXPECTED_CONNECTION_FAILURE_EVIDENCE')
+        receipt = {'action': 'CHARGE_FULL_RESERVATION_UNKNOWN_USAGE',
+            'reservation': reservation, 'charged_micro_cny': expected_reserved,
+            'evidence_path': str(evidence_path.resolve()), 'evidence_sha256': evidence_sha256,
+            'reason': reason, 'actual_usage_known': False, 'refund_micro_cny': 0}
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if (db.execute('SELECT carry,config FROM budget WHERE id=1').fetchone()
+                    != (CARRY, json.dumps(PRICING, sort_keys=True))
+                    or db.execute('SELECT digest FROM authority').fetchall() != [(fingerprint(AUTHORITY),)]):
+                raise ValueError('FINAL_LEDGER_BINDING_CHANGED')
+            row = db.execute('SELECT reserved,charged,settled FROM calls WHERE id=?', (reservation,)).fetchone()
+            if row != (expected_reserved, expected_reserved, 0):
+                raise ValueError('UNKNOWN_RESERVATION_STATE_CHANGED')
+            db.execute('CREATE TABLE IF NOT EXISTS conservative_closures '
+                       '(reservation INTEGER PRIMARY KEY, receipt TEXT NOT NULL)')
+            db.execute('INSERT INTO conservative_closures VALUES (?,?)',
+                       (reservation, json.dumps(receipt, ensure_ascii=False, sort_keys=True)))
+            db.execute('UPDATE calls SET settled=1 WHERE id=?', (reservation,))
+        return receipt
+
+    def status(self):
+        result = super().status()
+        with self.connect() as db:
+            exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='conservative_closures'").fetchone()
+            count = db.execute('SELECT count(*) FROM conservative_closures').fetchone()[0] if exists else 0
+        if count:
+            result['conservatively_closed_attempts'] = count
+            result['usage_settled_attempts'] = result['settled_attempts'] - count
+        return result
+
     def create(self, carry_micro_cny):
         if carry_micro_cny != CARRY:
             raise ValueError('INVALID_FINAL_CARRY')
@@ -56,7 +102,9 @@ class FinalBudget(SettledBudget):
             db.execute('CREATE TABLE authority (digest TEXT NOT NULL)')
             db.execute('INSERT INTO authority VALUES(?)', (fingerprint(AUTHORITY),))
 
-    def reserve(self, *, model, messages, response_format):
+    @staticmethod
+    def request_quote(*, model, messages, response_format):
+        """Pure reservation estimate using the same envelope as actual dispatch."""
         if model != PRICING['model']:
             raise ValueError('UNPRICED_MODEL')
         payload = json.dumps({'messages': messages, 'response_format': response_format}, ensure_ascii=False)
@@ -64,6 +112,12 @@ class FinalBudget(SettledBudget):
             raise ValueError('INPUT_ENVELOPE_EXCEEDED')
         bound = 2 * len(payload.encode()) + 4096
         amount = bound * 2 + 8192 * 8
+        return {'payload_chars': len(payload), 'input_token_bound': bound,
+                'reservation_micro_cny': amount, 'max_output_tokens': 8192}
+
+    def reserve(self, *, model, messages, response_format):
+        quote = self.request_quote(model=model, messages=messages, response_format=response_format)
+        bound, amount = quote['input_token_bound'], quote['reservation_micro_cny']
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             if (db.execute('SELECT carry,config FROM budget WHERE id=1').fetchone()

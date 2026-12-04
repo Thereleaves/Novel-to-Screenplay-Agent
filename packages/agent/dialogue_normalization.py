@@ -7,7 +7,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
-from packages.agent.dialogue_source_form import reported_subject_was_cut, source_form_review_reasons
+from packages.agent.dialogue_source_form import (
+    invented_speech_placeholder,
+    reported_subject_was_cut,
+    source_form_review_reasons,
+)
 from packages.agent.indirect_relay import unquoted_prior_relay
 from packages.agent.speaker_evidence import explicit_speaker_ids
 from packages.agent.structure_normalization import (
@@ -214,6 +218,8 @@ def normalize_dialogue_set(
             cast_ids=cast_ids,
             span_indexes=span_indexes,
         )
+        if invented_speech_placeholder(line.text, [spans_by_id[sid] for sid in line.span_ids]):
+            raise ValueError("INVENTED_SPEECH_PLACEHOLDER")
         if unquoted_prior_relay(line.text, [spans_by_id[sid] for sid in line.span_ids]):
             # Speaker reassignment cannot turn indirect narration into a direct
             # utterance. Stop the stage instead of silently dropping/relabeling it.

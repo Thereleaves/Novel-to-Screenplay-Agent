@@ -39,6 +39,15 @@ class SourcePlan(BaseModel):
     source_review: SourceRiskReview
 
 
+def encode_plan(plan):
+    """Keep old v1 encodings stable while retaining non-null review conditions."""
+    value = plan.model_dump(mode='json')
+    # Do not drop partition_decision=None: that was part of the original plan.
+    # Only the nested review gained optional fields after v1 was introduced.
+    value['source_review'] = plan.source_review.model_dump(mode='json', exclude_none=True)
+    return value
+
+
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -76,7 +85,7 @@ def preview(parent, value):
             expected_fingerprint=reviewed.snapshot()['fingerprint'], decision=decision)
         commands.append({'action': 'review_scene_partition', 'arguments': {'decision': decision},
                          'snapshot': snapshot})
-    packet = plan.source_review.model_dump(mode='json')
+    packet = plan.source_review.model_dump(mode='json', exclude_none=True)
     snapshot = reviewed.review_source_checks(expected_fingerprint=reviewed.snapshot()['fingerprint'], review=packet)
     commands.append({'action': 'review_source_checks', 'arguments': {'review': packet}, 'snapshot': snapshot})
     after = snapshot['candidate']
@@ -97,7 +106,7 @@ def _result(plan, reviewed, commands, parent_revision):
     snapshot = reviewed.snapshot()
     checks = snapshot['structure_source_checks']['current']
     return {'kind': 'OFFLINE_STRUCTURE_SOURCE_PLAN', 'status': 'SOURCE_REVIEWED_NOT_ATTRIBUTED',
-        'plan_sha256': fingerprint(plan.model_dump(mode='json')), 'parent_revision': parent_revision,
+        'plan_sha256': fingerprint(encode_plan(plan)), 'parent_revision': parent_revision,
         'checkpoint_sha256': fingerprint(reviewed.checkpoint()), 'revision': len(commands) + 1,
         'command_actions': [c['action'] for c in commands], 'model_calls': 0,
         'remaining_risk_ids': checks['remaining_risk_ids'], 'lexical_risks_retained': len(checks['report']['risks']),
@@ -109,7 +118,7 @@ async def save(parent, value, output):
     plan, original, reviewed, commands, parent_revision = preview(parent, value)
     output = Path(output)
     output.mkdir(mode=0o700, exist_ok=False)
-    write(output / 'plan.json', plan.model_dump(mode='json'))
+    write(output / 'plan.json', encode_plan(plan))
     store = ChapterCheckpointStore(output / 'chapters.sqlite')
     store.path.chmod(0o600)
     store.save(original, expected_revision=0, request_id='source-plan:import')
@@ -133,7 +142,7 @@ async def save(parent, value, output):
     write(output / 'result.json', _result(plan, reviewed, commands, parent_revision))
     write(output / 'receipt.json', {'kind': 'OFFLINE_STRUCTURE_SOURCE_SAVE', 'model_calls': 0,
         'files_sha256': {name: sha(output / name) for name in ('plan.json', 'result.json', 'chapters.sqlite')}})
-    return verify_saved(parent, plan.model_dump(mode='json'), output)
+    return verify_saved(parent, encode_plan(plan), output)
 
 
 def verify_saved(parent, value, directory):
@@ -146,7 +155,7 @@ def verify_saved(parent, value, directory):
     expected = _result(plan, reviewed, commands, parent_revision)
     receipt = {'kind': 'OFFLINE_STRUCTURE_SOURCE_SAVE', 'model_calls': 0,
         'files_sha256': {name: sha(directory / name) for name in ('plan.json', 'result.json', 'chapters.sqlite')}}
-    if (read(directory / 'plan.json') != plan.model_dump(mode='json')
+    if (read(directory / 'plan.json') != encode_plan(plan)
             or read(directory / 'result.json') != expected or read(directory / 'receipt.json') != receipt):
         raise ValueError('SOURCE_PLAN_SAVED_RESULT_CHANGED')
     store = ChapterCheckpointStore(directory / 'chapters.sqlite', read_only=True)
