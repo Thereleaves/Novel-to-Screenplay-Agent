@@ -1,4 +1,5 @@
 """Server reopening is explicit; no model calls or budget/claim resets."""
+import gc
 import sqlite3
 import sys
 from types import SimpleNamespace
@@ -40,6 +41,7 @@ def test_resume_dry_run_preserves_files_and_needs_no_credentials(tmp_path, monke
                                     "invalid_counter", "invalid_checkpoint", "invalid_budget"])
 def test_invalid_resume_creates_or_changes_nothing(tmp_path, monkeypatch, problem):
     existing(tmp_path)
+    gc.collect()  # sqlite3 的 with 块只提交不关闭；Windows 上重命名前需确保句柄已回收
     args = []
     if problem.endswith("_missing"):
         name = "budget.sqlite" if problem == "budget_missing" else "chapters.sqlite"
