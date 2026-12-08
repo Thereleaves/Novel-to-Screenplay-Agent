@@ -49,6 +49,13 @@ class UploadSession:
         from packages.storage.db import get_session
         from packages.storage.models import AgentRun, Project, SourceDocument
 
+        def _server_rule_content_sha256(raw_text: str) -> str:
+            # packages/infra/parsing.py 的 build_document 在算 source_hash 前会做
+            # 换行/BOM 归一化；本文件被证据计划冻结不宜改动 parsing.py，此处按
+            # 同一规则内联复算（若 build_document 归一化规则变化须同步此函数）。
+            raw = raw_text.replace("\r\n", "\n").replace("\r", "\n").replace("﻿", "")
+            return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
         _, source_path, oracle_path = sample_paths(None, self.identity)
         expected = json.loads(oracle_path.read_text("utf-8"))
         previous = dict(self.identity)
@@ -61,9 +68,11 @@ class UploadSession:
             self.identity["project_id"] = projects[0].id if projects else None
             self.identity["run_id"] = runs[0].id if runs else None
             self.has_source = bool(sources)
-            self.source_matches = bool(sources) and sources[0].sha256 == hashlib.sha256(
-                source_path.read_bytes(),
-            ).hexdigest()
+            # DB sha256 由服务端按归一化文本计算（build_document 同规则）；
+            # 比对必须用同一规则，否则 CRLF 检出环境（如 Windows）必然失配。
+            self.source_matches = bool(sources) and sources[0].sha256 == _server_rule_content_sha256(
+                source_path.read_bytes().decode("utf-8"),
+            )
             if sources and sources[0].project_id != self.identity["project_id"]:
                 raise ValueError("Source/project mismatch")
             if runs and runs[0].project_id != self.identity["project_id"]:

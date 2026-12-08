@@ -2,3 +2,9 @@
 # Preserve their EOF bytes; exempt only blank-at-eof, not other whitespace checks.
 scripts/check_dialogue_obligations.py -text whitespace=-blank-at-eof
 scripts/check_dialogue_pairwise_source.py -text whitespace=-blank-at-eof
+
+# Evidence-hashed repo: scripts/tests/plans freeze SHA256 digests of many files
+# across the tree (offline_report_sha256, frozen_implementation_sha256, ...).
+# Line-ending conversion on checkout (core.autocrlf) breaks those digests on
+# Windows. Check out everything byte-exact as committed (LF).
+* -text

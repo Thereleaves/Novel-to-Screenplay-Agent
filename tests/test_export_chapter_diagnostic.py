@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -33,8 +34,10 @@ async def test_export_readback_and_safe_html(configured, monkeypatch):
     export.export(view, output, root=root)
     receipt = json.loads((output / "receipt.json").read_text())
     assert all(export.sha((output / n).read_bytes()) == h for n, h in receipt["files_sha256"].items())
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in output.iterdir())
-    assert output.stat().st_mode & 0o777 == 0o700
+    # 0o600/0o700 是 POSIX 权限语义；Windows stat 的 mode 位不含该信息。
+    if os.name == "posix":
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in output.iterdir())
+        assert output.stat().st_mode & 0o777 == 0o700
     with pytest.raises(FileExistsError):
         export.export(view, output, root=root)
     view["candidate"]["payload"]["lines"][0]["text"] = '<script>alert("test")</script>'
@@ -57,7 +60,11 @@ async def test_rejects_changed_evidence(configured, monkeypatch, change):
     elif change == "symlink":
         raw = directory / "raw-source.json"
         alternate = root / "raw-copy.json"
-        alternate.write_bytes(raw.read_bytes()); raw.unlink(); raw.symlink_to(alternate)
+        alternate.write_bytes(raw.read_bytes()); raw.unlink()
+        try:
+            raw.symlink_to(alternate)
+        except OSError:  # Windows 非开发者模式无符号链接权限
+            pytest.skip("symlink not permitted on this platform/user")
     else:
         result = json.loads((directory / "result.json").read_text())
         if change == "failed":

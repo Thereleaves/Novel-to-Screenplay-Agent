@@ -1,5 +1,6 @@
 """All completed ratings in these tests are synthetic, not human evidence."""
 import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -228,6 +229,7 @@ def test_html_escapes_embedded_markup(study):
     assert "connect-src 'none'" in rendered
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='test pins POSIX-only PATH=/usr/bin:/bin for hermeticity')
 def test_cli_plan_no_key_no_writes(tmp_path):
     result = subprocess.run([sys.executable, "scripts/dialogue_human_review.py", "plan"],
                             capture_output=True, text=True, check=True, env={"PATH": "/usr/bin:/bin"})
@@ -376,6 +378,7 @@ async def test_invalid_reviewer_count_rejected(reviewers):
         await pilot_study(reviewers=reviewers)
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='test pins POSIX-only PATH=/usr/bin:/bin for hermeticity')
 def test_cli_three_reviewer_plan_no_key():
     result = subprocess.run([sys.executable, "scripts/dialogue_human_review.py", "plan", "--reviewers", "3"],
                             capture_output=True, text=True, check=True, env={"PATH": "/usr/bin:/bin"})

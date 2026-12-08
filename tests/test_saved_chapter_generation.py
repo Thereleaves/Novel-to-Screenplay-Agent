@@ -1,5 +1,6 @@
 """Generation-only acceptance is bounded and never resumes old failed runs."""
 import asyncio
+import os
 import json
 from types import SimpleNamespace
 
@@ -39,6 +40,7 @@ def full_inputs():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("fail_at", [None, 1, 2])
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_real_pipeline_success_failure_and_private_prefix(tmp_path, fail_at):
     budget = RequestBudget(tmp_path / "budget.sqlite", **probe.LIMITS)
     provider = Provider(budget, fail_at=fail_at)

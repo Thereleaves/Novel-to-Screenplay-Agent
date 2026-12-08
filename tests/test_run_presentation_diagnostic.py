@@ -90,6 +90,7 @@ async def test_plan_mismatch_no_output_or_provider(configured, monkeypatch):
     assert not instances and not configured[2].exists()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_success_replay_readonly_and_no_reuse(configured, monkeypatch):
     database, parent, output, plan = configured
     instances = install(monkeypatch, configured)

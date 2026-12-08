@@ -1,5 +1,6 @@
 """SYNTHETIC regression opinions: never model performance or human approval."""
 import json
+import os
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -252,8 +253,9 @@ async def test_private_execute_full_or_partial_and_hash_readback(frozen, monkeyp
     assert checked["summary"]["complete"] is not failure
     assert checked["model_calls"] == 0 and not checked["writes"]
     assert snapshot == {p.name: p.read_bytes() for p in d.iterdir()}
-    assert d.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in d.iterdir())
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert d.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in d.iterdir())
     with pytest.raises(FileExistsError):
         await cli.execute(d, frozen, allow_same_model=True)
     structure = read_json(d / "structured-01.json")

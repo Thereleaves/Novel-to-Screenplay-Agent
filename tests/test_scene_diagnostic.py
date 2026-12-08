@@ -1,5 +1,6 @@
 """Isolated diagnostics cannot retry, mutate an old run, or publish a scene."""
 import asyncio
+import os
 import json
 from types import SimpleNamespace
 
@@ -31,6 +32,7 @@ class Provider:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("outcome", [None, ValueError("SECRET_ERROR_BODY"), asyncio.CancelledError()])
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_capture_is_once_private_and_preserves_failure(tmp_path, outcome):
     budget = RequestBudget(tmp_path / "budget.sqlite", **probe.LIMITS)
     provider = Provider(budget, outcome)
@@ -178,6 +180,7 @@ def test_invalid_context_has_no_model(saved, mutation):
 
 
 @pytest.mark.asyncio
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_preflight_and_existing_directory_block_paid_calls(saved, monkeypatch):
     report, _, _, _ = saved
     inputs = probe.read_inputs(report)

@@ -1,5 +1,6 @@
 """SYNTHETIC model opinions test plumbing only, never real quality evidence."""
 import json
+import os
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -274,8 +275,9 @@ async def test_execute_private_fresh_inputs_and_readback(frozen, monkeypatch, tm
     assert not directory.exists()
     record = await cli.execute(directory, frozen, allow_same_model=True)
     assert record["budget"]["reserved_requests"] == 14 and instances[0].closed
-    assert directory.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir())
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert directory.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir())
     assert cli.verify_saved(directory)["summary"]["complete"]
     with pytest.raises(FileExistsError):
         await cli.execute(directory, frozen, allow_same_model=True)

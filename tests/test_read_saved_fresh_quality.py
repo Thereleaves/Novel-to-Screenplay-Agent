@@ -22,6 +22,7 @@ def test_inventory_and_digest(tmp_path):
         reader.checked_files(tmp_path, {})
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='symlinks to /dev/null are POSIX-only')
 def test_symlink_rejected(tmp_path):
     (tmp_path / 'raw.json').symlink_to('/dev/null')
     with pytest.raises(ValueError, match='UNSAFE_EVIDENCE_FILE'):

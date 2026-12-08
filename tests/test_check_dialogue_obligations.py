@@ -1,5 +1,6 @@
 """Synthetic transport and replay checks, never measured semantic accuracy."""
 import json
+import os
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -52,6 +53,7 @@ async def test_complete_and_partial_replay(frozen):
 
 
 @pytest.mark.parametrize("failure", ["none", "transport", "binding"])
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_execute_private_failure_preservation(frozen, monkeypatch, tmp_path, failure):
     root = tmp_path / "root"
     (root / "data/real_acceptance").mkdir(parents=True)

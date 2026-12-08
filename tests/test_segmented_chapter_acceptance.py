@@ -114,6 +114,7 @@ def isolated(tmp_path, monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_init_and_inspect_are_no_model_and_init_never_overwrites(isolated, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     result = await probe.execute(isolated, action="init")
@@ -129,6 +130,7 @@ async def test_init_and_inspect_are_no_model_and_init_never_overwrites(isolated,
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("target", ["source.txt", "manifest.json", "budget.sqlite", "chapters.sqlite"])
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_missing_frozen_inputs_stop_without_recreation(isolated, target):
     await probe.execute(isolated, action="init")
     (isolated / target).unlink()
@@ -183,6 +185,7 @@ async def test_runtime_failure_receipt_is_saved_and_cannot_be_retried(isolated):
 
 
 @pytest.mark.asyncio
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_private_output_saved_before_normalization_and_never_overwritten(tmp_path):
     from pydantic import BaseModel
     class Output(BaseModel):

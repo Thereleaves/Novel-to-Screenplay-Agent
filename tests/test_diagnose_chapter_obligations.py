@@ -1,5 +1,7 @@
 import asyncio
 import json
+import os
+import shutil
 from types import SimpleNamespace
 
 import pytest
@@ -19,7 +21,10 @@ def configured(saved, tmp_path, monkeypatch):
     cli.write_private(inputs, manifest)
     (tmp_path / "data/real_acceptance").mkdir(parents=True)
     for name in ("scripts", "packages"):
-        (tmp_path / name).symlink_to(cli.ROOT / name, target_is_directory=True)
+        try:
+            (tmp_path / name).symlink_to(cli.ROOT / name, target_is_directory=True)
+        except OSError:  # Windows 非开发者模式无符号链接特权；CLI 只读，复制等价
+            shutil.copytree(cli.ROOT / name, tmp_path / name)
     monkeypatch.setattr(cli, "ROOT", tmp_path)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "synthetic-test-only")
     return SimpleNamespace(database=store.path, inputs=inputs, **common,
@@ -68,8 +73,10 @@ async def test_success_private_record_reuse_rejected_and_db_unchanged(configured
     assert result["budget"]["reserved_requests"] == 2
     record = json.loads((configured.workdir / "result.json").read_text())
     assert record["report"]["decision"] == "KEEP_ORIGINAL"
-    assert configured.workdir.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in configured.workdir.iterdir())
+    # 0o600/0o700 是 POSIX 权限语义；Windows stat 的 mode 位不含该信息。
+    if os.name == "posix":
+        assert configured.workdir.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in configured.workdir.iterdir())
     assert configured.database.read_bytes() == before and instances[0].closed
     with pytest.raises(FileExistsError):
         await cli.execute(configured)

@@ -153,7 +153,9 @@ def test_text_import_parses_chapters_idempotently_and_does_not_call_model(tmp_pa
     assert revision == 1 and restored.snapshot() == snapshot
 
 
-@pytest.mark.parametrize("text", ["   ", "正文" * 7000])
+# 短 ids：巨型 CJK 参数会进入 pytest 的 PYTEST_CURRENT_TEST 环境变量，
+# Windows 按 UTF-8 字节检查 32767 上限会直接 ValueError，无法进入测试体。
+@pytest.mark.parametrize("text", ["   ", "正文" * 7000], ids=["blank", "oversized"])
 def test_text_import_rejects_empty_or_oversized_chapter_without_truncation(tmp_path, text):
     http, store = client(tmp_path)
     assert http.put(URL + "/source-text", json={"request_id": "import", "text": text}).status_code == 422

@@ -135,9 +135,10 @@ async def test_init_is_private_exclusive_zero_calls_and_inspect_read_only(isolat
     originals = {p.name: p.read_bytes() for p in isolated.iterdir() if p.is_file()}
     assert (await probe.execute(isolated, action="inspect"))["revision"] == 1
     assert originals == {p.name: p.read_bytes() for p in isolated.iterdir() if p.is_file()}
-    assert isolated.stat().st_mode & 0o777 == 0o700
-    for name in ("source.txt", "manifest.json", "budget.sqlite", "chapters.sqlite"):
-        assert (isolated / name).stat().st_mode & 0o777 == 0o600
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert isolated.stat().st_mode & 0o777 == 0o700
+        for name in ("source.txt", "manifest.json", "budget.sqlite", "chapters.sqlite"):
+            assert (isolated / name).stat().st_mode & 0o777 == 0o600
     assert RequestBudget(isolated / "budget.sqlite", **probe.LIMITS).status()["reserved_requests"] == 0
     with pytest.raises(FileExistsError):
         await probe.execute(isolated, action="init")
@@ -199,6 +200,9 @@ async def test_failed_local_review_saves_private_receipt_and_stops(isolated):
     assert result["status"] == "FAILED" and result["readback_verified"]
     assert result["provider_calls"] == [] and result["budget"]["reserved_requests"] == 0
     path = isolated / "step-bad.json"
-    assert json.loads(path.read_text()) == result and path.stat().st_mode & 0o777 == 0o600
+    if os.name == "posix":  # 0o600 为 POSIX 权限语义，Windows 无该 mode 位
+        assert json.loads(path.read_text()) == result and path.stat().st_mode & 0o777 == 0o600
+    else:
+        assert json.loads(path.read_text()) == result
     with pytest.raises(ValueError, match="PREVIOUS_EVIDENCE"):
         await probe.execute(isolated, action="analyze", revision=2, request_id="new")

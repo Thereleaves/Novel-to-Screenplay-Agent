@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import subprocess
 import sys
@@ -23,7 +24,8 @@ async def test_copy_and_resume_target_never_overwrites_original_or_existing_dire
     with pytest.raises(FileExistsError):
         prepare_copy(store.path, target)
     assert database.read_bytes() == copied_bytes
-    assert target.stat().st_mode & 0o777 == 0o700
+    if os.name == "posix":  # 0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert target.stat().st_mode & 0o777 == 0o700
 
 
 def test_dry_run_never_creates_files(tmp_path):

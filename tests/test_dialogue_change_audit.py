@@ -1,5 +1,6 @@
 """Offline/SYNTHETIC guards only; no semantic-model performance claims."""
 import json
+import os
 import random
 from copy import deepcopy
 
@@ -182,8 +183,9 @@ def test_new_private_bundle_never_overwrites_old_output(tmp_path, monkeypatch):
     cli.execute(directory, report)
     assert cli.read_json(directory / "audit.json") == report
     assert (directory / "inspection.html").read_text() == cli.render_html(report)
-    assert directory.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir())
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert directory.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir())
     with pytest.raises(FileExistsError):
         cli.execute(directory, report)
     with pytest.raises(ValueError, match="PRIVATE_DIRECTORY"):

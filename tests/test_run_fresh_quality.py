@@ -1,4 +1,5 @@
 import asyncio
+import os
 import json
 
 import pytest
@@ -84,6 +85,7 @@ async def test_dryrun_and_wrong_plan_never_call(configured, monkeypatch):
     assert not providers and not configured[2].exists()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX private-file mode bits not expressible on Windows')
 async def test_success_replay_and_no_reuse(configured, monkeypatch):
     providers = install(monkeypatch, configured)
     before = [runner.sha(p) for p in configured[:2]]

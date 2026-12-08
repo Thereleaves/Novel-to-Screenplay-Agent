@@ -1,5 +1,6 @@
 """Synthetic protocol tests; not measured model accuracy or human sign-off."""
 import json
+import os
 from copy import deepcopy
 from itertools import pairwise
 from types import SimpleNamespace
@@ -216,8 +217,9 @@ async def test_private_execute_partial_and_readback(frozen, monkeypatch, tmp_pat
     assert checked["summary"]["complete"] == (failure == "none")
     assert checked["model_calls"] == 0 and not checked["writes"]
     assert snapshot == {p.name: p.read_bytes() for p in d.iterdir()}
-    assert d.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in d.iterdir())
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert d.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in d.iterdir())
     with pytest.raises(FileExistsError):
         await cli.execute(d, frozen, allow_same_model=True)
     (d / "structured-01.json").write_text("{}", encoding="utf-8")

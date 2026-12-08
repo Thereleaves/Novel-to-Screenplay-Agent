@@ -87,8 +87,9 @@ async def test_success_inherits_ledger_keeps_parent_and_db_and_rejects_reuse(con
     assert [cli.sha(database), cli.sha(parent)] == before
     assert {p.name for p in output.iterdir()} == {
         "manifest.json", "budget.sqlite", "raw-source.json", "raw-candidate.json", "result.json"}
-    assert output.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in output.iterdir())
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert output.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in output.iterdir())
     assert json.loads((output / "result.json").read_text())["report"]["decision"] == "KEEP_ORIGINAL"
     with pytest.raises(FileExistsError):
         await cli.execute(live=True)

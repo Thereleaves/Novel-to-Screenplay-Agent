@@ -1,5 +1,6 @@
 """SYNTHETIC opinions exercise guards; they are not real judge or human evidence."""
 import json
+import os
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -233,8 +234,9 @@ async def test_execute_and_readback_preserve_complete_or_partial_results(tmp_pat
     record = await cli.execute(directory, frozen, allow_same_model=True)
     readback = cli.verify_saved(directory)
     assert readback["model_calls"] == 0 and not readback["writes"]
-    assert directory.stat().st_mode & 0o777 == 0o700
-    assert all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir())
+    if os.name == "posix":  # 0o600/0o700 为 POSIX 权限语义，Windows 无该 mode 位
+        assert directory.stat().st_mode & 0o777 == 0o700
+        assert all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir())
     if fail_at:
         assert record["status"] == "FAILED_STOPPED" and len(record["results"]) == 1
         assert not record["summary"]["complete"] and record["budget"]["reserved_requests"] == 2
