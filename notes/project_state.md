@@ -1,5 +1,19 @@
 # project_state.md
 
+## 2026-12-08 C 轮次：多场景链路复核 + Windows 环境审计
+
+C 独立复核「上传整章→分析→多场景生成」：main `5cc62ea` 已由 A 打通
+（analysis_runner 多场景 + resume 按 scene 数分支到 execute_multi_scene/publish_multi_scene_candidate），
+52 项链路集成测试本机全绿。审计发现并修复 Windows 检出环境三类问题：
+`.gitattributes` 加 `* -text`（autocrlf 破坏冻结证据哈希）、acceptance 守卫改按服务端
+归一化规则比对源文哈希、若干 Windows-only 测试适配（巨型 CJK nodeid 溢出环境变量上限、
+symlink 无特权回退、POSIX mode 位断言平台条件化、sqlite 句柄回收后重命名）。
+冻结文件（含 parsing.py）一律未改；约 21 个冻结协议测试在 Windows 因 POSIX 权限位
+断言不可满足而失败，待证据所有者决策（含 export_dialogue_review 写文件 CRLF 与
+回执哈希失配的真实缺陷）。沙箱 trash-shim 干扰 6 个「删除模拟缺失输入」类测试（仅沙箱内）。
+分支 `codex/c-multi-scene-pipeline-20261204` 已推送（c436edc、41626fc），
+详见[交接](handoffs/C_MULTI_SCENE_VERIFY_AND_WIN_AUDIT_2026-12-08.md)。零真实模型调用。
+
 ## 最新：v3 初次语义验收
 
 152段原文/最终稿逐段对照及76条对白归属复核完成。两处叙述表达修订、一处祖母转引提示已导出v3全文和5角色稿。
