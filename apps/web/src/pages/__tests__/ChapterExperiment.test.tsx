@@ -4,14 +4,14 @@ import '@testing-library/jest-dom'
 import ChapterExperiment from '../ChapterExperiment'
 import { importChapterText, readChapterDiagnostic } from '@/services/chapterExperimentService'
 
-const connection = { project: 'book', run: 'run:book', source: 'a'.repeat(64) }
+const connection = { project: 'book', run: 'run:book', source: 'a'.repeat(64), token: 't'.repeat(32) }
 const diagnostic = { project_id: 'book', run_id: 'run:book', source_sha256: connection.source,
   revision: 3, accepted_chapters: 2, checkpoint_status: 'COMPLETE_ANALYSIS',
   execution_state: 'IDLE', worker_liveness: 'UNKNOWN', automatic_retry_allowed: false, active_request: null }
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 function fill() {
   for (const [label, value] of [['项目 ID', connection.project], ['运行 ID', connection.run],
-    ['原文 SHA256', connection.source]]) {
+    ['原文 SHA256', connection.source], ['访问令牌', connection.token]]) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
   }
 }
@@ -30,11 +30,13 @@ it('reads only on explicit request and never presents analysis as screenplay suc
   expect(fetcher).toHaveBeenCalledTimes(1)
   const [url, options] = fetcher.mock.calls[0]
   expect(url).toContain('/experimental/chapters/book/')
-  expect(options.headers?.['X-Chapter-Token']).toBeUndefined()
+  expect(url).not.toContain(connection.token)
+  expect(options.headers['X-Chapter-Token']).toBe(connection.token)
   expect(options.redirect).toBe('error')
   expect(save).not.toHaveBeenCalled()
   fireEvent.click(screen.getByText('清除连接信息'))
   expect(screen.getByLabelText('项目 ID')).toHaveValue('')
+  expect(screen.getByLabelText('访问令牌')).toHaveValue('')
   expect(screen.queryByRole('region', { name: '实验诊断结果' })).not.toBeInTheDocument()
 })
 
@@ -62,9 +64,19 @@ it('rejects a different run and a publication-capable response', async () => {
   }
 })
 
-it('rejects an incomplete project binding without making a request', async () => {
+it('reads native projects through the bridge without sending an experimental token', async () => {
+  const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => diagnostic })
+  vi.stubGlobal('fetch', fetcher)
+  await readChapterDiagnostic({ ...connection, native: true })
+  const [url, options] = fetcher.mock.calls[0]
+  expect(url).toContain('/api/fulltext/book/')
+  expect(options.headers).not.toHaveProperty('X-Chapter-Token')
+})
+
+it('rejects incomplete credentials or project binding without making a request', async () => {
   const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
   await expect(readChapterDiagnostic({ ...connection, project: '' })).rejects.toThrow('请填写')
+  await expect(readChapterDiagnostic({ ...connection, token: '' })).rejects.toThrow('请填写')
   expect(fetcher).not.toHaveBeenCalled()
 })
 

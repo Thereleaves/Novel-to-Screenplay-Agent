@@ -14,11 +14,23 @@ from scripts import run_natural_10k_structure_probe as probe
 from scripts.run_capacity_200k import RecordedProvider
 
 TEXT = '甲站在门前。\n\n甲说：“我回来了。”'
+HISTORICAL_PROMPT_VERSION = probe.PROMPT_VERSION
 
 
 @pytest.fixture(autouse=True)
 def synthetic_source(monkeypatch):
     monkeypatch.setattr(probe, 'SOURCE_HASH', hashlib.sha256(TEXT.encode()).hexdigest())
+    # Exercise generic safety guards with a synthetic current-version packet.
+    # The archived production runner keeps its original pinned version/STOP.
+    monkeypatch.setattr(probe, 'PROMPT_VERSION',
+                        f'{probe.prompt.PROMPT_ID}@{probe.prompt.PROMPT_VERSION}')
+
+
+def test_archived_probe_refuses_current_prompt_version(monkeypatch):
+    monkeypatch.setattr(probe, 'PROMPT_VERSION', HISTORICAL_PROMPT_VERSION)
+    assert HISTORICAL_PROMPT_VERSION == 'structure_extract@v0.1.8'
+    with pytest.raises(ValueError, match='PROBE_PROMPT_VERSION_CHANGED'):
+        probe.preparation(TEXT, {})
 
 
 def authority(**updates):

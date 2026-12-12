@@ -6,6 +6,7 @@ import pytest
 from packages.agent.structure_normalization import RawStoryStructure, normalize_structure_core
 from packages.agent.vs1a import VS1AExecutionError, run_vs1a
 from packages.infra.llm import DeepSeekProvider
+from packages.prompts import structure_extract_v0_1 as current_prompt
 from packages.storage.chapter_checkpoints import ChapterCheckpointStore
 from scripts import prepare_natural_10k_successor as prep
 from scripts.serve_fresh_workflow import ledger_rows
@@ -71,7 +72,9 @@ async def test_new_review_gate_does_not_relabel_invalid_old_response_as_accepted
         async def generate_json(self, **kwargs):
             self.calls += 1
             assert kwargs['stage'] == 'EXTRACT_STRUCTURE'
-            assert kwargs['prompt_version'] == 'structure_extract@v0.1.8'
+            # This fake dispatch exercises TODAY'S runner against OLD output;
+            # it must not relabel the saved historical response/version.
+            assert kwargs['prompt_version'] == f'structure_extract@{current_prompt.PROMPT_VERSION}'
             return raw.model_copy(deep=True)
 
     provider = SavedResponseOnly()

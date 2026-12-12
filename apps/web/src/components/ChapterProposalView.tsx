@@ -6,14 +6,14 @@ import LiteralDialogueComparison from './LiteralDialogueComparison'
 import ChapterProposalDecision from './ChapterProposalDecision'
 
 export default function ChapterProposalView({ state, connection }: { state: ChapterState; connection: ChapterConnection }) {
-  const key = JSON.stringify([connection.project, connection.run, connection.source])
+  const key = JSON.stringify([connection.project, connection.run, connection.source, connection.native])
   const request = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ state: ChapterState; key: string; data?: ChapterProposal; error?: string } | null>(null)
   useEffect(() => {
     setBusy(false); setResult(null)
     return () => { request.current?.abort(); request.current = null }
-  }, [state, key])
+  }, [state, key, connection.token])
   async function load() {
     if (request.current) return
     const controller = new AbortController()

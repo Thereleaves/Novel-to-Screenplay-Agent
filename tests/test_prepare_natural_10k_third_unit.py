@@ -45,7 +45,7 @@ async def test_generic_capture_exact_source_context_schema_without_parent_mutati
     request = await common.capture_request(run, unit_index=accepted, total_units=total)
     assert run.checkpoint() == original
     assert request['stage'] == 'EXTRACT_STRUCTURE'
-    assert request['prompt_version'] == 'structure_extract@v0.1.8+chapter-context@v0.3-units'
+    assert request['prompt_version'] == f'structure_extract@{prompt.PROMPT_VERSION}+chapter-context@v0.3-units'
     assert request['response_schema']['title'] == 'RawStoryStructure'
     payload = json.loads(request['messages'][1]['content'])
     assert [s['paragraph_index'] for s in payload['source_spans']] == [accepted]

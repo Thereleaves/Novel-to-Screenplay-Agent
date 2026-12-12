@@ -8,8 +8,8 @@ from __future__ import annotations
 import argparse
 import getpass
 import os
-from pathlib import Path
 import threading
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,10 +23,11 @@ def create_app(directory: Path, *, prompt_key: bool = False, port: int = 8002, f
     from fastapi import Request
     from fastapi.responses import FileResponse, JSONResponse
     from fastapi.staticfiles import StaticFiles
-    from apps.api.main import app
+
     from apps.api import single_scene_runner
-    from scripts.serve_chapter_demo import DemoProvider
+    from apps.api.main import app
     from scripts.run_capacity_200k import SettledBudget
+    from scripts.serve_chapter_demo import DemoProvider
 
     budget = SettledBudget(directory / 'usage.sqlite')
     if init_budget and not budget.path.exists() and not any(directory.iterdir()):
@@ -51,12 +52,12 @@ def create_app(directory: Path, *, prompt_key: bool = False, port: int = 8002, f
         origin = request.headers.get('origin')
         if origin and origin != str(request.base_url).rstrip('/'):
             return JSONResponse(status_code=403, content={'detail': 'Cross-origin requests are not allowed'})
-        if request.method == 'POST' and (request.url.path.endswith('/runs/analyze')
-                or request.url.path.endswith('/resume') or request.url.path.endswith('/structure-review/continue')
-                or request.url.path.endswith('/draft/start')
-                or (request.url.path.startswith('/api/fulltext/') and request.url.path.endswith('/commands'))):
-            if not credentials['key']:
-                return JSONResponse(status_code=503, content={'detail': '请先在本机启动窗口输入模型密钥，再开始解析。'})
+        path = request.url.path
+        if request.method == 'POST' and not credentials['key'] and (
+            path.endswith(('/runs/analyze', '/resume', '/structure-review/continue', '/draft/start'))
+            or (path.startswith('/api/fulltext/') and path.endswith('/commands'))
+        ):
+            return JSONResponse(status_code=503, content={'detail': '请先在本机启动窗口输入模型密钥，再开始解析。'})
         return await call_next(request)
 
     @app.get('/api/demo-status')

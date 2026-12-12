@@ -1,5 +1,6 @@
 """Read-only real-response evidence, opt-in; no providers, writes, or acceptance."""
 import os
+from copy import deepcopy
 
 import pytest
 
@@ -104,7 +105,11 @@ def test_existing_partition_can_split_but_not_consume_adjacent_heading(saved):
 async def test_frozen_call_code_and_stop_are_preserved_after_offline_fixes(saved):
     _, directory, frozen, _, _, _ = saved
     old = frozen['preparation']['implementation']
-    _, current = probe.prepare()
+    # A new prompt does not reauthorize this archived one-shot trial.
+    with pytest.raises(ValueError, match='PROBE_PROMPT_VERSION_CHANGED'):
+        probe.prepare()
+    current = deepcopy(frozen['preparation'])
+    current['implementation'] = {name: probe.sha(probe.ROOT / name) for name in old}
     changes = [name for name, digest in old.items() if current['implementation'][name] != digest]
     # Further offline source changes are expected. The immutable call-era runner
     # and plan remain bound to their ORIGINAL hashes, not to today's source tree.

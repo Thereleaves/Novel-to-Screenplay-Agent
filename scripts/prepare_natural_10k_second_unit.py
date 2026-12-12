@@ -12,7 +12,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from packages.agent.chapter_analysis import ChapterAnalysisSession, fingerprint
-from packages.agent.chapter_context import encode
+from packages.agent.chapter_context import UNIT_VERSION, encode
 from packages.agent.structure_normalization import RawStoryStructure
 from packages.infra.llm import DeepSeekProvider
 from packages.prompts import structure_extract_v0_1 as prompt
@@ -73,7 +73,7 @@ async def capture_request(run):
     spans, _ = run._current_source()
     payload = json.loads(request['messages'][1]['content'])
     if (payload != {**prompt.build_payload(spans), 'prior_chapter_context': run._context(None).context}
-            or request['prompt_version'] != 'structure_extract@v0.1.8+chapter-context@v0.3-units'
+            or request['prompt_version'] != f'{prompt.PROMPT_ID}@{prompt.PROMPT_VERSION}+{UNIT_VERSION}'
             or request['model_tier'] != 'fast'):
         raise ValueError('SECOND_UNIT_REQUEST_SCOPE_CHANGED')
     return request
@@ -168,6 +168,9 @@ def prepare():
             or len('\n\n'.join(s.normalized_text for s in source)) != 1986):
         raise ValueError('SECOND_UNIT_SOURCE_RANGE_CHANGED')
     request = asyncio.run(capture_request(run))
+    # This archived preparation, unlike the reusable preview, is version-pinned.
+    if request['prompt_version'] != 'structure_extract@v0.1.8+chapter-context@v0.3-units':
+        raise ValueError('SECOND_UNIT_REQUEST_SCOPE_CHANGED')
     context = json.loads(request['messages'][1]['content'])['prior_chapter_context']
     # Pure static builder used by the current Provider. No client is constructed.
     transport = {'messages': DeepSeekProvider._with_schema(
