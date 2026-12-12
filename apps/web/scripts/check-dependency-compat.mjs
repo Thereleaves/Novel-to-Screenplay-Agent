@@ -1,13 +1,35 @@
 // Explicit Node test entry, deliberately outside Vitest's *.test.* discovery.
-// Guard the scoped security override until typescript-eslint supports patched minimatch.
+// Exercise the scoped overrides through their actual callers.
 import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import process from 'node:process'
 import test from 'node:test'
 import parser from '@typescript-eslint/parser'
+import { ESLint } from 'eslint'
 
 const require = createRequire(import.meta.url)
 const scoped = createRequire(require.resolve('@typescript-eslint/typescript-estree'))
+
+test('ESLint reads its cache and rechecks changed files', async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'eslint-cache-'))
+  t.after(() => rm(cwd, { recursive: true, force: true }))
+  const lint = async () => {
+    const eslint = new ESLint({
+      cwd, useEslintrc: false, cache: true, cacheStrategy: 'content',
+      baseConfig: { rules: { 'no-debugger': 'error' } },
+    })
+    const [result] = await eslint.lintFiles(['sample.js'])
+    return result.errorCount
+  }
+  await writeFile(join(cwd, 'sample.js'), 'debugger;')
+  assert.equal(await lint(), 1)
+  assert.equal(await lint(), 1)
+  await writeFile(join(cwd, 'sample.js'), 'var x = 1;')
+  assert.equal(await lint(), 0)
+})
 
 test('parser resolves the patched CommonJS minimatch without changing glob boundaries', () => {
   assert.equal(scoped('minimatch/package.json').version, '11.0.10')
