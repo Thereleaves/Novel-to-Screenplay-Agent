@@ -16,12 +16,12 @@ export default function ChapterProposalDecision({ state, connection, proposal }:
   const [resolutions, setResolutions] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const request = useRef<AbortController | null>(null)
-  const key = JSON.stringify([connection.project, connection.run, connection.source])
+  const key = JSON.stringify([connection.project, connection.run, connection.source, connection.native])
   useEffect(() => {
     setContext(null); setReceipt(null); setCandidate(null); setChecks({}); setResolutions({})
     setReviewer(''); setReason(''); setError(''); setBusy(false)
     return () => { request.current?.abort(); request.current = null }
-  }, [state, proposal, key])
+  }, [state, proposal, key, connection.token])
   function showReceipt(raw: DecisionReceipt, c: ReviewContext) {
     const next = reviewedState(raw, c, proposal, state)
     setReceipt(raw); setCandidate(next)

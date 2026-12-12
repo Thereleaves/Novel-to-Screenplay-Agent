@@ -25,7 +25,7 @@ export default function ChapterExperiment({ initialDraft, onDraftChange, onBusyC
 } = {}) {
   const [connection, setConnection] = useState<ChapterConnection>(() => ({
     project: initialDraft?.project ?? '', run: initialDraft?.run ?? '',
-    source: initialDraft?.source ?? '',
+    source: initialDraft?.source ?? '', token: '',
   }))
   const [result, setResult] = useState<ChapterDiagnostic | null>(null)
   const [error, setError] = useState('')
@@ -85,28 +85,30 @@ export default function ChapterExperiment({ initialDraft, onDraftChange, onBusyC
   return <section aria-label="跨章实验工作区" style={{ maxWidth: 800, margin: '32px auto', padding: 24 }}>
     <h1>跨章实验：原文导入与诊断</h1>
     <p>独立实验，不是正式剧本产物。分析、复核及生成候选需显式操作；本页不正式发布或解除占用。</p>
+    <p>令牌仅保留在当前页面内存，不写入地址或浏览器存储。仅连接可信本机实验服务。</p>
     {initialDraft && <p>已带入当前项目及文本副本；与单章原文、运行和正式产物隔离。关闭窗口不会取消已提交的服务端任务。
-      本页内可重新打开恢复运行信息。离开或刷新页面前请记录运行 ID 与原文 SHA256。</p>}
+      本页内可重新打开恢复运行信息，需重输令牌。离开或刷新页面前请记录运行 ID 与原文 SHA256。</p>}
     <form onSubmit={event => { event.preventDefault(); void refresh() }}>
-      {([['project', '项目 ID'], ['run', '运行 ID'], ['source', '原文 SHA256']] as const).map(([key, label]) =>
+      {([['project', '项目 ID'], ['run', '运行 ID'], ['source', '原文 SHA256'], ['token', '访问令牌']] as const).map(([key, label]) =>
         <label key={key} style={{ display: 'block', marginBottom: 12 }}>{label}
-          <input aria-label={label} type="text" autoComplete="off"
+          <input aria-label={label} type={key === 'token' ? 'password' : 'text'} autoComplete="off"
             disabled={busy} readOnly={!!initialDraft && key === 'project'} value={connection[key]} style={{ display: 'block', width: '100%' }}
             onChange={event => {
               setConnection({ ...connection, [key]: event.target.value }); setResult(null); setError(''); setImportNotice('')
-              setImportId(null)
+              // Re-entering a token must preserve an uncertain import for an explicit retry.
+              if (key !== 'token') setImportId(null)
             }} />
         </label>)}
       <button type="submit" disabled={busy}>{busy ? '读取中…' : '读取状态'}</button>
       <button type="button" disabled={busy} onClick={() => {
-        setConnection({ project: initialDraft?.project ?? '', run: initialDraft ? `run:chapter:${crypto.randomUUID()}` : '', source: '' })
+        setConnection({ project: initialDraft?.project ?? '', run: initialDraft ? `run:chapter:${crypto.randomUUID()}` : '', source: '', token: '' })
         setResult(null); setError(''); setSourceText(''); setImportNotice(''); setImportId(null)
         setSplitLongChapters(false); setUnitLimit(6000)
       }}>清除连接信息</button>
     </form>
     <section aria-label="原文导入">
       <h2>新建实验运行</h2>
-      <p>填写项目和全新的运行 ID，粘贴带章节标题的原文。最多20万字符，默认每章最多6000字符，超长拒绝，不截断。</p>
+      <p>填写项目 ID、全新的运行 ID 和访问令牌，粘贴带章节标题的原文。最多20万字符，默认每章最多6000字符，超长拒绝，不截断。</p>
       <label><input type="checkbox" checked={splitLongChapters} disabled={busy} onChange={event => {
         setSplitLongChapters(event.target.checked); setImportId(null); setImportNotice('')
       }} />按段落拆分长章</label>

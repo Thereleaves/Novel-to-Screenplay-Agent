@@ -79,7 +79,9 @@ test('canonical review -> explicit resume 202 -> null validation remains display
   await page.getByRole('dialog', { name: /运行状态/ }).getByRole('button', { name: 'Close', exact: true }).click()
   ready = true
   await page.getByRole('menuitem', { name: '对照视图' }).click()
-  await expect(page).toHaveURL(/\/compare$/)
+  await expect(page).toHaveURL((url) =>
+    url.pathname === '/projects/proj_demo/compare' && url.searchParams.get('run') === run.run_id,
+  )
   await expect(page.getByRole('main').getByText('校验报告尚未就绪')).toBeVisible()
   await expect(page.getByText('EXT. 巷口 - NIGHT')).toBeVisible()
   expect(requests.some((path) => path.includes('/review/items'))).toBe(false)

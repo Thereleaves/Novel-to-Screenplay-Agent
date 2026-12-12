@@ -27,12 +27,12 @@ export default function ChapterWorkbench({ connection, disabled, onBusyChange, i
   const [aliasTarget, setAliasTarget] = useState('')
   const [speakerTargets, setSpeakerTargets] = useState<Record<string, string>>({})
   const request = useRef<AbortController | null>(null)
-  const { project, run, source } = connection
+  const { project, run, source, native, token } = connection
   useEffect(() => {
     setView(null); setMessage(''); setConsent(false); setRetry(false); setDecisions({})
     setAlias(''); setAliasTarget(''); setSpeakerTargets({})
     return () => request.current?.abort()
-  }, [project, run, source])
+  }, [project, run, source, native, token])
   useEffect(() => { if (initialState) setView(initialState) }, [initialState])
   useEffect(() => { if (view) onStateChange?.(view) }, [view, onStateChange])
 

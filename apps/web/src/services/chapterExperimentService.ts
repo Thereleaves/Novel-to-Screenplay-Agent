@@ -2,6 +2,7 @@
 import { validateSourceChecks, type ChapterSourceChecks } from '@/utils/chapterSourceChecks'
 export interface ChapterConnection {
   native?: boolean
+  token?: string
   project: string
   run: string
   source: string
@@ -252,13 +253,23 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
   return value
 }
 
+// The native full-text bridge authenticates upstream on the server.
+function chapterHeaders(connection: ChapterConnection): Record<string, string> {
+  if (connection.native) return {}
+  if (!connection.token || !/^[\x20-\x7e]{32,}$/.test(connection.token)) {
+    throw new Error('请填写有效访问令牌。')
+  }
+  return { 'X-Chapter-Token': connection.token }
+}
+
 async function chapterRequest(connection: ChapterConnection, suffix: string, init: RequestInit, signal?: AbortSignal) {
   if (!connection.project.trim() || !connection.run.trim() || !/^[a-f0-9]{64}$/.test(connection.source)) {
     throw new Error('请先完成连接信息与原文摘要。')
   }
   const path = `${connection.native ? '/api/fulltext' : '/experimental/chapters'}/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}`
   const response = await fetch(path + suffix, { ...init, signal, credentials: 'omit', cache: 'no-store',
-    redirect: 'error', headers: { 'Content-Type': 'application/json' } })
+    redirect: 'error', headers: { ...chapterHeaders(connection), 'Content-Type': 'application/json' } })
+  if (response.status === 401 && !connection.native) throw new Error('访问令牌无效。')
   if (!response.ok) throw new Error(response.status === 409
     ? '版本、占用或请求冲突：请重新读取，禁止自动重试。'
     : response.status === 503 ? '实验模型或存储不可用；请核对配置，未自动重试。'
@@ -329,11 +340,12 @@ export async function importChapterText(connection: ChapterConnection, text: str
   }
   const path = `/experimental/chapters/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}/source-text`
   const response = await fetch(path, { method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...chapterHeaders(connection), 'Content-Type': 'application/json' },
     body: JSON.stringify({ request_id: requestId, text, ...(splitLongChapters ? { split_long_chapters: true, ...(maxChars === 6000 ? {} : { max_chapter_chars: maxChars }) } : {}) }), signal,
     credentials: 'omit', cache: 'no-store', redirect: 'error',
   })
   if (!response.ok) {
+    if (response.status === 401) throw new Error('访问令牌无效。')
     if (response.status === 422) {
       let code: unknown
       try { code = (await response.json())?.detail } catch { /* Never display arbitrary response text. */ }
@@ -366,12 +378,12 @@ export async function readChapterDiagnostic(connection: ChapterConnection, signa
   }
   const path = `${connection.native ? '/api/fulltext' : '/experimental/chapters'}/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}/diagnostic`
   const response = await fetch(`${path}?source_sha256=${connection.source}`, {
-    signal,
+    headers: chapterHeaders(connection), signal,
     credentials: 'omit', cache: 'no-store', redirect: 'error',
   })
   if (!response.ok) {
     const messages: Record<number, string> = {
-      404: '实验接口未启用或运行不存在。',
+      401: '访问令牌无效。', 404: '实验接口未启用或运行不存在。',
       409: '原文绑定或版本冲突，请核对连接信息。', 422: '实验状态或参数无法验证。',
       503: '实验存储暂不可用。',
     }
