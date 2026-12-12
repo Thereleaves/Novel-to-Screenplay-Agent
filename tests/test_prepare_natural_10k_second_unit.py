@@ -37,7 +37,7 @@ async def test_runtime_capture_current_source_context_schema_and_no_parent_mutat
     request = await subject.capture_request(run)
     assert run.checkpoint() == original
     assert request['stage'] == 'EXTRACT_STRUCTURE'
-    assert request['prompt_version'] == 'structure_extract@v0.1.8+chapter-context@v0.3-units'
+    assert request['prompt_version'] == f'structure_extract@{prompt.PROMPT_VERSION}+chapter-context@v0.3-units'
     assert request['response_schema']['title'] == 'RawStoryStructure'
     payload = json.loads(request['messages'][1]['content'])
     assert [s['id'] for s in payload['source_spans']] == ['src:book:0:1']
