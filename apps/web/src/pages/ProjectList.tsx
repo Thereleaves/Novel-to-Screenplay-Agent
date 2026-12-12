@@ -85,14 +85,6 @@ export default function ProjectList() {
     message.success('项目已删除')
   }
 
-  if (projectsLoading) {
-    return (
-      <div className="page-container" style={{ textAlign: 'center', paddingTop: 120 }}>
-        <Spin tip="加载中..." />
-      </div>
-    )
-  }
-
   return (
     <div className="page-container">
       <div
@@ -122,7 +114,12 @@ export default function ProjectList() {
         </Typography.Text>
       </Card>
 
-      {projects.length === 0 ? (
+      <Card style={{marginBottom:16}} title="《伤逝》 · 已保存的答辩样例">
+        <Space wrap><Button onClick={()=>navigate('/archive')}>查看剧本与角色本</Button>
+          <Button href="/files/答辩证据.pdf" target="_blank">答辩证据 PDF</Button>
+          <Button onClick={()=>navigate('/chapter-experiment')}>多章工作区</Button></Space>
+      </Card>
+      {projectsLoading ? <Spin aria-label="加载项目列表" /> : projects.length === 0 ? (
         <Empty description="暂无项目" style={{ marginTop: 80 }}>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
             创建第一个项目
@@ -131,8 +128,8 @@ export default function ProjectList() {
       ) : (
         <Row gutter={[16, 16]}>
           {projects.map((project) => {
-            const sc =
-              statusConfig[project.status] ??
+            const sc = project.latestRunId?.startsWith('run:fulltext:') && project.status === 'screenplay_ready'
+              ? { color: 'green', label: '全文候选就绪' } : statusConfig[project.status] ??
               { color: 'default', label: project.status }
             return (
               <Col key={project.id} xs={24} sm={12} md={8}>

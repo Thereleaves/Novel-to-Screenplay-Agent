@@ -16,7 +16,7 @@ export default function ChapterProposalDecision({ state, connection, proposal }:
   const [resolutions, setResolutions] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const request = useRef<AbortController | null>(null)
-  const key = JSON.stringify([connection.project, connection.run, connection.source, connection.token])
+  const key = JSON.stringify([connection.project, connection.run, connection.source])
   useEffect(() => {
     setContext(null); setReceipt(null); setCandidate(null); setChecks({}); setResolutions({})
     setReviewer(''); setReason(''); setError(''); setBusy(false)

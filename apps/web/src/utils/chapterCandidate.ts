@@ -8,7 +8,7 @@ export interface ChapterCandidate {
 }
 export interface CandidateParagraph {
   text: string; heading?: 'title' | 'section'; appendix?: boolean
-  kind?: 'speaker' | 'dialogue' | 'narrative' | 'cue' | 'scene'
+  kind?: 'speaker' | 'dialogue' | 'narrative' | 'cue' | 'scene' | 'direction'
 }
 const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('候选字段缺失，禁止展示或导出')
@@ -145,9 +145,40 @@ export function readCandidate(state: ChapterState): ChapterCandidate {
   return raw as unknown as ChapterCandidate
 }
 
-export function candidateParagraphs(state: ChapterState, characterId?: string): CandidateParagraph[] {
+type ReadingScene = NonNullable<CanonicalScreenplay['scenes']>[number]
+
+// Only rearrange an exact, complete paragraph. Ambiguous fragments stay untouched.
+function alignReadingScene(scene: ReadingScene, sources: Map<string, string>, inner: Set<string>, edits: string[]): ReadingScene {
+  const blocks = [...(scene.blocks ?? [])]
+  for (let i = 0; i < blocks.length - 1; i++) {
+    const a = blocks[i], b = blocks[i + 1], c = blocks[i + 2]
+    const id = a.source_span_ids?.[0]
+    const single = (block: typeof a) => block.source_span_ids?.length === 1 && block.source_span_ids[0] === id
+    if (!id || !single(a) || !single(b) || a.block_type !== 'ACTION' || a.line_id) continue
+    const source = sources.get(id)
+    if (b.block_type === 'DIALOGUE' && source === `“${b.text}”${a.text}`) {
+      blocks[i] = b
+      blocks[i + 1] = a
+      edits.push(`${id} · 引语在前，动作在后`)
+      i++
+    } else if (c && single(c) && c.block_type === 'ACTION' && !c.line_id && b.block_type === 'ACTION'
+      && b.line_id && inner.has(b.line_id) && a.text.endsWith('“') && c.text.startsWith('”')
+      && source === a.text + b.text + c.text && a.text.length > 1 && c.text.length > 1) {
+      blocks[i] = { ...a, text: a.text.slice(0, -1) }
+      blocks[i + 2] = { ...c, text: c.text.slice(1) }
+      edits.push(`${id} · 内心话标签代替分散在相邻两段的外引号`)
+      i += 2
+    }
+  }
+  return { ...scene, blocks }
+}
+
+export function candidateParagraphs(state: ChapterState, characterId?: string, align = false): CandidateParagraph[] {
   const candidate = readCandidate(state)
   const reading = validateReadingReview(state, candidate)
+  const edits: string[] = []
+  const sources = new Map(state.source_spans?.map(span => [span.id, span.original_text]))
+  const inner = new Set(state.snapshot.accepted_structure.dialogues.filter(d => d.speaker_type === 'INNER_VOICE').map(d => d.id))
   const name = (id: string) => state.snapshot.accepted_structure.characters.find(c => c.id === id)?.canonical_name ?? id
   const paragraphs: CandidateParagraph[] = []
   const add = (text: string, heading?: CandidateParagraph['heading'], appendix = false,
@@ -201,7 +232,8 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
       }
     }
   } else {
-    for (const [index, scene] of (candidate.screenplay.scenes ?? []).entries()) {
+    for (const [index, original] of (candidate.screenplay.scenes ?? []).entries()) {
+      const scene = align && !reading ? alignReadingScene(original, sources, inner, edits) : original
       add(`第 ${index + 1} 场`, 'section')
       for (const [i, block] of (scene.blocks ?? []).entries()) {
         const split = reading?.splits.find(s => s.block_id === block.id)
@@ -214,14 +246,19 @@ export function candidateParagraphs(state: ChapterState, characterId?: string): 
         const sourceLine = block.line_id ? state.snapshot.accepted_structure.dialogues.find(d => d.id === block.line_id) : undefined
         const innerVoice = block.block_type === 'ACTION' && !block.speaker_id && sourceLine?.speaker_type === 'INNER_VOICE'
         const owner = innerVoice ? reading?.inner_owners.find(o => o.line_id === block.line_id) : undefined
-        add(innerVoice ? `【${owner ? `${name(owner.character_id)}／内心` : '内心话'}（非现场对白）】${block.text}` : block.text, undefined, false, block.block_type === 'DIALOGUE' ? 'dialogue'
+        const narration = align && !reading && block.block_type === 'ACTION' && sourceLine?.speaker_type === 'NARRATOR'
+        add(narration ? `【叙述／转引】${block.text}` : innerVoice ? `【${owner ? `${name(owner.character_id)}／内心` : '内心话'}（非现场对白）】${block.text}` : block.text, undefined, false, block.block_type === 'DIALOGUE' ? 'dialogue'
           : block.block_type === 'SCENE_HEADING' ? 'scene' : 'narrative')
       }
     }
   }
   add('附录：候选来源与校验报告', 'section', true)
   add('本文件是实验候选的本地阅读副本，不是正式发布产物；下载不会更改服务器状态。')
-  add('阅读版仅合并可确认的重复说话人提示，并保留对话对象；原始候选、角色本提示和台词内容不变。')
+  add('阅读版合并可确认的重复说话人提示，保留对话对象。原始候选、角色本提示和台词内容不变。')
+  if (align && !characterId && !reading) {
+    add(`原文对照排版已启用。标出叙述和转引，依据完整原段调整 ${edits.length} 处。以下编号末位从 0 起计。`)
+    for (const edit of edits) add(edit)
+  }
   if (characterId) add('上一句对手台词取自同场剧本中紧邻的前一条对白，仅供接话参考，不属于本角色台词；不跨越本角色自己的前一句追溯。')
   if (reading) {
     add(`阅读层复核者：${reading.reviewer}；理由：${reading.reason}；不是自动语义认证。`)

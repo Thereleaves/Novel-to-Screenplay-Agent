@@ -204,6 +204,14 @@ function ProjectImport({ projectId }: { projectId: string }) {
   return (
     <div className="page-container">
       <h1 className="page-title">导入小说文本</h1>
+      <Card title="快速初稿 · 全文生成" style={{ marginBottom: 24 }}>
+        <Space direction="vertical">
+          <Typography.Text>导入全文后，点一次即可按段连续生成。完成后可对照原文、集中修改并导出 Word。</Typography.Text>
+          <Button type="primary" onClick={() => navigate(`/projects/${projectId}/fulltext/import`, { state: { text } })}>
+            进入快速初稿
+          </Button>
+        </Space>
+      </Card>
       <ChapterImportEntry projectId={projectId} text={text} isDocx={isDocx}
         disabled={analyzing || uploading || readingFile || demoLoading} />
 

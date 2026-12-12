@@ -130,7 +130,10 @@ class SceneRepartitionWithLabelReviewsDecision(SceneRepartitionDecision):
 def parse_partition_decision(value: dict) -> ScenePartitionDecision:
     model = ScenePartitionDecision
     if isinstance(value, dict):
-        if "revision_kind" in value:
+        if value.get("revision_kind") == "CORRECT_STRUCTURE":
+            from packages.agent.structure_correction_review import StructureCorrectionDecision
+            model = StructureCorrectionDecision
+        elif "revision_kind" in value:
             model = SceneRestatementDecision
         elif "character_reviews" in value:
             model = SceneRepartitionWithLabelReviewsDecision
@@ -157,6 +160,10 @@ def partition_scene(snapshot: StructureReviewSnapshot, *, source_spans: list[Sou
     current.normalized()
     if current.confirmed_review_ids:
         raise ValueError("PARTITION_REQUIRES_UNCONFIRMED_SNAPSHOT")
+    if getattr(decision, 'revision_kind', None) == 'CORRECT_STRUCTURE':
+        from packages.agent.structure_correction_review import correct_structure
+        return correct_structure(current, source_spans=source_spans, decision=decision,
+                                 expected_fingerprint=expected_fingerprint)
     original_snapshot = current.model_copy(deep=True)
     label_confirmations = []
     if isinstance(decision, SceneRepartitionWithLabelReviewsDecision):
@@ -375,10 +382,10 @@ def replay_scene_partition(snapshot: StructureReviewSnapshot, *, source_spans: l
     if not isinstance(receipt, dict) or "version" not in receipt:
         raise ValueError("INVALID_PARTITION_RECEIPT")
     keys = {"version", "before", "decision", "after_fingerprint", "semantic_verification"}
-    if receipt.get("version") in (3, 4, 5, 6):
+    if receipt.get("version") in (3, 4, 5, 6, 7):
         keys.add("decision_fingerprint")
     if (set(receipt) != keys or type(receipt["version"]) is not int
-            or receipt["version"] not in (1, 2, 3, 4, 5, 6)):
+            or receipt["version"] not in (1, 2, 3, 4, 5, 6, 7)):
         raise ValueError("INVALID_PARTITION_RECEIPT")
     updated, expected = partition_scene(
         snapshot, source_spans=source_spans,

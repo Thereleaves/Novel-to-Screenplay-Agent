@@ -49,11 +49,13 @@ from packages.agent.scene_partition_review import (
 from packages.agent.single_scene_execution import SingleSceneCandidate, _validate
 from packages.agent.state import AgentState, RunLifecycleStatus
 from packages.agent.structure_review import (
+    MentionDecision,
     StructureReviewSnapshot,
     confirm_structure_item,
     resolve_alias_conflict,
+    review_mention,
 )
-from packages.agent.structure_source_checks import LEGACY_VERSION
+from packages.agent.structure_source_checks import SUPPORTED_VERSIONS
 from packages.agent.structure_source_checks import VERSION as SOURCE_CHECK_VERSION
 from packages.agent.structure_source_review import (
     replay_source_risks,
@@ -502,6 +504,29 @@ class ChapterAnalysisSession:
             payload["narrative_bindings"] = bindings
         return fingerprint(payload)
 
+    def required_generation_reviews(self) -> dict:
+        """Carry approved time annotations across local → project scene ID remapping."""
+        from packages.agent.narrative_layer_review import narrative_context_fingerprint
+
+        if len(self._receipts) != len(self._units):
+            return {}
+        reviews = {}
+        for record in self._source_reviews:
+            for decision in record["receipt"]["review"]["decisions"]:
+                required = decision.get("required_narrative_review")
+                if not required:
+                    continue
+                ids = [p["span_id"] for p in required["paragraphs"]]
+                matches = [s for s in self._accepted.scenes if s.source_span_ids == ids]
+                if len(matches) != 1:
+                    raise ValueError("REQUIRED_NARRATIVE_SCENE_CHANGED")
+                scene = matches[0]
+                spans = [s for s in self._spans if s.id in ids]
+                reviews[scene.id] = {**deepcopy(required),
+                    "context_fingerprint": narrative_context_fingerprint(scene, spans)}
+        self._enforce_narrative_requirements(reviews)
+        return reviews
+
     def _enforce_narrative_requirements(self, reviews):
         from packages.agent.structure_source_review import enforce_narrative_requirements
         enforce_narrative_requirements(self._source_reviews, self._accepted, reviews)
@@ -514,13 +539,22 @@ class ChapterAnalysisSession:
         return self._candidate
 
     def review_structure(self, *, expected_fingerprint: str, review_id: str | None = None,
-                         alias: str | None = None, target_character_id: str | None = None) -> dict:
+                         alias: str | None = None, target_character_id: str | None = None,
+                         mention_decision: dict | None = None) -> dict:
         candidate = self._reviewable(expected_fingerprint)
         self._ensure_no_source_boundary()
         snapshot = candidate.structure_review_snapshot
         if snapshot is None:
             raise ValueError("NO_STRUCTURE_REVIEW")
-        if review_id is not None and alias is None and target_character_id is None:
+        extra = {}
+        if mention_decision is not None:
+            if any(x is not None for x in (review_id, alias, target_character_id)):
+                raise ValueError("ONE_STRUCTURE_DECISION_REQUIRED")
+            parsed = MentionDecision.model_validate(mention_decision)
+            updated, cites = review_mention(snapshot, parsed, accepted=self._accepted, sources=self._spans)
+            extra = {"mention_decision": parsed.model_dump(mode="json"), "citations": cites,
+                     "original": snapshot.raw.model_dump(mode="json")}
+        elif review_id is not None and alias is None and target_character_id is None:
             updated = confirm_structure_item(snapshot, expected_fingerprint=snapshot.fingerprint(),
                                              review_id=review_id)
         elif review_id is None and alias is not None and target_character_id is not None:
@@ -542,7 +576,7 @@ class ChapterAnalysisSession:
         self._review_receipts.append({"chapter_index": self._chapters[len(self._receipts)],
                                       "before": expected_fingerprint, "kind": "STRUCTURE",
                                       "review_id": review_id, "alias": alias,
-                                      "target_character_id": target_character_id})
+                                      "target_character_id": target_character_id, **extra})
         return self.snapshot()
 
     def review_entity_identity(self, *, expected_fingerprint: str, decision: dict) -> dict:
@@ -851,7 +885,10 @@ class ChapterAnalysisSession:
         This is explicit editorial judgment. It neither deletes source words nor
         picks a voiceover; raw attribution and confidence remain in the history.
         """
-        from packages.agent.dialogue_form_review import DialogueFormDecision
+        from packages.agent.dialogue_form_review import (
+            DialogueFormDecision,
+            apply_non_spoken_reference,
+        )
         parsed = DialogueFormDecision.model_validate(decision)
         candidate = self._reviewable(expected_fingerprint)
         if (self._error or self._generation_attempted or self._current_profile_review() is not None
@@ -860,15 +897,11 @@ class ChapterAnalysisSession:
         if parsed.decision_id in candidate.state.correction_rule_ids:
             raise ValueError('FORM_DECISION_ALREADY_APPLIED')
         story = candidate.story_structure.model_copy(deep=True)
-        matches = [d for d in story.dialogues if d.id == parsed.review_id]
-        if len(matches) != 1 or fingerprint(matches[0].model_dump(mode='json')) != parsed.expected_line_sha256:
+        matches = [i for i, d in enumerate(story.dialogues) if d.id == parsed.review_id]
+        if len(matches) != 1:
             raise ValueError('FORM_REVIEW_LINE_CHANGED')
-        line = matches[0]
-        source = {s.id: s for s in self._current_source()[0]}
-        if [(c.span_id, c.quote) for c in parsed.citations] != [
-                (sid, source[sid].normalized_text) for sid in line.source_span_ids]:
-            raise ValueError('FORM_REVIEW_EXACT_SOURCE_REQUIRED')
-        line.speaker_type, line.speaker_id, line.review_status = SpeakerType.NARRATOR, None, ReviewStatus.APPROVED
+        line = apply_non_spoken_reference(story.dialogues[matches[0]], self._current_source()[0], parsed)
+        story.dialogues[matches[0]] = line
         story = StoryStructure.model_validate(story.model_dump(mode='json'))
         pending = [x for x in candidate.state.pending_review_ids if x != line.id]
         state = candidate.state.model_copy(deep=True, update={
@@ -879,6 +912,66 @@ class ChapterAnalysisSession:
             'state': state, 'pending_review_ids': pending, 'final_phase': state.phase})
         self._review_receipts.append({'chapter_index': self._chapters[len(self._receipts)],
             'before': expected_fingerprint, 'kind': 'DIALOGUE_FORM', 'decision': parsed.model_dump(mode='json')})
+        return self.snapshot()
+
+    def review_dialogue_source_text(self, *, expected_fingerprint: str, decision: dict) -> dict:
+        """Restore source punctuation with provenance; never clear a review gate."""
+        from packages.agent.dialogue_source_text_review import (
+            DialogueSourceTextDecision,
+            restore_source_punctuation,
+        )
+        parsed = DialogueSourceTextDecision.model_validate(decision)
+        candidate = self._reviewable(expected_fingerprint)
+        if (self._error or self._generation_attempted or self._current_profile_review() is not None
+                or candidate.structure_review_snapshot or candidate.story_structure is None):
+            raise ValueError('SOURCE_TEXT_REQUIRES_ATTRIBUTED_LOCAL_CANDIDATE')
+        if parsed.decision_id in candidate.state.correction_rule_ids:
+            raise ValueError('SOURCE_TEXT_DECISION_ALREADY_APPLIED')
+        story = candidate.story_structure.model_copy(deep=True)
+        matches = [i for i, line in enumerate(story.dialogues) if line.id == parsed.review_id]
+        if len(matches) != 1:
+            raise ValueError('SOURCE_TEXT_LINE_CHANGED')
+        index = matches[0]
+        story.dialogues[index] = restore_source_punctuation(
+            story.dialogues[index], self._current_source()[0], parsed)
+        story = StoryStructure.model_validate(story.model_dump(mode='json'))
+        state = candidate.state.model_copy(deep=True, update={
+            'correction_rule_ids': [*candidate.state.correction_rule_ids, parsed.decision_id]})
+        self._candidate = candidate.model_copy(deep=True, update={'story_structure': story, 'state': state})
+        self._review_receipts.append({'chapter_index': self._chapters[len(self._receipts)],
+            'before': expected_fingerprint, 'kind': 'DIALOGUE_SOURCE_TEXT',
+            'decision': parsed.model_dump(mode='json')})
+        return self.snapshot()
+
+    def local_review_bindings(self) -> dict | None:
+        from packages.agent.character_profile_review import profile_context
+
+        candidate = self._candidate
+        if not candidate or candidate.structure_review_snapshot or not candidate.story_structure:
+            return None
+        story = candidate.story_structure
+        return {"line_sha256": {d.id: fingerprint(d.model_dump(mode="json")) for d in story.dialogues},
+                "profile_sha256": profile_context(story, self._current_source()[0]),
+                "profile_locked": self._current_profile_review() is not None}
+
+    def review_missing_excerpt(self, *, expected_fingerprint: str, decision: dict) -> dict:
+        from packages.agent.dialogue_source_text_review import (
+            MissingExcerptDecision,
+            insert_excerpt,
+        )
+
+        parsed = MissingExcerptDecision.model_validate(decision)
+        candidate = self._reviewable(expected_fingerprint)
+        if (self._error or self._generation_attempted or self._current_profile_review() is not None
+                or candidate.structure_review_snapshot or candidate.story_structure is None
+                or parsed.decision_id in candidate.state.correction_rule_ids):
+            raise ValueError("EXCERPT_REQUIRES_ATTRIBUTED_LOCAL_CANDIDATE")
+        story = insert_excerpt(candidate.story_structure, self._current_source()[0], parsed)
+        state = candidate.state.model_copy(deep=True, update={
+            "correction_rule_ids": [*candidate.state.correction_rule_ids, parsed.decision_id]})
+        self._candidate = candidate.model_copy(deep=True, update={"story_structure": story, "state": state})
+        self._review_receipts.append({"chapter_index": self._chapters[len(self._receipts)],
+            "before": expected_fingerprint, "kind": "MISSING_EXCERPT", "decision": parsed.model_dump(mode="json")})
         return self.snapshot()
 
     def _current_profile_review(self) -> dict | None:
@@ -1160,7 +1253,7 @@ class ChapterAnalysisSession:
             # the full, source-bound receipt, never from a timestamp or heuristic.
             for record in records:
                 matches = []
-                for policy in (SOURCE_CHECK_VERSION, LEGACY_VERSION):
+                for policy in SUPPORTED_VERSIONS:
                     try:
                         replay_source_risks(record['snapshot'], restored._source_scope(record['unit_index']),
                                             record['receipt'], version=policy)
@@ -1170,7 +1263,7 @@ class ChapterAnalysisSession:
                 if len(matches) != 1:
                     raise ValueError('SOURCE_RISK_RECEIPT_MISMATCH')
                 versions.add(matches[0])
-            if len(versions) > 1 or versions - {SOURCE_CHECK_VERSION, LEGACY_VERSION}:
+            if len(versions) > 1 or versions - set(SUPPORTED_VERSIONS):
                 raise ValueError('UNSUPPORTED_OR_MIXED_SOURCE_CHECK_VERSION')
             restored._source_check_version = next(iter(versions), SOURCE_CHECK_VERSION)
             for record in records:
@@ -1311,7 +1404,8 @@ class ChapterAnalysisSession:
                     try:
                         restored.review_structure(expected_fingerprint=restored.snapshot()['fingerprint'],
                             review_id=decision["review_id"], alias=decision["alias"],
-                            target_character_id=decision["target_character_id"])
+                            target_character_id=decision["target_character_id"],
+                            mention_decision=decision.get("mention_decision"))
                     finally:
                         restored._source_reviews = source_records
                 elif decision["kind"] == "DIALOGUE":
@@ -1322,6 +1416,10 @@ class ChapterAnalysisSession:
                         correction=ReassignSpeakerCorrectionRule.model_validate(correction) if correction else None)
                 elif decision['kind'] == 'DIALOGUE_FORM':
                     restored.review_dialogue_form(expected_fingerprint=expected, decision=decision['decision'])
+                elif decision['kind'] == 'MISSING_EXCERPT':
+                    restored.review_missing_excerpt(expected_fingerprint=expected, decision=decision['decision'])
+                elif decision['kind'] == 'DIALOGUE_SOURCE_TEXT':
+                    restored.review_dialogue_source_text(expected_fingerprint=expected, decision=decision['decision'])
                 else:
                     raise ValueError("INVALID_REVIEW_KIND")
                 replayed = restored._review_receipts[-1]

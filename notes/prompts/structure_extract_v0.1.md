@@ -1,6 +1,8 @@
-# structure_extract@v0.1.8
+# structure_extract@v0.1.9
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
+
+v0.1.9（2026-12-05，A 集成修订）：明确区分原文有依据的无名人物与纯说话人歧义，补角色表/现场人物/概述之间的完整性自检，禁止群体别名绑定到单人；补不同地点事件合场的正反例。未改 Domain/输入输出、置信复核阈值或自动接受机制。首次失败响应仍保留；离线提示契约通过不代表模型必然遵从，真实复测另行冻结和记录，不注入具体作品答案。
 
 v0.1.8（2026-11-29，A 集成修订）：万字自然文本试跑首单元出现批末节标记遗漏、场景证据越界，以及同地点跨日事件合并。明确批末纯标题的区间覆盖、闭区间证据自检，补跨日与连续转述的反例。影响仅为提示词内容/版本，不改变输入输出或 Domain 字段；严格规范化不放宽、不自动补区间。此版本尚未真实模型复测，旧原始响应、预算、STOP 和签收材料不改写。
 
@@ -25,7 +27,7 @@ v0.1.1 明确纯标题不构成剧情场景，保留全部 span 覆盖和真实�
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `structure_extract` |
-| `prompt_version` | `0.1.8` |
+| `prompt_version` | `0.1.9` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawStoryStructure, model_tier="fast")` |
 | `stage` | `EXTRACT_STRUCTURE`（与 `packages.domain.Task.EXTRACT_STRUCTURE` 一致，Domain v0.1.3 已补入） |
 | `model_tier` | `fast` |
@@ -227,6 +229,10 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
    还须逐场检查区间内部：summary 或 beats 若写出“数月后到另一处交谈”，应在有原文依据的
    新事件起始 span 分场；不得仅检查场与场之间而漏掉场内转场，也不得把章节编号当作唯一边界。
    只在台词中提到其他地点或往事，不等于现场转场；不能见到地名就拆场。
+   场内地点自检：逐段核对当前动作实际发生在哪里，不能只取首段地点作为整场 location。
+   例如前段在修鞋铺付款，后段已在桥边停下与路人交谈，应在桥边事件开始的 span 分场，
+   不能概括为“在修鞋铺付款并在归途交谈”却仍用修鞋铺标记全场。
+   反例：在铺内说“明天去桥边”，或只写打包离店、经过一座桥而未展开新事件，不据此机械拆场。
    若真正转场发生于同一 span 内而当前区间格式无法无损表达，应降低该场 confidence 至低于0.70，
    在 boundary_reason 说明表达限制，不得篡改 span 或把多个地点伪装成一个确定地点。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
@@ -240,12 +246,20 @@ C 的 `generate_json()` 会做一次 repair（把 `ValidationError` 回喂模型
    缺少 local_canon 映射本身不等于有冲突，也不授权自动合并；跨章复用仍由显式身份决策处理。
    “祖母、父亲、堂兄、房东”等关系称谓不是唯一身份；须核对是谁的亲属、所属家庭与原文指代。
    不同人的同类亲属不得只因称谓相同合并。尚未确认身份相同时，不要先合并再报 ENTITY_UNSURE。
+   “某人们、众人、几个人”等群体称呼不得直接作为单个角色的 aliases；不凭同一词根推定同一实体。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
 7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。
 8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，
    不要把“声音主人”或“说话的人”新增为角色，也不要仅因此输出 ENTITY_UNSURE。
    保留场内已知角色与原文证据，将这种台词归属歧义交由后续 ATTRIBUTE_DIALOGUE 处理。
    真正的人物身份不明、角色指代无法对应或别名冲突仍须如实报告，不得忽略。
+   区分“姓名未知”和“是否存在另一人未知”：原文明确写出独立人物的动作或发言，即使没有姓名，
+   也须用原文称呼建立角色；明确参与本场时加入 cast_mentions，不得因本阶段不归属台词而漏掉实体。
+   例如“桌边一个戴帽子的妇人递来纸条，说道……”中的“戴帽子的妇人”是有依据的独立角色，
+   不得合并给已知人物，也不得编造姓名、职业或亲属关系；证据不足的身份关系仍用低置信度或 ENTITY_UNSURE。
+   反例：只有“门外传来一句话”，且无法确定是否来自已有角色，不凭一句声音新增一个确定的陌生人。
+   输出前核对 summary/beats 中明确参与动作或发言的人物与 characters、cast_mentions 是否对应；
+   不得为消除不一致而删去原文人物或事件。上述检查不输出台词或 speaker_id.
 9. summary、beats 与 cast_mentions 必须保留叙事层次：惯常情况、背景概述、回忆、设想不等于本次现场事件。
    若保留背景或回忆于 beats，须明确写明“背景概述”或“回忆”，不得写成当前动作；
    仅在背景中提及的人物不自动列入本场 cast_mentions，characters 仍可保留有证据的人物。
@@ -285,7 +299,7 @@ canonical `Character.aliases`；不得把「老板娘」无条件绑定给任一
 ```text
 phase = ANALYZE
 task = EXTRACT_STRUCTURE
-prompt_version = structure_extract@v0.1.5
+prompt_version = structure_extract@v0.1.9
 ```
 
 该调用只记录一个 `EXTRACT_STRUCTURE` task，不得把**同一次调用**重复计为

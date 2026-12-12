@@ -30,6 +30,12 @@ class ProjectResponse(BaseModel):
 
 def _project_response(project, db):
     """Project cards are a read-only projection, never a second run authority."""
+    from pathlib import Path
+    from apps.api.config import settings
+    from apps.api.fulltext_bridge import project_summary
+    fulltext = project_summary(Path(settings.project_data_dir).parent, project.id)
+    if fulltext:
+        return {'id': project.id, 'name': project.name, 'target_format': project.target_format, **fulltext}
     row = db.scalars(select(AgentRun).where(AgentRun.project_id == project.id).order_by(
         AgentRun.created_at.desc(), AgentRun.id.desc(),
     ).limit(1)).first()

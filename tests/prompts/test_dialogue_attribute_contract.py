@@ -127,7 +127,7 @@ def test_inner_voice_recall_instructions_include_positive_and_negative_examples(
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "dialogue_attribute"
-    assert asset.PROMPT_VERSION == "v0.1.6"
+    assert asset.PROMPT_VERSION == "v0.1.7"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "ATTRIBUTE_DIALOGUE"
@@ -142,7 +142,15 @@ def test_unspoken_letter_stays_source_material_not_an_attributed_line():
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.6"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "dialogue_attribute@v0.1.7"
+
+
+def test_narrator_comment_after_thought_is_not_dropped_or_made_spoken():
+    assert '下一句可能切回叙述者判断' in asset.SYSTEM_MESSAGE
+    assert '不抽取后面的脚步声' in asset.SYSTEM_MESSAGE
+    assert '不单独抽取那个词，但不能因此漏掉整句评述' in asset.SYSTEM_MESSAGE
+    assert '不决定表演稿使用画外音或让演员朗读' in asset.SYSTEM_MESSAGE
+    assert '单四嫂子' not in asset.SYSTEM_MESSAGE and '宝儿' not in asset.SYSTEM_MESSAGE
 
 
 def test_written_text_is_excluded_under_all_labels_but_reading_aloud_is_not():
