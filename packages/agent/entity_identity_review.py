@@ -20,7 +20,7 @@ class EntityIdentityDecision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     review_id: str = Field(min_length=1)
     local_character_id: str = Field(min_length=1)
-    target_character_id: str = Field(min_length=1)
+    target_character_id: str | None = Field(min_length=1)
     citations: list[MetadataCitation] = Field(min_length=1, max_length=8)
     reason: str = Field(min_length=1, max_length=1000, pattern=r"\S")
 
@@ -42,7 +42,7 @@ def resolve_entity_identity(snapshot: StructureReviewSnapshot, *,
                             accepted: StoryStructure, source_spans: list[SourceSpan],
                             decision: EntityIdentityDecision,
                             expected_context_fingerprint: str) -> tuple[StructureReviewSnapshot, dict]:
-    """Resolve exactly one explicit raw ENTITY_UNSURE against an existing identity.
+    """Resolve exactly one explicit raw ENTITY_UNSURE against an existing identity or an explicit NEW mapping.
 
 Only current-unit or already accepted earlier source may be cited. The narrow
 first contract requires the mention and target canonical name in one quotation;
@@ -88,21 +88,33 @@ reviewer judgment. Generated missing-cast issues and identity merges are exclude
     if len(owners) != 1 or owners[0].id != decision.local_character_id:
         raise ValueError("AMBIGUOUS_LOCAL_ENTITY")
     targets = [c for c in accepted.characters if c.id == decision.target_character_id]
-    if len(targets) != 1:
+    if decision.target_character_id is not None and len(targets) != 1:
         raise ValueError("UNKNOWN_ENTITY_TARGET")
     if len({c.span_id for c in decision.citations}) != len(decision.citations):
         raise ValueError("DUPLICATE_ENTITY_CITATION")
     for citation in decision.citations:
         if citation.span_id not in allowed or citation.quote not in source[citation.span_id].normalized_text:
             raise ValueError("INVALID_ENTITY_CITATION")
-    if not any(issue.mention in c.quote and targets[0].canonical_name in c.quote
+    new = decision.target_character_id is None
+    if new:
+        # A null target is an explicit NEW mapping, never an arbitrary issue dismissal.
+        if (issue.candidates or owners[0].canonical_name != issue.mention
+                or issue.mention != current.raw.unresolved[index].mention
+                or len(decision.reason.strip()) < 8
+                or not set(issue.span_ids) <= {c.span_id for c in decision.citations}
+                or any(c.span_id not in issue.span_ids for c in decision.citations)
+                or not any(issue.mention in c.quote for c in decision.citations)):
+            raise ValueError("NEW_ENTITY_EXACT_ISSUE_REQUIRED")
+    elif not any(issue.mention in c.quote and targets[0].canonical_name in c.quote
                for c in decision.citations):
         raise ValueError("ENTITY_NAMES_NOT_IN_QUOTATION")
     updated = current.model_copy(deep=True)
     del updated.raw.unresolved[index]
     updated.version += 1
+    if new and decision.local_character_id in updated.normalized().pending_review_ids:
+        updated.confirmed_review_ids.append(decision.local_character_id)
     updated.normalized()
-    receipt = {"version": 1, "context_fingerprint": binding,
+    receipt = {"version": 2 if new else 1, "context_fingerprint": binding,
                "before": current.model_dump(mode="json"),
                "after_fingerprint": updated.fingerprint(),
                "decision": decision.model_dump(mode="json"),

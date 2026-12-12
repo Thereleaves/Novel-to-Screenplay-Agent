@@ -30,6 +30,39 @@ def test_narrative_layers_have_positive_and_negative_instructions():
 DOC = "proj_golden"
 
 
+@pytest.mark.parametrize('texts', [
+    ['林青坐在大厅。', '桌边一个戴眼镜的男子递来车票，说道：“请收好。”'],
+    ['林青与赵宁坐在大厅。', '门外传来一句话：“请收好。”'],
+    ['林青想起从前遇到的一个赶车人。', '此刻林青独自坐在大厅。'],
+])
+def test_unnamed_entity_and_voice_ambiguity_rules_preserve_source(texts):
+    spans = [make_span(i, text) for i, text in enumerate(texts)]
+    messages = asset.build_messages(spans)
+    for rule in ['姓名未知', '是否存在另一人未知', '也须用原文称呼建立角色',
+                 '不得因本阶段不归属台词而漏掉实体', '不凭一句声音新增一个确定的陌生人',
+                 '不得为消除不一致而删去原文人物或事件', '上述检查不输出台词或 speaker_id']:
+        assert rule in messages[0]['content']
+    assert [s['normalized_text'] for s in user_payload(messages)['source_spans']] == texts
+    assert all(name not in messages[0]['content'] for name in ['单四嫂子', '何小仙', '济世老店', '宝儿'])
+
+
+@pytest.mark.parametrize('texts', [
+    ['林青在书店付钱。', '林青走到河岸，坐下与一个钓鱼人交谈。'],
+    ['林青在书店说：“明天去河岸。”', '店员在柜台打包，林青继续等候。'],
+    ['林青收好书，离开书店。', '林青经过河岸后向家走去。'],
+    ['林青在书店付钱，随后在河岸坐下与钓鱼人交谈。'],
+])
+def test_location_transition_and_negative_controls_preserve_source(texts):
+    spans = [make_span(i, text) for i, text in enumerate(texts)]
+    messages = asset.build_messages(spans)
+    for rule in ['不能只取首段地点作为整场 location', '应在桥边事件开始的 span 分场',
+                 '未展开新事件，不据此机械拆场', '当前区间格式无法无损表达',
+                 '降低该场 confidence 至低于0.70']:
+        assert rule in messages[0]['content']
+    assert [s['normalized_text'] for s in user_payload(messages)['source_spans']] == texts
+    assert '群体称呼不得直接作为单个角色的 aliases' in messages[0]['content']
+
+
 def test_alias_conflict_requires_distinct_entities_not_two_names_of_one_person():
     assert "至少两个不同的角色实体" in asset.SYSTEM_MESSAGE
     assert 'mention="老陈", aliases=["陈岳"]' in asset.SYSTEM_MESSAGE
@@ -107,7 +140,7 @@ def test_serialization_is_order_independent(spans: list[SourceSpan]) -> None:
 
 def test_metadata() -> None:
     assert asset.PROMPT_ID == "structure_extract"
-    assert asset.PROMPT_VERSION == "v0.1.8"
+    assert asset.PROMPT_VERSION == "v0.1.9"
     assert asset.RUNTIME_STATUS == "APPROVED_FOR_RUNTIME"
     assert asset.PHASE == "ANALYZE"
     assert asset.TASK == "EXTRACT_STRUCTURE"
@@ -118,7 +151,7 @@ def test_model_tier_is_a_real_provider_tier() -> None:
 
 
 def test_prompt_version_string_matches_record_convention() -> None:
-    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.8"
+    assert f"{asset.PROMPT_ID}@{asset.PROMPT_VERSION}" == "structure_extract@v0.1.9"
 
 
 def test_title_rule_preserves_source_and_real_scene_boundaries():

@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import ClassroomArchive from '@/pages/ClassroomArchive'
+import FullTextPage from '@/pages/FullTextPage'
 import MainLayout from '@/layouts/MainLayout'
 import ProjectList from '@/pages/ProjectList'
 import ImportPage from '@/pages/ImportPage'
@@ -20,11 +22,13 @@ export default function App() {
         {import.meta.env.VITE_CHAPTER_EXPERIMENT === 'true' &&
           <Route path="/chapter-generation" element={<ReplayCandidate key="generation" kind="generation" />} />}
         <Route path="/" element={<Navigate to="/projects" replace />} />
+        <Route element={<MainLayout />}><Route path="/archive" element={<ClassroomArchive/>}/></Route>
         <Route path="/projects" element={<MainLayout />}>
           <Route index element={<ProjectList />} />
         </Route>
         <Route path="/projects/:projectId" element={<MainLayout />}>
           <Route path="import" element={<ImportPage />} />
+          <Route path="fulltext/:stage" element={<FullTextPage />} />
           <Route path="structure" element={<StructureConfirm />} />
           <Route path="screenplay" element={<ScreenplayPage />} />
           <Route path="rolebook" element={<RolebookPage />} />

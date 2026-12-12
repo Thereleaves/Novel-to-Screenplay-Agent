@@ -9,7 +9,7 @@ export default function ChapterQualityView({ state, connection }: { state: Chapt
   const [result, setResult] = useState<{ state: ChapterState; key: string; data?: ChapterQuality; error?: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const request = useRef<AbortController | null>(null)
-  const key = JSON.stringify([connection.project, connection.run, connection.source, connection.token])
+  const key = JSON.stringify([connection.project, connection.run, connection.source])
   useEffect(() => {
     setResult(null); setBusy(false)
     return () => { request.current?.abort(); request.current = null }

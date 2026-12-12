@@ -49,3 +49,13 @@ it.each([
   await expect(importChapterText(connection, '原文', 'import', undefined, true)).rejects.toThrow(expected)
   expect(fetcher).toHaveBeenCalledTimes(1)
 })
+
+it('binds a custom unit budget to the returned split plan', async () => {
+  const response = state()
+  const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => response })
+  vi.stubGlobal('fetch', fetcher)
+  await expect(importChapterText(connection, '原文', 'import', undefined, true, 2400)).rejects.toThrow('分段选项')
+  response.snapshot.analysis_units!.max_unit_chars = 2400
+  await expect(importChapterText(connection, '原文', 'import', undefined, true, 2400)).resolves.toMatchObject({ units: 2 })
+  expect(JSON.parse(fetcher.mock.calls[1][1].body).max_chapter_chars).toBe(2400)
+})

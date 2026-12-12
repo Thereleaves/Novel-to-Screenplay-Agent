@@ -1,4 +1,4 @@
-# dialogue_attribute@v0.1.6
+# dialogue_attribute@v0.1.7
 
 > Owner: B · Status: `APPROVED_FOR_RUNTIME` · Domain Contract: v0.1.3 · 依赖 fixture: `notes/fixtures/golden`
 > Runtime asset: `packages/prompts/dialogue_attribute_v0_1.py`（`build_messages()`，`B-P0.1 Prompt Runtime Freeze`）
@@ -6,7 +6,7 @@
 | 项 | 值 |
 |---|---|
 | `prompt_id` | `dialogue_attribute` |
-| `prompt_version` | `v0.1.5` |
+| `prompt_version` | `v0.1.7` |
 | 调用入口 | `await provider.generate_json(stage=..., messages=..., response_model=RawDialogueSet, model_tier="fast")` |
 | `stage` | `ATTRIBUTE_DIALOGUE`（与 `packages.domain.Task.ATTRIBUTE_DIALOGUE` 一致） |
 | `model_tier` | `fast` |
@@ -36,6 +36,12 @@
 2026-12-01 v0.1.5：真实长信被误抽为 CHARACTER 且 speaker_id=null，已有归属门禁正确阻挡。
 补充未朗读书面引文与实际朗读的通用边界，不注入样例人物、段号或期望答案。
 不变更 schema、来源数据、复核门槛；提示词版本变化使旧输入缓存失效，旧响应原样保留。
+
+2026-12-05 v0.1.7：真实归属首响应遗漏内心之后的叙述者评述，增加逐段重扫和通用正反例。
+“心里计算”等紧邻具体想法的明确标记纳入有界来源形式识别；否定、条件、转述、引语内提示、
+无法唯一定位或断引号继续复核，不降低置信度/E5 门槛，不自动确定内心主体。
+此处类型是分析材料，不是自动画外音或演员台词。旧 v0.1.6 首响应及 STOP 不覆盖；
+离线检查通过不代表 v0.1.7 真实模型召回已通过，须独立后继验证。
 
 ## 2. 输入
 
@@ -216,6 +222,16 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
 反例：“她想着明天的安排，走向窗口。”仅概述思考动作，没有具体心中话语，
 不要凭空扩写成一句内心台词。纯环境、动作、物件描写也不应整段转成 NARRATOR。
 输出前重扫每段，检查明确内心话是否遗漏；保持原文出现顺序，不重复抽取。
+“心里计算 / 心中盘算 / 在心里琢磨”等明确思考标记后紧邻的具体内容也属于内心话，
+不能因不是“心想”二字就遗漏；只有计算动作、假设、否定或他人转述时，不据此制造内心台词。
+人物内心结束后，下一句可能切回叙述者判断；必须再次检查，不把后续整段一律当动作跳过。
+例如“他心中盘算：车票还够，明早再走。这样的侥幸，往往使人付出更大代价。门口响起脚步声。”
+应分别提取“车票还够，明早再走。”为 INNER_VOICE，以及叙述者评述
+“这样的侥幸，往往使人付出更大代价。”为 NARRATOR；不抽取后面的脚步声。
+叙述者对人物、行为或道理的明确评价必须作为完整评述句保留，不等于普通背景介绍。
+评述句内部引用某个词语时，不单独抽取那个词，但不能因此漏掉整句评述。
+NARRATOR / INNER_VOICE 是分析记录的话语类型，不决定表演稿使用画外音或让演员朗读；
+不得为了让材料更像对白而删掉评价、改写人称、补充动作或给叙述者虚构人物身份。
 
 判定顺序（先显式后推断，逐级降置信度）：
 1. 引文紧邻处出现姓名/身份 + 言说动词 → evidence_level=E1，confidence≥0.90；

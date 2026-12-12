@@ -1,7 +1,7 @@
-"""``dialogue_attribute@v0.1.5`` runtime asset（B-owned，A 集成修订）。
+"""``dialogue_attribute@v0.1.7`` runtime asset（B-owned，A 集成修订）。
 
 来源：``notes/prompts/dialogue_attribute_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2。v0.1.5 排除未朗读的书信正文，不改 raw schema。
+逐字对齐该文档 §8 / §2。v0.1.7 明确内心之后的叙述者评述召回，不改 raw schema。
 
 本模块只做 ``canonical Scene + cast + SourceSpan[] → deterministic messages``：
 
@@ -18,7 +18,7 @@ import json
 from packages.domain import Character, Phase, Scene, SourceSpan, Task
 
 PROMPT_ID = "dialogue_attribute"
-PROMPT_VERSION = "v0.1.6"
+PROMPT_VERSION = "v0.1.7"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -42,6 +42,16 @@ INNER_VOICE；text 只含想法正文，提示语放 cue_before，speaker_id=nul
 反例：“她想着明天的安排，走向窗口。”仅概述思考动作，没有具体心中话语，
 不要凭空扩写成一句内心台词。纯环境、动作、物件描写也不应整段转成 NARRATOR。
 输出前重扫每段，检查明确内心话是否遗漏；保持原文出现顺序，不重复抽取。
+“心里计算 / 心中盘算 / 在心里琢磨”等明确思考标记后紧邻的具体内容也属于内心话，
+不能因不是“心想”二字就遗漏；只有计算动作、假设、否定或他人转述时，不据此制造内心台词。
+人物内心结束后，下一句可能切回叙述者判断；必须再次检查，不把后续整段一律当动作跳过。
+例如“他心中盘算：车票还够，明早再走。这样的侥幸，往往使人付出更大代价。门口响起脚步声。”
+应分别提取“车票还够，明早再走。”为 INNER_VOICE，以及叙述者评述
+“这样的侥幸，往往使人付出更大代价。”为 NARRATOR；不抽取后面的脚步声。
+叙述者对人物、行为或道理的明确评价必须作为完整评述句保留，不等于普通背景介绍。
+评述句内部引用某个词语时，不单独抽取那个词，但不能因此漏掉整句评述。
+NARRATOR / INNER_VOICE 是分析记录的话语类型，不决定表演稿使用画外音或让演员朗读；
+不得为了让材料更像对白而删掉评价、改写人称、补充动作或给叙述者虚构人物身份。
 
 判定顺序（先显式后推断，逐级降置信度）：
 1. 引文紧邻处出现姓名/身份 + 言说动词 → evidence_level=E1，confidence≥0.90；

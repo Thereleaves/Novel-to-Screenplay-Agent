@@ -7,9 +7,13 @@ import re
 
 from packages.agent.indirect_relay import _quoted_ranges
 from packages.agent.structure_review import StructureReviewSnapshot
+from packages.agent.structure_source_checks_v4 import NON_UNIQUE_ALIASES, additional_risks
 
-VERSION = 'structure-source-checks@v0.2'
+VERSION = 'structure-source-checks@v0.4'
+QUOTE_VERSION = 'structure-source-checks@v0.3'
+PREVIOUS_VERSION = 'structure-source-checks@v0.2'
 LEGACY_VERSION = 'structure-source-checks@v0.1'
+SUPPORTED_VERSIONS = (VERSION, QUOTE_VERSION, PREVIOUS_VERSION, LEGACY_VERSION)
 
 
 def fingerprint(value):
@@ -34,8 +38,32 @@ def _citation(span, start=0, end=None):
             'quote': span.normalized_text[start:end]}
 
 
-def _outside(text, pattern):
-    ranges = _quoted_ranges(text)
+def _source_quoted_ranges(text, version):
+    # Old report hashes and receipts must replay with their original parser.
+    # Do not change the shared indirect-relay guard underneath frozen evidence.
+    if version in (LEGACY_VERSION, PREVIOUS_VERSION):
+        return _quoted_ranges(text)
+    pairs = {'“': '”', '‘': '’', '「': '」', '『': '』', '"': '"', '＂': '＂'}
+    stack, ranges = [], []
+    escaped = False
+    for index, char in enumerate(text):
+        if escaped:
+            escaped = False
+            continue
+        if char == '\\':
+            escaped = True
+        elif stack and char == stack[-1][0]:
+            _, start = stack.pop()
+            ranges.append((start, index))
+        elif char in pairs:
+            stack.append((pairs[char], index))
+        elif char in pairs.values():
+            return None
+    return None if stack else ranges
+
+
+def _outside(text, pattern, *, version):
+    ranges = _source_quoted_ranges(text, version)
     if ranges is None:
         return None
     return [m for m in re.finditer(pattern, text, re.IGNORECASE)
@@ -44,7 +72,7 @@ def _outside(text, pattern):
 
 def inspect_structure(value, *, version=VERSION):
     """Replay a known report version; new checks always default to the current policy."""
-    if version not in (VERSION, LEGACY_VERSION):
+    if version not in SUPPORTED_VERSIONS:
         raise ValueError('UNSUPPORTED_SOURCE_CHECK_VERSION')
     review = StructureReviewSnapshot.model_validate(
         value.model_dump(mode='json') if isinstance(value, StructureReviewSnapshot) else value)
@@ -62,7 +90,7 @@ def inspect_structure(value, *, version=VERSION):
     for index, scene in enumerate(review.raw.scenes):
         source = review.source_spans[positions[scene.start_span_id]:positions[scene.end_span_id] + 1]
         full = [_citation(s) for s in source]
-        balanced = all(_quoted_ranges(s.normalized_text) is not None for s in source)
+        balanced = all(_source_quoted_ranges(s.normalized_text, version) is not None for s in source)
         if not balanced:
             add('QUOTE_SCOPE_UNRESOLVED', index, 'source', None, full,
                 '部分原段引号范围不能独立确定，相关身份/时间/语气词法检查暂不作结论。')
@@ -70,7 +98,7 @@ def inspect_structure(value, *, version=VERSION):
             add('LOCATION_LITERAL_ANCHOR_MISSING', index, 'location', scene.location, full,
                 '地点缺少本场逐字锚点；同义地点也可能触发，须核对而不是自动判错。')
         if balanced and scene.time_of_day in _TIME and not any(
-                _outside(s.normalized_text, _TIME[scene.time_of_day]) for s in source):
+                _outside(s.normalized_text, _TIME[scene.time_of_day], version=version) for s in source):
             add('TIME_EXPLICIT_ANCHOR_MISSING', index, 'time_of_day', scene.time_of_day, full,
                 '未找到所支持时段词的非引语锚点；不自动从季节或人物发言推断日夜。')
         if balanced:
@@ -80,7 +108,7 @@ def inspect_structure(value, *, version=VERSION):
             transitions = []
             prior = False
             for span in source:
-                ranges = _quoted_ranges(span.normalized_text)
+                ranges = _source_quoted_ranges(span.normalized_text, version)
                 for clause in _CLAUSE.finditer(span.normalized_text):
                     marker = _DAY_TRANSITION.match(clause.group())
                     if (prior and marker and not any(left < clause.start() + marker.start()
@@ -88,7 +116,7 @@ def inspect_structure(value, *, version=VERSION):
                         transitions.append(_citation(span, clause.start(), clause.end()))
                     if clause.group().strip():
                         prior = True
-            if transitions and version == VERSION:
+            if transitions and version != LEGACY_VERSION:
                 add('SCENE_DAY_TRANSITION_REVIEW', index, 'source', None, transitions,
                     '同一场来源在已有叙述后出现跨日提示；可能为概述、回忆或连续多日，'
                     '需复核时间层次及是否分场，不自动判错或切场。')
@@ -96,13 +124,14 @@ def inspect_structure(value, *, version=VERSION):
                 char = chars.get(name) or next((c for c in review.raw.characters if name in c.aliases), None)
                 if char is None:
                     continue  # Existing normalizer owns unresolved aliases/cast names.
-                names = [char.mention, *char.aliases]
+                aliases = [a for a in char.aliases if version != VERSION or a not in NON_UNIQUE_ALIASES]
+                names = [char.mention, *aliases]
                 pattern = '|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))
                 mentions = [(s, m) for s in source for m in re.finditer(pattern, s.normalized_text)]
                 if not mentions:
                     add('CAST_LITERAL_ANCHOR_MISSING', index, f'cast_mentions:{name}', name, full,
                         '本场没有人物称呼的逐字出现；代词或前文指代仍可能成立，不能据此删cast。')
-                elif not any(_outside(s.normalized_text, pattern) for s in source):
+                elif not any(_outside(s.normalized_text, pattern, version=version) for s in source):
                     add('CAST_ONLY_IN_QUOTES', index, f'cast_mentions:{name}', name,
                         [_citation(s, m.start(), m.end()) for s, m in mentions],
                         '称呼只在引语中出现；可能是谈及或现场呼语，需确认参与方式。')
@@ -110,9 +139,9 @@ def inspect_structure(value, *, version=VERSION):
             for span in source:
                 text = span.normalized_text
                 for clause in _CLAUSE.finditer(text):
-                    qualifiers = _outside(clause.group(), _QUALIFIER.pattern)
+                    qualifiers = _outside(clause.group(), _QUALIFIER.pattern, version=version)
                     # Use original paragraph offsets to exclude quoted clauses.
-                    ranges = _quoted_ranges(text)
+                    ranges = _source_quoted_ranges(text, version)
                     if not qualifiers or any(left < clause.start() < right for left, right in ranges):
                         continue
                     for marker in qualifiers:
@@ -131,6 +160,9 @@ def inspect_structure(value, *, version=VERSION):
             if char.traits and index == 0:
                 notices.append({'code': 'TRAITS_NOT_ASSESSED', 'character': char.mention,
                                 'traits': list(char.traits)})
+    if version == VERSION:
+        additional_risks(review, add=add, notices=notices, citation=_citation,
+                         outside=lambda text, pattern: _outside(text, pattern, version=version))
     unique = {row['id']: row for row in risks}
     report = {'version': version, 'input_sha256': review.fingerprint(),
         'status': 'REVIEW_REQUIRED' if unique else 'NO_CONFIGURED_RISKS_DETECTED',

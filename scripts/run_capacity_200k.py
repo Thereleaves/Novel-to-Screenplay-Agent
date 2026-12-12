@@ -108,7 +108,10 @@ class SettledBudget:
     Prior v1 reservations remain charged in full. Unknown usage and failures keep
     their full reservation. SQLite serializes reserve/settle across processes.
     """
-    def __init__(self, path: Path, *, max_attempts: int | None = None):
+    def __init__(self, path: Path, *, max_attempts: int | None = None, limit_micro_cny: int = 10_000_000):
+        if type(limit_micro_cny) is not int or limit_micro_cny <= 0:
+            raise ValueError("INVALID_BUDGET_LIMIT")
+        self.limit_micro_cny = limit_micro_cny
         if max_attempts is not None and (type(max_attempts) is not int or max_attempts < 1):
             raise ValueError("INVALID_ATTEMPT_LIMIT")
         self.path = path.resolve()
@@ -118,7 +121,7 @@ class SettledBudget:
         return sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True)
 
     def create(self, carry_micro_cny: int):
-        if type(carry_micro_cny) is not int or not 0 <= carry_micro_cny <= 10000000:
+        if type(carry_micro_cny) is not int or not 0 <= carry_micro_cny <= self.limit_micro_cny:
             raise ValueError("INVALID_CARRY")
         self.path.touch(mode=0o600, exist_ok=False)
         with self.connect() as db:
@@ -144,7 +147,7 @@ class SettledBudget:
                     and db.execute("SELECT count(*) FROM calls").fetchone()[0] >= self.max_attempts):
                 raise ValueError("REQUEST_LIMIT_REACHED")
             used = db.execute("SELECT coalesce(sum(charged),0) FROM calls").fetchone()[0]
-            if carry + used + amount > 10000000:
+            if carry + used + amount > self.limit_micro_cny:
                 raise ValueError("CURRENCY_BUDGET_EXHAUSTED")
             return db.execute("INSERT INTO calls(reserved,charged,input_bound) VALUES(?,?,?)",
                               (amount, amount, bound)).lastrowid
@@ -171,7 +174,7 @@ class SettledBudget:
             used, attempts, settled = db.execute(
                 "SELECT coalesce(sum(charged),0),count(*),coalesce(sum(settled),0) FROM calls").fetchone()
         return {"accounted_cny": (carry + used) / 1000000, "prior_reserved_cny": carry / 1000000,
-                "new_attempts": attempts, "settled_attempts": settled, "limit_cny": 10,
+                "new_attempts": attempts, "settled_attempts": settled, "limit_cny": self.limit_micro_cny / 1000000,
                 "actual_invoice_verified": False}
 
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import ChapterWorkbench from '../ChapterWorkbench'
+import { checks } from '@/utils/__tests__/chapterSourceFixtures'
 import { readChapterDiagnostic, readChapterState, sendChapterCommand, type ChapterState } from '@/services/chapterExperimentService'
 
 vi.mock('@/services/chapterExperimentService', () => ({
@@ -56,6 +57,21 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.resetAllMocks() })
 
+it.each(['pending', 'structure-source-checks@v0.1', 'structure-source-checks@v0.2'])('blocks attribution for source checks even with cost consent: %s', async mode => {
+  const value = state(true)
+  value.snapshot.candidate!.structure_review_snapshot = {}
+  value.snapshot.structure_source_checks = checks()
+  if (mode !== 'pending') {
+    value.snapshot.structure_source_checks.current!.reviewed = true
+    value.snapshot.structure_source_checks.current!.remaining_risk_ids = []
+    value.snapshot.structure_source_checks.current!.report.version = mode
+  }
+  await load(value)
+  fireEvent.click(screen.getByLabelText('我同意本次模型分析可能产生费用'))
+  expect(screen.getByText('继续台词归属')).toBeDisabled()
+  expect(sendChapterCommand).not.toHaveBeenCalled()
+})
+
 it('generates only with consent then reads saved result and hides rerun', async () => {
   const value = state()
   value.snapshot.accepted_chapters = 2
@@ -80,6 +96,7 @@ it('requires explicit per-call cost consent and never auto-analyzes the next cha
   const reply = state(true)
   vi.mocked(sendChapterCommand).mockResolvedValue({ ...reply, revision: 2, status: 'SUCCEEDED' })
   await load()
+  vi.mocked(readChapterState).mockResolvedValue({ ...reply, revision: 2 })
   expect(sendChapterCommand).not.toHaveBeenCalled()
   expect(screen.getByText('分析下一章')).toBeDisabled()
   fireEvent.click(screen.getByLabelText('我同意本次模型分析可能产生费用'))

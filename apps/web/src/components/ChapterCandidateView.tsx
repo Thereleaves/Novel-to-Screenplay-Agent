@@ -5,7 +5,8 @@ import { downloadFile } from '@/utils/exporter'
 import { performanceParagraphs } from '@/utils/chapterPerformance'
 import DialogueReviewImport from './DialogueReviewImport'
 
-export default function ChapterCandidateView({ state }: { state: ChapterState }) {
+export default function ChapterCandidateView({ state, native = false, rolebook = false }: { state: ChapterState; native?: boolean; rolebook?: boolean }) {
+  const [align, setAlign] = useState(false)
   const [role, setRole] = useState('')
   const [mode, setMode] = useState<'reading' | 'performance'>('reading')
   const [imported, setImported] = useState<{ state: ChapterState; review: ChapterState['performance_review'] } | null>(null)
@@ -13,14 +14,19 @@ export default function ChapterCandidateView({ state }: { state: ChapterState })
   const [message, setMessage] = useState('')
   const generation = useRef(0)
   useEffect(() => {
-    generation.current += 1; setRole(''); setMode('reading'); setImported(null); setBusy(false); setMessage('')
+    generation.current += 1; setAlign(false); setRole(''); setMode('reading'); setImported(null); setBusy(false); setMessage('')
     return () => { generation.current += 1 }
   }, [state])
+  useEffect(() => {
+    if (rolebook) {
+      try { setRole(readCandidate(state).rolebooks[0]?.character_id ?? '') } catch { /* checked below */ }
+    }
+  }, [state, rolebook])
   let candidate
   let paragraphs: CandidateParagraph[]
   try {
     candidate = readCandidate(state)
-    paragraphs = candidateParagraphs(state, role || undefined)
+    paragraphs = candidateParagraphs(state, role || undefined, align)
   } catch {
     return <p role="alert">候选不完整或与运行不一致，不能展示或导出。请重新读取。</p>
   }
@@ -56,10 +62,12 @@ export default function ChapterCandidateView({ state }: { state: ChapterState })
     setBusy(true); setMessage('')
     try {
       const content = format === 'json' ? candidateJson(state)
-        : await (await import('@/utils/chapterCandidateDocx')).chapterCandidateDocx(exportState, role || undefined, mode)
+        : align && !role && mode === 'reading' && !state.reading_review
+          ? await (await import('@/utils/chapterCandidateDocx')).candidateParagraphsDocx(paragraphs)
+          : await (await import('@/utils/chapterCandidateDocx')).chapterCandidateDocx(exportState, role || undefined, mode)
       if (current !== generation.current) return
       const origin = state.continuation_source ? 'continuation_view' : state.generation_source ? 'generation_view' : state.replay_source ? 'replay_view' : 'r'
-      downloadFile(content, `实验候选_${format === 'json' ? '完整数据' : `${mode === 'performance' ? '表演稿' : '阅读稿'}_${role || '剧本'}`}_${state.snapshot.run_id}_${origin}${state.revision}${state.reviewed_version ? '_' + state.reviewed_version.version_id.slice(-12) : ''}`, format)
+      downloadFile(content, `${native ? '全文候选' : '实验候选'}_${format === 'json' ? '完整数据' : `${mode === 'performance' ? '表演稿' : '阅读稿'}_${role || '剧本'}`}_${state.snapshot.run_id}_${origin}${state.revision}${state.reviewed_version ? '_' + state.reviewed_version.version_id.slice(-12) : ''}`, format)
       setMessage('已发起本地下载；未发布或修改服务器结果。')
     } catch (error) {
       if (current === generation.current) setMessage(error instanceof Error ? error.message : '导出失败')
@@ -70,12 +78,16 @@ export default function ChapterCandidateView({ state }: { state: ChapterState })
       <option value="reading">阅读稿（保留原候选）</option>
       <option value="performance">表演稿（需改编复核）</option>
     </select></label>
-    <label>阅读范围<select value={role} disabled={busy} onChange={e => { setRole(e.target.value); setMessage('') }}>
+    <label>阅读范围<select aria-label="阅读范围" value={role} disabled={busy} onChange={e => { setRole(e.target.value); setMessage('') }}>
       <option value="">完整剧本及校验报告</option>
       {candidate.rolebooks.map(book => <option key={book.character_id} value={book.character_id}>
         {state.snapshot.accepted_structure.characters.find(c => c.id === book.character_id)?.canonical_name ?? book.character_id} 角色本
       </option>)}
     </select></label>
+    {mode === 'reading' && !role && !state.reading_review && <label>
+      <input type="checkbox" checked={align} disabled={busy} onChange={e => { setAlign(e.target.checked); setMessage('') }} />
+      按原文整理同段顺序和内心话引号，标出叙述与转引（仅完整阅读稿，调整记录见附录）
+    </label>}
     <p>Word 导出当前模式和阅读范围；JSON 始终导出原完整候选和来源，不包含本地导入的表演改编。两者均不代表正式发布或人工内容签收。</p>
     <label>导入表演稿复核 JSON<input type="file" accept=".json,application/json" disabled={busy} onChange={e => {
       void importReview(e.target.files?.[0]); e.target.value = ''

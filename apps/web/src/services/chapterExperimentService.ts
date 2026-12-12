@@ -1,9 +1,10 @@
 /** Separate experimental transport. Never use production mocks or persist tokens. */
+import { validateSourceChecks, type ChapterSourceChecks } from '@/utils/chapterSourceChecks'
 export interface ChapterConnection {
+  native?: boolean
   project: string
   run: string
   source: string
-  token: string
 }
 export interface ChapterDiagnostic {
   project_id: string
@@ -18,14 +19,14 @@ export interface ChapterDiagnostic {
   active_request: { request_id: string; command_sha256: string } | null
 }
 
-export interface ChapterCharacter { id: string; canonical_name: string; aliases?: string[] }
+export interface ChapterCharacter { id: string; canonical_name: string; aliases?: string[]; traits?: string[] }
 export interface ChapterLine {
   id: string; text: string; speaker_id: string | null; speaker_type: string; review_status: string
   // Older readbacks may lack this; literal comparison must then show UNKNOWN.
-  scene_id?: string
+  scene_id?: string; source_span_ids?: string[]
 }
 export interface ChapterScene {
-  beats?: string[]
+  beats?: string[]; cast_ids?: string[]; summary?: string
   id: string; chapter_id: string; source_span_ids: string[]; location: string | null
   time_of_day: 'DAWN' | 'DAY' | 'DUSK' | 'NIGHT' | 'UNKNOWN' | null
 }
@@ -37,10 +38,11 @@ export interface ChapterUnits {
     source_span_ids: string[]; normalized_chars: number }[]
 }
 export interface ChapterSnapshot {
+  structure_source_checks?: ChapterSourceChecks
   scene_beat_reviews?: { before_structure_sha256: string; after_structure_sha256: string
     decision: { scene_id: string; beat_index: number; before: string; span_id: string; quote: string; reason: string } }[]
   entity_identity_reviews?: { unit_index: number; receipt: { version: number; semantic_verification: string
-    decision: { review_id: string; local_character_id: string; target_character_id: string
+    decision: { review_id: string; local_character_id: string; target_character_id: string | null
       reason: string; citations: { span_id: string; quote: string }[] } } }[]
   scene_metadata_reviews?: { unit_index: number; before_value: string | string[] | null; decision: {
     scene_id: string; field: 'location' | 'time_of_day'; value: string | null; reason: string
@@ -57,11 +59,13 @@ export interface ChapterSnapshot {
   candidate: null | {
     pending_review_ids: string[]
     structure_review_snapshot: object | null
-    structure_core: { structure?: ChapterStory; pending_review_ids: string[]; unresolved: { kind: string; mention: string }[] }
+    structure_core: { structure?: ChapterStory; pending_review_ids: string[]; unresolved: { kind: string; mention: string; span_ids?: string[]; candidates?: string[]; reason?: string }[] }
     story_structure: ChapterStory | null
   }
 }
 export interface ChapterState {
+  required_generation_reviews?: Record<string, unknown>
+  local_review?: { line_sha256: Record<string, string>; profile_sha256: string; profile_locked: boolean }
   performance_review?: {
     project_id: string; run_id: string; source_sha256: string; revision: number
     reviewer: 'AGENT' | 'HUMAN'; reason: string
@@ -101,12 +105,12 @@ export interface ChapterState {
     parent_revision: number; reviewer: string; reason: string; human_identity_verified: false }
   generation_progress?: { profile_known: boolean; cached_scene_count: number; total_scene_count: number
     publication_allowed: false; automatic_retry_allowed: false }
-  generation_result?: { outcome: string; candidate: Record<string, unknown> | null } | null
+  generation_result?: { outcome: string; failed_scene_id?: string | null; error_code?: string | null; candidate: Record<string, unknown> | null } | null
   revision: number; snapshot: ChapterSnapshot
   source_spans?: { id: string; original_text: string; normalized_text?: string
     document_id?: string; chapter_index?: number; paragraph_index?: number }[]
 }
-export type ChapterAction = 'analyze' | 'continue' | 'review_structure' | 'review_dialogue' | 'review_scene_metadata' | 'review_entity_identity' | 'review_scene_beat' | 'accept' | 'generate'
+export type ChapterAction = 'analyze' | 'continue' | 'review_structure' | 'review_dialogue' | 'review_dialogue_form' | 'review_dialogue_source_text' | 'review_missing_excerpt' | 'review_character_profiles' | 'review_scene_metadata' | 'review_entity_identity' | 'review_scene_beat' | 'review_scene_partition' | 'enable_source_checks' | 'review_source_checks' | 'accept' | 'generate'
 export interface ChapterCommand {
   request_id: string; source_sha256: string; expected_revision: number
   action: ChapterAction; arguments: Record<string, unknown>
@@ -116,14 +120,17 @@ export interface ChapterReply extends ChapterState { status: 'SUCCEEDED' | 'FAIL
 function validStory(value: ChapterStory | null): boolean {
   return !!value && Array.isArray(value.characters) && value.characters.every(c => c
     && typeof c.id === 'string' && typeof c.canonical_name === 'string'
+    && (c.traits === undefined || (Array.isArray(c.traits) && c.traits.every(t => typeof t === 'string')))
     && (c.aliases === undefined || (Array.isArray(c.aliases) && c.aliases.every(a => typeof a === 'string'))))
     && Array.isArray(value.dialogues) && value.dialogues.every(line => line
       && typeof line.id === 'string' && typeof line.text === 'string'
+      && (line.source_span_ids === undefined || (Array.isArray(line.source_span_ids) && line.source_span_ids.every(id => typeof id === 'string')))
       && (line.speaker_id === null || typeof line.speaker_id === 'string')
       && ['CHARACTER', 'NARRATOR', 'INNER_VOICE', 'UNKNOWN'].includes(line.speaker_type)
       && typeof line.review_status === 'string')
     && (value.scenes === undefined || (Array.isArray(value.scenes) && value.scenes.every(s => s
       && typeof s.id === 'string' && typeof s.chapter_id === 'string'
+      && (s.cast_ids === undefined || (Array.isArray(s.cast_ids) && s.cast_ids.every(id => typeof id === 'string')))
       && (s.beats === undefined || (Array.isArray(s.beats) && s.beats.every(b => typeof b === 'string')))
       && (s.location === null || typeof s.location === 'string')
       && (s.time_of_day === null || ['DAWN', 'DAY', 'DUSK', 'NIGHT', 'UNKNOWN'].includes(s.time_of_day))
@@ -187,7 +194,13 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
       && (candidate.story_structure === null || validStory(candidate.story_structure))))) {
     throw new Error('章节响应无法验证，请重新读取；禁止根据此响应推进。')
   }
+  const local = value.local_review
+  const hash = (v: unknown) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v)
+  if (local !== undefined && (!local || !hash(local.profile_sha256) || typeof local.profile_locked !== 'boolean'
+    || !local.line_sha256 || typeof local.line_sha256 !== 'object' || Array.isArray(local.line_sha256)
+    || !Object.values(local.line_sha256).every(hash))) throw new Error('原文纠错绑定无效，请重新读取。')
   validateAnalysisUnits(snapshot)
+  validateSourceChecks(snapshot.structure_source_checks, snapshot.analysis_units?.accepted_units ?? snapshot.accepted_chapters)
   const beats = snapshot.scene_beat_reviews
   if (beats !== undefined && (!Array.isArray(beats) || !beats.length || !beats.every((r, i) => r
     && /^[a-f0-9]{64}$/.test(r.before_structure_sha256) && /^[a-f0-9]{64}$/.test(r.after_structure_sha256)
@@ -205,11 +218,12 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
   if (identities !== undefined && (!Array.isArray(identities) || !identities.every((r, i) => r
     && Number.isInteger(r.unit_index) && r.unit_index >= 0 && r.unit_index <= currentUnit
     && (i === 0 || r.unit_index > identities[i - 1].unit_index)
-    && r.receipt?.version === 1 && r.receipt.semantic_verification === 'EXPLICIT_REVIEWER_JUDGMENT'
-    && r.receipt.decision && ['review_id', 'local_character_id', 'target_character_id', 'reason'].every(k =>
+    && r.receipt?.semantic_verification === 'EXPLICIT_REVIEWER_JUDGMENT'
+    && r.receipt.decision && ['review_id', 'local_character_id', 'reason'].every(k =>
       typeof r.receipt.decision[k as keyof typeof r.receipt.decision] === 'string'
       && String(r.receipt.decision[k as keyof typeof r.receipt.decision]).trim())
-    && snapshot.accepted_structure.characters.some(c => c.id === r.receipt.decision.target_character_id)
+    && ((r.receipt.version === 1 && snapshot.accepted_structure.characters.some(c => c.id === r.receipt.decision.target_character_id))
+      || (r.receipt.version === 2 && r.receipt.decision.target_character_id === null))
     && Array.isArray(r.receipt.decision.citations) && r.receipt.decision.citations.length > 0
     && r.receipt.decision.citations.length <= 8 && r.receipt.decision.citations.every(c => c
       && typeof c.span_id === 'string' && !!c.span_id && typeof c.quote === 'string' && !!c.quote.trim())))) {
@@ -239,13 +253,12 @@ function validateChapterState(value: ChapterState, connection: ChapterConnection
 }
 
 async function chapterRequest(connection: ChapterConnection, suffix: string, init: RequestInit, signal?: AbortSignal) {
-  if (!connection.project.trim() || !connection.run.trim() || !/^[a-f0-9]{64}$/.test(connection.source)
-    || connection.token.length < 32 || !/^[\x20-\x7e]+$/.test(connection.token)) {
+  if (!connection.project.trim() || !connection.run.trim() || !/^[a-f0-9]{64}$/.test(connection.source)) {
     throw new Error('请先完成连接信息与原文摘要。')
   }
-  const path = `/experimental/chapters/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}`
+  const path = `${connection.native ? '/api/fulltext' : '/experimental/chapters'}/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}`
   const response = await fetch(path + suffix, { ...init, signal, credentials: 'omit', cache: 'no-store',
-    redirect: 'error', headers: { 'X-Chapter-Token': connection.token, 'Content-Type': 'application/json' } })
+    redirect: 'error', headers: { 'Content-Type': 'application/json' } })
   if (!response.ok) throw new Error(response.status === 409
     ? '版本、占用或请求冲突：请重新读取，禁止自动重试。'
     : response.status === 503 ? '实验模型或存储不可用；请核对配置，未自动重试。'
@@ -310,15 +323,14 @@ export async function sendChapterCommand(connection: ChapterConnection, command:
 }
 
 export async function importChapterText(connection: ChapterConnection, text: string, requestId: string,
-  signal?: AbortSignal, splitLongChapters = false): Promise<{ source: string; chapters: number; revision: number; units?: number }> {
-  if (!connection.project.trim() || !connection.run.trim() || connection.token.length < 32
-    || !/^[\x20-\x7e]+$/.test(connection.token) || !text.trim() || text.length > 200000) {
-    throw new Error('请填写项目、运行、有效令牌和不超过20万字符的原文。')
+  signal?: AbortSignal, splitLongChapters = false, maxChars = 6000): Promise<{ source: string; chapters: number; revision: number; units?: number }> {
+  if (!connection.project.trim() || !connection.run.trim() || !text.trim() || text.length > 200000) {
+    throw new Error('请填写项目、运行和不超过20万字符的原文。')
   }
   const path = `/experimental/chapters/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}/source-text`
   const response = await fetch(path, { method: 'PUT',
-    headers: { 'X-Chapter-Token': connection.token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request_id: requestId, text, ...(splitLongChapters ? { split_long_chapters: true } : {}) }), signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ request_id: requestId, text, ...(splitLongChapters ? { split_long_chapters: true, ...(maxChars === 6000 ? {} : { max_chapter_chars: maxChars }) } : {}) }), signal,
     credentials: 'omit', cache: 'no-store', redirect: 'error',
   })
   if (!response.ok) {
@@ -343,24 +355,23 @@ export async function importChapterText(connection: ChapterConnection, text: str
     throw new Error('导入响应绑定不一致，请读取运行核对；未自动继续。')
   }
   validateAnalysisUnits(snapshot)
-  if (splitLongChapters !== !!snapshot.analysis_units) throw new Error('导入分段选项与保存计划不一致，请核对运行。')
+  if (splitLongChapters !== !!snapshot.analysis_units || (splitLongChapters && snapshot.analysis_units?.max_unit_chars !== maxChars)) throw new Error('导入分段选项与保存计划不一致，请核对运行。')
   return { source: snapshot.source_sha256, chapters: snapshot.chapter_count, revision: data.revision,
     ...(snapshot.analysis_units ? { units: snapshot.analysis_units.units.length } : {}) }
 }
 
 export async function readChapterDiagnostic(connection: ChapterConnection, signal?: AbortSignal): Promise<ChapterDiagnostic> {
-  if (!connection.project.trim() || !connection.run.trim() || !/^[a-f0-9]{64}$/.test(connection.source)
-    || connection.token.length < 32 || !/^[\x20-\x7e]+$/.test(connection.token)) {
-    throw new Error('请填写项目、运行、64位原文摘要及有效访问令牌。')
+  if (!connection.project.trim() || !connection.run.trim() || !/^[a-f0-9]{64}$/.test(connection.source)) {
+    throw new Error('请填写项目、运行、64位原文摘要。')
   }
-  const path = `/experimental/chapters/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}/diagnostic`
+  const path = `${connection.native ? '/api/fulltext' : '/experimental/chapters'}/${encodeURIComponent(connection.project)}/${encodeURIComponent(connection.run)}/diagnostic`
   const response = await fetch(`${path}?source_sha256=${connection.source}`, {
-    headers: { 'X-Chapter-Token': connection.token }, signal,
+    signal,
     credentials: 'omit', cache: 'no-store', redirect: 'error',
   })
   if (!response.ok) {
     const messages: Record<number, string> = {
-      401: '访问令牌无效。', 404: '实验接口未启用或运行不存在。',
+      404: '实验接口未启用或运行不存在。',
       409: '原文绑定或版本冲突，请核对连接信息。', 422: '实验状态或参数无法验证。',
       503: '实验存储暂不可用。',
     }

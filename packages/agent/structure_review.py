@@ -16,7 +16,7 @@ from packages.agent.structure_normalization import (
     StructureCoreNormalizationResult,
     normalize_structure_core,
 )
-from packages.domain import SourceSpan
+from packages.domain import SourceSpan, StoryStructure
 
 
 class StructureReviewSnapshot(BaseModel):
@@ -121,3 +121,55 @@ def confirm_structure_item(
     current.version += 1
     current.normalized()
     return current
+
+
+class MentionDecision(BaseModel):
+    """Resolve one local mention. Project identity still needs an explicit mapping."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    mention: str = Field(min_length=1)
+    local_character_id: str = Field(min_length=1)
+    source_ids: list[str] = Field(min_length=1, max_length=12)
+    reason: str = Field(min_length=8, max_length=1000, pattern=r"\S")
+    reference_only: bool = False
+
+
+def review_mention(snapshot: StructureReviewSnapshot, decision: MentionDecision, *,
+                   accepted: StoryStructure, sources: list[SourceSpan]):
+    """Keep a uniquely registered mention or link an unregistered cast spelling.
+
+    Never use a future paragraph or silently clear an alias/merge ambiguity.
+    """
+    current = snapshot.model_copy(deep=True)
+    core = current.normalized()
+    name = decision.mention
+    issues = [i for i in core.unresolved if i.kind == "ENTITY_UNSURE" and i.mention == name]
+    owners = [c for c in core.structure.characters if name in [c.canonical_name, *c.aliases]]
+    target = next((c for c in core.structure.characters if c.id == decision.local_character_id), None)
+    scope = {s.id for s in current.source_spans}
+    allowed = scope | {sid for scene in accepted.scenes for sid in scene.source_span_ids}
+    cites = [s for s in sources if s.id in decision.source_ids and s.id in allowed]
+    if (not issues or any(i.candidates for i in issues) or not target
+            or len(cites) != len(decision.source_ids) or len(decision.reason.strip()) < 8
+            or not any(name in s.normalized_text for s in cites)
+            or not any(s.id in scope and target.canonical_name in s.normalized_text for s in cites)):
+        raise ValueError("MENTION_SOURCE_OR_TARGET_INVALID")
+    explicit = [i for i in current.raw.unresolved if i.kind == "ENTITY_UNSURE" and i.mention == name]
+    if owners:
+        if (owners != [target] or len(explicit) != 1 or len(issues) != 1
+                or not any(s.id in explicit[0].span_ids and name in s.normalized_text for s in cites)):
+            raise ValueError("MENTION_OWNER_MISMATCH")
+        current.raw.unresolved.remove(explicit[0])
+        if decision.reference_only:
+            for scene in current.raw.scenes:
+                scene.cast_mentions = [n for n in scene.cast_mentions if n != name]
+    else:
+        if explicit or decision.reference_only or not any(name in s.cast_mentions for s in current.raw.scenes):
+            raise ValueError("UNREGISTERED_CAST_REQUIRED")
+        for scene in current.raw.scenes:
+            if name in scene.cast_mentions:
+                scene.cast_mentions = list(dict.fromkeys(
+                    target.canonical_name if n == name else n for n in scene.cast_mentions))
+    current.version += 1
+    if any(i.mention == name and i.kind == "ENTITY_UNSURE" for i in current.normalized().unresolved):
+        raise ValueError("MENTION_STILL_UNRESOLVED")
+    return current, [{"span_id": s.id, "quote": s.normalized_text} for s in cites]

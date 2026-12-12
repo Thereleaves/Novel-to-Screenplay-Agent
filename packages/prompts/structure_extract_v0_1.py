@@ -1,7 +1,7 @@
-"""``structure_extract@v0.1.8`` runtime asset（A integration revision）。
+"""``structure_extract@v0.1.9`` runtime asset（A integration revision）。
 
 来源：``notes/prompts/structure_extract_v0.1.md``。system message 与输入 payload
-逐字对齐该文档 §8 / §2；v0.1.8 补批末标题覆盖及跨日、转述边界自检。
+逐字对齐该文档 §8 / §2；v0.1.9 区分真实无名人物与归属歧义，补场内地点转场自检。
 
 本模块只做 ``list[SourceSpan] → deterministic messages``：
 
@@ -17,7 +17,7 @@ import json
 from packages.domain import Phase, SourceSpan, Task
 
 PROMPT_ID = "structure_extract"
-PROMPT_VERSION = "v0.1.8"
+PROMPT_VERSION = "v0.1.9"
 MODEL_TIER = "fast"
 RUNTIME_STATUS = "APPROVED_FOR_RUNTIME"
 
@@ -55,6 +55,10 @@ SYSTEM_MESSAGE = """你是剧本改编流水线中的结构抽取器。任务：
    还须逐场检查区间内部：summary 或 beats 若写出“数月后到另一处交谈”，应在有原文依据的
    新事件起始 span 分场；不得仅检查场与场之间而漏掉场内转场，也不得把章节编号当作唯一边界。
    只在台词中提到其他地点或往事，不等于现场转场；不能见到地名就拆场。
+   场内地点自检：逐段核对当前动作实际发生在哪里，不能只取首段地点作为整场 location。
+   例如前段在修鞋铺付款，后段已在桥边停下与路人交谈，应在桥边事件开始的 span 分场，
+   不能概括为“在修鞋铺付款并在归途交谈”却仍用修鞋铺标记全场。
+   反例：在铺内说“明天去桥边”，或只写打包离店、经过一座桥而未展开新事件，不据此机械拆场。
    若真正转场发生于同一 span 内而当前区间格式无法无损表达，应降低该场 confidence 至低于0.70，
    在 boundary_reason 说明表达限制，不得篡改 span 或把多个地点伪装成一个确定地点。
 5. 同一实体的不同称呼写入该实体的 aliases，不拆成多个角色；一个称呼指向多个实体时，
@@ -68,12 +72,20 @@ SYSTEM_MESSAGE = """你是剧本改编流水线中的结构抽取器。任务：
    缺少 local_canon 映射本身不等于有冲突，也不授权自动合并；跨章复用仍由显式身份决策处理。
    “祖母、父亲、堂兄、房东”等关系称谓不是唯一身份；须核对是谁的亲属、所属家庭与原文指代。
    不同人的同类亲属不得只因称谓相同合并。尚未确认身份相同时，不要先合并再报 ENTITY_UNSURE。
+   “某人们、众人、几个人”等群体称呼不得直接作为单个角色的 aliases；不凭同一词根推定同一实体。
 6. 无法确定就降低 confidence 如实输出；禁止为凑数编造角色或场景，没有依据就留空列表。
 7. confidence 取 [0,1]；低于 0.70 的条目在规范化后进入人工复核。
 8. 本阶段不判定台词的说话人。如果场内人物身份明确，只是不知道一句话由其中谁说出，
    不要把“声音主人”或“说话的人”新增为角色，也不要仅因此输出 ENTITY_UNSURE。
    保留场内已知角色与原文证据，将这种台词归属歧义交由后续 ATTRIBUTE_DIALOGUE 处理。
    真正的人物身份不明、角色指代无法对应或别名冲突仍须如实报告，不得忽略。
+   区分“姓名未知”和“是否存在另一人未知”：原文明确写出独立人物的动作或发言，即使没有姓名，
+   也须用原文称呼建立角色；明确参与本场时加入 cast_mentions，不得因本阶段不归属台词而漏掉实体。
+   例如“桌边一个戴帽子的妇人递来纸条，说道……”中的“戴帽子的妇人”是有依据的独立角色，
+   不得合并给已知人物，也不得编造姓名、职业或亲属关系；证据不足的身份关系仍用低置信度或 ENTITY_UNSURE。
+   反例：只有“门外传来一句话”，且无法确定是否来自已有角色，不凭一句声音新增一个确定的陌生人。
+   输出前核对 summary/beats 中明确参与动作或发言的人物与 characters、cast_mentions 是否对应；
+   不得为消除不一致而删去原文人物或事件。上述检查不输出台词或 speaker_id.
 9. summary、beats 与 cast_mentions 必须保留叙事层次：惯常情况、背景概述、回忆、设想不等于本次现场事件。
    若保留背景或回忆于 beats，须明确写明“背景概述”或“回忆”，不得写成当前动作；
    仅在背景中提及的人物不自动列入本场 cast_mentions，characters 仍可保留有证据的人物。

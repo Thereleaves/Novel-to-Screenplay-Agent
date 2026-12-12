@@ -25,8 +25,10 @@ class ChapterRuntime:
                       arguments: dict | None = None, provider: LLMProvider | None = None) -> dict:
         allowed = {
             "analyze": {"retry"}, "continue": {"retry"},
-            "review_structure": {"review_id", "alias", "target_character_id"},
+            "review_structure": {"review_id", "alias", "target_character_id", "mention_decision"},
             "review_dialogue": {"review_id", "decision_id", "expected_speaker_id", "correction"},
+            "review_dialogue_source_text": {"decision"},
+            "review_missing_excerpt": {"decision"},
             "review_dialogue_form": {"decision"},
             "review_scene_metadata": {"decision"},
             "review_character_profiles": {"review"},
@@ -78,6 +80,10 @@ class ChapterRuntime:
                 session.review_dialogue(expected_fingerprint=expected, **args)
             elif action == "review_scene_metadata":
                 session.review_scene_metadata(expected_fingerprint=expected, **args)
+            elif action == "review_dialogue_source_text":
+                session.review_dialogue_source_text(expected_fingerprint=expected, **args)
+            elif action == "review_missing_excerpt":
+                session.review_missing_excerpt(expected_fingerprint=expected, **args)
             elif action == "review_dialogue_form":
                 session.review_dialogue_form(expected_fingerprint=expected, **args)
             elif action == "review_character_profiles":

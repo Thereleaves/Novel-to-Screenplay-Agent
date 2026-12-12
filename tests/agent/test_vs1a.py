@@ -353,8 +353,8 @@ async def test_full_calls_each_scene_and_assembles_unchanged_structure_core() ->
     assert result.state.task is None
     assert result.state.lifecycle_status is RunLifecycleStatus.RUNNING
     assert result.state.prompt_versions == {
-        "structure_extract": "v0.1.8",
-        "dialogue_attribute": "v0.1.6",
+        "structure_extract": "v0.1.9",
+        "dialogue_attribute": "v0.1.7",
     }
     _assert_no_screenplay_calls(provider)
 

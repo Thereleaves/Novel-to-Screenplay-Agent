@@ -1,0 +1,25 @@
+.fulltext-workspace { max-width: 1500px; }
+.fulltext-workspace section > h2 { font-size: 20px; margin: 12px 0; }
+.fulltext-workspace h3 { color: #a8b8ff; margin: 20px 0 12px; }
+.fulltext-workspace p { line-height: 1.8; margin: 10px 0; overflow-wrap: anywhere; }
+.fulltext-workspace button:not(.ant-btn), .fulltext-workspace select:not(.ant-select-selection-search-input) {
+  color: #e2e4ea; background: #26314a; border: 1px solid #435479; border-radius: 7px;
+  padding: 8px 13px; margin: 6px 8px 6px 0; cursor: pointer; max-width: 100%;
+}
+.fulltext-workspace button:disabled, .fulltext-workspace select:disabled { opacity: .45; cursor: not-allowed; }
+.fulltext-workspace input:not([type=checkbox]):not([type=file]), .fulltext-workspace textarea:not(.ant-input) {
+  color: #e2e4ea; background: #151b29; border: 1px solid #435479; border-radius: 6px;
+  padding: 8px; max-width: 100%; margin: 6px;
+}
+.fulltext-workspace input[type=checkbox]:not(.ant-checkbox-input) { accent-color: #7894ff; margin: 8px; }
+.fulltext-workspace label:not(.ant-checkbox-wrapper) { display: inline-block; line-height: 1.8; margin: 4px 12px 4px 0; }
+.fulltext-workspace details { background: #171e2d; border: 1px solid #303c54; border-radius: 7px; padding: 12px 16px; margin: 10px 0; }
+.fulltext-workspace summary { cursor: pointer; color: #b9c8ff; line-height: 1.6; }
+.fulltext-workspace fieldset { border: 1px solid #435479; border-radius: 8px; padding: 14px; margin: 18px 0; }
+.fulltext-workspace legend { color: #b9c8ff; padding: 0 8px; font-size: 16px; }
+.fulltext-workspace article { max-width: 960px; margin: 24px auto; padding: 24px 32px; background: #151b29; border-radius: 8px; }
+.fulltext-workspace [role=alert] { color: #ffaaa3; }
+.fulltext-workspace pre { max-height: 500px; overflow: auto; font-size: 12px; }
+.draft-compare-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.draft-source-pane { border: 1px solid #435479; border-radius: 8px; padding: 0 16px; max-height: 65vh; overflow: auto; }
+@media(max-width: 720px) { .draft-compare-columns { grid-template-columns: 1fr; gap: 8px; } .draft-source-pane { max-height: 35vh; } }

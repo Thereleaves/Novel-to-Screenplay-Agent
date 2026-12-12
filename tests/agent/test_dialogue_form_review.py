@@ -3,6 +3,7 @@ from copy import deepcopy
 import pytest
 
 from packages.agent.chapter_analysis import ChapterAnalysisSession, fingerprint
+from packages.agent.dialogue_form_review import DialogueFormDecision, apply_non_spoken_reference
 from tests.agent.test_chapter_analysis import ChapterProvider, session
 
 
@@ -56,3 +57,40 @@ async def test_form_review_invalid_input_is_atomic(change):
     with pytest.raises(ValueError):
         run.review_dialogue_form(decision=value, expected_fingerprint=run.snapshot()['fingerprint'])
     assert before == run.checkpoint()
+
+
+@pytest.mark.asyncio
+async def test_detached_preview_matches_runtime_without_mutation():
+    run = session()
+    await run.analyze_next(ChapterProvider(low_dialogue=True))
+    value = decision(run)
+    before = run.checkpoint()
+    line = run._candidate.story_structure.dialogues[0]
+    preview = apply_non_spoken_reference(line, run._current_source()[0], DialogueFormDecision.model_validate(value))
+    assert run.checkpoint() == before
+    assert preview is not line
+    run.review_dialogue_form(decision=value, expected_fingerprint=run.snapshot()['fingerprint'])
+    assert preview == run._candidate.story_structure.dialogues[0]
+    assert ChapterAnalysisSession.from_checkpoint(run.checkpoint()).snapshot() == run.snapshot()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('change', ['missing_source', 'duplicate_source', 'wrong_quote', 'stale_line'])
+async def test_detached_preview_rejects_unbound_evidence(change):
+    run = session()
+    await run.analyze_next(ChapterProvider())
+    line = run._candidate.story_structure.dialogues[0]
+    spans = run._current_source()[0]
+    value = decision(run)
+    if change == 'missing_source':
+        spans = []
+    elif change == 'duplicate_source':
+        spans = [*spans, spans[0]]
+    elif change == 'wrong_quote':
+        value['citations'][0]['quote'] = '不是原文'
+    else:
+        value['expected_line_sha256'] = '0' * 64
+    before = run.checkpoint()
+    with pytest.raises(ValueError):
+        apply_non_spoken_reference(line, spans, DialogueFormDecision.model_validate(value))
+    assert run.checkpoint() == before

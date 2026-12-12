@@ -19,6 +19,12 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, Strict
 from apps.api.chapter_quality_view import read_quality_view
 from packages.agent.chapter_analysis import ChapterAnalysisSession
 from packages.agent.chapter_runtime import ChapterRuntime
+from packages.agent.character_profile_review import CharacterProfileReview
+from packages.agent.dialogue_form_review import DialogueFormDecision
+from packages.agent.dialogue_source_text_review import (
+    DialogueSourceTextDecision,
+    MissingExcerptDecision,
+)
 from packages.agent.entity_identity_review import EntityIdentityDecision
 from packages.agent.entity_separation_review import EntitySeparationDecision
 from packages.agent.proposal_assessment import read_proposal_assessment
@@ -29,8 +35,12 @@ from packages.agent.scene_partition_review import (
     ScenePartitionDecision,
     SceneRepartitionDecision,
     SceneRepartitionWithEntitiesDecision,
+    SceneRestatementDecision,
 )
 from packages.agent.state import AgentState
+from packages.agent.structure_correction_review import StructureCorrectionDecision
+from packages.agent.structure_review import MentionDecision
+from packages.agent.structure_source_review import SourceRiskReview
 from packages.domain import ReassignSpeakerCorrectionRule, SourceSpan
 from packages.infra.llm import LLMProvider, scene_resume_profile
 from packages.infra.parsing import parse_text
@@ -68,12 +78,17 @@ class ImportText(StrictBody):
 
 
 class StructureArgs(StrictBody):
+    mention_decision: MentionDecision | None = None
     review_id: str | None = None
     alias: str | None = None
     target_character_id: str | None = None
 
     @model_validator(mode="after")
     def one_decision(self):
+        if self.mention_decision is not None:
+            if any(v is not None for v in (self.review_id, self.alias, self.target_character_id)):
+                raise ValueError("ONE_STRUCTURE_DECISION_REQUIRED")
+            return self
         if not ((self.review_id is not None and self.alias is None and self.target_character_id is None)
                 or (self.review_id is None and self.alias is not None and self.target_character_id is not None)):
             raise ValueError("ONE_STRUCTURE_DECISION_REQUIRED")
@@ -85,6 +100,22 @@ class DialogueArgs(StrictBody):
     decision_id: str
     expected_speaker_id: str | None
     correction: ReassignSpeakerCorrectionRule | None = None
+
+
+class FormArgs(StrictBody):
+    decision: DialogueFormDecision
+
+
+class TextArgs(StrictBody):
+    decision: DialogueSourceTextDecision
+
+
+class ExcerptArgs(StrictBody):
+    decision: MissingExcerptDecision
+
+
+class ProfileArgs(StrictBody):
+    review: CharacterProfileReview
 
 
 class AcceptArgs(StrictBody):
@@ -104,11 +135,15 @@ class SeparationArgs(StrictBody):
 
 
 class PartitionArgs(StrictBody):
-    decision: ScenePartitionDecision | SceneRepartitionDecision | SceneRepartitionWithEntitiesDecision
+    decision: ScenePartitionDecision | SceneRepartitionDecision | SceneRepartitionWithEntitiesDecision | SceneRestatementDecision | StructureCorrectionDecision
 
 
 class BeatArgs(StrictBody):
     decision: SceneBeatDecision
+
+
+class SourceReviewArgs(StrictBody):
+    review: SourceRiskReview
 
 
 class GenerateArgs(RetryArgs):
@@ -120,19 +155,25 @@ class Command(StrictBody):
     request_id: str = Field(min_length=1, max_length=200, pattern=r"\S")
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     expected_revision: StrictInt = Field(ge=1)
-    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_scene_metadata", "review_entity_identity", "review_entity_separation", "review_scene_partition", "review_scene_beat", "accept", "generate"]
+    action: Literal["analyze", "continue", "review_structure", "review_dialogue", "review_dialogue_form", "review_dialogue_source_text", "review_missing_excerpt", "review_character_profiles", "review_scene_metadata", "review_entity_identity", "review_entity_separation", "review_scene_partition", "review_scene_beat", "enable_source_checks", "review_source_checks", "accept", "generate"]
     arguments: dict[str, JsonValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_arguments(self):
         schema = {"analyze": RetryArgs, "continue": RetryArgs, "review_structure": StructureArgs,
                   "review_dialogue": DialogueArgs, "review_scene_metadata": MetadataArgs,
+                  "review_dialogue_form": FormArgs, "review_dialogue_source_text": TextArgs,
+                  "review_missing_excerpt": ExcerptArgs, "review_character_profiles": ProfileArgs,
                   "review_entity_identity": EntityArgs,
                   "review_entity_separation": SeparationArgs,
                   "review_scene_partition": PartitionArgs,
                   "review_scene_beat": BeatArgs,
+                  "enable_source_checks": StrictBody,
+                  "review_source_checks": SourceReviewArgs,
                   "accept": AcceptArgs, "generate": GenerateArgs}[self.action]
         self.arguments = schema.model_validate(self.arguments).model_dump(mode="json")
+        if self.action == "review_structure" and self.arguments.get("mention_decision") is None:
+            self.arguments.pop("mention_decision", None)
         return self
 
 
@@ -215,7 +256,14 @@ def create_chapter_experiment_app(*, enabled: bool = False,
         try:
             session, revision = store.load(project_id=project_id, run_id=run_id,
                                            expected_source_sha256=source_sha256)
-            return {"revision": revision, "snapshot": session.snapshot(),
+            bindings = {}
+            required = session.required_generation_reviews()
+            if required:
+                bindings["required_generation_reviews"] = required
+            local = session.local_review_bindings()
+            if local:
+                bindings["local_review"] = local
+            return {"revision": revision, "snapshot": session.snapshot(), **bindings,
                     "proposal_decisions_enabled": decisions is not None and not store.read_only,
                     "generation_result": session.generation_result(),
                     "narrative_output_review": session.narrative_output_review(),

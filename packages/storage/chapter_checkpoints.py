@@ -230,9 +230,11 @@ class ChapterCheckpointStore:
             _, revision = self._load(db, snapshot["project_id"], snapshot["run_id"], snapshot["source_sha256"])
             if revision != expected_revision:
                 raise ValueError("CHECKPOINT_REVISION_CONFLICT")
-            if profile is not None:
-                count = len(self._scene_candidates(db, snapshot["project_id"], snapshot["run_id"],
-                                                   session.generation_key(target, profile, binding.get("narrative_reviews"))))
+            # After a crash, saved scenes may predate the first generation receipt.
+            if profile is not None and snapshot["accepted_chapters"] == snapshot["chapter_count"]:
+                reviews = binding.get("narrative_reviews") or session.required_generation_reviews()
+                key = session.generation_key(target, profile, reviews or None)
+                count = len(self._scene_candidates(db, snapshot["project_id"], snapshot["run_id"], key))
         if count > total:
             raise ValueError("SCENE_CHECKPOINT_CORRUPT")
         return {"profile_known": profile is not None, "cached_scene_count": count,

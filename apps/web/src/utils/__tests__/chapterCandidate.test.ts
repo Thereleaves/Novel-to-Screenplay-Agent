@@ -367,3 +367,18 @@ it.each(['missing', 'hash', 'count', 'status', 'run', 'parent', 'checkpoint', 'm
   if (damage === 'writes') value.proposal_decisions_enabled = true
   expect(() => candidateJson(value)).toThrow()
 })
+
+it('aligns only a complete source paragraph in the optional reading copy', () => {
+  const value = state(), blocks = readCandidate(value).screenplay.scenes![0].blocks!
+  const line = blocks[1].text
+  blocks.splice(1, 0, { id: 'cue', scene_id: 's', block_type: 'ACTION', text: '她停下。',
+    source_span_ids: ['span:1'], transformation_type: 'QUOTE' })
+  value.source_spans = [{ id: 'span:1', original_text: `“${line}”她停下。` }]
+  const before = JSON.stringify(value)
+  const order = (align: boolean) => candidateParagraphs(value, undefined, align).filter(p => p.kind === 'dialogue' || p.kind === 'narrative').map(p => p.text)
+  expect(order(true)).toEqual([line, '她停下。'])
+  expect(order(false)).toEqual(['她停下。', line])
+  expect(JSON.stringify(value)).toEqual(before)
+  value.source_spans[0].original_text += '另一句。'
+  expect(order(true)).toEqual(order(false))
+})
