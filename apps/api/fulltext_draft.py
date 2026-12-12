@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import contextmanager
 import json
-from pathlib import Path
 import sqlite3
 import time
-from typing import Literal
 import uuid
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -193,9 +193,6 @@ def install_draft(app, directory, provider_factory, load_source):
                     store.change(project, finish)
                     return
                 source = [s for s in spans if s['id'] in units[index]['source_span_ids']]
-                names = sorted({b['speaker'] for u in state['units'] for sc in u['scenes']
-                                for b in sc['blocks'] if b['speaker']})
-                notes = [n for u in state['units'][-2:] for n in u['character_notes']]
                 cast = state.get('casting')
                 if cast is None:
                     # A later direct address or signature can identify the first-person narrator.
@@ -210,14 +207,14 @@ def install_draft(app, directory, provider_factory, load_source):
                     finally:
                         await provider.close()
                     cast = plan.model_dump()
-                    def remember(v):
+                    def remember(v, casting=cast):
                         if v['owner'] != owner:
                             raise ValueError('运行已变化，禁止覆盖')
-                        v['casting'] = cast
+                        v['casting'] = casting
                         return v
                     store.change(project, remember)
-                from apps.api.stage_script import stage_unit
                 from apps.api.stage_quotes import verse_candidates
+                from apps.api.stage_script import stage_unit
                 roles=cast['roles']
                 feedback=''
                 for attempt in range(2):
@@ -227,17 +224,17 @@ def install_draft(app, directory, provider_factory, load_source):
                     except ValueError as exc:
                         if attempt: raise
                         feedback=str(exc)[:500]
-                def save(v):
-                    if v['owner'] != owner or len(v['units']) != index:
+                def save(v, expected_index=index, unit=output):
+                    if v['owner'] != owner or len(v['units']) != expected_index:
                         raise ValueError('运行已变化，禁止覆盖')
                     v.pop('pending_unit', None)
                     v.pop('stage_plan',None)
-                    v['units'].append(output)
+                    v['units'].append(unit)
                     v['revision'] += 1
                     v['heartbeat'] = time.time()
                     return v
                 store.change(project, save)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - persist any background task failure for explicit retry
             # Do not expose provider exceptions which may contain HTTP credentials.
             detail = str(exc) if isinstance(exc, ValueError) and str(exc).startswith(('原段', '模型遗漏', '运行已')) else '模型调用或预算检查未完成；已保留结果，请检查本机服务与账本后显式继续。'
             def fail(v):
@@ -268,8 +265,11 @@ def install_draft(app, directory, provider_factory, load_source):
                 if not body.retry:
                     raise HTTPException(409, '请明确继续未完成单元；不会自动重试或重置')
             else:
-                v = dict(script_format='stage', project=project, source_sha256=source_hash, units=[], total=len(units),
-                         revision=0, edits=[], started_at=time.time(), source_spans=spans)
+                v = {
+                    'script_format': 'stage', 'project': project, 'source_sha256': source_hash,
+                    'units': [], 'total': len(units), 'revision': 0, 'edits': [],
+                    'started_at': time.time(), 'source_spans': spans,
+                }
             v.update(status='RUNNING', owner=owner, heartbeat=time.time(), error='', revision=v['revision'] + 1)
             return v
         value = store.change(project, claim)
@@ -289,7 +289,9 @@ def install_draft(app, directory, provider_factory, load_source):
                 for scene in unit['scenes']:
                     for block in scene['blocks']:
                         if block['id'] == body.block_id:
-                            v['edits'].append(dict(before=dict(block), decision=body.model_dump(), at=time.time()))
+                            v['edits'].append({
+                                'before': dict(block), 'decision': body.model_dump(), 'at': time.time(),
+                            })
                             block.update(text=body.text, speaker=body.speaker, kind=body.kind, reviewed=True)
                             v['revision'] += 1
                             return v

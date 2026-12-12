@@ -1,7 +1,9 @@
 """Compile a saved draft into stage directions interleaved with its original dialogue."""
 import json
-from pydantic import BaseModel, Field
+
 from fastapi import HTTPException
+from pydantic import BaseModel, Field
+
 
 class ExportUnit(BaseModel):
     revision: int

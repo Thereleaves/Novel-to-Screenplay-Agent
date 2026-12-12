@@ -31,6 +31,7 @@ class ProjectResponse(BaseModel):
 def _project_response(project, db):
     """Project cards are a read-only projection, never a second run authority."""
     from pathlib import Path
+
     from apps.api.config import settings
     from apps.api.fulltext_bridge import project_summary
     fulltext = project_summary(Path(settings.project_data_dir).parent, project.id)

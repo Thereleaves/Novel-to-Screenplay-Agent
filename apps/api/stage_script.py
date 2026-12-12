@@ -1,7 +1,9 @@
 """Stage a unit as a compact exchange, preserving its reading draft and source anchors."""
 import json
 import re
-from pydantic import BaseModel,Field,create_model
+
+from pydantic import BaseModel, Field, create_model
+
 
 class Cue(BaseModel):
     actor:str = Field(max_length=35)
@@ -58,7 +60,11 @@ async def stage_unit(source, roles, index, provider_factory, feedback='', verse=
             if kind=='dialogue' and not re.search(r'[^\W_]',re.sub(r'（[^）]*）|\([^)]*\)|【[^】]*】','',line)):
                 raise ValueError('原段：台词只有表情或停顿，请把沉默保留为动作')
             if kind=='action' and not line.startswith(actor):line=actor+'：'+line
-            blocks.append(dict(kind=kind,speaker=actor if kind=='dialogue' else '',text=line,source_ids=[source[paragraph]['id']],source_quote=quote,stage_turn=key,concern='',reviewed=False,id=f'{index}:0:{len(blocks)}'))
+            blocks.append({
+                'kind': kind, 'speaker': actor if kind == 'dialogue' else '', 'text': line,
+                'source_ids': [source[paragraph]['id']], 'source_quote': quote, 'stage_turn': key,
+                'concern': '', 'reviewed': False, 'id': f'{index}:0:{len(blocks)}',
+            })
     from apps.api.stage_quotes import preserve_quotes
     blocks, quote_audit = await preserve_quotes(source, roles, blocks, index, provider_factory, verse or {})
     check_attribution(blocks)
@@ -66,4 +72,7 @@ async def stage_unit(source, roles, index, provider_factory, feedback='', verse=
         speech=re.compile(r'(?:说|问|答|喊|叫道)[：:，]?\s*[“「]|[”」]\s*(?:她|他|我)?(?:说|问|答)')
         if any(speech.search(s['original_text']) for s in source):
             raise ValueError('原段：全场仅有动作，请保留原文明确说出的台词')
-    return dict(scenes=[dict(title=result.title,blocks=blocks)],character_notes=[],quote_audit=quote_audit)
+    return {
+        'scenes': [{'title': result.title, 'blocks': blocks}],
+        'character_notes': [], 'quote_audit': quote_audit,
+    }

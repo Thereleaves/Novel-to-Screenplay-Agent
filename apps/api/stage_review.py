@@ -2,7 +2,9 @@
 import json
 import re
 from typing import Literal
+
 from pydantic import BaseModel, Field
+
 
 class Change(BaseModel):
     line: int = Field(ge=1)

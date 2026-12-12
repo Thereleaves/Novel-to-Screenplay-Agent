@@ -2,6 +2,7 @@
 import json
 import re
 from typing import Literal
+
 from pydantic import BaseModel, Field, create_model
 
 
@@ -92,8 +93,11 @@ async def preserve_quotes(source, roles, blocks, index, provider_factory, verse)
         a.update(source_id=source[p]['id'],offset=pos)
 
         if a['kind'] in ('speech','relay'):
-            spoken.setdefault(p,[]).append((pos,dict(kind='dialogue',speaker=a['actor'].strip(),text=q,
-                source_ids=[source[p]['id']],source_quote=q,source_offset=pos,stage_turn='quoted',concern='',reviewed=False)))
+            spoken.setdefault(p, []).append((pos, {
+                'kind': 'dialogue', 'speaker': a['actor'].strip(), 'text': q,
+                'source_ids': [source[p]['id']], 'source_quote': q, 'source_offset': pos,
+                'stage_turn': 'quoted', 'concern': '', 'reviewed': False,
+            }))
     ordered = []
     for b in blocks:
         p = by_id[b['source_ids'][0]]

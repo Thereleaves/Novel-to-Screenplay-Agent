@@ -6,10 +6,10 @@ No credential is exposed to the browser and no production publication is forged.
 from __future__ import annotations
 
 import hashlib
-from contextlib import closing
-from pathlib import Path
 import secrets
 import sqlite3
+from contextlib import closing
+from pathlib import Path
 from urllib.parse import quote
 
 import httpx
@@ -64,7 +64,7 @@ class FullTextImport(BaseModel):
 def install_fulltext(app, directory: Path, provider_factory):
     from apps.api.chapter_experiment import create_chapter_experiment_app
     from packages.storage.db import get_session
-    from packages.storage.models import Project, SourceDocument, AgentRun
+    from packages.storage.models import AgentRun, Project, SourceDocument
 
     class BoundProvider:
         def scene_resume_identity(self):
