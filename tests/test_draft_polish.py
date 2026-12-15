@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from apps.api.draft_quality import LABELS, RUBRIC
+from apps.api.draft_quality import LABELS, RUBRIC, Rewrites, checked_edits
 from apps.api.fulltext_draft import install_draft
 
 PATH = '/api/projects/book/draft'
@@ -34,8 +34,13 @@ class Provider:
         await self.resume.wait()
         if stage == 'DRAFT_POLISH_ONCE':
             assert data['复核重点']['自然度']['score'] == 3
-            assert data['允许修改'] == ['a']
+            assert data['允许修改'] == {'a': ORIGINAL}
             edit = {'line_id': 'a', 'before': ORIGINAL, 'after': SHORT, 'reason': '缩短铺垫，保留原意。'}
+            if self.mode == 'rewrite_failure':
+                raise RuntimeError('private-secret')
+            if self.mode == 'mixed':
+                return response_model(edits=[dict(edit, line_id='b', before='你听见了吗？'),
+                                             dict(edit, after=''), edit])
             if self.mode == 'locked':
                 edit.update(line_id='b', before='你听见了吗？')
             return response_model(edits=[] if self.mode == 'noedit' else [edit])
@@ -44,8 +49,10 @@ class Provider:
         if self.mode == 'failure' or (self.mode == 'partial' and line['line_id'] == 'c'):
             raise RuntimeError('private-secret')
         revised = line['text'] == SHORT
+        if revised and self.mode == 'rescore_failure':
+            raise RuntimeError('private-secret')
         evidence = [{'line_id': b['line_id'], 'quote': b['text']} for b in data['lines']]
-        if self.mode == 'badquote':
+        if self.mode == 'badquote' and line['line_id'] == 'a':
             evidence[0]['quote'] = '模型编造的引文'
         base = {'evidence': evidence, 'reason': '结合上下句评估。'}
         low = not revised and self.mode != 'high'
@@ -136,7 +143,7 @@ async def test_optimize_compare_decide_without_overwriting_before_confirmation(f
 
 @pytest.mark.parametrize(('mode', 'state', 'count'), [
     ('high', 'UNCHANGED', 1), ('noedit', 'UNCHANGED', 2), ('badquote', 'FAILED', 1),
-    ('failure', 'FAILED', 1), ('locked', 'FAILED', 2), ('FAIL', 'BLOCKED', 3),
+    ('failure', 'FAILED', 1), ('locked', 'UNCHANGED', 2), ('FAIL', 'BLOCKED', 3),
     ('UNCERTAIN', 'BLOCKED', 3),
 ])
 async def test_cannot_accept_unsafe_or_incomplete_results(fixture, mode, state, count):
@@ -182,3 +189,73 @@ async def test_partial_failure_only_retries_unfinished_scenes(fixture):
     assert d['polish']['queue'] == [2]
     assert store.read('book')['polish']['results']['1'] == prior
     assert d['polish']['status'] == 'DONE'
+
+
+@pytest.mark.parametrize(('mode', 'state', 'count'), [
+    ('locked', 'UNCHANGED', 3), ('mixed', 'PROPOSED', 4), ('badquote', 'FAILED', 2),
+])
+async def test_invalid_suggestion_or_evidence_does_not_abort_later_scenes(fixture, mode, state, count):
+    client, provider, _, original = fixture
+    provider.mode = mode
+    await client.post(PATH + '/optimize', json=START)
+    d = await wait(client)
+    job = d['polish']
+    first = job['results']['1']
+    assert len(provider.calls) == count
+    assert d['units'] == original['units']
+    assert job['results']['2']['state'] == 'UNCHANGED'
+    assert first['state'] == state
+    if mode == 'badquote':
+        assert job['status'] == 'FAILED' and '评分依据' in first['reason']
+        return
+    assert job['status'] == 'DONE' and '台词受保护' in first['reason']
+    assert first['before']['dimensions']['naturalness']['score'] == 3
+    if mode == 'mixed':
+        assert [e['line_id'] for e in first['edits']] == ['a']
+        assert [b['text'] for b in provider.calls[2][1]['lines']] == [SHORT, '你听见了吗？']
+    else:
+        assert not first['edits'] and 'after' not in first
+
+
+@pytest.mark.parametrize('change', [
+    {'before': '不匹配'}, {'after': ORIGINAL}, {'after': '数字3'}, {'after': '……'},
+    {'after': '两\n行'}, {'after': '长' * 80}, {'reason': ''}, {'line_id': 'x'}, {'after': None},
+])
+def test_rewrite_filter_keeps_existing_guards(change):
+    edit = {'line_id': 'a', 'before': ORIGINAL, 'after': SHORT, 'reason': '简化'}
+    reply = Rewrites.model_validate_json(json.dumps({'edits': [{**edit, **change}]}))
+    edits, notice = checked_edits(reply.edits, {'a': ORIGINAL})
+    assert not edits and notice
+    assert not checked_edits([edit, edit], {'a': ORIGINAL})[0]
+
+
+@pytest.mark.parametrize(('mode', 'changed', 'steps'), [
+    ('rewrite_failure', False, ['DRAFT_POLISH_ONCE', 'ASSESS_DIALOGUE_QUALITY']),
+    ('rescore_failure', False, ['ASSESS_DIALOGUE_QUALITY']),
+    ('rewrite_failure', True, ['ASSESS_DIALOGUE_QUALITY', 'DRAFT_POLISH_ONCE', 'ASSESS_DIALOGUE_QUALITY']),
+])
+async def test_resume_validated_checkpoint_only_for_identical_input(fixture, mode, changed, steps):
+    client, provider, store, _ = fixture
+    provider.mode = mode
+    await client.post(PATH + '/optimize', json=START)
+    d = await wait(client)
+    assert d['polish']['status'] == 'FAILED' and len(d['polish']['results']) == 1
+    if mode == 'rewrite_failure':
+        # The first deployment did not store prompt and rubric hashes.
+        def legacy(draft):
+            job = draft['polish']
+            job['error'] = '改写不符合保护规则，已保留原稿。 已停止，不会自动重试。'
+            before = job['results']['1']['before']
+            before.pop('prompt_version')
+            before.pop('rubric_sha256')
+            if changed:
+                draft['casting']['roles'].append('小王')
+            return draft
+        store.change('book', legacy)
+        assert '初评已保留' in (await client.get(PATH)).json()['draft']['polish']['error']
+    provider.mode = 'normal'
+    provider.calls.clear()
+    await client.post(PATH + '/optimize', json=dict(START, revision=d['revision'], scene=1))
+    result = (await wait(client))['polish']['results']['1']
+    assert [s for s, _ in provider.calls] == steps
+    assert result['state'] == 'PROPOSED' and result['edits'][0]['after'] == SHORT
