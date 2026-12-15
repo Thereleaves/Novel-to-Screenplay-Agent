@@ -1,16 +1,20 @@
 import './RehearsalDraft.css'
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Card, Checkbox, Input, Modal, Progress, Select, Space, Tag, Typography } from 'antd'
+import { Alert, Button, Card, Checkbox, Input, Modal, Progress, Select, Space, Spin, Tag, Typography } from 'antd'
 import type { CandidateParagraph } from '@/utils/chapterCandidate'
 import { downloadFile } from '@/utils/exporter'
+import DraftPolish, { type Polish } from './DraftPolish'
 
 type Block = { id: string; kind: 'action' | 'dialogue' | 'inner_voice' | 'narration'; speaker: string; text: string; source_ids: string[]; concern: string; reviewed: boolean }
 type Draft = { revision: number; status: string; total: number; error: string; started_at: number; finished_at?: number;
+  casting?: { roles: string[] } | null
+  polish?: Polish
   units: { scenes: { title: string; blocks: Block[] }[]; character_notes: string[] }[];
   source_spans: { id: string; original_text: string; chapter_index: number; paragraph_index: number }[]; edits: unknown[] }
 
 export default function FullTextDraft({ projectId, source, stage, onReady }: { projectId: string; source: string; stage: string; onReady: (ready: boolean) => void }) {
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [lastRead, setLastRead] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [consent, setConsent] = useState(false)
@@ -27,7 +31,13 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
     const response = await fetch(endpoint + suffix, { cache: 'no-store', ...options, signal })
     const data = await response.json()
     if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '操作未完成，请重新读取状态')
-    if (!signal?.aborted) { setDraft(data.draft); setError('') }
+    if (!signal?.aborted) {
+      const next: Draft | null = data.draft
+      // Manual refresh and polling can finish in the opposite order.
+      setDraft(previous => previous && next && previous.revision > next.revision ? previous : next)
+      setLastRead(new Date().toLocaleTimeString('zh-CN', { hour12: false }))
+      setError('')
+    }
     return data.draft as Draft | null
   }, [endpoint])
   useEffect(() => {
@@ -36,17 +46,35 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
     void request('', undefined, controller.signal).catch(e => { if (!controller.signal.aborted) setError(String(e.message)) })
     return () => controller.abort()
   }, [request])
+  const polishing = draft?.polish?.status === 'RUNNING'
   useEffect(() => {
-    if (draft?.status !== 'RUNNING') return
-    const controller = new AbortController()
-    let pending = false
+    if (draft?.status !== 'RUNNING' && !polishing) return
+    let pending: AbortController | undefined
+    let disposed = false
     const timer = window.setInterval(() => {
       if (pending) return
-      pending = true
-      void request('', undefined, controller.signal).catch(e => { if (!controller.signal.aborted) setError(String(e.message)) }).finally(() => { pending = false })
+      const controller = new AbortController()
+      pending = controller
+      const timeout = window.setTimeout(() => controller.abort(), 15000)
+      void request('', undefined, controller.signal).catch(() => {
+        if (!disposed) setError('暂时读不到最新进度，正在重新连接。无需重新生成。')
+      }).finally(() => {
+        window.clearTimeout(timeout)
+        pending = undefined
+      })
     }, 2000)
-    return () => { window.clearInterval(timer); controller.abort() }
-  }, [draft?.status, request])
+    return () => { disposed = true; window.clearInterval(timer); pending?.abort() }
+  }, [draft?.status, polishing, request])
+  async function submitReview(path: string, body: Record<string, unknown>) {
+    if (!draft || busy || polishing) return
+    setBusy(true)
+    try {
+      await request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, revision: draft.revision, source_sha256: source }) })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '请读取初稿进度核对结果。')
+    } finally { setBusy(false) }
+  }
   async function start() {
     setBusy(true)
     try { await request('/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -118,18 +146,26 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
       <p>一键生成会把叙述和心理变化改成舞台动作。完成后可以对照原文、修改，再导出当前显示的剧本。</p>
       {error && <Alert type="error" message={error} showIcon />}
       {draft?.error && <Alert type="warning" message={draft.error} showIcon />}
-      {draft && <><Progress percent={Math.round(draft.units.length / draft.total * 100)} status={draft.status === 'FAILED' ? 'exception' : running ? 'active' : 'normal'} />
+      {draft && <>
+        {running && <Space>
+          <Spin size="small" />
+          <strong>{!draft.casting && !draft.units.length ? '正在梳理全文人物和称谓'
+            : draft.units.length === draft.total ? '正在整理完整初稿' : `正在生成第 ${draft.units.length + 1} 单元`}</strong>
+          <Typography.Text type="secondary">最近读取进度 {lastRead}</Typography.Text>
+        </Space>}
+        {(!running || draft.units.length > 0) && <Progress percent={Math.round(draft.units.length / draft.total * 100)} status={draft.status === 'FAILED' ? 'exception' : running ? 'active' : 'normal'} />}
         <p>已保存 {draft.units.length}/{draft.total} 个单元 · {scenes.length} 场 · 版本 {draft.revision}
-          {running ? ` · 正在生成第 ${Math.min(draft.units.length + 1, draft.total)} 单元` : ''}
           {draft.finished_at ? ` · 经过 ${Math.round(draft.finished_at - draft.started_at)} 秒（含中断等待）` : ''}</p></>}
       {!ready && !running && <Space wrap>
         <Checkbox checked={consent} onChange={e => setConsent(e.target.checked)}>同意使用现有账本额度生成全文初稿</Checkbox>
         <Button type="primary" loading={busy} disabled={!consent} onClick={() => void start()}>{draft ? '继续未完成单元' : '一键生成全文初稿'}</Button>
       </Space>}
-      {running && <Alert type="info" message="后台持续生成，刷新或切换页面不会重新提交。已完成单元逐个存档。" />}
+      {running && <Alert type="info" message="每完成并保存一个单元，进度条才会更新。页面会自动读取进度，刷新不会重复生成。" />}
       <Button style={{ marginTop: 12 }} disabled={busy} onClick={() => void request().catch(e => setError(e.message))}>读取初稿进度</Button>
     </Card>
     {ready && <>
+      <DraftPolish key={endpoint} scenes={scenes} spans={draft.source_spans} job={draft.polish}
+        busy={busy} lastRead={lastRead} submit={submitReview} />
       <Card title="完整初稿与集中复核">
         <Space wrap>
           <Tag color="green">全文初稿已完成</Tag><Tag>{remaining} 块待复核</Tag>
@@ -149,7 +185,7 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
             <Typography.Text strong>{b.kind === 'action' ? '【动作】' : b.speaker || '叙述'}{b.kind === 'inner_voice' ? '（内心）' : ''}</Typography.Text>
             <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{b.text}</Typography.Paragraph>
             {b.concern && !b.reviewed && <Tag color="orange">待复核：{b.concern}</Tag>}
-            <Button size="small" onClick={() => { setRadius(2); setEdit({ ...b }); setEditVersion(draft.revision); setNote(''); setReviewer('HUMAN') }}>对照与调整</Button>
+            <Button size="small" disabled={busy || polishing} onClick={() => { setRadius(2); setEdit({ ...b }); setEditVersion(draft.revision); setNote(''); setReviewer('HUMAN') }}>对照与调整</Button>
             {b.reviewed && <Tag>已复核</Tag>}
             {stage === 'compare' && <blockquote>{draft.source_spans.filter(s => b.source_ids.includes(s.id)).map(s => <p key={s.id}>{s.original_text}</p>)}</blockquote>}
           </div>)}

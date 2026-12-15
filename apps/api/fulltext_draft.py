@@ -150,6 +150,8 @@ def insert_repair(output, source, span, repair):
 
 
 def install_draft(app, directory, provider_factory, load_source):
+    from apps.api.draft_polish import active, expose_status, install_polish, invalidate_scene
+
     store = DraftStore(directory / 'drafts.sqlite')
     router = APIRouter(prefix='/api/projects/{project}/draft')
     tasks = set()
@@ -158,6 +160,7 @@ def install_draft(app, directory, provider_factory, load_source):
         if value is None:
             return None
         value = dict(value)
+        expose_status(value)
         if value['status'] == 'RUNNING' and time.time() - value['heartbeat'] > 180:
             value['status'] = 'INTERRUPTED'
             value['error'] = '服务中断，已保存的单元保留。确认后仅继续未完成单元。'
@@ -285,10 +288,13 @@ def install_draft(app, directory, provider_factory, load_source):
         def update(v):
             if not v or v['status'] != 'READY' or v['revision'] != body.revision:
                 raise HTTPException(409, '版本已变化或全文尚未完成，请刷新后修改')
+            if active(v):
+                raise HTTPException(409, '正在评分，请结束后再修改。')
             for unit in v['units']:
                 for scene in unit['scenes']:
                     for block in scene['blocks']:
                         if block['id'] == body.block_id:
+                            invalidate_scene(v, scene)
                             v['edits'].append({
                                 'before': dict(block), 'decision': body.model_dump(), 'at': time.time(),
                             })
@@ -300,5 +306,6 @@ def install_draft(app, directory, provider_factory, load_source):
 
     from apps.api.rehearsal_export import install_rehearsal
     install_rehearsal(router, store, provider_factory)
+    install_polish(router, store, provider_factory, load_source, public, tasks)
     app.include_router(router)
     return store

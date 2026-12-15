@@ -54,7 +54,7 @@ def create_app(directory: Path, *, prompt_key: bool = False, port: int = 8002, f
             return JSONResponse(status_code=403, content={'detail': 'Cross-origin requests are not allowed'})
         path = request.url.path
         if request.method == 'POST' and not credentials['key'] and (
-            path.endswith(('/runs/analyze', '/resume', '/structure-review/continue', '/draft/start'))
+            path.endswith(('/runs/analyze', '/resume', '/structure-review/continue', '/draft/start', '/draft/optimize'))
             or (path.startswith('/api/fulltext/') and path.endswith('/commands'))
         ):
             return JSONResponse(status_code=503, content={'detail': '请先在本机启动窗口输入模型密钥，再开始解析。'})

@@ -1,0 +1,16 @@
+.dq-result { display: grid; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.dq-table { width: 100%; max-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dq-table th, .dq-table td { padding: 8px 12px; text-align: center; border-bottom: 1px solid #ffffff23; }
+.dq-table th { color: #b9c8ff; background: #26314a; }
+.dq-table :is(th,td):first-child { text-align: left; }
+.dq-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.dq-pair > div { background: #202839; padding: 12px 16px; border-radius: 8px; font-size: 16px; line-height: 1.7; white-space: pre-wrap; }
+.dq-pair > div:last-child { background: #12312e; }
+.dq-pair small { display: block; color: #c3cbed; margin-bottom: 6px; }
+.dq-pair > div:last-child small { color: #7edbc1; }
+.dq-check { padding-block: 10px; line-height: 1.8; border-bottom: 1px solid #ffffff20; }
+.dq-check > div { margin-top: 6px; }
+@media (max-width: 640px) {
+  .dq-pair { grid-template-columns: 1fr; }
+  .dq-table th, .dq-table td { padding: 6px 3px; font-size: 13px; }
+}
