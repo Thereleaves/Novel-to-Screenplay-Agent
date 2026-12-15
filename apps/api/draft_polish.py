@@ -9,6 +9,8 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from apps.api.draft_quality import (
+    LABELS,
+    RUBRIC,
     blocked,
     checked_edits,
     digest,
@@ -39,8 +41,41 @@ class Decide(StrictModel):
     source_sha256: str
     scene: int = Field(ge=1)
     result_id: str
-    choice: Literal['accept', 'keep']
+    choice: Literal['accept', 'keep', 'restore']
     checked: bool = False
+    risk_acknowledged: bool = False
+
+
+def review_allowed(row):
+    """Only an improved, fully scored proposal with model fidelity warnings is overridable."""
+    if row['state'] != 'BLOCKED' or not row.get('edits'):
+        return False
+    totals = []
+    for key in ('before', 'after'):
+        report = row.get(key) or {}
+        dimensions = report.get('dimensions', {})
+        constraints = report.get('constraints', {})
+        if set(dimensions) != set(LABELS) or set(constraints) != set(RUBRIC['hard_constraints']):
+            return False
+        scores = [item.get('score') for item in dimensions.values()]
+        if any(type(value) is not int or not 1 <= value <= 5 for value in scores):
+            return False
+        if any(r['code'] == 'UNSUPPORTED_NUMERIC_SCORE' or
+               (r['severity'] == 'BLOCK' and r['code'] != 'MODEL_CONSTRAINT_FAIL') for r in report['risks']):
+            return False
+        totals.append(sum(scores))
+    return totals[1] > totals[0] and any(
+        item['result'] in ('FAIL', 'UNCERTAIN') for item in row['after']['constraints'].values())
+
+
+def public_result(row):
+    # Compute on read so pre-existing results work without mutating the recorded assessment.
+    if row['state'] != 'BLOCKED':
+        return row
+    allowed = review_allowed(row)
+    reason = ('五项总分提高，但保真检查未全部通过。请对照原文，确认能接受下列风险后再采用。'
+              if allowed else '复评未通过，且五项总分未提高或评分依据不足，不能采用。')
+    return {**row, 'review_allowed': allowed, 'reason': row.get('skipped', '') + reason}
 
 
 def active(draft):
@@ -50,6 +85,8 @@ def active(draft):
 
 def expose_status(draft):
     job = draft.get('polish')
+    if job:
+        job = draft['polish'] = {**job, 'results': {k: public_result(v) for k, v in job['results'].items()}}
     if job and job['status'] == 'RUNNING' and not active(draft):
         draft['polish'] = {**job, 'status': 'FAILED', 'error': '评分中断。已保存的结果保留，请确认后继续。'}
     elif job and job['status'] == 'FAILED' and job.get('error', '').startswith('改写不符合保护规则'):
@@ -76,6 +113,26 @@ def check_current(draft, body, source_hash):
         raise HTTPException(409, '原文已变化，请刷新。')
     if active(draft):
         raise HTTPException(409, '正在评分，请读取进度，无需重复提交。')
+
+
+def restore_scene(draft, scene, row, body):
+    # The existing decision log holds the exact pre-acceptance blocks, including review flags.
+    originals = {entry['before']['id']: entry['before'] for entry in draft['edits']
+                 if entry['decision'].get('result_id') == row['id'] and entry['decision'].get('choice') == 'accept'}
+    original = {**scene, 'blocks': [originals.get(b['id'], b) for b in scene['blocks']]}
+    if digest(original) != row['base']:
+        raise HTTPException(409, '找不到匹配的原稿，未覆盖当前内容。')
+    expected = updated_scene(original, row['edits'])
+    for block in expected['blocks']:
+        if block['id'] in originals:
+            block['reviewed'] = True
+    if expected != scene:
+        raise HTTPException(409, '采用后场景已修改，未覆盖当前内容。')
+    for block in scene['blocks']:
+        if block['id'] in originals:
+            draft['edits'].append({'before': block, 'decision': body.model_dump(), 'at': time.time()})
+    scene['blocks'] = deepcopy(original['blocks'])
+    row['state'] = 'BLOCKED' if blocked(row['after']) else 'PROPOSED'
 
 
 async def process_scene(draft, number, spans, units, provider, save):
@@ -227,20 +284,32 @@ def install_polish(router, store, provider_factory, load_source, public, tasks):
 
     @router.post('/decision')
     def decide(project: str, body: Decide):
-        source_hash, _, _ = load_source(project)
+        source_hash, spans, units = load_source(project)
 
         def apply(draft):
             check_current(draft, body, source_hash)
             row = draft.get('polish', {}).get('results', {}).get(str(body.scene))
-            if not row or row['id'] != body.result_id or row['state'] not in ('PROPOSED', 'BLOCKED'):
+            states = ('APPLIED',) if body.choice == 'restore' else ('PROPOSED', 'BLOCKED')
+            if not row or row['id'] != body.result_id or row['state'] not in states:
                 raise HTTPException(409, '此提案已处理或已失效。')
-            _, scene = scenes(draft)[body.scene - 1]
-            if row['base'] != digest(scene):
+            index, scene = scenes(draft)[body.scene - 1]
+            if body.choice == 'restore':
+                restore_scene(draft, scene, row, body)
+            elif row['base'] != digest(scene):
                 raise HTTPException(409, '场景内容已变，请重新评分。')
-            if body.choice == 'accept':
-                if not body.checked or row['state'] != 'PROPOSED' or blocked(row['after']):
+            elif body.choice == 'accept':
+                if not body.checked:
                     raise HTTPException(409, '请先核对原文、人物归属及全部修改。')
+                if ((row['state'] == 'BLOCKED' or blocked(row['after']))
+                        and not (body.risk_acknowledged and review_allowed(row))):
+                    raise HTTPException(409, '当前提案不可采用或尚未确认保真风险。')
+                request, editable = scene_input(draft, spans, units[index], body.scene, scene)
+                if not row['edits'] or any(e['line_id'] not in editable for e in row['edits']):
+                    raise HTTPException(409, '受保护的台词不能修改。')
                 candidate = updated_scene(scene, row['edits'])
+                revised, _ = scene_input(draft, spans, units[index], body.scene, candidate)
+                if not matches_score(row['before'], request) or not matches_score(row['after'], revised):
+                    raise HTTPException(409, '当前内容与评分版本不一致，请重新评分。')
                 changed = {e['line_id'] for e in row['edits']}
                 for old, new in zip(scene['blocks'], candidate['blocks'], strict=True):
                     if new['id'] in changed:
@@ -251,6 +320,10 @@ def install_polish(router, store, provider_factory, load_source, public, tasks):
                 row['state'] = 'APPLIED'
             else:
                 row['state'] = 'KEPT'
+            if row.get('skipped'):
+                row['reason'] = row['skipped']
+            else:
+                row.pop('reason', None)
             draft['revision'] += 1
             return draft
         return {'draft': public(store.change(project, apply))}

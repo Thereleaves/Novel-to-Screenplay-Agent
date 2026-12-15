@@ -39,6 +39,36 @@ it('requires consent for a new run and never starts one on page load', () => {
   expect(start).toBeDisabled()
 })
 
+it('shows manual adoption above the scores and requires both checks for fidelity warnings', async () => {
+  const submit = vi.fn()
+  const job = review('BLOCKED')
+  job.results[1].review_allowed = true
+  render(<DraftPolish {...props} job={job} submit={submit} />)
+  fireEvent.click(screen.getByText(/人工核对后可采用/))
+  const apply = (await screen.findByText('采用本场优化稿')).closest('button')!
+  expect(screen.getByText('五项总分 · 满分 25 分')).toBeVisible()
+  expect(screen.getByText('+5')).toBeVisible()
+  const checks = screen.getAllByRole('checkbox')
+  fireEvent.click(checks[0])
+  expect(apply).toBeDisabled()
+  fireEvent.click(checks[1])
+  expect(apply).toBeEnabled()
+  fireEvent.click(apply)
+  expect(submit).toHaveBeenCalledWith('/decision', {
+    scene: 1, result_id: 'result', choice: 'accept', checked: true, risk_acknowledged: true,
+  })
+})
+
+it('restores an adopted version only after confirmation', async () => {
+  const submit = vi.fn()
+  render(<DraftPolish {...props} job={review('APPLIED')} submit={submit} />)
+  fireEvent.click(screen.getByText('第 1 场 · 车站'))
+  fireEvent.click(await screen.findByText('恢复本场原稿'))
+  expect(submit).not.toHaveBeenCalled()
+  fireEvent.click(await screen.findByText('确认恢复'))
+  expect(submit).toHaveBeenCalledWith('/decision', { scene: 1, result_id: 'result', choice: 'restore', checked: false })
+})
+
 it.each(['BLOCKED', 'PROPOSED'])('requires review before applying a %s scene', async state => {
   const submit = vi.fn()
   render(<DraftPolish {...props} job={review(state)} submit={submit} />)

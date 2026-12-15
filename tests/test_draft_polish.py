@@ -259,3 +259,70 @@ async def test_resume_validated_checkpoint_only_for_identical_input(fixture, mod
     result = (await wait(client))['polish']['results']['1']
     assert [s for s, _ in provider.calls] == steps
     assert result['state'] == 'PROPOSED' and result['edits'][0]['after'] == SHORT
+
+
+@pytest.mark.parametrize('mode', ['normal', 'FAIL', 'UNCERTAIN'])
+async def test_accept_and_restore_preserves_both_versions_and_requires_fresh_consent(fixture, mode):
+    client, provider, store, original = fixture
+    provider.mode = mode
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    d = await wait(client)
+    row = d['polish']['results']['1']
+    body = decision(d)
+    if mode != 'normal':
+        assert row['review_allowed'] and '不能采用' not in row['reason']
+        assert (await client.post(PATH + '/decision', json=body)).status_code == 409
+        body['risk_acknowledged'] = True
+        assert (await client.post(PATH + '/decision', json=dict(body, checked=False))).status_code == 409
+    adopted = (await client.post(PATH + '/decision', json=body)).json()['draft']
+    assert adopted['polish']['results']['1']['state'] == 'APPLIED'
+    assert adopted['units'][0]['scenes'][0]['blocks'][0]['text'] == SHORT
+    restore = decision(adopted, 'restore')
+    assert (await client.post(PATH + '/decision', json=dict(restore, revision=d['revision']))).status_code == 409
+    restored = (await client.post(PATH + '/decision', json=restore)).json()['draft']
+    assert restored['units'] == original['units']
+    assert restored['polish']['results']['1'] == row
+    assert [e['decision']['choice'] for e in store.read('book')['edits']] == ['accept', 'restore']
+    assert (await client.post(PATH + '/decision', json=decision(restored, 'restore'))).status_code == 409
+    if mode != 'normal':
+        assert (await client.post(PATH + '/decision', json=decision(restored))).status_code == 409
+    assert len(provider.calls) == 3
+
+
+@pytest.mark.parametrize('problem', ['tie', 'lower', 'unsupported', 'missing', 'tampered', 'protected'])
+async def test_manual_review_cannot_bypass_ineligible_scores_or_changed_content(fixture, problem):
+    client, provider, store, _ = fixture
+    provider.mode = 'FAIL'
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    d = await wait(client)
+
+    def change(draft):
+        row = draft['polish']['results']['1']
+        after = row['after']
+        if problem in ('tie', 'lower', 'missing'):
+            after['dimensions']['naturalness']['score'] = {'tie': 3, 'lower': 2, 'missing': None}[problem]
+        elif problem == 'unsupported':
+            after['risks'].append({'code': 'UNSUPPORTED_NUMERIC_SCORE', 'severity': 'REVIEW'})
+        elif problem == 'tampered':
+            row['edits'][0]['after'] = '未参与复评的台词'
+        else:
+            row['edits'][0].update(line_id='b', before='你听见了吗？')
+        return draft
+
+    store.change('book', change)
+    result = await client.post(PATH + '/decision', json=dict(decision(d), risk_acknowledged=True))
+    assert result.status_code == 409
+    assert store.read('book')['units'] == d['units']
+
+
+async def test_restore_cannot_overwrite_subsequent_manual_edit(fixture):
+    client, _, store, _ = fixture
+    await client.post(PATH + '/optimize', json=START)
+    d = await wait(client)
+    adopted = (await client.post(PATH + '/decision', json=decision(d))).json()['draft']
+    edit = {'revision': adopted['revision'], 'block_id': 'a', 'text': '人工修改', 'speaker': '小林',
+            'kind': 'dialogue', 'reviewer': 'HUMAN', 'note': '按原文修改'}
+    edited = (await client.patch(PATH, json=edit)).json()['draft']
+    restore = dict(decision(adopted, 'restore'), revision=edited['revision'])
+    assert (await client.post(PATH + '/decision', json=restore)).status_code == 409
+    assert store.read('book')['units'][0]['scenes'][0]['blocks'][0]['text'] == '人工修改'

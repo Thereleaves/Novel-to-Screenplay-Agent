@@ -1,4 +1,5 @@
 .dq-result { display: grid; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.dq-actions { display: grid; justify-items: start; gap: 12px; padding: 16px; border: 1px solid #7897ef66; border-radius: 10px; background: #7897ef0d; }
 .dq-table { width: 100%; max-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .dq-table th, .dq-table td { padding: 8px 12px; text-align: center; border-bottom: 1px solid #ffffff23; }
 .dq-table th { color: #b9c8ff; background: #26314a; }
