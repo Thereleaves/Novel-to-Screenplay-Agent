@@ -112,6 +112,10 @@ export function toProjectVM(dto: ProjectResponse): ProjectVM {
     status: mapProjectStatus(dto.status),
     currentVersion: dto.current_version,
     latestRunId: dto.latest_run_id ?? undefined,
+    ...(dto.draft_summary && { draftSummary: {
+      sourceHash: dto.draft_summary.source_sha256, lines: dto.draft_summary.lines,
+      scored: dto.draft_summary.scored, legacy: dto.draft_summary.legacy, scoring: dto.draft_summary.scoring,
+    } }),
   }
 }
 

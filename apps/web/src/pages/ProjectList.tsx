@@ -59,7 +59,7 @@ export default function ProjectList() {
   const handleOpen = (project: ProjectVM) => {
     setCurrentProject(project)
     navigate(projectEntry(project))
-    if (project.status === 'failed') useStore.getState().setDrawerOpen(true)
+    if (project.status === 'failed' && !project.latestRunId?.startsWith('run:fulltext:')) useStore.getState().setDrawerOpen(true)
   }
 
   const handleCreate = async () => {
@@ -128,7 +128,10 @@ export default function ProjectList() {
       ) : (
         <Row gutter={[16, 16]}>
           {projects.map((project) => {
-            const sc = project.latestRunId?.startsWith('run:fulltext:') && project.status === 'screenplay_ready'
+            const draft = project.draftSummary
+            const canScore = draft && project.status === 'screenplay_ready' && draft.lines > 0
+            const sc = draft && project.status === 'failed' ? { color: 'orange', label: '生成中断 · 可继续' }
+              : project.latestRunId?.startsWith('run:fulltext:') && project.status === 'screenplay_ready'
               ? { color: 'green', label: '全文候选就绪' } : statusConfig[project.status] ??
               { color: 'default', label: project.status }
             return (
@@ -174,6 +177,15 @@ export default function ProjectList() {
                       <Tag color={sc.color}>{sc.label}</Tag>
                       <Tag color="blue">v{project.currentVersion}</Tag>
                     </Space>
+                    {canScore && <Button size="small" type="link" style={{ paddingInline: 0 }}
+                      onClick={e => {
+                        e.stopPropagation()
+                        setCurrentProject(project)
+                        navigate('/projects/' + encodeURIComponent(project.id) + '/fulltext/scoring')
+                      }}>
+                      AI 台词评分 · {draft.scoring ? '评分中' : draft.scored ? '已评' : draft.legacy ? '旧版可查，待逐句评分' : '待评'}
+                      {draft.scored ? ' ' + draft.scored + '/' + draft.lines + ' 句' : ' ' + draft.lines + ' 句'} →
+                    </Button>}
                     <div style={{ color: '#6b7080', fontSize: 12 }}>
                       版本 v{project.currentVersion} · {project.targetFormat}
                     </div>

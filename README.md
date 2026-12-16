@@ -1,49 +1,112 @@
 # 小说转剧本 Agent
 
-把中文小说变成可以分角色围读的剧本。操作者在浏览器中导入全文，生成分场初稿，对照原段核实说话人和剧情，再把当前显示的版本导出为 Word。
+把中文小说改编为可分角色围读的剧本。导入全文后，系统整理人物和称谓，分段生成对白与舞台动作。读者可以对照原文修正说话人，逐句查看 AI 评分，决定是否采用改写，再将完整剧本或单个角色的台词导出为 Word。
 
-## 工作台能做什么
+**先看成品**　[《伤逝》全文阅读稿](apps/web/public/files/伤逝-全文阅读稿.docx) · [子君角色本](apps/web/public/files/伤逝-子君角色本.docx) · [严格模式验收记录与早期评分样例](apps/web/public/files/答辩证据.pdf)
 
-- **万字全文生成**：按完整段落和可识别的跨段引语拆分处理单元。快速模式先生成全文、再集中调整；严格模式支持逐单元确认。已完成的单元保存在 SQLite 中，刷新后可以恢复，失败后可以继续。
-- **对白与舞台动作**：程序提取原文引语，模型结合上下文判断是现场发言、转述、心声还是其他用法。确定属于角色的对白按原文回填，保留短答、长对白及识别到的唱词。模型另行编写必要的舞台动作和改编台词。
-- **原文对照与导出**：可按角色查看，核对来源段落，调整台词、说话人和动作。Word 按当前阅读范围导出，角色名加粗，动作使用缩进和独立标记。
-- **台词质量检查**：围绕自然度、人物一致性、情境适配、可表演性、简洁与节奏五项指标审读场景。模型评分用于辅助复核，人物归属、事实和接话顺序仍需对照原文。[评分与匿名评价样例](apps/web/public/files/答辩证据.pdf)
+## 本地运行
 
-## 本地启动
+需要 Python 3.11 或更高版本、Node.js 22.12 或更高版本和 npm。持续集成使用 Python 3.13 和 Node.js 24。在仓库根目录执行以下命令。
 
-需要 Python 3.11 或更高版本，以及 Node.js 22.12+ 和 npm。以下命令从仓库根目录执行。
+### 1. 安装依赖并构建网页
 
-~~~bash
-python -m venv .venv
+Linux 和 macOS 使用以下命令。
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev]'
+python -m pip install -e ".[dev]"
 npm --prefix apps/web ci
 npm --prefix apps/web run build
-python -m scripts.serve_main_demo --init-budget --prompt-key
-~~~
+```
 
-Windows PowerShell 中用 `.\.venv\Scripts\Activate.ps1` 激活虚拟环境。打开 <http://127.0.0.1:8002/projects>。模型密钥可在启动窗口隐藏输入，也可以通过服务端环境变量 `DEEPSEEK_API_KEY` 提供。查看《伤逝》只读存档和下载已保存的剧本无需调用模型。
+Windows PowerShell 可以直接使用虚拟环境中的 Python，无需修改脚本执行策略。
 
-首次启动会在空的 `data/live/` 中初始化本地 1.50 元调用额度。后续启动沿用原账本，模型费用按调用量估算。该额度仅用于本地程序的费用控制，模型账户需自行配置。
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
+```
 
-**第一次生成**：新建项目 → 进入全文导入 → 粘贴文本或选择 UTF‑8 TXT → 保存全文并建立分段 → 勾选费用确认 → 一键生成全文初稿 → 导出当前剧本 Word。
+### 2. 启动工作台
 
-## 代码结构
+```bash
+python -m scripts.serve_main_demo --init-budget
+```
 
-| 路径 | 职责 |
+Windows 使用 `.\.venv\Scripts\python.exe` 替换启动命令中的 `python`。保持终端运行，在浏览器中打开以下入口。
+
+| 入口 | 可以做什么 |
 | --- | --- |
-| [apps/web/src](apps/web/src) | React、TypeScript 与 Vite 前端。[全文页面](apps/web/src/pages/FullTextPage.tsx)负责导入与模式选择，[初稿组件](apps/web/src/components/FullTextDraft.tsx)负责进度、对照、编辑与导出。 |
-| [apps/api](apps/api) | FastAPI 接口。[全文项目桥接](apps/api/fulltext_bridge.py)绑定项目与分段运行，[初稿任务](apps/api/fulltext_draft.py)负责逐单元生成、保存与恢复。 |
-| [stage_script.py](apps/api/stage_script.py) · [stage_quotes.py](apps/api/stage_quotes.py) | 生成舞台动作与改编台词，识别引语和唱词，为角色分配原话并按原段顺序合入场景。 |
-| [packages/agent](packages/agent) · [packages/prompts](packages/prompts) | 分段、人物与结构分析、复核、生成编排及提示词。 |
-| [packages/domain](packages/domain) · [packages/infra](packages/infra) · [packages/storage](packages/storage) | 共享数据结构、文件解析、模型适配器、SQLite 模型和检查点。 |
-| [scripts/serve_main_demo.py](scripts/serve_main_demo.py) | 本地答辩入口；在同一地址提供网页、API 和保存的展示样例。 |
-| [tests](tests) · [apps/web/src](apps/web/src) · [apps/web/tests](apps/web/tests) | Python 测试、前端单元测试和浏览器流程测试。 |
+| [只读演示](http://127.0.0.1:8002/archive) | 浏览《伤逝》的 17 场严格模式存档、对照原文、查看角色本。无需密钥。 |
+| [项目列表](http://127.0.0.1:8002/projects) | 创建项目、导入原文、打开已有剧本与评分。生成和评分另行确认。 |
+| [服务状态](http://127.0.0.1:8002/api/demo-status) | 查看密钥是否配置、模型调用次数及本地账本估算用量。 |
 
-## 已验证的规模与边界
+首次启动时，`--init-budget` 只在空的 `data/live/` 目录里创建 **1.50 元**的本地调用额度。重复启动沿用原账本。该额度用于限制程序的估算支出，模型账户余额和实际扣费以服务商为准。端口占用时可追加 `--port 8003`，访问地址也改为对应端口。
 
-《伤逝》一次快速生成处理了 **10,715 个非空白字符（含 9,420 个汉字）**，5 个单元全部完成，后台耗时 26 秒，账本估算约 0.067 元。《铸剑》的独立运行生成 107 条台词，其中 98 条逐字取自原文（含 29 行唱词）；导出的 Word 与网页正文核对一致。以上是具体运行结果，耗时、费用和对白数量会随输入与模型输出变化。
+### 3. 按需启用生成和评分
 
-多人接话、回忆中的转述和未加引号的发言仍值得人工复核。前端内置的《伤逝》只读展示使用较早的严格模式验收存档，其场次数量与快速模式样例不同。
+需要调用 DeepSeek Flash 时，按 `Ctrl+C` 停止服务，再运行以下命令，在启动窗口中隐藏输入密钥。
 
-开发检查可运行 `python -m pytest` 和 `npm --prefix apps/web test`。详细的阶段记录和实验入口见[开发历史](DEVELOPMENT_HISTORY.md)。
+```bash
+python -m scripts.serve_main_demo --init-budget --prompt-key
+```
+
+也可以在启动前设置服务端环境变量 `DEEPSEEK_API_KEY`。请勿把密钥写进前端、提交到仓库或放进分享包。模型调用会发送相关原文、角色和剧本内容，请使用有权处理的文本。打开存档、读取进度、保存分段和导出已有剧本均不调用模型。
+
+## 从原文到角色本
+
+1. **导入全文。** 在项目列表点击「创建项目」，进入「快速初稿 · 全文生成」下的「进入快速初稿」。粘贴小说或选择 UTF-8 TXT 文件，点击「保存全文并建立分段」。文件选择上限为 2 MB，全文接口最多接收 20 万字符。默认每单元 2,400 个字符，程序尽量保留完整段落和可识别的跨段引语。
+2. **选择生成方式。** 快速初稿共用一份角色表，按单元生成、保存，适合先通读全剧。严格模式支持逐单元确认人物、台词归属及结构。两种模式的场次和对白统计可能不同。
+3. **生成与核对。** 使用快速初稿时，确认额度并点击「一键生成全文初稿」。完成后点击「对照与调整」，查看对应原段及上下文，可修改说话人、内容和类型。重点检查转述、内心话、短答和跨场事件的先后顺序。
+4. **按需评分。** 从项目卡片或工作区侧栏进入「AI 台词评分」。已完成的快速初稿可直接评分，无需重新生成。生成完成后不会自动发起评分。
+5. **导出 Word。** 在「初稿阅读范围」选择「完整剧本」或指定角色，点击「导出当前剧本 Word」。导出会沿用当前筛选条件，导出全剧前请取消「只看标记的疑点」。如需留存原文索引，可勾选「Word 附复核提示和原段索引」。
+
+## 台词如何评分和改写
+
+**每条角色发言单独评分，按场分批发送。** 一条发言对应一个 `dialogue` 内容块。每批最多 24 句，共享场内上下文、人物信息和对应单元原文。短答、重复发言和原文直引均参与评分，动作、旁白和内心独白只提供语境。阅读时筛选角色不会缩小评分范围。
+
+| 环节 | 判断与处理 |
+| --- | --- |
+| 逐句评分 | 按[量表 v0.2](notes/fixtures/dialogue_quality_rubric_v0.2.json)评估自然度、人物一致性、情境适配、可表演性、简洁与节奏。每项 1–5 分，依据不足时留空。五项齐全才显示总分。 |
+| 筛选低分 | 任一有效分项 **≤ 3 分**就提示复核。原文直引和已复核台词保留原句。其余低分句每批最多 6 句，尝试一次定向改写。 |
+| 复评与保真 | 程序核对编号、原句和改写内容，只复评实际改动的句子，复评不展示初评分数。另查事实与意图、说话人、无据新增、关键遗漏和改编规则。 |
+| 人工决定 | 原先有分的项目必须仍有分且合计提高。保真检查存疑时，还需两版五项完整并明确确认风险。逐句核对后可采用、保留或恢复，系统不会自动替换原稿。 |
+
+**如何读结果。** 《铸剑》一次快速初稿有 5 场、105 句台词。第三场的 33 句拆成 24 句和 9 句，其余四场各一批，合计 6 次请求，耗时约 39 秒，账本估算约 0.123 元。8 句被标为低分，全部是受保护的原文直引，因此改写 0 句。另一份同源初稿有 107 句，其中 98 句为直引。这些数字来自不同的留档运行，仓库不含个人项目数据库。
+
+**评分覆盖的边界。** 105/105 表示初稿中的台词都已评完。对齐四份《铸剑》初稿时，我们发现其中一份未将母亲的“唉！”识别为发言。检查漏句仍要从小说反查剧本。模型分数也不能代替对角色、语气和演出效果的人工判断。
+
+## 进度、恢复与常见问题
+
+| 现象 | 处理方式 |
+| --- | --- |
+| 进度显示 0/5 | 计数按已保存的完整单元更新。人物梳理和第一单元写作期间可能仍为 0。点击「读取初稿进度」查看当前阶段，刷新不会重复提交。 |
+| 生成超时 | 快速初稿的单个模型步骤连同格式修复最多等待 90 秒。已保存的单元保留。确认额度后点「继续未完成单元」。如果人物梳理失败且有符合条件的同源项目，可选择复用角色表，后续生成仍会使用额度。 |
+| 已有项目没有逐句分数 | 先确认快速初稿已完成。旧整场报告仍可查看，逐句统计只计当前稿的有效逐句结果。相同原文的项目分别保存，点「查看已评分版本」会打开另一份稿件。 |
+| 评分中断或只有部分结果 | 继续评分时复用有效记录，只补缺失或无效的结果。手动修改会使该场评分失效。模型响应格式异常时，适配器可能额外请求一次修复。 |
+| 有网页但找不到全文接口 | 使用上面的 `scripts.serve_main_demo` 同时提供前端与 API。仅启动 Vite 无法提供全文后台。更新前端代码后重新执行构建。 |
+| 启动时找不到额度账本 | 检查 `data/live/` 是否为空、首次启动是否传入 `--init-budget`。已有项目应保留整个目录并从备份恢复缺失文件，勿删除账本重置额度。 |
+
+## 代码导航与验证
+
+| 模块 | 主要入口 |
+| --- | --- |
+| 全文工作区 | [模式和路由](apps/web/src/pages/FullTextPage.tsx) · [编辑和导出](apps/web/src/components/FullTextDraft.tsx) · [逐句评分界面](apps/web/src/components/DraftPolish.tsx) |
+| 任务与存储 | [项目绑定](apps/api/fulltext_bridge.py) · [按单元保存与恢复](apps/api/fulltext_draft.py) · [存储层](packages/storage) |
+| 改编与评改 | [舞台动作](apps/api/stage_script.py) · [原文引语](apps/api/stage_quotes.py) · [评分与改写](apps/api/draft_quality.py) · [复评与采用](apps/api/draft_polish.py) |
+| 基础组件 | [任务编排](packages/agent) · [提示词](packages/prompts) · [数据结构](packages/domain) · [模型适配器](packages/infra) |
+| 测试与维护 | [Python 测试](tests) · [前端开发说明](apps/web/README.md) · [持续集成](.github/workflows/ci.yml) · [开发历史](DEVELOPMENT_HISTORY.md) |
+
+在已激活的 Python 环境中，从仓库根目录执行以下检查。常规回归不需要模型密钥。
+
+```bash
+python -m pytest
+python -m ruff check .
+npm --prefix apps/web run lint
+npm --prefix apps/web test
+npm --prefix apps/web run build
+```
+
+只检查逐句评分和中断恢复时，可运行 `python -m pytest tests/test_draft_polish.py tests/test_fulltext_draft_resume.py`。浏览器测试与接口类型更新方法见[前端开发说明](apps/web/README.md)。

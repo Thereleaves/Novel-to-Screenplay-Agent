@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import sqlite3
 import time
 import uuid
@@ -12,6 +13,43 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+
+# Bound each provider step including JSON repair. The heartbeat alone does not indicate progress.
+DRAFT_STEP_SECONDS = 90
+logger = logging.getLogger(__name__)
+
+
+def model_problem(exc):
+    """Expose only actionable, non-sensitive errors to the operator."""
+    if isinstance(exc, TimeoutError) or type(exc).__name__ in ('APITimeoutError', 'ReadTimeout'):
+        return '模型响应超时，已停止本次请求。'
+    if type(exc).__name__ in ('APIConnectionError', 'ConnectError', 'ConnectTimeout'):
+        return '无法连接模型服务。'
+    if isinstance(exc, ValueError):
+        if str(exc) == 'CURRENCY_BUDGET_EXHAUSTED':
+            return '剩余额度不足，未继续调用模型。'
+        if str(exc) == 'INPUT_ENVELOPE_EXCEEDED':
+            return '本次输入超过模型上限。'
+    return {401: '模型服务认证失败，请检查服务端配置。',
+            402: '模型账户余额不足。', 429: '模型服务繁忙，请稍后继续。',
+            503: '模型服务暂不可用。'}.get(getattr(exc, 'status_code', None))
+
+
+class DraftStep:
+    def __init__(self, provider, on_step):
+        self.provider = provider
+        self.on_step = on_step
+
+    async def generate_json(self, **kwargs):
+        phase = {'theatre-cast': '梳理全文人物和称谓', 'rehearsal-exchanges': '编写台词与动作',
+                 'spoken-source-attribution': '核对原文引语和说话人'}.get(
+                     kwargs['prompt_version'].split('@')[0], '生成初稿')
+        self.on_step(phase)
+        async with asyncio.timeout(DRAFT_STEP_SECONDS):
+            return await self.provider.generate_json(**kwargs)
+
+    async def close(self):
+        await self.provider.close()
 
 
 class Block(BaseModel):
@@ -46,6 +84,7 @@ class Start(BaseModel):
     source_sha256: str
     consent: Literal[True]
     retry: bool = False
+    cast_from_project: str | None = None
 
 
 class Edit(BaseModel):
@@ -150,6 +189,8 @@ def insert_repair(output, source, span, repair):
 
 
 def install_draft(app, directory, provider_factory, load_source):
+    from apps.api.draft_polish import active, expose_status, install_polish, invalidate_scene
+
     store = DraftStore(directory / 'drafts.sqlite')
     router = APIRouter(prefix='/api/projects/{project}/draft')
     tasks = set()
@@ -158,9 +199,16 @@ def install_draft(app, directory, provider_factory, load_source):
         if value is None:
             return None
         value = dict(value)
+        expose_status(value)
         if value['status'] == 'RUNNING' and time.time() - value['heartbeat'] > 180:
             value['status'] = 'INTERRUPTED'
             value['error'] = '服务中断，已保存的单元保留。确认后仅继续未完成单元。'
+        if value['status'] == 'RUNNING':
+            value['step_seconds'] = max(0, int(time.time() - value.get('step_started', value['heartbeat'])))
+            value['step_limit'] = DRAFT_STEP_SECONDS
+        elif (value['status'] == 'FAILED' and not value.get('casting') and not value['units']
+              and value.get('error', '').startswith('模型调用或预算检查未完成')):
+            value['error'] = '上次梳理角色时未取得模型结果。原文已保存，可以继续生成。'
         value.pop('source_units', None)
         value.pop('pending_unit', None)
         value.pop('owner', None)
@@ -177,6 +225,17 @@ def install_draft(app, directory, provider_factory, load_source):
             store.change(project, touch)
 
     async def generate(project, owner, spans, units):
+        def mark_step(phase):
+            def update(v):
+                if v['owner'] != owner or v['status'] != 'RUNNING':
+                    raise asyncio.CancelledError
+                v.update(phase=phase, step_started=time.time(), heartbeat=time.time())
+                return v
+            store.change(project, update)
+
+        def step_provider():
+            return DraftStep(provider_factory(), mark_step)
+
         pulse = asyncio.create_task(heartbeat(project, owner))
         try:
             while True:
@@ -198,7 +257,7 @@ def install_draft(app, directory, provider_factory, load_source):
                     # A later direct address or signature can identify the first-person narrator.
                     step = max(1, (len(spans) + 159) // 160)
                     excerpts = [s['original_text'][:85] for s in spans[::step]]
-                    provider = provider_factory()
+                    provider = step_provider()
                     try:
                         plan = await provider.generate_json(stage='FULLTEXT_DRAFT', model_tier='fast',
                             prompt_version='theatre-cast@1', response_model=Casting, messages=[
@@ -219,11 +278,12 @@ def install_draft(app, directory, provider_factory, load_source):
                 feedback=''
                 for attempt in range(2):
                     try:
-                        output=await stage_unit(source,roles,index,provider_factory,feedback,verse_candidates(spans))
+                        output = await stage_unit(source, roles, index, step_provider, feedback, verse_candidates(spans))
                         break
                     except ValueError as exc:
-                        if attempt: raise
-                        feedback=str(exc)[:500]
+                        if attempt or model_problem(exc):
+                            raise
+                        feedback = str(exc)[:500]
                 def save(v, expected_index=index, unit=output):
                     if v['owner'] != owner or len(v['units']) != expected_index:
                         raise ValueError('运行已变化，禁止覆盖')
@@ -235,11 +295,17 @@ def install_draft(app, directory, provider_factory, load_source):
                     return v
                 store.change(project, save)
         except Exception as exc:  # noqa: BLE001 - persist any background task failure for explicit retry
-            # Do not expose provider exceptions which may contain HTTP credentials.
-            detail = str(exc) if isinstance(exc, ValueError) and str(exc).startswith(('原段', '模型遗漏', '运行已')) else '模型调用或预算检查未完成；已保留结果，请检查本机服务与账本后显式继续。'
+            logger.warning("Draft failed for %s (%s)", project, type(exc).__name__)
+            detail = model_problem(exc)
+            if not detail and isinstance(exc, ValueError) and str(exc).startswith(('原段', '模型遗漏', '运行已')):
+                detail = str(exc)
+            detail = detail or '未取得可用的模型结果。'
+
             def fail(v):
                 if v['owner'] == owner:
-                    v.update(status='FAILED', error=detail, revision=v['revision'] + 1)
+                    step = v.get('phase', '生成初稿')
+                    error = f'{step}未完成。{detail} 已保存的内容不变，确认后可继续。'
+                    v.update(status='FAILED', error=error, revision=v['revision'] + 1)
                 return v
             store.change(project, fail)
         finally:
@@ -255,7 +321,21 @@ def install_draft(app, directory, provider_factory, load_source):
         source_hash, spans, units = load_source(project)
         if body.source_sha256 != source_hash:
             raise HTTPException(409, '原文摘要不匹配')
+        # A retry may reuse only the character plan, never dialogue, decisions or scores.
+        plan = None
+        if body.cast_from_project is not None:
+            other = body.cast_from_project
+            if not body.retry or other == project:
+                raise HTTPException(409, '仅在继续未完成的初稿时可复用其他项目的角色表。')
+            other_hash, _, _ = load_source(other)
+            donor = store.read(other)
+            if (not donor or donor['project'] != other or donor['status'] != 'READY'
+                    or other_hash != source_hash or donor['source_sha256'] != source_hash
+                    or donor['source_spans'] != spans or not (donor.get('casting') or {}).get('roles')):
+                raise HTTPException(409, '原文或角色表不匹配，未开始生成。')
+            plan = Casting.model_validate(donor['casting']).model_dump()
         owner = uuid.uuid4().hex
+
         def claim(v):
             if v:
                 if v['source_sha256'] != source_hash:
@@ -270,7 +350,12 @@ def install_draft(app, directory, provider_factory, load_source):
                     'units': [], 'total': len(units), 'revision': 0, 'edits': [],
                     'started_at': time.time(), 'source_spans': spans,
                 }
-            v.update(status='RUNNING', owner=owner, heartbeat=time.time(), error='', revision=v['revision'] + 1)
+            if plan:
+                if not v['revision'] or v.get('casting') or v['units'] or v['source_spans'] != spans:
+                    raise HTTPException(409, '已有进度或原文已变化，不能替换角色表。')
+                v.update(casting=plan, cast_from_project=body.cast_from_project)
+            v.update(status='RUNNING', owner=owner, heartbeat=time.time(), error='', revision=v['revision'] + 1,
+                     phase='准备生成', step_started=time.time())
             return v
         value = store.change(project, claim)
         if value.get('owner') == owner:
@@ -285,10 +370,13 @@ def install_draft(app, directory, provider_factory, load_source):
         def update(v):
             if not v or v['status'] != 'READY' or v['revision'] != body.revision:
                 raise HTTPException(409, '版本已变化或全文尚未完成，请刷新后修改')
+            if active(v):
+                raise HTTPException(409, '正在评分，请结束后再修改。')
             for unit in v['units']:
                 for scene in unit['scenes']:
                     for block in scene['blocks']:
                         if block['id'] == body.block_id:
+                            invalidate_scene(v, scene)
                             v['edits'].append({
                                 'before': dict(block), 'decision': body.model_dump(), 'at': time.time(),
                             })
@@ -300,5 +388,6 @@ def install_draft(app, directory, provider_factory, load_source):
 
     from apps.api.rehearsal_export import install_rehearsal
     install_rehearsal(router, store, provider_factory)
+    install_polish(router, store, provider_factory, load_source, public, tasks)
     app.include_router(router)
     return store
