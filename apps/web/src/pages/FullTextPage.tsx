@@ -8,7 +8,7 @@ import { readChapterDiagnostic, readChapterState, type ChapterConnection, type C
 import { candidateParagraphs } from '@/utils/chapterCandidate'
 import './FullTextPage.css'
 
-const titles: Record<string, string> = { import: '导入全文与分段', review: '全文生成与集中复核',
+const titles: Record<string, string> = { scoring: 'AI 台词评分', import: '导入全文与分段', review: '全文生成与集中复核',
   screenplay: '完整剧本', rolebook: '角色本', compare: '原文—全文剧本对照' }
 
 export default function FullTextPage() {
@@ -23,7 +23,9 @@ export default function FullTextPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [draftReady, setDraftReady] = useState(false)
-  const [mode, setMode] = useState<'draft' | 'strict'>(() => sessionStorage.getItem(`fulltext-mode:${projectId}`) === 'strict' ? 'strict' : 'draft')
+  const scoring = stage === 'scoring'
+  const [preferredMode, setMode] = useState<'draft' | 'strict'>(() => sessionStorage.getItem(`fulltext-mode:${projectId}`) === 'strict' ? 'strict' : 'draft')
+  const mode = scoring ? 'draft' : preferredMode
   const updateView = useCallback((next: ChapterState) => setView(next), [])
   const read = useCallback(async (signal?: AbortSignal) => {
     setLoading(true); setError('')
@@ -33,7 +35,7 @@ export default function FullTextPage() {
       const data = await response.json() as { connection: ChapterConnection | null }
       if (signal?.aborted) return
       setConnection(data.connection)
-      if (data.connection) {
+      if (data.connection && !scoring) {
         const diagnostic = await readChapterDiagnostic(data.connection, signal)
         if (diagnostic.execution_state !== 'IDLE') throw new Error('服务器正在执行此运行。请稍后读取状态；不会重复提交或自动解除占用。')
         const next = await readChapterState(data.connection, signal)
@@ -42,7 +44,7 @@ export default function FullTextPage() {
     } catch (cause) {
       if (!signal?.aborted) setError(cause instanceof Error ? cause.message : '读取失败，请稍后重新读取')
     } finally { if (!signal?.aborted) setLoading(false) }
-  }, [projectId])
+  }, [projectId, scoring])
   useEffect(() => { const controller = new AbortController(); void read(controller.signal); return () => controller.abort() }, [read])
   useEffect(() => {
     if (!busy) return
@@ -81,7 +83,7 @@ export default function FullTextPage() {
       <h1 className="page-title" style={{ margin: 0 }}>{titles[stage] ?? '全文工作区'}</h1>
       <Button disabled={busy || loading} onClick={() => { void read() }}>读取已保存状态</Button>
     </Space>
-    <Card style={{ marginBottom: 20 }}>
+    {!scoring && <Card style={{ marginBottom: 20 }}>
       <Steps current={mode === 'strict' ? current : draftReady ? (stage === 'review' ? 2 : 3) : connection ? 1 : 0} items={mode === 'strict'
         ? [{ title: '导入与分段' }, { title: '逐单元复核' }, { title: '全文生成' }, { title: '阅读与导出' }]
         : [{ title: '导入全文' }, { title: '一键生成初稿' }, { title: '集中调整' }, { title: '导出剧本与角色本' }]} />
@@ -95,9 +97,9 @@ export default function FullTextPage() {
         原文、复核记录和剧本保存在答辩服务器。刷新后可恢复进度。生成中断时，点击「继续未完成单元」可从上次保存处接着生成。
       </Typography.Paragraph>
       {connection && <details><summary>查看运行标识与原文摘要</summary><p>{connection.run}</p><p>{connection.source}</p></details>}
-    </Card>
+    </Card>}
     {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 20 }} />}
-    {connection && <Space style={{ marginBottom: 20 }}><span>生成方式</span><Select aria-label="全文生成方式" disabled={busy} value={mode} style={{ width: 280 }}
+    {connection && !scoring && <Space style={{ marginBottom: 20 }}><span>生成方式</span><Select aria-label="全文生成方式" disabled={busy} value={mode} style={{ width: 280 }}
       onChange={value => { setMode(value); sessionStorage.setItem(`fulltext-mode:${projectId}`, value) }} options={[
         { value: 'draft', label: '快速初稿：先全文，后集中调整' }, { value: 'strict', label: '严格模式：逐单元确认后生成' }]} /></Space>}
     {loading ? <Spin tip="正在恢复全文运行…" /> : <>
@@ -117,7 +119,7 @@ export default function FullTextPage() {
           </Space>}
       </Card>}
       {stage !== 'import' && !connection && <Empty description="尚未保存全文"><Button onClick={() => navigate(`/projects/${projectId}/fulltext/import`)}>导入全文</Button></Empty>}
-      {stage !== 'import' && connection && mode === 'draft' && <FullTextDraft projectId={projectId} source={connection.source} stage={stage} onReady={setDraftReady} />}
+      {stage !== 'import' && connection && mode === 'draft' && <FullTextDraft key={projectId} projectId={projectId} source={connection.source} stage={stage} onReady={setDraftReady} />}
       {mode === 'strict' && stage === 'review' && connection && view && <Card>
         <ChapterWorkbench connection={connection} initialState={view} disabled={busy} onBusyChange={setBusy} onStateChange={updateView} />
       </Card>}

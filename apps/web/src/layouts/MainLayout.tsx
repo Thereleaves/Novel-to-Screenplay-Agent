@@ -105,6 +105,7 @@ export default function MainLayout() {
     { key: '/projects', icon: <ProjectOutlined />, label: '项目首页' },
     { key: `/projects/${projectId}/fulltext/import`, icon: <ImportOutlined />, label: '导入文本' },
     { key: `/projects/${projectId}/fulltext/review`, icon: <ApartmentOutlined />, label: '生成与复核' },
+    { key: `/projects/${projectId}/fulltext/scoring`, icon: <ThunderboltOutlined />, label: 'AI 台词评分' },
     { key: `/projects/${projectId}/fulltext/screenplay`, icon: <EditOutlined />, label: '完整剧本' },
     { key: `/projects/${projectId}/fulltext/rolebook`, icon: <BookOutlined />, label: '角色本' },
     { key: `/projects/${projectId}/fulltext/compare`, icon: <LinkOutlined />, label: '对照视图' },

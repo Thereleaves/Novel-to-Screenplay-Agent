@@ -6,8 +6,10 @@ No credential is exposed to the browser and no production publication is forged.
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path
 from urllib.parse import quote
@@ -36,19 +38,39 @@ def project_summary(directory: Path, project_id: str):
     link = binding(directory, project_id)
     if not link:
         return None
-    session, revision = ChapterCheckpointStore(directory / 'chapters.sqlite', read_only=True).load(
-        project_id=project_id, run_id=link['run'], expected_source_sha256=link['source'])
-    snapshot = session.snapshot()
     draft_path = directory / 'drafts.sqlite'
     if draft_path.exists():
-        import json
         with closing(sqlite3.connect(draft_path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
             row = db.execute('SELECT payload FROM drafts WHERE project=?', (project_id,)).fetchone()
         if row:
             draft = json.loads(row[0])
-            if draft['source_sha256'] == link['source']:
-                return {'latest_run_id': link['run'], 'status': 'SCREENPLAY_READY' if draft['status'] == 'READY' else 'ANALYZED',
-                        'current_version': draft['revision']}
+            if draft['source_sha256'] == link['source'] and draft['project'] == project_id:
+                from apps.api.draft_polish import active
+                from apps.api.draft_quality import scenes
+
+                # Project cards should not have to fetch every draft and source text.
+                results = draft.get('polish', {}).get('results', {})
+                total = scored = 0
+                legacy = False
+                for number, (_, scene) in enumerate(scenes(draft), 1):
+                    keys = {b['id'] for b in scene['blocks'] if b['kind'] == 'dialogue'}
+                    total += len(keys)
+                    result = results.get(str(number), {})
+                    if result.get('mode') == 'lines':
+                        scored += len(keys.intersection(result['before']['lines']))
+                    elif result.get('before'):
+                        legacy = True
+                status = draft['status']
+                if status == 'RUNNING' and time.time() - draft['heartbeat'] > 180:
+                    status = 'FAILED'
+                return {'latest_run_id': link['run'],
+                        'status': 'SCREENPLAY_READY' if status == 'READY' else status,
+                        'current_version': draft['revision'],
+                        'draft_summary': {'source_sha256': link['source'], 'lines': total,
+                                          'scored': scored, 'legacy': legacy, 'scoring': active(draft)}}
+    session, revision = ChapterCheckpointStore(directory / 'chapters.sqlite', read_only=True).load(
+        project_id=project_id, run_id=link['run'], expected_source_sha256=link['source'])
+    snapshot = session.snapshot()
     status = ('SCREENPLAY_READY' if snapshot.get('generation_outcome') == 'READY_CANDIDATE'
               else 'FAILED' if snapshot.get('error') else 'REVIEW_REQUIRED' if snapshot.get('candidate')
               else 'ANALYZED' if snapshot['accepted_chapters'] == snapshot['chapter_count'] else 'PENDING')

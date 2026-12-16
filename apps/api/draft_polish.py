@@ -1,4 +1,4 @@
-"""One opt-in scoring / rewrite / rescore pass per saved scene, with explicit review."""
+"""Batched dialogue scoring, targeted rewriting and explicit per-line decisions."""
 import asyncio
 import time
 import uuid
@@ -9,20 +9,23 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from apps.api.draft_quality import (
+    EDIT_BATCH,
     LABELS,
     RUBRIC,
+    SCORE_BATCH,
     blocked,
-    checked_edits,
     digest,
-    issues,
+    line_report,
+    low_scores,
+    matches_lines,
     matches_score,
     rewrite,
     scene_input,
     scenes,
-    score,
+    score_lines,
     updated_scene,
 )
-from packages.agent.dialogue_quality import AssessmentValidationError, StrictModel
+from packages.agent.dialogue_quality import StrictModel
 from packages.infra.llm import LLMStructuredOutputError
 
 # A model step may include a single JSON repair. The lease outlives the step.
@@ -41,6 +44,7 @@ class Decide(StrictModel):
     source_sha256: str
     scene: int = Field(ge=1)
     result_id: str
+    line_id: str | None = None
     choice: Literal['accept', 'keep', 'restore']
     checked: bool = False
     risk_acknowledged: bool = False
@@ -70,7 +74,7 @@ def review_allowed(row):
 
 def public_result(row):
     # Compute on read so pre-existing results work without mutating the recorded assessment.
-    if row['state'] != 'BLOCKED':
+    if row.get('mode') == 'lines' or row['state'] != 'BLOCKED':
         return row
     allowed = review_allowed(row)
     reason = ('五项总分提高，但保真检查未全部通过。请对照原文，确认能接受下列风险后再采用。'
@@ -94,7 +98,7 @@ def expose_status(draft):
         row = job['results'].get(number, {})
         if row.get('before'):
             message = (f'第 {number} 场上次改写未通过检查，原稿和初评已保留。'
-                       '确认后可继续，评分输入未变时将从改写接着处理。')
+                       '确认后将按逐句评分重新评估。')
             draft['polish'] = {**job, 'error': message, 'results': {
                 **job['results'], number: {**row, 'reason': message}}}
 
@@ -135,53 +139,164 @@ def restore_scene(draft, scene, row, body):
     row['state'] = 'BLOCKED' if blocked(row['after']) else 'PROPOSED'
 
 
+def batches(keys, size):
+    for offset in range(0, len(keys), size):
+        yield keys[offset:offset + size]
+
+
+def proposal_status(before, after):
+    """Compare the same dimensions. Missing evidence must never earn points."""
+    scores = before['scores']
+    revised = after['scores']
+    for rating in (before, after):
+        if (set(rating['scores']) != set(LABELS)
+                or set(rating['checks']) != set(RUBRIC['hard_constraints'])
+                or any(v not in ('PASS', 'FAIL', 'UNCERTAIN') for v in rating['checks'].values())
+                or any(v is not None and (type(v) is not int or not 1 <= v <= 5)
+                       for v in rating['scores'].values())):
+            return 'BLOCKED', False
+    keys = [k for k, v in scores.items() if v is not None]
+    if (not low_scores(before) or any(revised[k] is None for k in keys)
+            or sum(revised[k] - scores[k] for k in keys) <= 0):
+        return 'BLOCKED', False
+    if any(v != 'PASS' for v in after['checks'].values()):
+        return 'BLOCKED', len(keys) == len(LABELS)
+    return 'PROPOSED', False
+
+
+def summary(edits):
+    states = {e['state'] for e in edits}
+    return next((s for s in ('PROPOSED', 'BLOCKED', 'APPLIED', 'KEPT') if s in states), 'UNCHANGED')
+
+
+async def fill_scores(provider, request, targets, report, save):
+    pending = [key for key in targets if key not in report['lines']]
+    for batch in batches(pending, SCORE_BATCH):
+        try:
+            async with asyncio.timeout(STEP_SECONDS):
+                ratings = await score_lines(provider, request, batch)
+        except LLMStructuredOutputError:
+            # Later batches still have independent IDs and can be saved.
+            ratings = {}
+        report['lines'].update(ratings)
+        save()
+    return len(set(targets) - report['lines'].keys())
+
+
 async def process_scene(draft, number, spans, units, provider, save):
     index, scene = scenes(draft)[number - 1]
-    result = {'id': uuid.uuid4().hex, 'base': digest(scene), 'state': 'SCORING', 'edits': []}
     request, editable = scene_input(draft, spans, units[index], number, scene)
-    previous = draft['polish']['results'].get(str(number), {})
-    resume = previous.get('base') == result['base'] and matches_score(previous.get('before', {}), request)
-    if resume:
-        result['before'] = previous['before']
-    else:
-        save(result)
-        async with asyncio.timeout(STEP_SECONDS):
-            result['before'] = await score(provider, request)
-    focus = issues(result['before'])
-    if not focus or not editable:
-        result.update(state='UNCHANGED', reason='未发现 3 分及以下的项目或明确违规。' if not focus
-                      else '本场仅有原文直引或已复核的台词，保留原文，请人工核对。')
-        save(result)
-        return
-    if resume and previous.get('edits'):
-        # A failed rescore already has a candidate. Recheck it against the current locks.
-        allowed = {line.line_id: line.text for line in request.lines if line.line_id in editable}
-        edits, notice = checked_edits([{k: v for k, v in e.items() if k != 'speaker'}
-                                       for e in previous['edits']], allowed)
-        notice = previous.get('skipped', '') + notice
-    else:
-        result['state'] = 'REWRITING'
-        save(result)
-        async with asyncio.timeout(STEP_SECONDS):
-            edits, notice = await rewrite(provider, request, editable, focus)
-    if notice:
-        result.update(skipped=notice, reason=notice)
-    if not edits:
-        result.update(state='UNCHANGED', reason=notice + '没有可安全采用的改写，保留原稿，请对照评分人工核对。')
-        save(result)
-        return
-    candidate = updated_scene(scene, edits)
-    revised, _ = scene_input(draft, spans, units[index], number, candidate)
     speakers = {line.line_id: line.speaker_id for line in request.lines}
-    result.update(state='RESCORING', edits=[{**e, 'speaker': speakers[e['line_id']]} for e in edits])
-    save(result)
-    async with asyncio.timeout(STEP_SECONDS):
-        result['after'] = await score(provider, revised)
-    if blocked(result['after']):
-        result.update(state='BLOCKED', reason=notice + '复评未通过全部内容检查或评分依据不足，不能采用。')
+    previous = draft['polish']['results'].get(str(number), {})
+    if previous.get('mode') == 'lines' and matches_lines(previous['before'], request):
+        result = deepcopy(previous)
+        result.pop('reason', None)
     else:
-        result['state'] = 'PROPOSED'
-    save(result)
+        result = {'id': uuid.uuid4().hex, 'base': digest(scene), 'mode': 'lines',
+                  'before': line_report(request), 'edits': [], 'attempted': [],
+                  'protected': [key for key in speakers if key not in editable]}
+        # Preserve the restore operation for an adopted historical scene.
+        legacy = previous.get('legacy') if previous.get('mode') == 'lines' else previous
+        if legacy and legacy['state'] == 'APPLIED':
+            result['legacy'] = legacy
+
+    def checkpoint():
+        save(result)
+
+    result['state'] = 'SCORING'
+    checkpoint()
+    missing = await fill_scores(provider, request, speakers, result['before'], checkpoint)
+    if missing:
+        result.update(state='FAILED', reason=f'{missing} 句缺少有效评分。已保存其余分数，重试时只补评缺失的台词。')
+        checkpoint()
+        return False
+
+    ratings = result['before']['lines']
+    eligible = [k for k in speakers if k in editable and low_scores(ratings[k])]
+    pending = [k for k in eligible if k not in result['attempted']]
+    for batch in batches(pending, EDIT_BATCH):
+        result['state'] = 'REWRITING'
+        checkpoint()
+        async with asyncio.timeout(STEP_SECONDS):
+            edits, notice = await rewrite(provider, request, batch, ratings)
+        if notice:
+            result['skipped'] = result.get('skipped', '') + notice
+        result['attempted'].extend(batch)
+        result['edits'].extend({**e, 'speaker': speakers[e['line_id']]} for e in edits)
+        checkpoint()
+
+    if result.get('skipped'):
+        result['reason'] = result['skipped']
+    if result['edits']:
+        candidate = updated_scene(scene, result['edits'])
+        revised, _ = scene_input(draft, spans, units[index], number, candidate)
+        if not matches_lines(result.get('after', {}), revised):
+            result['after'] = line_report(revised)
+        result['state'] = 'RESCORING'
+        checkpoint()
+        changed = [e['line_id'] for e in result['edits']]
+        missing = await fill_scores(provider, revised, changed, result['after'], checkpoint)
+        if missing:
+            result.update(state='FAILED', reason=f'{missing} 句待补充复评。已保留原稿、初评分数和修改建议。')
+            checkpoint()
+            return False
+        for edit in result['edits']:
+            key = edit['line_id']
+            edit['state'], edit['review_allowed'] = proposal_status(ratings[key], result['after']['lines'][key])
+    result['state'] = summary(result['edits'])
+    checkpoint()
+    return True
+
+
+def decide_line(draft, scene, row, body, spans, unit):
+    edit = next((e for e in row['edits'] if e['line_id'] == body.line_id), None)
+    allowed = ('APPLIED',) if body.choice == 'restore' else ('PROPOSED', 'BLOCKED')
+    if not edit or edit.get('state') not in allowed:
+        raise HTTPException(409, '该句提案已处理或已失效。')
+
+    # Recover the exact scored snapshot even when siblings have been adopted independently.
+    applied = {e['line_id'] for e in row['edits'] if e['state'] == 'APPLIED'}
+    originals = {log['before']['id']: log['before'] for log in draft['edits']
+                 if log['decision'].get('result_id') == row['id']
+                 and log['decision']['choice'] == 'accept' and log['before']['id'] in applied}
+    original = {**scene, 'blocks': [originals.get(b['id'], b) for b in scene['blocks']]}
+    if applied != originals.keys() or digest(original) != row['base']:
+        raise HTTPException(409, '场景内容已变，请重新评分。')
+    changelog = {e['line_id']: e for e in row['edits']}
+    for b in scene['blocks']:
+        key = b['id']
+        if key in applied and b != {**originals[key], 'text': changelog[key]['after'], 'reviewed': True}:
+            raise HTTPException(409, '采用后台词已修改，未覆盖当前内容。')
+
+    key = edit['line_id']
+    block = next(b for b in scene['blocks'] if b['id'] == key)
+    if body.choice == 'keep':
+        edit['state'] = 'KEPT'
+    else:
+        before = row['before']['lines'][key]
+        after = row['after']['lines'][key]
+        status, overridable = proposal_status(before, after)
+        if body.choice == 'accept':
+            if not body.checked or (status != 'PROPOSED' and not (overridable and body.risk_acknowledged)):
+                raise HTTPException(409, '请核对修改和保真风险，复评未改善的台词不能采用。')
+            request, editable = scene_input(draft, spans, unit, body.scene, original)
+            if key not in editable or not low_scores(before):
+                raise HTTPException(409, '只能修改低分且未受保护的台词。')
+            try:
+                candidate = updated_scene(original, row['edits'])
+            except (ValueError, KeyError):
+                raise HTTPException(409, '提案与原句不一致，请重新评分。') from None
+            revised, _ = scene_input(draft, spans, unit, body.scene, candidate)
+            if not matches_lines(row['before'], request) or not matches_lines(row['after'], revised):
+                raise HTTPException(409, '当前内容与评分版本不一致，请重新评分。')
+        draft['edits'].append({'before': deepcopy(block), 'decision': body.model_dump(), 'at': time.time()})
+        if body.choice == 'restore':
+            block.update(originals[key])
+            edit['state'] = status
+        else:
+            block.update(text=edit['after'], reviewed=True)
+            edit['state'] = 'APPLIED'
+    row['state'] = summary(row['edits'])
 
 
 def install_polish(router, store, provider_factory, load_source, public, tasks):
@@ -223,18 +338,16 @@ def install_polish(router, store, provider_factory, load_source, public, tasks):
                 for number in job['queue']:
                     current = number
                     try:
-                        await process_scene(draft, number, spans, units, provider, save)
-                    except (AssessmentValidationError, LLMStructuredOutputError) as exc:
-                        # Invalid content is local to this scene. Service and budget errors still stop the job.
-                        reason = ('评分依据不完整或与台词不符。' if isinstance(exc, AssessmentValidationError)
-                                  else '模型返回格式不符合要求。')
+                        if not await process_scene(draft, number, spans, units, provider, save):
+                            incomplete.append(str(number))
+                    except LLMStructuredOutputError:
                         row = store.read(project)['polish']['results'][str(number)]
-                        save({**row, 'state': 'FAILED', 'reason': reason + '已保留原稿，可单独重试。'})
+                        save({**row, 'state': 'FAILED', 'reason': '改写格式不符合要求，已保留原稿和评分。'})
                         incomplete.append(str(number))
             finally:
                 await provider.close()
             if incomplete:
-                message = f'第 {"、".join(incomplete)} 场未通过校验，已保留原稿。可展开查看原因，已完成的场次无需重评。'
+                message = f'第 {"、".join(incomplete)} 场尚未完成。已保存有效评分，可继续处理缺失的部分。'
                 persist(lambda state: state.update(status='FAILED', error=message, current=None))
             else:
                 persist(lambda state: state.update(status='DONE', current=None))
@@ -243,10 +356,9 @@ def install_polish(router, store, provider_factory, load_source, public, tasks):
                 fail('评分中断。已保留原稿和已完成的场次。')
             raise
         except Exception as exc:  # noqa: BLE001 - never expose provider credentials
-            message = {
-                'CURRENCY_BUDGET_EXHAUSTED': '剩余额度不足，未继续调用模型。',
-                'INPUT_ENVELOPE_EXCEEDED': '本场超过模型输入上限。',
-            }.get(str(exc), '模型调用或评分校验未完成，请检查服务与额度。')
+            from apps.api.fulltext_draft import model_problem
+
+            message = model_problem(exc) or '模型调用或评分校验未完成，请检查服务与额度。'
             fail(message + ' 已停止，不会自动重试。')
 
     @router.post('/optimize')
@@ -266,7 +378,8 @@ def install_polish(router, store, provider_factory, load_source, public, tasks):
                 if not any(b['kind'] == 'dialogue' for b in scene['blocks']):
                     continue
                 row = results.get(str(i))
-                if row and row['state'] in ('PROPOSED', 'UNCHANGED', 'BLOCKED', 'APPLIED', 'KEPT'):
+                if (row and row.get('mode') == 'lines'
+                        and row['state'] in ('PROPOSED', 'UNCHANGED', 'BLOCKED', 'APPLIED', 'KEPT')):
                     continue
                 queue.append(i)
             if not queue:
@@ -289,6 +402,18 @@ def install_polish(router, store, provider_factory, load_source, public, tasks):
         def apply(draft):
             check_current(draft, body, source_hash)
             row = draft.get('polish', {}).get('results', {}).get(str(body.scene))
+            if row and row.get('mode') == 'lines':
+                index, scene = scenes(draft)[body.scene - 1]
+                legacy = row.get('legacy')
+                if legacy and body.choice == 'restore' and body.result_id == legacy['id']:
+                    restore_scene(draft, scene, legacy, body)
+                    draft['polish']['results'][str(body.scene)] = legacy
+                elif body.result_id == row['id']:
+                    decide_line(draft, scene, row, body, spans, units[index])
+                else:
+                    raise HTTPException(409, '此提案已处理或已失效。')
+                draft['revision'] += 1
+                return draft
             states = ('APPLIED',) if body.choice == 'restore' else ('PROPOSED', 'BLOCKED')
             if not row or row['id'] != body.result_id or row['state'] not in states:
                 raise HTTPException(409, '此提案已处理或已失效。')

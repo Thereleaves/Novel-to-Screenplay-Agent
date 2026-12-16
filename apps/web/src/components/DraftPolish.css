@@ -15,3 +15,21 @@
   .dq-pair { grid-template-columns: 1fr; }
   .dq-table th, .dq-table td { padding: 6px 3px; font-size: 13px; }
 }
+.dq-stats { gap: 8px 24px !important; font-variant-numeric: tabular-nums; }
+.dq-total { color: #bdcbff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dq-stats strong { color: #b9c8ff; font-size: 17px; }
+.dq-line { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid #ffffff24; border-radius: 10px; line-height: 1.6; }
+.dq-line.dq-low { border-color: #d99b4655; }
+.dq-line .dq-pair { margin-top: 0; }
+.dq-line summary { cursor: pointer; color: #9eb6ff; }
+.dq-line details[open] summary { margin-bottom: 8px; }
+.dq-line details p { margin: 6px 0; }
+.dq-spoken { white-space: pre-wrap; font-size: 16px; }
+.dq-marks { display: flex; flex-wrap: wrap; gap: 5px 18px; color: #c5cfe9; font-variant-numeric: tabular-nums; }
+.dq-marks b { color: #e6edff; }
+.dq-marks .dq-weak, .dq-marks .dq-weak b:first-child, .dq-marks b.dq-drop { color: #ffb978; }
+@media (max-width: 640px) {
+  .dq-result .ant-collapse-header { flex-wrap: wrap; row-gap: 6px; }
+  .dq-result .ant-collapse-extra { width: 100%; padding-left: 24px; }
+  .dq-line { padding: 12px; }
+}

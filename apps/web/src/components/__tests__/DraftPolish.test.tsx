@@ -48,7 +48,7 @@ it('shows manual adoption above the scores and requires both checks for fidelity
   const apply = (await screen.findByText('采用本场优化稿')).closest('button')!
   expect(screen.getByText('五项总分 · 满分 25 分')).toBeVisible()
   expect(screen.getByText('+5')).toBeVisible()
-  const checks = screen.getAllByRole('checkbox')
+  const checks = screen.getAllByRole('checkbox', { name: /我已/ })
   fireEvent.click(checks[0])
   expect(apply).toBeDisabled()
   fireEvent.click(checks[1])
@@ -80,7 +80,7 @@ it.each(['BLOCKED', 'PROPOSED'])('requires review before applying a %s scene', a
   fireEvent.click(screen.getByText('查看小说原段和上下文'))
   expect(screen.getByText('小林在雨中问。')).toBeVisible()
   if (state === 'PROPOSED') {
-    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getByRole('checkbox', { name: /我已核对/ }))
     fireEvent.click(apply)
     expect(submit).toHaveBeenCalledWith('/decision', { scene: 1, result_id: 'result', choice: 'accept', checked: true })
   } else {
@@ -89,4 +89,73 @@ it.each(['BLOCKED', 'PROPOSED'])('requires review before applying a %s scene', a
     fireEvent.click(screen.getByText('保留原稿'))
     expect(submit).toHaveBeenCalledWith('/decision', { scene: 1, result_id: 'result', choice: 'keep', checked: false })
   }
+})
+
+const threeLines = { ...scene, blocks: [...scene.blocks,
+  { ...scene.blocks[0], id: 'second', text: '听见了。' },
+  { ...scene.blocks[0], id: 'third', text: '我再问一遍。' },
+  { ...scene.blocks[0], id: 'direction', text: '停顿', kind: 'action' },
+] }
+const rating = (score: number) => ({
+  scores: { naturalness: score, character_consistency: null, context_fit: 4, performability: 5, economy_and_rhythm: 4 },
+  checks: { 说话人归属正确: 'PASS' as const }, reason: '语气和问句相符',
+})
+function byLine(state = 'PROPOSED'): Polish {
+  return { status: 'DONE', current: null, queue: [1], results: {
+    1: { mode: 'lines', id: 'lines', state, protected: ['third'],
+      before: { lines: { line: rating(3), second: rating(5), third: rating(2) } },
+      after: { lines: { line: rating(4) } },
+      edits: [{ speaker: '小林', line_id: 'line', before: '你听见了吗？', after: '听见了吗？', reason: '更简短', state }] },
+  } }
+}
+
+it('counts each utterance once, filters low scores and sends only the selected line', async () => {
+  const submit = vi.fn()
+  render(<DraftPolish {...props} scenes={[threeLines]} job={byLine()} submit={submit} />)
+  expect(screen.getByText('已评 3/3 句', { selector: 'strong' })).toBeVisible()
+  expect(screen.getByText('低分 2 句')).toBeVisible()
+  fireEvent.click(screen.getByText('第 1 场 · 车站'))
+  expect(await screen.findByText('听见了。')).toBeVisible()
+  expect(screen.queryByText('停顿')).toBeNull()
+  expect(screen.getByText('受保护')).toBeVisible()
+  fireEvent.click(screen.getByText('低分 2', { selector: '.ant-segmented-item-label' }))
+  expect(screen.queryByText('听见了。')).toBeNull()
+  expect(screen.getByText('我再问一遍。')).toBeVisible()
+  const button = screen.getByText('采用这句').closest('button')!
+  expect(button).toBeDisabled()
+  fireEvent.click(screen.getByRole('checkbox', { name: /我已核对/ }))
+  fireEvent.click(button)
+  expect(submit).toHaveBeenCalledWith('/decision', {
+    scene: 1, result_id: 'lines', choice: 'accept', checked: true, line_id: 'line',
+  })
+})
+
+it('keeps successful lines on a partial failure and offers explicit continuation', async () => {
+  const submit = vi.fn()
+  const job = byLine('FAILED')
+  job.status = 'FAILED'
+  const row = job.results[1]
+  if (row.mode !== 'lines') throw new Error('unexpected fixture')
+  row.edits = []
+  delete row.before.lines.second
+  render(<DraftPolish {...props} scenes={[threeLines]} job={job} submit={submit} />)
+  expect(screen.getByText('已评 2/3 句', { selector: 'strong' })).toBeVisible()
+  fireEvent.click(screen.getByText('第 1 场 · 车站'))
+  expect(await screen.findByText('待补评')).toBeVisible()
+  expect(submit).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('checkbox', { name: /同意使用/ }))
+  fireEvent.click(screen.getByText('继续评分与优化'))
+  expect(submit).toHaveBeenCalledWith('/optimize', { consent: true, scene: null })
+})
+
+it('restores only the selected utterance after confirmation', async () => {
+  const submit = vi.fn()
+  render(<DraftPolish {...props} scenes={[threeLines]} job={byLine('APPLIED')} submit={submit} />)
+  fireEvent.click(screen.getByText('第 1 场 · 车站'))
+  fireEvent.click(await screen.findByText('恢复原句'))
+  expect(submit).not.toHaveBeenCalled()
+  fireEvent.click(await screen.findByText('确认恢复'))
+  expect(submit).toHaveBeenCalledWith('/decision', {
+    scene: 1, result_id: 'lines', line_id: 'line', choice: 'restore', checked: false,
+  })
 })

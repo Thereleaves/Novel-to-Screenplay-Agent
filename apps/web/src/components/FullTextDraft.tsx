@@ -3,10 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Checkbox, Input, Modal, Progress, Select, Space, Spin, Tag, Typography } from 'antd'
 import type { CandidateParagraph } from '@/utils/chapterCandidate'
 import { downloadFile } from '@/utils/exporter'
-import DraftPolish, { type Polish } from './DraftPolish'
+import { useStore } from '@/store/useStore'
+import DraftPolish, { DialogueMark, type Polish } from './DraftPolish'
 
 type Block = { id: string; kind: 'action' | 'dialogue' | 'inner_voice' | 'narration'; speaker: string; text: string; source_ids: string[]; concern: string; reviewed: boolean }
 type Draft = { revision: number; status: string; total: number; error: string; started_at: number; finished_at?: number;
+  phase?: string; step_seconds?: number; step_limit?: number; cast_from_project?: string
   casting?: { roles: string[] } | null
   polish?: Polish
   units: { scenes: { title: string; blocks: Block[] }[]; character_notes: string[] }[];
@@ -18,6 +20,12 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [consent, setConsent] = useState(false)
+  const [reuseCast, setReuseCast] = useState(false)
+  const matching = useStore(state => state.projects.find(p =>
+    p.id !== projectId && p.status === 'screenplay_ready' && p.draftSummary?.sourceHash === source
+    && p.draftSummary.scored > 0 && p.draftSummary.scored === p.draftSummary.lines))
+  const canReuse = matching && draft && ['FAILED', 'INTERRUPTED'].includes(draft.status)
+    && !draft.units.length && !draft.casting
   const [role, setRole] = useState('')
   const [includeNotes, setIncludeNotes] = useState(false)
   const [issuesOnly, setIssuesOnly] = useState(false)
@@ -78,7 +86,9 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
   async function start() {
     setBusy(true)
     try { await request('/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source_sha256: source, consent, retry: !!draft }) }); setConsent(false) }
+      body: JSON.stringify({ source_sha256: source, consent, retry: !!draft,
+        ...(reuseCast && canReuse && { cast_from_project: matching.id }),
+      }) }); setConsent(false); setReuseCast(false) }
     catch (e) { setError(e instanceof Error ? e.message : '提交结果不确定，请先读取状态') }
     finally { setBusy(false) }
   }
@@ -142,31 +152,46 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
     finally { setBusy(false) }
   }
   return <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-    <Card title="先生成全文，再集中调整">
-      <p>一键生成会把叙述和心理变化改成舞台动作。完成后可以对照原文、修改，再导出当前显示的剧本。</p>
-      {error && <Alert type="error" message={error} showIcon />}
+    {error && <Alert type="error" message={error} showIcon />}
+    {matching && draft && (!ready || !draft.polish) && <Alert type="info" showIcon
+      message={'同一份原文已有评分记录 · ' + matching.name}
+      description="可直接查看另一份初稿的评分。各项目独立保存，不会复制台词或分数。"
+      action={<Button href={'/projects/' + encodeURIComponent(matching.id) + '/fulltext/scoring'}
+        target="_blank" rel="noreferrer">查看已评分版本</Button>} />}
+    {(!ready || stage !== 'scoring') && <Card title={ready ? '全文初稿已保存' : '先生成全文，再集中调整'}>
+      {!ready && <p>全文初稿完成后即可逐句评分。已有原文和已完成单元会保留。</p>}
       {draft?.error && <Alert type="warning" message={draft.error} showIcon />}
       {draft && <>
         {running && <Space>
           <Spin size="small" />
-          <strong>{!draft.casting && !draft.units.length ? '正在梳理全文人物和称谓'
-            : draft.units.length === draft.total ? '正在整理完整初稿' : `正在生成第 ${draft.units.length + 1} 单元`}</strong>
+          <strong>{draft.units.length === draft.total ? '正在整理完整初稿'
+            : !draft.casting && !draft.units.length ? '正在梳理全文人物和称谓'
+            : '第 ' + (draft.units.length + 1) + ' 单元 · ' + (draft.phase ?? '生成中')}</strong>
+          {draft.step_seconds != null && <Tag>当前步骤已等待 {draft.step_seconds} 秒</Tag>}
           <Typography.Text type="secondary">最近读取进度 {lastRead}</Typography.Text>
         </Space>}
         {(!running || draft.units.length > 0) && <Progress percent={Math.round(draft.units.length / draft.total * 100)} status={draft.status === 'FAILED' ? 'exception' : running ? 'active' : 'normal'} />}
         <p>已保存 {draft.units.length}/{draft.total} 个单元 · {scenes.length} 场 · 版本 {draft.revision}
           {draft.finished_at ? ` · 经过 ${Math.round(draft.finished_at - draft.started_at)} 秒（含中断等待）` : ''}</p></>}
+      {canReuse && <div style={{ marginBottom: 12 }}>
+        <Checkbox checked={reuseCast} disabled={busy} onChange={e => setReuseCast(e.target.checked)}>
+          复用「{matching.name}」的角色表，跳过人物梳理。后续生成仍会调用模型。
+        </Checkbox>
+      </div>}
+      {draft?.cast_from_project && <p>本次继续生成沿用了同原文项目的角色表。</p>}
       {!ready && !running && <Space wrap>
         <Checkbox checked={consent} onChange={e => setConsent(e.target.checked)}>同意使用现有账本额度生成全文初稿</Checkbox>
         <Button type="primary" loading={busy} disabled={!consent} onClick={() => void start()}>{draft ? '继续未完成单元' : '一键生成全文初稿'}</Button>
       </Space>}
-      {running && <Alert type="info" message="每完成并保存一个单元，进度条才会更新。页面会自动读取进度，刷新不会重复生成。" />}
+      {running && <Alert type="info" message={draft?.step_limit
+        ? '每次模型请求最多等待 ' + draft.step_limit + ' 秒。超时会保留进度，不会自动重新提交。刷新可查看最新状态。'
+        : '每完成一个单元就保存进度。刷新不会重复生成。'} />}
       <Button style={{ marginTop: 12 }} disabled={busy} onClick={() => void request().catch(e => setError(e.message))}>读取初稿进度</Button>
-    </Card>
+    </Card>}
     {ready && <>
       <DraftPolish key={endpoint} scenes={scenes} spans={draft.source_spans} job={draft.polish}
         busy={busy} lastRead={lastRead} submit={submitReview} />
-      <Card title="完整初稿与集中复核">
+      {stage !== 'scoring' && <><Card title="完整初稿与集中复核">
         <Space wrap>
           <Tag color="green">全文初稿已完成</Tag><Tag>{remaining} 块待复核</Tag>
           <Select aria-label="初稿阅读范围" value={role} onChange={setRole} style={{ minWidth: 200 }} options={[{ value: '', label: '完整剧本' }, ...roles.map(r => ({ value: r, label: `${r}角色本` }))]} />
@@ -184,6 +209,7 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
           {shown.map(b => <div key={b.id} className={b.kind === 'action' ? 'rehearsal-direction' : 'rehearsal-line'}>
             <Typography.Text strong>{b.kind === 'action' ? '【动作】' : b.speaker || '叙述'}{b.kind === 'inner_voice' ? '（内心）' : ''}</Typography.Text>
             <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{b.text}</Typography.Paragraph>
+            {b.kind === 'dialogue' && <DialogueMark row={draft.polish?.results[number]} id={b.id} />}
             {b.concern && !b.reviewed && <Tag color="orange">待复核：{b.concern}</Tag>}
             <Button size="small" disabled={busy || polishing} onClick={() => { setRadius(2); setEdit({ ...b }); setEditVersion(draft.revision); setNote(''); setReviewer('HUMAN') }}>对照与调整</Button>
             {b.reviewed && <Tag>已复核</Tag>}
@@ -191,6 +217,7 @@ export default function FullTextDraft({ projectId, source, stage, onReady }: { p
           </div>)}
         </Card>
       })}
+      </>}
     </>}
     <Modal title="原文对照与修改" open={!!edit} onCancel={() => setEdit(null)} onOk={() => void save()} confirmLoading={busy} okButtonProps={{ disabled: !note.trim() || !edit?.text.trim() }} okText="保存修改" cancelText="取消" width={1040}>
       {edit && <div className="draft-compare-columns">

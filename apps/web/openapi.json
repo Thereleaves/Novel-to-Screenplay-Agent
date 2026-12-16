@@ -447,6 +447,39 @@
         "title": "DialogueLine",
         "type": "object"
       },
+      "DraftSummary": {
+        "properties": {
+          "legacy": {
+            "title": "Legacy",
+            "type": "boolean"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "integer"
+          },
+          "scoring": {
+            "title": "Scoring",
+            "type": "boolean"
+          },
+          "source_sha256": {
+            "title": "Source Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_sha256",
+          "lines",
+          "scored",
+          "legacy",
+          "scoring"
+        ],
+        "title": "DraftSummary",
+        "type": "object"
+      },
       "EvidenceLevel": {
         "enum": [
           "E1",
@@ -491,6 +524,16 @@
           "current_version": {
             "title": "Current Version",
             "type": "integer"
+          },
+          "draft_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "title": "Id",

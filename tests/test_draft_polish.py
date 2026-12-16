@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from apps.api.draft_quality import LABELS, RUBRIC, Rewrites, checked_edits
+from apps.api.draft_quality import SCORE_BATCH, Rewrites, checked_edits
 from apps.api.fulltext_draft import install_draft
 
 PATH = '/api/projects/book/draft'
@@ -33,7 +33,10 @@ class Provider:
         self.calls.append((stage, data))
         await self.resume.wait()
         if stage == 'DRAFT_POLISH_ONCE':
-            assert data['复核重点']['自然度']['score'] == 3
+            assert all(v['低分项'] == {'自然度': 3} for v in data['复核重点'].values())
+            if self.mode == 'many':
+                return response_model(edits=[{'line_id': k, 'before': v, 'after': SHORT, 'reason': '精简'}
+                                             for k, v in data['允许修改'].items()])
             assert data['允许修改'] == {'a': ORIGINAL}
             edit = {'line_id': 'a', 'before': ORIGINAL, 'after': SHORT, 'reason': '缩短铺垫，保留原意。'}
             if self.mode == 'rewrite_failure':
@@ -44,24 +47,34 @@ class Provider:
             if self.mode == 'locked':
                 edit.update(line_id='b', before='你听见了吗？')
             return response_model(edits=[] if self.mode == 'noedit' else [edit])
-        assert stage == 'ASSESS_DIALOGUE_QUALITY'
+        assert stage == 'DRAFT_LINE_QUALITY'
         line = data['lines'][0]
         if self.mode == 'failure' or (self.mode == 'partial' and line['line_id'] == 'c'):
             raise RuntimeError('private-secret')
         revised = line['text'] == SHORT
         if revised and self.mode == 'rescore_failure':
             raise RuntimeError('private-secret')
-        evidence = [{'line_id': b['line_id'], 'quote': b['text']} for b in data['lines']]
-        if self.mode == 'badquote' and line['line_id'] == 'a':
-            evidence[0]['quote'] = '模型编造的引文'
-        base = {'evidence': evidence, 'reason': '结合上下句评估。'}
-        low = not revised and self.mode != 'high'
-        dims = {name: dict(**base, score=3 if name == 'naturalness' and low else 5,
-                           suggestion='精简开头。') for name in LABELS}
-        checks = {name: dict(**base, result='PASS') for name in RUBRIC['hard_constraints']}
-        if revised and self.mode in ('FAIL', 'UNCERTAIN'):
-            checks['关键对白不遗漏']['result'] = self.mode
-        return response_model(dimensions=dims, constraints=checks)
+        ratings = []
+        for item in data['lines']:
+            key = item['line_id']
+            if key not in data['targets']:
+                continue
+            low = (key != 'high' and item['text'] != SHORT and self.mode != 'high')
+            entry = {'line_id': key, 'scores': [3 if low else 5, 5, 5, 5, 5], 'checks': ['PASS'] * 5,
+                     'reason': '引导语过长。' if low else '接话自然。'}
+            if revised and self.mode in ('FAIL', 'UNCERTAIN'):
+                entry['checks'][3] = self.mode
+            if key == 'a' and self.mode == 'badscore':
+                entry['scores'][0] = 9
+            if key == 'a' and self.mode == 'duplicate':
+                ratings.append(entry)
+            if key == 'a' and self.mode == 'missing':
+                continue
+            if self.mode == 'null':
+                entry['scores'] = [4, None, 4, 5, 4]
+                entry['checks'][0] = 'UNCERTAIN'
+            ratings.append(entry)
+        return response_model(ratings=ratings)
 
 
 def setup(directory, provider):
@@ -107,7 +120,7 @@ async def wait(client):
 
 
 def decision(draft, choice='accept'):
-    return {'source_sha256': 'abc', 'revision': draft['revision'], 'scene': 1,
+    return {'source_sha256': 'abc', 'revision': draft['revision'], 'scene': 1, 'line_id': 'a',
             'result_id': draft['polish']['results']['1']['id'], 'choice': choice, 'checked': True}
 
 
@@ -117,8 +130,8 @@ async def test_optimize_compare_decide_without_overwriting_before_confirmation(f
     assert (await client.post(PATH + '/optimize', json=START)).status_code == 200
     d = await wait(client)
     assert d['units'] == original['units']
-    assert [stage for stage, _ in provider.calls] == ['ASSESS_DIALOGUE_QUALITY', 'DRAFT_POLISH_ONCE',
-                                                    'ASSESS_DIALOGUE_QUALITY', 'ASSESS_DIALOGUE_QUALITY']
+    assert [stage for stage, _ in provider.calls] == ['DRAFT_LINE_QUALITY', 'DRAFT_POLISH_ONCE',
+                                                    'DRAFT_LINE_QUALITY', 'DRAFT_LINE_QUALITY']
     assert provider.calls[0][1]['source_context'] == provider.calls[2][1]['source_context']
     assert provider.calls[2][1]['lines'][0]['text'] == SHORT
     assert '复核重点' not in provider.calls[2][1]
@@ -142,7 +155,7 @@ async def test_optimize_compare_decide_without_overwriting_before_confirmation(f
 
 
 @pytest.mark.parametrize(('mode', 'state', 'count'), [
-    ('high', 'UNCHANGED', 1), ('noedit', 'UNCHANGED', 2), ('badquote', 'FAILED', 1),
+    ('high', 'UNCHANGED', 1), ('noedit', 'UNCHANGED', 2), ('badscore', 'FAILED', 1),
     ('failure', 'FAILED', 1), ('locked', 'UNCHANGED', 2), ('FAIL', 'BLOCKED', 3),
     ('UNCERTAIN', 'BLOCKED', 3),
 ])
@@ -192,7 +205,7 @@ async def test_partial_failure_only_retries_unfinished_scenes(fixture):
 
 
 @pytest.mark.parametrize(('mode', 'state', 'count'), [
-    ('locked', 'UNCHANGED', 3), ('mixed', 'PROPOSED', 4), ('badquote', 'FAILED', 2),
+    ('locked', 'UNCHANGED', 3), ('mixed', 'PROPOSED', 4), ('badscore', 'FAILED', 2),
 ])
 async def test_invalid_suggestion_or_evidence_does_not_abort_later_scenes(fixture, mode, state, count):
     client, provider, _, original = fixture
@@ -205,11 +218,11 @@ async def test_invalid_suggestion_or_evidence_does_not_abort_later_scenes(fixtur
     assert d['units'] == original['units']
     assert job['results']['2']['state'] == 'UNCHANGED'
     assert first['state'] == state
-    if mode == 'badquote':
-        assert job['status'] == 'FAILED' and '评分依据' in first['reason']
+    if mode == 'badscore':
+        assert job['status'] == 'FAILED' and '1 句缺少有效评分' in first['reason']
         return
     assert job['status'] == 'DONE' and '台词受保护' in first['reason']
-    assert first['before']['dimensions']['naturalness']['score'] == 3
+    assert first['before']['lines']['a']['scores']['naturalness'] == 3
     if mode == 'mixed':
         assert [e['line_id'] for e in first['edits']] == ['a']
         assert [b['text'] for b in provider.calls[2][1]['lines']] == [SHORT, '你听见了吗？']
@@ -230,9 +243,9 @@ def test_rewrite_filter_keeps_existing_guards(change):
 
 
 @pytest.mark.parametrize(('mode', 'changed', 'steps'), [
-    ('rewrite_failure', False, ['DRAFT_POLISH_ONCE', 'ASSESS_DIALOGUE_QUALITY']),
-    ('rescore_failure', False, ['ASSESS_DIALOGUE_QUALITY']),
-    ('rewrite_failure', True, ['ASSESS_DIALOGUE_QUALITY', 'DRAFT_POLISH_ONCE', 'ASSESS_DIALOGUE_QUALITY']),
+    ('rewrite_failure', False, ['DRAFT_POLISH_ONCE', 'DRAFT_LINE_QUALITY']),
+    ('rescore_failure', False, ['DRAFT_LINE_QUALITY']),
+    ('rewrite_failure', True, ['DRAFT_LINE_QUALITY', 'DRAFT_POLISH_ONCE', 'DRAFT_LINE_QUALITY']),
 ])
 async def test_resume_validated_checkpoint_only_for_identical_input(fixture, mode, changed, steps):
     client, provider, store, _ = fixture
@@ -241,18 +254,11 @@ async def test_resume_validated_checkpoint_only_for_identical_input(fixture, mod
     d = await wait(client)
     assert d['polish']['status'] == 'FAILED' and len(d['polish']['results']) == 1
     if mode == 'rewrite_failure':
-        # The first deployment did not store prompt and rubric hashes.
-        def legacy(draft):
-            job = draft['polish']
-            job['error'] = '改写不符合保护规则，已保留原稿。 已停止，不会自动重试。'
-            before = job['results']['1']['before']
-            before.pop('prompt_version')
-            before.pop('rubric_sha256')
+        def change_context(draft):
             if changed:
                 draft['casting']['roles'].append('小王')
             return draft
-        store.change('book', legacy)
-        assert '初评已保留' in (await client.get(PATH)).json()['draft']['polish']['error']
+        store.change('book', change_context)
     provider.mode = 'normal'
     provider.calls.clear()
     await client.post(PATH + '/optimize', json=dict(START, revision=d['revision'], scene=1))
@@ -270,7 +276,7 @@ async def test_accept_and_restore_preserves_both_versions_and_requires_fresh_con
     row = d['polish']['results']['1']
     body = decision(d)
     if mode != 'normal':
-        assert row['review_allowed'] and '不能采用' not in row['reason']
+        assert row['edits'][0]['review_allowed']
         assert (await client.post(PATH + '/decision', json=body)).status_code == 409
         body['risk_acknowledged'] = True
         assert (await client.post(PATH + '/decision', json=dict(body, checked=False))).status_code == 409
@@ -298,11 +304,11 @@ async def test_manual_review_cannot_bypass_ineligible_scores_or_changed_content(
 
     def change(draft):
         row = draft['polish']['results']['1']
-        after = row['after']
+        after = row['after']['lines']['a']
         if problem in ('tie', 'lower', 'missing'):
-            after['dimensions']['naturalness']['score'] = {'tie': 3, 'lower': 2, 'missing': None}[problem]
+            after['scores']['naturalness'] = {'tie': 3, 'lower': 2, 'missing': None}[problem]
         elif problem == 'unsupported':
-            after['risks'].append({'code': 'UNSUPPORTED_NUMERIC_SCORE', 'severity': 'REVIEW'})
+            after['checks'].pop('关键对白不遗漏')
         elif problem == 'tampered':
             row['edits'][0]['after'] = '未参与复评的台词'
         else:
@@ -326,3 +332,135 @@ async def test_restore_cannot_overwrite_subsequent_manual_edit(fixture):
     restore = dict(decision(adopted, 'restore'), revision=edited['revision'])
     assert (await client.post(PATH + '/decision', json=restore)).status_code == 409
     assert store.read('book')['units'][0]['scenes'][0]['blocks'][0]['text'] == '人工修改'
+
+
+@pytest.mark.parametrize('mode', ['badscore', 'duplicate', 'missing'])
+async def test_retries_only_invalid_line_preserving_locked_line(fixture, mode):
+    client, provider, _, _ = fixture
+    provider.mode = mode
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    d = await wait(client)
+    first = d['polish']['results']['1']
+    assert first['state'] == 'FAILED' and first['protected'] == ['b']
+    assert list(first['before']['lines']) == ['b']
+    provider.mode = 'normal'
+    await client.post(PATH + '/optimize', json=dict(START, scene=1, revision=d['revision']))
+    row = (await wait(client))['polish']['results']['1']
+    assert row['state'] == 'PROPOSED'
+    assert [data['targets'] for stage, data in provider.calls if stage == 'DRAFT_LINE_QUALITY'] == [
+        ['a', 'b'], ['a'], ['a']]
+    assert row['before']['lines']['b'] == first['before']['lines']['b']
+    assert list(row['after']['lines']) == ['a']
+
+
+async def test_unknown_dimension_or_warning_does_not_trigger_rewrite(fixture):
+    client, provider, _, _ = fixture
+    provider.mode = 'null'
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    row = (await wait(client))['polish']['results']['1']
+    assert row['state'] == 'UNCHANGED' and not row['edits']
+    assert row['before']['lines']['a']['scores']['character_consistency'] is None
+    assert len(provider.calls) == 1
+
+
+async def test_large_scene_batches_only_low_unlocked_lines_and_independent_decisions(fixture):
+    client, provider, store, _ = fixture
+    provider.mode = 'many'
+
+    def extend(draft):
+        blocks = draft['units'][0]['scenes'][0]['blocks']
+        blocks.extend(dict(blocks[0], id=f'low{i}') for i in range(6))
+        blocks.append(dict(blocks[0], id='high'))
+        blocks.extend(dict(blocks[0], id=f'locked{i}', reviewed=True) for i in range(SCORE_BATCH))
+        blocks.append(dict(blocks[0], id='action', kind='action'))
+        return draft
+
+    original = store.change('book', extend)
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    d = await wait(client)
+    first = d['polish']['results']['1']
+    assert len(first['before']['lines']) == SCORE_BATCH + 9
+    assert [len(data['targets']) for stage, data in provider.calls if stage == 'DRAFT_LINE_QUALITY'] == [
+        SCORE_BATCH, 9, 7]
+    edits = [data['允许修改'] for stage, data in provider.calls if stage == 'DRAFT_POLISH_ONCE']
+    assert [len(batch) for batch in edits] == [6, 1]
+    assert set().union(*edits) == {'a', *(f'low{i}' for i in range(6))}
+    assert d['units'] == original['units']
+    for key, choice in [('a', 'accept'), ('low1', 'accept'), ('low2', 'keep'), ('a', 'restore')]:
+        resp = await client.post(PATH + '/decision', json=dict(decision(d, choice), line_id=key))
+        assert resp.status_code == 200
+        d = resp.json()['draft']
+    for block in d['units'][0]['scenes'][0]['blocks']:
+        if block['id'] == 'low1':
+            assert block['text'] == SHORT and block['reviewed']
+        elif block['id'] != 'b':
+            assert block['text'] == ORIGINAL
+
+
+async def test_old_scene_reports_never_count_as_line_scores(fixture):
+    client, provider, store, _ = fixture
+
+    def old(d):
+        d['polish'] = {'status': 'DONE', 'results': {
+            '1': {'id': 'legacy', 'state': 'UNCHANGED', 'edits': [], 'before': {'dimensions': {}}}}}
+        return d
+
+    store.change('book', old)
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    row = (await wait(client))['polish']['results']['1']
+    assert row['mode'] == 'lines' and set(row['before']['lines']) == {'a', 'b'}
+    assert provider.calls[0][1]['targets'] == ['a', 'b']
+
+
+async def test_prior_adopted_scene_has_restore_option_after_line_scoring(fixture):
+    from apps.api.draft_quality import digest
+
+    client, provider, store, original = fixture
+    provider.mode = 'high'
+
+    def old(d):
+        scene = d['units'][0]['scenes'][0]
+        d['polish'] = {'status': 'DONE', 'results': {'1': {
+            'id': 'legacy', 'base': digest(scene), 'state': 'APPLIED',
+            'edits': [{'line_id': 'a', 'before': ORIGINAL, 'after': SHORT}],
+            'after': {'dimensions': {'naturalness': {'score': 5}}, 'constraints': {}, 'risks': []},
+        }}}
+        block = scene['blocks'][0]
+        d['edits'].append({'decision': {'choice': 'accept', 'result_id': 'legacy'}, 'before': dict(block)})
+        block.update(text=SHORT, reviewed=True)
+        return d
+
+    store.change('book', old)
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    d = await wait(client)
+    row = d['polish']['results']['1']
+    assert row['legacy']['state'] == 'APPLIED'
+    assert set(row['protected']) == {'a', 'b'}
+    resp = await client.post(PATH + '/decision', json=dict(decision(d, 'restore'), result_id='legacy', line_id=None))
+    assert resp.status_code == 200
+    assert resp.json()['draft']['units'] == original['units']
+
+
+@pytest.mark.parametrize('change', ['high', 'tie', 'lower', 'missing', 'changed-input', 'wrong-line'])
+async def test_line_acceptance_requires_current_low_score_and_measurable_improvement(fixture, change):
+    client, _, store, original = fixture
+    await client.post(PATH + '/optimize', json=dict(START, scene=1))
+    draft = await wait(client)
+
+    def change_saved(d):
+        row = d['polish']['results']['1']
+        if change == 'high':
+            row['before']['lines']['a']['scores']['naturalness'] = 4
+        elif change in ('tie', 'lower', 'missing'):
+            value = {'tie': 3, 'lower': 1, 'missing': None}[change]
+            row['after']['lines']['a']['scores']['naturalness'] = value
+        elif change == 'changed-input':
+            d['casting']['roles'].append('小吴')
+        return d
+
+    store.change('book', change_saved)
+    body = decision(draft)
+    if change == 'wrong-line':
+        body['line_id'] = 'b'
+    assert (await client.post(PATH + '/decision', json=body)).status_code == 409
+    assert store.read('book')['units'] == original['units']

@@ -21,6 +21,7 @@ export interface ProjectVM {
   targetFormat: string
   status: ProjectStatusVM
   currentVersion: number
+  draftSummary?: { sourceHash: string; lines: number; scored: number; legacy: boolean; scoring: boolean }
   latestRunId?: string
   createdAt?: string
   updatedAt?: string

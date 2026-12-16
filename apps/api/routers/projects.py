@@ -19,6 +19,14 @@ class CreateProjectRequest(BaseModel):
     target_format: str = "short_drama"
 
 
+class DraftSummary(BaseModel):
+    source_sha256: str
+    lines: int
+    scored: int
+    legacy: bool
+    scoring: bool
+
+
 class ProjectResponse(BaseModel):
     id: str
     name: str
@@ -26,6 +34,7 @@ class ProjectResponse(BaseModel):
     status: str
     current_version: int
     latest_run_id: str | None = None
+    draft_summary: DraftSummary | None = None
 
 
 def _project_response(project, db):

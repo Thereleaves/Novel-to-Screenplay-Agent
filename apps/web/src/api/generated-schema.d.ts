@@ -411,6 +411,19 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** DraftSummary */
+        DraftSummary: {
+            /** Legacy */
+            legacy: boolean;
+            /** Lines */
+            lines: number;
+            /** Scored */
+            scored: number;
+            /** Scoring */
+            scoring: boolean;
+            /** Source Sha256 */
+            source_sha256: string;
+        };
         /**
          * EvidenceLevel
          * @enum {string}
@@ -431,6 +444,7 @@ export interface components {
         ProjectResponse: {
             /** Current Version */
             current_version: number;
+            draft_summary?: components["schemas"]["DraftSummary"] | null;
             /** Id */
             id: string;
             /** Latest Run Id */
